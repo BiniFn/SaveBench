@@ -1,0 +1,41 @@
+name: Bug report
+description: Report a reproducible problem in SaveBench or its local integration.
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please remove save files, PSN IDs, worker keys, and personal details from logs or screenshots before posting.
+  - type: input
+    id: version
+    attributes:
+      label: SaveBench commit or version
+      placeholder: e.g. main at 547decd
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: macOS and runtime versions
+      description: Include macOS, Python, and Node versions when relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: List the steps without attaching a save file or credentials.
+    validations:
+      required: true

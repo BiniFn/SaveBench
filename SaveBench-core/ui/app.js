@@ -25394,7 +25394,8 @@
     return `<section class="title-card"><span class="chip">SaveBench Local</span><h1>About & notices</h1>
         <p>SaveBench combines locally hosted save tools with third-party software and artwork. Their copyright, license, and attribution notices are retained in the project source folders.</p>
         <p>Save editing is limited to the supported formats listed in Help. GarlicTransfer opens as a separate desktop app for general PS5 transfer workflows.</p>
-        <p class="note">SaveBench Local is unofficial and is not affiliated with Sony Interactive Entertainment or Rockstar Games. GTA VI is © Rockstar Games / Take-Two Interactive.</p>
+        <p class="note">Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener noreferrer">https://github.com/NotHGM/save-garage</a>).</p>
+        <p class="note">SaveBench is an unofficial modified version. NotHGM does not make or support it. SaveBench is not affiliated with Sony Interactive Entertainment or Rockstar Games. GTA VI is © Rockstar Games / Take-Two Interactive.</p>
         <div class="row"><button class="btn primary" type="button" data-act="go" data-view="back">Continue${ic('arrow-right', 1)}</button></div>
       </section>`;
   }

@@ -1,34 +1,98 @@
-# SaveBench Local
+<div align="center">
+  <img src="savebench-mark.svg" width="84" height="84" alt="SaveBench mark">
+  <h1>SaveBench</h1>
+  <p><strong>Local PS5 save tools for macOS</strong></p>
+  <p>Prepare saves locally, see the published free-queue estimate, and open supported ZIPs in the transfer app.</p>
+</div>
 
-SaveBench Local is a locally hosted macOS app with a GTA VI story-save editor, a live GarlicSaves free-queue countdown, and a launch page for GarlicTransfer v0.4.26.
+[![Checks](https://github.com/BiniFn/SaveBench/actions/workflows/quality.yml/badge.svg)](https://github.com/BiniFn/SaveBench/actions/workflows/quality.yml)
 
-## Start SaveBench
+SaveBench runs on your Mac. Its web interface is served locally; the general PS5 transfer workflow opens the included GarlicTransfer companion. SaveBench also includes an editor for supported GTA VI story saves.
 
-Install Python 3.9 or newer, open Terminal in this folder, and run:
+Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage). SaveBench is an unofficial modified version and is not made or supported by NotHGM.
+
+## Quick start
+
+Requirements:
+
+- macOS
+- Python 3.9 or newer
+- For PS5 transfers: Node.js 18 or newer, npm, and Python 3.10 or newer
+- An internet connection for first-run dependencies and any remote worker operations
+
+Clone the repository and start SaveBench:
 
 ```sh
+git clone https://github.com/BiniFn/SaveBench.git
+cd SaveBench
 ./run-savebench.sh
 ```
 
-Open <http://127.0.0.1:7283>. The first launch creates a private Python environment and installs the editor’s dependencies. Keep Terminal open while using the app; press Control-C there to stop it.
+Open [http://127.0.0.1:7283](http://127.0.0.1:7283). The first start creates a private Python environment and installs the editor dependencies. Keep Terminal open while you use the app; press **Control-C** there to stop it.
 
-## PS5 transfers
+If port 7283 is already in use, start SaveBench on another local port:
 
-Choose **PS5 transfer** in the app and click **Open a save ZIP in GarlicTransfer**. Pick one of your ZIP files; SaveBench starts GarlicTransfer on its Upload page and unpacks that ZIP locally. GarlicTransfer also includes console discovery, downloads, a local save library, and uploads. The first launch installs its locked Node.js and Python dependencies, so it needs internet access. Install Node.js 18 or newer and Python 3.10 or newer first.
+```sh
+./run-savebench.sh --port 7284
+```
 
-For a console without a jailbreak, authorize GarlicTransfer to use its remote volunteer worker in the app’s Settings. GarlicSaves limits still apply. Keep the Mac and PS5 on the same home network and follow the transfer prompts. Uploading may replace console data, so keep a backup.
+Then open `http://127.0.0.1:7284`.
 
-The provided ZIP formats contain `sdimg_SAVEDATASARC0001`; they do not contain a CUSA/PPSA game ID. Enter the correct ID for the game version and select the receiving PSN user before uploading. Do not guess the ID.
+## PS5 transfer setup
 
-## Free queue countdown
+1. Open **PS5 transfer** in SaveBench and choose **Open a save ZIP in GarlicTransfer**.
+2. The first launch installs GarlicTransfer’s locked dependencies. Allow a few minutes for this step.
+3. In GarlicTransfer **Settings**, choose a save-storage folder and authorize its remote volunteer worker.
+4. Keep the Mac and PS5 on the same home network. Start pairing in the app, then select **SaveBench Pairing** in the PS5’s Data Transfer screen.
+5. Check the game ID and destination PSN user shown by GarlicTransfer before confirming an upload.
 
-Open **Free queue** to see GarlicSaves’ public queue status. The countdown uses the published reopening estimate, ticks locally once per second, and asks the existing status endpoint for a new snapshot every 30 seconds. The displayed time is approximate. During a short status outage, the last estimate remains visible for up to two minutes with its age marked. If GarlicSaves provides no estimate, the page says so instead of inventing one.
+A jailbroken console is not required when the remote worker is available. Worker access and GarlicSaves free-tier limits still apply. Keep a backup before replacing console data.
 
-## Editor scope
+The ZIP examples contain `sdimg_SAVEDATASARC0001` but no CUSA/PPSA title ID. Enter the ID for the exact game version; do not guess it. See [the full setup guide](docs/SETUP.md) for first-run steps and troubleshooting.
 
-The browser editor supports GTA VI story saves. Its edits run locally; GarlicSaves handles the cryptographic operations and account transfer requests that require its service. The GarlicTransfer companion is the general PS5 download/upload workflow.
+## What’s included
 
-## Project notices
+- **Free queue status:** shows GarlicSaves’ published reopening estimate, refreshed while the page is open. It does not change queue access or bypass service limits.
+- **ZIP handoff:** opens a selected save archive in GarlicTransfer’s Upload page and prepares it locally for review.
+- **PS5 transfer companion:** GarlicTransfer provides console discovery, downloads, a local save library, and uploads.
+- **Local story-save editor:** supports the GTA VI story-save workflows included in this source tree.
 
-Third-party source, artwork, copyright notices, and GPL-3.0 license files are retained in the project. Keep those notices with the app if you copy or redistribute it. GarlicTransfer’s v0.4.26 source and license are included in `GarlicTransfer-upstream/`.
+## Project map
 
+| Path | Purpose |
+| --- | --- |
+| `SaveBench-core/` | Local web server, browser interface, save editor, and Python tests |
+| `GarlicTransfer-upstream/` | GarlicTransfer v0.4.26 source, Electron app, and Node tests |
+| `run-savebench.sh` | Starts the local SaveBench server |
+| `run-garlictransfer.sh` | Starts the transfer companion directly |
+| `docs/SETUP.md` | Detailed Mac and PS5 setup instructions |
+| `docs/ARCHITECTURE.md` | Local and remote processing boundaries |
+| `docs/ROADMAP.md` | Planned usability work |
+
+## Development checks
+
+The repository’s checks workflow runs the focused Python regressions and the GarlicTransfer checks. To run them locally:
+
+```sh
+cd SaveBench-core
+.venv/bin/python tests/test_garlicstats_159.py
+.venv/bin/python tests/test_savebench_transfer.py
+.venv/bin/python tests/test_pairing_156.py PairingSearch.test_the_search_arrived_and_was_answered
+```
+
+```sh
+cd GarlicTransfer-upstream
+npm ci
+npm run check
+node --test tests/*.test.cjs
+```
+
+See [Contributing](CONTRIBUTING.md) before changing the bundled upstream components. Copyright, license, and attribution notices remain with their source folders; see [Project notices](PROJECT-NOTICES.md).
+
+## Data and network use
+
+The local server binds to `127.0.0.1` by default. Save archives and editor data remain on the Mac unless you choose a remote worker operation. When used, remote processing sends the data needed for that operation to the configured service; queue availability and service limits are outside SaveBench’s control. Do not expose the local server to the public internet or share worker credentials.
+
+## Roadmap
+
+See [docs/ROADMAP.md](docs/ROADMAP.md) for the next usability priorities. They focus on making setup, save identification, transfer readiness, and support diagnostics easier to understand.
