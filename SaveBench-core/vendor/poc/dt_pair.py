@@ -24,12 +24,12 @@ from poc.dt_psk_client import recv_exact, recv_record
 
 
 HOST_ID = b"020000000001"
-HOST_NAME = b"Save Garage Pairing"
+HOST_NAME = b"SaveBench Pairing"
 PREFIX_SIZE = 32
 POWER_BODY_SIZE = 88
 # Save Garage (GitHub #253): with the "keyRetry" option, a PS5 that gives up while its transfer keys are slow (GarlicSaves'
 # queue) doesn't end the pairing: the listener stays, for KEY_RETRY_WINDOW seconds more each time, so the player can pick
-# Save Garage Pairing on the PS5 again, for keyRetry seconds in all. Keys that took KEY_SLOW seconds or more were slow.
+# SaveBench Pairing on the PS5 again, for keyRetry seconds in all. Keys that took KEY_SLOW seconds or more were slow.
 KEY_SLOW = 3.0
 KEY_RETRY_WINDOW = 180
 
@@ -270,8 +270,8 @@ def pair(options, discovery_port=1006, command_port=1004, bind_ip=None):
         try:
             if options.get("announce"):
                 start_announcing()
-                emit("status", message=f"Announcing Save Garage Pairing to the PS5 (TCP {command_port}, UDP {discovery_port}).")
-            emit("status", message="Pairing listener ready. Select Save Garage Pairing on the PS5.")
+                emit("status", message=f"Announcing SaveBench Pairing to the PS5 (TCP {command_port}, UDP {discovery_port}).")
+            emit("status", message="Pairing listener ready. Select SaveBench Pairing on the PS5.")
             searched = False
             while True:
                 remaining = deadline - time.monotonic()
@@ -292,7 +292,7 @@ def pair(options, discovery_port=1006, command_port=1004, bind_ip=None):
                                 # the PS5's search got here and was answered: a pairing that still times out was
                                 # stopped on the way back or on TCP 1004, not by a network that keeps devices apart
                                 searched = True
-                                emit("status", message="PS5 search received; Save Garage Pairing answered.")
+                                emit("status", message="PS5 search received; SaveBench Pairing answered.")
                     else:
                         client, address = command.accept()
                         if address[0] == ps5_ip:
@@ -309,7 +309,7 @@ def pair(options, discovery_port=1006, command_port=1004, bind_ip=None):
                             if not key_retry or now - started >= key_retry:
                                 raise late.error from None
                             emit("keywait", message="The PS5 stopped waiting for its transfer keys while the key "
-                                                    "service was busy. Select Save Garage Pairing on the PS5 again.")
+                                                    "service was busy. Select SaveBench Pairing on the PS5 again.")
                             deadline = max(deadline, min(now + KEY_RETRY_WINDOW, started + key_retry))
                             if options.get("announce"):     # announce again for the PS5's next search
                                 start_announcing()

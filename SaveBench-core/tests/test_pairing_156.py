@@ -183,8 +183,8 @@ class PairingSearch(unittest.TestCase):
     def test_the_search_arrived_and_was_answered(self):
         msg, events, answers = self.pair(True)
         self.assertEqual(msg, "pairing timed out before the PS5 request arrived; the PS5's search reached this computer")
-        self.assertEqual([e['message'] for e in events if 'search' in e.get('message', '')], ['PS5 search received; Save Garage Pairing answered.'])
-        self.assertIn(b'host-name:Save Garage Pairing', answers[0])
+        self.assertEqual([e['message'] for e in events if 'search' in e.get('message', '')], ['PS5 search received; SaveBench Pairing answered.'])
+        self.assertIn(b'host-name:SaveBench Pairing', answers[0])
 
     def test_the_error_line_carries_how_far_the_ps5_got(self):
         out = io.StringIO()
@@ -203,7 +203,7 @@ class PairingSearch(unittest.TestCase):
 
     def test_job_pair_reading_line_is_unchanged(self):
         # job_pair moves to pair_reading on a status line with "connected"; the search line must not
-        self.assertNotIn('connected', 'PS5 search received; Save Garage Pairing answered.')
+        self.assertNotIn('connected', 'PS5 search received; SaveBench Pairing answered.')
 
 
 # ---------------------------------------------------------------- Windows Firewall: why the rules couldn't be added

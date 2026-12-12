@@ -624,12 +624,12 @@ class PageState(unittest.TestCase):
 
 # ---------------------------------------------------------------- the page's words, in every language
 UI = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
-STRINGS = ['Waiting in the GarlicSaves queue', 'Select Save Garage Pairing on the PS5 again', 'GarlicSaves didn’t get to you in time',
+STRINGS = ['Waiting in the GarlicSaves queue', 'Select SaveBench Pairing on the PS5 again', 'GarlicSaves didn’t get to you in time',
            'Try again later, when GarlicSaves is less busy.', 'Or let Save Garage wait longer: Sign in step, Advanced options.',
            'GarlicSaves asked Save Garage to slow down, so it waits before asking again.',
            'Save Garage is pausing its requests for a moment, so it doesn’t add to the queue.',
            'A GarlicSaves console has your request now.', 'The PS5 stopped waiting, so Save Garage asks again by itself.',
-           'On the PS5, select Save Garage Pairing again. Save Garage keeps listening.', 'Asking again in {0} s',
+           'On the PS5, select SaveBench Pairing again. SaveBench keeps listening.', 'Asking again in {0} s',
            'Waited {0} min {1} s', 'Waited {0} s', 'GarlicSaves is overloaded right now. This isn’t your PS5 or your network.',
            'Keep this page open. Save Garage keeps your place and carries on by itself.',
            'Save Garage stops waiting after {0} minutes.', 'Save Garage keeps waiting until you cancel.',

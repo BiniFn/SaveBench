@@ -32,7 +32,7 @@ class Steps(unittest.TestCase):
     def test_pair_pictures_and_traps(self):
         pair = between('function viewPair()', '\n  }\n')
         self.assertIn('st3Menu(PS5_MENU_TRANSFER)', pair)
-        self.assertIn("st3Pick('Save Garage Pairing')", pair)
+        self.assertIn("st3Pick('SaveBench Pairing')", pair)
         self.assertIn('That’s expected: the pairing has already happened.', pair)
         self.assertIn("helpLink('connect', 'not-listed'", pair)
         self.assertIn('IS_WIN', pair)               # Private network, on Windows only

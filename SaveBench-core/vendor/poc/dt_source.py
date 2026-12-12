@@ -160,7 +160,7 @@ def interactive_console():
 
 
 def configured_host_name():
-    value = os.environ.get("DT_HOST_NAME", "Save Garage").strip()
+    value = os.environ.get("DT_HOST_NAME", "SaveBench").strip()
     try:
         encoded = value.encode("ascii")
     except UnicodeEncodeError as exc:
