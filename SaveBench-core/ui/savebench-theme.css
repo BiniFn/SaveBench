@@ -1,0 +1,75 @@
+/* SaveBench Local theme overrides. Keeps the upstream layout and behavior. */
+:root {
+  --sg-night-950: #101611;
+  --sg-night-900: #101610;
+  --sg-night-850: #171e18;
+  --sg-night-800: #1c251e;
+  --sg-night-750: #263320;
+  --sg-night-700: #394730;
+  --sg-shell: #eef2e8;
+  --sg-haze: #c6d0c3;
+  --sg-smoke: #9da99d;
+  --sg-vice-magenta: #a8d84b;
+  --sg-coral: #b5e457;
+  --sg-tangerine: #c7f26a;
+  --sg-sun-gold: #d8fb8c;
+  --sg-flamingo: #c7f26a;
+  --sg-sunset-ink: #1a2411;
+  --sg-sign-green: #7fca61;
+  --sg-sign-green-text: #a9e58f;
+  --sg-sign-yellow: #e9d765;
+  --sg-sign-yellow-text: #f0e68d;
+  --sg-sign-red: #f08073;
+  --sg-sign-red-text: #ffb5ad;
+  --sg-bg: var(--sg-night-900);
+  --sg-surface-1: var(--sg-night-850);
+  --sg-surface-2: var(--sg-night-800);
+  --sg-surface-3: var(--sg-night-750);
+  --sg-surface-sunken: var(--sg-night-950);
+  --sg-text-1: var(--sg-shell);
+  --sg-text-2: var(--sg-haze);
+  --sg-text-3: var(--sg-smoke);
+  --sg-text-accent: var(--sg-tangerine);
+  --sg-text-on-accent: var(--sg-sunset-ink);
+  --sg-focus: #c7f26a;
+  --sg-accent-solid: #a8d84b;
+  --sg-changed: #a8d84b;
+  --sg-sunset: linear-gradient(100deg, #a8d84b 0%, #b5e457 52%, #c7f26a 100%);
+  --sg-sunset-hi: linear-gradient(100deg, #b7e85f 0%, #c8f275 52%, #d8fb8c 100%);
+  --sg-horizon: linear-gradient(90deg, transparent 0%, #a8d84b 12%, #b5e457 50%, #c7f26a 88%, transparent 100%);
+  --sg-sky-dusk: radial-gradient(ellipse at 83% 25%, #3c512955, transparent 36%), linear-gradient(114deg, #202c20, #151e17 62%, #1c271b);
+  --sg-scrim-start: linear-gradient(90deg, rgb(16 22 16 / .9) 0%, rgb(16 22 16 / .8) 36%, rgb(16 22 16 / .4) 50%, rgb(16 22 16 / 0) 62%);
+  --sg-scrim-end: linear-gradient(270deg, rgb(16 22 16 / .9) 0%, rgb(16 22 16 / .8) 36%, rgb(16 22 16 / .4) 50%, rgb(16 22 16 / 0) 62%);
+  --sg-scrim-bottom: linear-gradient(0deg, rgb(16 22 16 / .96) 0%, rgb(16 22 16 / .86) 26%, rgb(16 22 16 / .4) 56%, rgb(16 22 16 / 0) 78%);
+  --sg-scrim-top: linear-gradient(180deg, rgb(16 22 16 / .7) 0, rgb(16 22 16 / 0) 9rem);
+  --sg-scrim-floor: linear-gradient(0deg, var(--sg-bg) 0%, var(--sg-bg) 12%, rgb(16 22 16 / .55) 26%, rgb(16 22 16 / 0) 40%);
+  --sg-scrim-mast: radial-gradient(52% 150% at var(--sg-start-x) 0%, rgb(16 22 16 / .9) 0%, rgb(16 22 16 / .8) 42%, rgb(16 22 16 / 0) 100%),
+                   linear-gradient(180deg, rgb(16 22 16 / .55) 0%, rgb(16 22 16 / .25) 40%, rgb(16 22 16 / .9) 88%, var(--sg-night-900) 100%);
+  --sg-bar-bg: rgb(23 30 24 / .97);
+}
+
+html, body { background: var(--sg-bg); }
+#update-pill, #update { display: none !important; }
+.mast { background: var(--sg-sky-dusk); }
+.sb-brand-title {
+  display: block;
+  color: #eef2e8;
+  font: 800 1.65rem/1 var(--sg-font-display);
+  letter-spacing: -.06em;
+}
+.sb-brand-mark { display: block; width: 38px; height: 38px; flex: 0 0 auto; }
+.brand { display: inline-flex; align-items: center; gap: 10px; }
+.brand-sub { display: block; }
+.brand-sub { text-shadow: 0 1px 6px rgb(0 0 0 / .72); }
+.mast-pill[aria-current="page"] { border-color: #a8d84b; box-shadow: 0 0 0 1px rgb(168 216 75 / .24), 0 0 14px -3px rgb(168 216 75 / .45); }
+.route::after { background: linear-gradient(var(--h-dir, 90deg), rgb(168 216 75 / 0) 0, #a8d84b 3rem, #b5e457 62%, #c7f26a 100%); box-shadow: 0 0 10px rgb(168 216 75 / .42); }
+.sun { box-shadow: 0 0 0 3px rgb(199 242 106 / .22), 0 0 16px 4px rgb(199 242 106 / .52), 0 0 40px 6px rgb(168 216 75 / .34); }
+.foot .legal a { text-underline-offset: 3px; }
+.queue-countdown {
+  margin: .35rem 0 .55rem;
+  color: var(--sg-text-accent);
+  font: 750 clamp(2.3rem, 8vw, 4.5rem)/1.05 var(--sg-font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.045em;
+}
+.queue-status-card .kv { margin-top: 1.2rem; }

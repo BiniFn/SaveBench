@@ -1,0 +1,242 @@
+name: Build GarlicTransfer iOS
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      upstream_release:
+        description: Build using the upstream release tag
+        type: boolean
+        default: false
+    outputs:
+      artifact:
+        description: Name of the unsigned IPA artifact
+        value: ${{ jobs.build.outputs.artifact }}
+      build_number:
+        description: Internal iOS build number
+        value: ${{ jobs.build.outputs.build_number }}
+  pull_request:
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios.yml'
+defaults:
+  run:
+    working-directory: ios
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'push' }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  personal-helper:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Install cross-build dependencies
+        run: sudo apt-get update && sudo apt-get install -y clang-19 lld-19 llvm-19
+      - name: Build name-only personal helper
+        run: bash Scripts/BuildRenamedLocalHelper.sh "$RUNNER_TEMP/personal-helper"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: renamed-personal-helper
+          path: ${{ runner.temp }}/personal-helper/
+          if-no-files-found: error
+  build:
+    needs: personal-helper
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    outputs:
+      artifact: ${{ steps.package.outputs.artifact }}
+      build_number: ${{ steps.package.outputs.build_number }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Select newest available iOS 26 Xcode
+        run: |
+          candidate="$(find /Applications -maxdepth 1 -type d -name 'Xcode_26*.app' | sort -V | tail -n 1)"
+          set -euo pipefail
+          if [ -z "$candidate" ]; then
+            echo "::error::The iOS 26 Xcode toolchain is required"
+            exit 1
+          fi
+          sudo xcode-select -s "$candidate/Contents/Developer"
+          xcodebuild -version | tee "$RUNNER_TEMP/xcode-version.txt"
+          grep -Eq '^Xcode 26([.]|$)' "$RUNNER_TEMP/xcode-version.txt"
+      - name: Verify clean source tree
+        run: |
+          set -euo pipefail
+          if git ls-files -- . | grep -Ei '[.](p12|mobileprovision|key|pem|ipa|db|sqlite|sqlite3)$'; then
+            echo "::error::Unexpected private database, IPA, or credential file in source tree"
+            exit 1
+          fi
+      - name: Verify bundled legal documents match repository
+        run: |
+          set -euo pipefail
+          for doc in PRIVACY TERMS SECURITY THIRD_PARTY_NOTICES; do
+            if ! cmp "$doc.md" "App/Resources/$doc.md"; then
+              echo "::error file=App/Resources/$doc.md::Bundled legal document must exactly match $doc.md"
+              exit 1
+            fi
+          done
+          if ! cmp LICENSE App/Resources/LICENSE.txt; then
+            echo "::error file=App/Resources/LICENSE.txt::Bundled license must exactly match LICENSE"
+            exit 1
+          fi
+      - name: Audit localization resources
+        run: python3 Scripts/AuditLocalization.py
+      - name: Run IPA and icon validation tests
+        run: python3 -m unittest discover -s Scripts -p 'test_*.py'
+      - name: Swift core tests
+        run: swift test
+      - name: Retrieve renamed personal helper
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: renamed-personal-helper
+          path: ${{ runner.temp }}/personal-helper
+      - name: Bundle renamed personal helper
+        run: |
+          set -euo pipefail
+          mkdir -p App/Resources
+          for name in garlic-local-worker.elf garlic-local-worker.json garlic-local-worker-LICENSE.txt garlic-local-worker-source.txt; do
+            cp "$RUNNER_TEMP/personal-helper/$name" App/Resources/
+          done
+          python3 - <<'PY'
+          import hashlib, json, pathlib
+          root = pathlib.Path("App/Resources")
+          data = (root / "garlic-local-worker.elf").read_bytes()
+          manifest = json.loads((root / "garlic-local-worker.json").read_text())
+          assert manifest["upstream_revision"] == "dad7aa1d01efaa408ffa85910e44985a1c5a0b11"
+          assert manifest["process_name"] == "GarlicLocal.elf"
+          assert data[:4] == b"\x7fELF" and 4096 <= len(data) <= 2 * 1024 * 1024
+          assert len(data) == manifest["bytes"] and hashlib.sha256(data).hexdigest() == manifest["sha256"]
+          PY
+          printf '\nCorresponding build script: https://github.com/%s/blob/%s/ios/Scripts/BuildRenamedLocalHelper.sh\n' "$GITHUB_REPOSITORY" "$GITHUB_SHA" >> App/Resources/garlic-local-worker-source.txt
+      - name: Bundle game cover catalogue (optional; no artwork files)
+        env:
+          ENABLE_GAME_COVER_INDEX: ${{ vars.ENABLE_GAME_COVER_INDEX }}
+        run: |
+          set -euo pipefail
+          root="https://raw.githubusercontent.com/sharpemu/sharpemu-site/11a5671ee8fff5d3ab2b509796528f6c1bcfd393"
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          mkdir -p App/Resources
+          if [ "${ENABLE_GAME_COVER_INDEX:-false}" != "true" ]; then
+            printf '{}\n' > App/Resources/PS5CoverCatalog.json
+            exit 0
+          fi
+          if curl -fL --retry 2 --max-time 60 "$root/src/data/games.json" -o "$tmp/games.json" &&
+             curl -fL --retry 2 --max-time 30 "$root/LICENSE" -o "$tmp/LICENSE" &&
+             (cd "$tmp" && printf '%s\n' \
+               'c6e4b4e6396f710e528fe2335f9e4daeaec6d4c042ac7e7a91918a24c0dc5365  games.json' \
+               'a62cd52739de55308a9b4e8ca233913a3c27c1c4649dccb4f5cdee08508b51dc  LICENSE' | shasum -a 256 -c -) &&
+             python3 Scripts/GenerateGameCoverIndex.py "$tmp/games.json" App/Resources/PS5CoverCatalog.json; then
+            cp "$tmp/LICENSE" App/Resources/GameCoverIndex-LICENSE.txt
+          else
+            printf '{}\n' > App/Resources/PS5CoverCatalog.json
+            echo "::warning::Game cover catalogue unavailable; the app will use placeholder icons."
+          fi
+      - name: Bundle application license and source notice
+        run: |
+          set -euo pipefail
+          cp LICENSE App/Resources/GarlicTransfer-LICENSE.txt
+          cp THIRD_PARTY_NOTICES.md App/Resources/GarlicTransfer-THIRD-PARTY.txt
+          printf 'Corresponding source: https://github.com/%s/tree/%s/ios\n' "$GITHUB_REPOSITORY" "$GITHUB_SHA" > App/Resources/GarlicTransfer-source.txt
+      - name: Generate Xcode project
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          curl -fL --retry 2 --max-time 60 https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip -o "$tmp/xcodegen.zip"
+          echo "4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806  $tmp/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$tmp/xcodegen.zip" -d "$tmp"
+          swift Scripts/GenerateAppIcon.swift
+          "$tmp/xcodegen/bin/xcodegen" generate
+      - name: Calculate upstream validation build number
+        env:
+          UPSTREAM_RELEASE: ${{ inputs.upstream_release }}
+        run: |
+          set -euo pipefail
+          offset="$(awk '$1 == "GARLIC_CI_BUILD_OFFSET:" {print $2}' project.yml)"
+          version="$(awk '$1 == "MARKETING_VERSION:" {print $2}' project.yml)"
+          if [[ "$UPSTREAM_RELEASE" == "true" ]]; then
+            [[ "$GITHUB_REF" == refs/tags/v* ]]
+            version="${GITHUB_REF_NAME#v}"
+            [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*))?$ ]]
+            # Apple bundle versions use three numeric components.
+            if [[ "$version" =~ ^[0-9]+\.[0-9]+$ ]]; then version="$version.0"; fi
+          fi
+          [[ "$offset" =~ ^[0-9]+$ && "$GITHUB_RUN_NUMBER" =~ ^[0-9]+$ ]]
+          [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          echo "GARLIC_MARKETING_VERSION=$version" >> "$GITHUB_ENV"
+          echo "GARLIC_BUILD_NUMBER=$((offset + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+      - name: Build device app without signing
+        run: |
+          xcodebuild -project GarlicTransferIOS.xcodeproj -scheme GarlicTransferIOS -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' ARCHS=arm64 MARKETING_VERSION="$GARLIC_MARKETING_VERSION" CURRENT_PROJECT_VERSION="$GARLIC_BUILD_NUMBER" build
+      - name: Restore standard PNG icon resources and verify before packaging
+        run: |
+          python3 Scripts/VerifyAppIcons.py --prepare-app build/Build/Products/Release-iphoneos/GarlicTransferIOS.app
+      - name: Package unsigned IPA
+        id: package
+        run: |
+          set -euo pipefail
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/GarlicTransferIOS.app Payload/
+          test -f Payload/GarlicTransferIOS.app/GarlicTransferIOS
+          /usr/bin/lipo Payload/GarlicTransferIOS.app/GarlicTransferIOS -verify_arch arm64
+          plist=Payload/GarlicTransferIOS.app/Info.plist
+          version="$(/usr/libexec/PlistBuddy -c 'Print :GarlicBuildVersion' "$plist")"
+          number="$(/usr/libexec/PlistBuddy -c 'Print :GarlicBuildNumber' "$plist")"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$number" =~ ^[0-9]+$ ]]
+          [[ "$version" == "$GARLIC_MARKETING_VERSION" && "$number" == "$GARLIC_BUILD_NUMBER" ]]
+          artifact="GarlicTransfer-iOS-${version}"
+          if [[ -n "$(find Payload -type l -print)" ]]; then
+            echo "::error::Application contains symbolic links before packaging"
+            exit 1
+          fi
+          /usr/bin/zip -qry "${artifact}.ipa" Payload
+          unzip -t "${artifact}.ipa"
+          if unzip -Z1 "${artifact}.ipa" | grep -Ei '[.](db|sqlite|sqlite3|p12|mobileprovision|pem|key)$'; then
+            echo "::error::Unexpected private data or credential file in IPA"
+            exit 1
+          fi
+          python3 Scripts/IPADistribution.py "${artifact}.ipa" --version "$version" --build "$number"
+          python3 Scripts/VerifyAppIcons.py --ipa "${artifact}.ipa"
+          echo "artifact=${artifact}" >> "$GITHUB_OUTPUT"
+          echo "build_number=${number}" >> "$GITHUB_OUTPUT"
+      - name: Upload development IPA
+        id: upload_ipa
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: ${{ steps.package.outputs.artifact }}
+          path: ios/${{ steps.package.outputs.artifact }}.ipa
+          if-no-files-found: error
+      - name: Upload raw IPA for direct download
+        if: ${{ !inputs.upstream_release }}
+        id: upload_raw_ipa
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ios/${{ steps.package.outputs.artifact }}.ipa
+          archive: false
+          if-no-files-found: error
+      - name: Add IPA download to Actions summary
+        if: ${{ !inputs.upstream_release }}
+        env:
+          IPA_NAME: ${{ steps.package.outputs.artifact }}.ipa
+          RAW_IPA_URL: ${{ steps.upload_raw_ipa.outputs.artifact-url }}
+          ARTIFACT_URL: ${{ steps.upload_ipa.outputs.artifact-url }}
+        run: |
+          {
+            echo '## Development IPA'
+            printf '**[Download %s directly](%s)**\n\n' "$IPA_NAME" "$RAW_IPA_URL"
+            printf '[Download artifact ZIP](%s)\n\n' "$ARTIFACT_URL"
+            printf 'Source commit: [%s](%s/%s/commit/%s)\n\n' "${GITHUB_SHA:0:7}" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_SHA"
+            echo 'GitHub sign-in may be required. The IPA is unsigned and needs a compatible signer.'
+          } >> "$GITHUB_STEP_SUMMARY"

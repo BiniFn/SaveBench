@@ -1,0 +1,136 @@
+{
+  "upstream": {
+    "repository": "https://github.com/earthonion/garlic-worker",
+    "commit": "4d1602847e8ee41d3de2f7e94a6e51ededfc8720",
+    "version": "v1.6.6"
+  },
+  "helper_protocol": "garlic-local-v1",
+  "binary": {
+    "file": "garlic-local-worker.elf",
+    "bytes": 230672,
+    "sha256": "69d553d2c24a9152bfed9e7dcdb843c85ff63748043f7f60aaf5b41e08740f4d"
+  },
+  "source_sha256": {
+    "Makefile": "b673a76f562d2ccc764db12ea30204a544b2f508f9d3b4e771fae6e804f46e0e",
+    "src/config.c": "a7083e4ea6852ebabff1fbcee898b454d9cc74eae7d25a3f9d9cd807ab258ee8",
+    "src/config.h": "29cd96b99b693a25d564ab9e553a76db87766b6d2d857826256d65c467035bcb",
+    "src/http.h": "10a203877fabc1f62ba14c87caaf69424e2e906fadf3ca01aa8e15ce35a536c1",
+    "src/json.c": "d7972136c743d5c11e5a3c5eb9bb20d7cc5752f96c836a6eda8e88c9b4d8e43a",
+    "src/json.h": "5a6773ab4b6c3a2f4273c4253459d13a0bd9f6f37addf159bb12de94d9a803ea",
+    "src/killswitch.c": "358c4b66e0eed93c967467d0608d5bff2d26425921b1f98b202add8fad9b2770",
+    "src/killswitch.h": "42d53bb50db11916a4173560729b35438ffdc83942629327b66715b78edd51c5",
+    "src/local_job_state.inc": "2b90cd2622d668e2bd5a7249252f48e469fd2a116dd4d4b37cf34319689ce0f7",
+    "src/local_loop.inc": "c1fb9ad8c0d2d237708bdafc879997e7974f8bec9dc59a43c7e5fa06553a7cb5",
+    "src/local_main.c": "9cfa0706c749aae9cd6c7a05afa2cead5adce305383a6e7e0c2c78afad4f2512",
+    "src/local_platform.c": "e70a0404c5350b9dd021ddcbb1c423d6786f6561b20e8895f5fb0c264bdd2ee7",
+    "src/local_platform.h": "9a0fc7a2c3b41eac17df04dfdb41c70659285deb66522dfa135b4f7d3b7b6222",
+    "src/local_runtime.h": "3c257cd1bc652b1bb1fe127904792d1d5b9ea4435ba9b09ac8108b282b560413",
+    "src/local_shutdown.c": "0a35619c88877a72fa555590c48197fc3b1d39278ecd92cdb57e6ceb3117fde1",
+    "src/local_shutdown.h": "2f117748d3cd2279660c7c127452784f2fca676f164f4a9cb5486f2eefed2161",
+    "src/local_validation.c": "e64c976cf59d2ea27483a0b14b41e441cae41309b8d2b85e1e8ceca192e93b71",
+    "src/log.c": "f39cff096f2745d97a36b618e303ad822a98051920796c4903d35edd23f347c5",
+    "src/log.h": "8c4133f2a7b5f13e84ef1fa9e7ff58ebda4a1fa695c5f1802d822f9ea796c615",
+    "src/ps4/http.c": "a8c370299dbbcdf8eb32cd4546a59bc9b6d2105fe54beb884e76389c72d4b8e9",
+    "src/ps4/main.c": "0acd3cd27af30a826458d438dae41d791e272294fcd555f1cea6e44735faed84",
+    "src/ps4/savedata.c": "23d9469970754d93597d5c83d901bca82311fef62c09d017156614ca356725c1",
+    "src/ps4/savedata.h": "462415bc2eacc3b36d11658828151b337253d41c4922e99872efaca6b73e1dea",
+    "src/ps4/worker.c": "6268e9557c29b92aa3b18e7c942fd9f85f2c5634a70f249744ae7c60cc886c1f",
+    "src/ps5/chives.c": "f86033ff0e5b74697a28043729eed3efb143bdbf2631c65566c11843efdeb876",
+    "src/ps5/chives.h": "550040daf41d7aaddc51d2d3abe8fc0625fbab7b252c134c54bceab650ea611b",
+    "src/ps5/chives_io.c": "e4d15a1466b3a4774ca452dcc39c6bb4f96dd3e5fde2cb479d8e8fdc124135a2",
+    "src/ps5/chives_io.h": "898365149954be30f61df8141cdcd736ff36c93cc0d6c01b04f35130dd57665e",
+    "src/ps5/common.h": "7e4735eb5788422bf434ee50ee3a9171c4292f9bebe08c1fcaee066cc486e3c9",
+    "src/ps5/http.c": "fccaefb51836358d1846ec83af8f989b38d43dd7fae110b871b9530930029b1b",
+    "src/ps5/internal/save_format.h": "cd4ace3fefd0c4bb067c16b3eb23c17dfff77b2b7808152700c774e140ff9e87",
+    "src/ps5/main.c": "4850b526b2367494ce2e884ce867b974aaf57a0d1fdee59a6c5dae27f31c5075",
+    "src/ps5/metadata_layout.c": "74f9b26f696618a4e14ce7dcc901e5c077fb29b8d8a172f0323060f69992464d",
+    "src/ps5/metadata_layout.h": "51cbb610e59f2cb69c1a42865c97e5c292f72c48c524bbd2d8fec82b7f8b2537",
+    "src/ps5/pfs_rebuild.c": "72d665d70c3ac6b109d6aa2f3f69bcea4ac10ce9dd727a32eeaa210183bb6cf9",
+    "src/ps5/pfs_rebuild.h": "427ebf786e22fa642d86f0b0b26ee7a25aaf91e2fb45c152c0db9b859f5e38a4",
+    "src/ps5/savedata.c": "f26af30dfd1bba654b5e60c18515e7908e7021d0a4765f38f06a17e5f94eea35",
+    "src/ps5/savedata.h": "f0975a770b299f8903727dbe51a4e0c18f51c26a3e1437efb0f8fc698ed08b26",
+    "src/ps5/worker.c": "42e03b4b0b75f410d5ea785aa137d9d53f2c6cb475eca09ee61572949d889ec2",
+    "src/sfo_account.h": "2118a7918eb9ff1cacbc3d256f1348a07b5736abecf99b71295da5c03e0a0340",
+    "src/sfo_title.h": "8c00eeacb51153986d6cef236f96071c014726149ec53ae5c495ea1209ff2d02",
+    "src/tcp.c": "5ebef9f0df1a8983cf265a169de9a68435400a3e707d7e4dbff0a2f85ca30793",
+    "src/tcp.h": "0167f52f3e9116507bb47741e618e12a14992291f53b6f42f356acd5e389ff41",
+    "src/util.c": "72a9f8d3184affbc8ac04aea0460eb470d1670a1445604dbbd10c052b653a373",
+    "src/util.h": "a92fd56a5380f144fb2acc8f6ea5f5bbcbc08cda6ef723bcaacb47e1c22014ee",
+    "src/worker.h": "84ebd4c33d6014c2fb608e3c3596fe08744f98dd976318ec347f0d639a2c4c8f",
+    "src/zip.c": "647373ca9e2abb3d4c30eefd457f74232458f9d8f63b719aee752de3ff8313e0",
+    "src/zip.h": "f0af7e1243c8388091300a22b956e9020d0a475818c5b3a763094d816e966b29"
+  },
+  "validation": {
+    "cross_compile": "passed",
+    "native_transport_tests": "14 passed",
+    "native_sfo_title_tests": "9 passed",
+    "native_shutdown_tests": "12 passed, including real PS4 job dispatch/account conversion and delayed image/key cleanup",
+    "process_name_dynamic_symbol": "sceKernelSetProcessName verified",
+    "shutdown_dynamic_symbol": "pthread_join verified",
+    "repeat_build": "byte-for-byte identical with source hashes checked before and after",
+    "console_execution": "not run",
+    "native_platform_tests": "18 passed: platform/header/companion/name/account/block/discovery errors and complete local result publication",
+    "native_publication_tests": "4 included native cases: PS4 complete-pair copy-before-cleanup, missing companion, partial-output rollback, PS5 single-file output"
+  },
+  "test2_strip": {
+    "original_sha256": "1e55999186c0d9ae397c7f766744872f42b984b55b3f507f9418ed163c79e8d2",
+    "proof": "LOAD-EQUIVALENCE.json",
+    "reproducible": true,
+    "historical_only": true
+  },
+  "process_name": "GarlicWorker.elf",
+  "capabilities": [
+    "target_title_id",
+    "ps4",
+    "shutdown"
+  ],
+  "build": {
+    "source_base_commit": "d68dba161a5f167234a83b76ee5e99914d8b266c",
+    "sdk_version": "v0.50",
+    "sdk_archive_sha256": "2993a69e52fea04a32bf1753318fc60b3f918ab635bdf946870e7d1849557bb2",
+    "compiler": "Debian Clang/LLVM 19.1.7 (3+b1)",
+    "command": "make -B PS5_PAYLOAD_SDK=/path/to/ps5-payload-sdk",
+    "local_version": "v1.6.6-local3",
+    "repeat_build_byte_identical": true
+  },
+  "shutdown": {
+    "protocol": "garlic-local-control-v1",
+    "port": 9024,
+    "instance_id": "per-startup 128-bit random, lowercase hexadecimal",
+    "active_sockets": "interrupted with shutdown; owner threads close",
+    "cleanup": "save unmount, credential restore and work-folder deletion finish before thread joins and main return",
+    "failed_unmount": "wait and retry; do not delete backing files or force termination"
+  },
+  "local_version": "v1.6.6-local3",
+  "previous_binary": {
+    "bytes": 230672,
+    "sha256": "b365584dbe67b02bc50158e5bbff165afd8f158415c5e90cee9cfbd4026bc3f0",
+    "features": "PS4/PS5 local save jobs, PPR and shutdown before local3 cleanup"
+  },
+  "save_platforms": [
+    "ps5",
+    "ps4"
+  ],
+  "account_encoding": {
+    "ps4": "canonical 16-digit numeric Account ID; converted to little-endian SFO bytes locally",
+    "ps5": "raw 8-byte SFO hex, unchanged"
+  },
+  "local_ps4": {
+    "host_platform": "ps5",
+    "job_platforms": [
+      "ps4",
+      "ps5"
+    ],
+    "missing_job_platform": "ps5",
+    "capability_required": "ps4",
+    "block_size_bytes": 32768,
+    "keyset_limit": "no client-side maximum",
+    "nested_archives": "supported with unique output basenames",
+    "mixed_platforms": "rejected before mount",
+    "partial_result": "local decrypt/resign rejects incomplete selections",
+    "staging": "job-specific tracked image and key paths; cleanup follows successful unmount",
+    "cache_isolation": "PS5 SFO caches cleared at job start/end; PS4 resign does not install PS5 cached SFO",
+    "publication": "local encrypt/resign share mandatory image/key publication and partial-output cleanup",
+    "discovery_errors": "distinct open/read/depth/count/duplicate/link/path failure messages"
+  }
+}

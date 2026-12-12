@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101610">
+  <title>SaveBench Local — PS5 Save Tools</title>
+  <link rel="icon" href="savebench-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    body { display: block; }
+    .landing { width: min(100%, 1060px); margin: 0 auto; padding: 48px 32px 30px; }
+    .landing-brand { display: flex; align-items: center; gap: 12px; color: var(--text); margin-bottom: 30px; }
+    .landing-mark { width: 38px; height: 38px; display: block; }
+    .landing-brand strong { display: block; font: 800 19px var(--display); letter-spacing: -.8px; }
+    .landing-brand small { display: block; color: var(--quiet); font: 10px var(--mono); letter-spacing: 1.2px; }
+    .landing h1 { font: 700 clamp(32px, 5vw, 48px)/1.1 var(--display); letter-spacing: -1.5px; margin: 0; max-width: 650px; }
+    .landing .hero p { max-width: 620px; }
+    .landing .metrics { margin: 16px 0 24px; }
+    .landing .panel { margin-top: 18px; }
+    .landing ol { color: var(--muted); padding-left: 20px; }
+    .landing li { padding: 4px 0; }
+    .landing code { display: inline-block; padding: 9px 12px; border: 1px solid var(--line2); border-radius: 7px; background: #111812; color: #d5f28e; font: 12px var(--mono); }
+    .landing .legal { color: var(--quiet); font-size: 10px; margin-top: 26px; }
+    @media(max-width: 760px) { .landing { padding: 24px 15px; } .landing .hero { padding: 25px 22px; } }
+  </style>
+</head>
+<body>
+  <main class="landing">
+    <a class="landing-brand" href="/" aria-label="SaveBench Local home">
+      <img class="landing-mark" src="savebench-icon.svg" alt="">
+      <span><strong>SaveBench</strong><small>LOCAL PS5 SAVE TOOLS</small></span>
+    </a>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="hero-kicker">PS5 · LOCAL SAVE TOOLS</div>
+        <h1>Manage PS5 saves from your Mac.</h1>
+        <p>Edit supported GTA VI story saves locally, or launch GarlicTransfer for general PS5 save transfers. No jailbroken console is required when the remote worker is available.</p>
+        <a class="btn" href="http://127.0.0.1:7283/">Open SaveBench Local <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="hero-orb" aria-hidden="true"><div class="orb-core">⌁</div></div>
+    </section>
+
+    <div class="metrics" aria-label="How SaveBench works">
+      <div class="metric"><span class="metric-icon">⌂</span><div><strong>PS5 transfers</strong><small>GarlicTransfer companion</small></div></div>
+      <div class="metric"><span class="metric-icon">◈</span><div><strong>Local editing</strong><small>Supported GTA VI saves</small></div></div>
+      <div class="metric"><span class="metric-icon">◷</span><div><strong>Live queue timer</strong><small>Refreshes published status</small></div></div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-title"><div><h2>Start the local app</h2><p>The main editor runs its own local service.</p></div><span class="tag local">MAC · PYTHON 3.9+</span></div>
+      <ol>
+        <li>Open Terminal in this project folder.</li>
+        <li>Run the launcher:</li>
+      </ol>
+      <p><code>./run-savebench.sh</code></p>
+      <p class="hint" style="margin-top:10px">On first run it installs the app’s Python dependencies in a private virtual environment. The launcher opens the editor at <span class="mono">http://127.0.0.1:7283</span>.</p>
+    </section>
+
+    <div class="notice"><strong>Queue limits still apply.</strong> SaveBench shows GarlicSaves’ published queue status and estimates; it does not bypass the free tier’s limits. The editor supports GTA VI story saves. GarlicTransfer provides the separate general PS5 transfer workflow.</div>
+
+    <p class="legal">SaveBench Local is an independent, unofficial application. Third-party copyright and license notices remain with the project source. <a href="README.md">Setup and details</a></p>
+  </main>
+</body>
+</html>

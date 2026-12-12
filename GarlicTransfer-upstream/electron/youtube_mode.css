@@ -1,0 +1,30 @@
+html.youtube-mode :is(
+  [data-youtube-private]:not(select),
+  [data-youtube-path],
+  #cmpTarget, #cmpOracleHost, #sidebarConsoleName, #sidebarConsoleDetail,
+  #manualHost, #oracleHost, #transferConsoleHost, #proxyUrl, #serverUrl, #workerKey,
+  #saveStorageRoot, #saveStoragePath, #uploadDisplayName, #interface,
+  #workspaceAccountId, #workspaceBatchAccountId, #accountNameId, #accountNameInput,
+  #savedAccountRows code, #savedAccountRows input,
+  #encryptAccountId, #resignAccountId,
+  #deviceAuthStatus, #deviceAuthUrl, #deviceAuthCode, #authorizationUrl, #authorizationCode,
+  #regionKeystoneName, #mySavesSearch, #saveSearch, #editorSearch,
+  #fileEditor,
+  summary[data-tree-focus^="u:"] > .cmp-tree-label,
+  #consoleLocatorRows .console-locator-row > td:nth-child(1),
+  #consoleLocatorRows .console-locator-row > td:nth-child(3),
+  #consoleLocatorRows .console-locator-row > td:nth-child(5),
+  #entries td:nth-child(3),
+  #appEntries td:nth-child(3),
+  #profileEntries td:nth-child(2), #profileEntries td:nth-child(3),
+  #mediaEntries td:nth-child(2), #mediaEntries td:nth-child(3),
+  #otherEntries td:nth-child(2), #otherEntries td:nth-child(3),
+  #log, #mySavesLog, #status, #mySavesStatus, #editorStatus,
+  #layoutStatus, #skinWarningList, #settingsStatus, #updateStatus,
+  #workspaceBatchWarning, #importWarning,
+  [role="status"]:not(#youtubeModeStatus):not(#localDownloadSessionStatus):not(#networkStatus[data-network-summary])
+) {
+  filter: blur(7px) !important;
+  user-select: none !important;
+  text-shadow: none !important;
+}

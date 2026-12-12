@@ -1,0 +1,46 @@
+name: Data Transfer identity checks
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install test dependencies
+        run: npm ci --include=dev --ignore-scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: npm run check
+      - name: JavaScript tests and discovery checks
+        if: ${{ !cancelled() }}
+        run: node --test tests/*.test.cjs tests/test_discovery.cjs
+      - name: Python tests
+        if: ${{ !cancelled() }}
+        run: python -m unittest discover -s tests -p 'test_*.py'
+      - name: Native local worker tests
+        if: ${{ !cancelled() }}
+        run: python -m unittest discover -s poc/local_worker/tests -p 'test_*.py'
+
+  android-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Android JVM protocol tests
+        run: cd android && ./gradlew :core:test --no-daemon --max-workers=2

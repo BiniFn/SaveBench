@@ -1,0 +1,846 @@
+// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// The new Wardrobe (preview), put together (lane H; ui/wardrobe/CONTRACT.md). ui/app.js imports this file only while
+// "Try the new Wardrobe (preview)" is on, and calls mount(root, host) with an element it keeps across the page's
+// drawings and the host bridge (app.js nw3Host: the engine, the save's outfit draft, the 3D assets, the page's words).
+// This file draws the shell (its regions), makes the shared context, imports the other modules with the page's version
+// in their address, creates them in a fixed order and mounts each into its region. The modules never import each
+// other: each gets the others through ctx (CONTRACT.md, "Context").
+//
+// The shell itself: the bar (Lucia or Jason, Undo and Redo, 3D quality, the panel buttons, keyboard shortcuts), the
+// footer (what the outfit is, HD progress, Share, Write to save and its confirm sheet), the live region, and the layout:
+// three columns on a desktop, the Looks rail as icons under 1280 px, Browse as a drawer under 1024 px, and on a phone
+// the stage on top with Looks or Browse in a bottom sheet (peek, half, full) and a tab bar. Arabic mirrors by itself
+// (logical CSS only); the 3D picture never does.
+export const CONTRACT_VERSION = 1;
+export const PREFIX = 'wdx-';
+// in creation order: what a module's create(ctx) may use is created before it
+export const MODULES = Object.freeze(['bus', 'store', 'data', 'viewer', 'lighting', 'builder', 'browse', 'looks', 'share']);
+// the shell's regions and the module(s) mounted into each, in this order (lane H draws 'bar', 'footer' and 'live'). The
+// stage is shared: the viewer's canvas first, then lighting's controls and backdrop (CONTRACT.md 8). The overlay is
+// shared too, but only the Share sheet is mounted there; lighting opens its Photo panel in it on demand.
+export const REGIONS = Object.freeze({bar: 'index', looks: 'looks', stage: Object.freeze(['viewer', 'lighting']), browse: 'browse', wearing: 'builder', footer: 'index', overlay: 'share', live: 'index'});
+// the performance budgets (01-ux-spec.md 3.7); lane I measures against these
+export const BUDGETS = Object.freeze({
+  frameMs: {desktop: 16.7, phone: 33},          // while interacting; nothing is drawn while idle
+  drawCalls: 150,                               // a full outfit, web tier
+  triangles: {web: 300000, hd: 1500000},
+  gpuBytes: {simple: 192 << 20, web: 384 << 20, hd: 1200 << 20},
+  pixelRatio: {simple: 1, web: 1.5, hd: 2},     // caps: min(devicePixelRatio, cap)
+  photoMax: 4096,                               // the longest side of a photo
+  longTaskMs: 50,                               // no main-thread task longer during a try-on
+  firstFrameMs: {warm: 1000, cold: 2500},       // first lit frame after opening
+  tryOnMs: {warm: 150, cold: 600},              // one piece on the model
+  previewDelayMs: 120,                          // hover or long-press before a preview
+  hdParallel: 2,                                // HD fetches at a time
+  domTiles: 60,                                 // Browse tiles in the DOM at once
+  manifestGzipBytes: 400 * 1024,                // the per-character wardrobe manifest, over the wire
+});
+// the layouts by the window's width (CSS px): the widest one whose limit the width is under, else 'desktop'
+export const LAYOUTS = Object.freeze([['phone', 700], ['tablet', 1024], ['compact', 1280]]);
+// the phone's bottom sheet heights, smallest first
+export const SHEETS = Object.freeze(['peek', 'half', 'full']);
+// the keyboard shortcuts the editor answers (the help sheet lists them): [keys, English description, where]
+export const SHORTCUTS = Object.freeze([
+  ['Ctrl+Z', 'Undo', ''], ['Ctrl+Shift+Z, Ctrl+Y', 'Redo', ''], ['/', 'Search the clothes', ''],
+  ['?', 'Show the keyboard shortcuts', ''], ['Esc', 'Close a panel, a drawer or Photo mode', ''],
+  ['←  →', 'Turn the character', 'stage'], ['+  -', 'Zoom in or out', 'stage'], ['1-7', 'Camera presets', 'stage'], ['R', 'Reset the camera', 'stage'],
+  ['←  →  ↑  ↓', 'Move between tiles', 'browse'], ['Enter', 'Put it on', 'browse'], ['Space', 'Preview it on the model', 'browse'], ['F', 'Add to or remove from favourites', 'browse'],
+  ['[  ]', 'Change its colour', 'browse']]);
+// the 3D quality choices: [value, English label]; 'hdp' is High with the HD+ tier (04-hdplus-contract.md), offered only
+// when the assets have it (host.models3d().manifest.hdplus)
+export const QUALITY_CHOICES = Object.freeze([['simple', 'Simple'], ['web', 'Normal'], ['hd', 'High'], ['hdp', 'Highest (HD+)']]);
+const STATUS_ORDER = ['refused', 'experimental', 'added', 'safe', 'unknown'];
+const STATUS_TEXT = {safe: '{0} safe', added: '{0} will be added', experimental: '{0} experimental', refused: '{0} refused', unknown: '{0} not checked yet'};
+const STATUS_ICON = {safe: 'check', added: 'plus', experimental: 'flask', refused: 'lock', unknown: 'help'};
+
+let current = null;                             // the mounted editor: {root, ctx, mods, abort, offs, ui}
+
+// the version the page was loaded at (app.js imports this file with ?v=...), passed on to every module and stylesheet
+const query = () => { try { return new URL(import.meta.url).search; } catch { return ''; } };
+const icon = (id, flip = false) => `<svg class="icon${flip ? ' wdx-flip' : ''}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const WHO_NAME = {lucia: 'Lucia', jason: 'Jason'};
+
+// which layout a width gets (LAYOUTS)
+export function layoutFor(width) {
+  for (const [name, under] of LAYOUTS) if (width < under) return name;
+  return 'desktop';
+}
+
+// the footer's words for a check: {pieces: n, counts: {status: n}} -> [[status, n]] in the order people need them
+export function statusCounts(outfit, check) {
+  const counts = {};
+  const ids = (outfit?.pieces || []).map(p => p.id);
+  for (const id of ids) { const s = check?.pieces?.[id] || 'unknown'; counts[s] = (counts[s] || 0) + 1; }
+  return STATUS_ORDER.filter(s => counts[s]).map(s => [s, counts[s]]);
+}
+
+function shellHtml(who) {
+  const b = w => `<button type="button" class="wdx-who-b" data-wdx-who="${w}" aria-pressed="${who === w}"><span class="wdx-tube" aria-hidden="true"></span><span data-no-i18n>${WHO_NAME[w]}</span></button>`;
+  const panel = (name, label, iconId, top = '') => `<section class="wdx-panel wdx-p-${name}" data-wdx-panel-of="${name}" aria-labelledby="wdx-h-${name}">
+      <h3 class="wdx-ph" id="wdx-h-${name}">${icon(iconId)}<span>${label}</span></h3>${top}
+      <div class="wdx-${name}" data-wdx-region="${name}"></div></section>`;
+  // "Play as another character" at the top of Looks (1.57.0, wardrobeux): the two faces, the characters on offer as
+  // name tags (charsCard), the Experimental tag; it opens the Characters sheet as the bar's button does
+  const card = `<button type="button" class="wdx-chars-card" data-wdx-chars aria-haspopup="dialog">
+      <span class="wdx-chars-faces" aria-hidden="true"><img src="art/lucia-avatar-256.webp" alt="" width="36" height="36" decoding="async"><img src="art/jason-avatar-256.webp" alt="" width="36" height="36" decoding="async"></span>
+      <span class="wdx-chars-txt"><span class="wdx-chars-t">Play as another character</span><span class="wdx-chars-names" data-wdx-chars-names data-no-i18n></span></span>
+      <span class="wdx-exp-tag">${icon('flask')}<span>Experimental</span></span></button>`;
+  return `<div class="wdx-shell" data-wdx-shell data-wdx-layout="desktop" data-wdx-who-now="${who}" data-wdx-sheet="half" data-wdx-panel="browse" data-wdx-rail="open" data-wdx-drawer="false" data-wdx-full="false" data-wdx-photo="false">
+    <header class="wdx-bar" data-wdx-region="bar">
+      <button type="button" class="wdx-sb wdx-back" data-wdx-full-off aria-label="Back to the page">${icon('chevron-right')}</button>
+      <button type="button" class="wdx-sb wdx-rail-b" data-wdx-rail-toggle aria-expanded="true" aria-controls="wdx-p-looks" aria-label="Looks">${icon('panel', true)}</button>
+      <div class="wdx-who" role="group" aria-label="Lucia or Jason">${b('lucia')}${b('jason')}</div>
+      <button type="button" class="wdx-chars-b" data-wdx-chars aria-haspopup="dialog">${icon('user')}<span class="wdx-chars-bt">Play as another character</span><span class="wdx-exp-tag">${icon('flask')}<span>Experimental</span></span></button>
+      <div class="wdx-bar-end">
+        <div class="wdx-hist">
+          <button type="button" class="wdx-sb" data-wdx-undo aria-label="Undo" aria-keyshortcuts="Control+Z" disabled>${icon('undo', true)}</button>
+          <button type="button" class="wdx-sb" data-wdx-redo aria-label="Redo" aria-keyshortcuts="Control+Shift+Z Control+Y" disabled>${icon('redo', true)}</button>
+        </div>
+        <label class="wdx-q">${icon('sparkles')}<select data-wdx-quality aria-label="3D quality"></select></label>
+        <button type="button" class="wdx-sb wdx-drawer-b" data-wdx-drawer-toggle aria-expanded="false" aria-controls="wdx-p-browse" aria-label="Browse">${icon('search')}</button>
+        <button type="button" class="wdx-sb wdx-full-b" data-wdx-full-on aria-label="Open the editor full screen">${icon('zoom')}</button>
+        <button type="button" class="wdx-sb wdx-keys-b" data-wdx-keys aria-label="Keyboard shortcuts" aria-keyshortcuts="Shift+?">${icon('keyboard')}</button>
+      </div>
+    </header>
+    ${panel('looks', 'Looks', 'sparkles', card).replace('<section ', '<section id="wdx-p-looks" ')}
+    <section class="wdx-stage" data-wdx-region="stage" aria-label="3D view"></section>
+    <div class="wdx-split" data-wdx-split role="separator" tabindex="0" aria-orientation="vertical" aria-controls="wdx-p-browse" aria-label="Resize Browse" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span aria-hidden="true"></span></div>
+    <button type="button" class="wdx-grip" data-wdx-grip aria-label="Resize the panel" aria-expanded="true"><span aria-hidden="true"></span></button>
+    ${panel('browse', 'Browse', 'grid').replace('<section ', '<section id="wdx-p-browse" ')}
+    <section class="wdx-wearbox" id="wdx-p-wearing" data-wdx-panel-of="wearing" aria-label="Wearing"><div class="wdx-wearing" data-wdx-region="wearing"></div></section>
+    <footer class="wdx-foot" data-wdx-region="footer">
+      <div class="wdx-sum" data-wdx-sum aria-live="off"><p class="wdx-status" data-wdx-status>Try things on. Nothing changes in your save until you write it.</p><ul class="wdx-counts" data-wdx-counts></ul></div>
+      <p class="wdx-load" data-wdx-load hidden><span class="wdx-load-t" data-wdx-load-t></span><span class="wdx-load-bar" aria-hidden="true"><span data-wdx-load-fill></span></span></p>
+      <p class="wdx-fnote" data-wdx-fnote hidden></p>
+      <div class="wdx-acts">
+        <button type="button" class="btn quiet" data-wdx-share>${icon('share')}<span>Share</span></button>
+        <button type="button" class="btn primary" data-wdx-write aria-haspopup="dialog">${icon('save')}<span data-wdx-write-t>Write to save</span></button>
+      </div>
+      <nav class="wdx-tabs" aria-label="Wardrobe panels">
+        <button type="button" class="wdx-tab" data-wdx-tab="looks" aria-pressed="false">${icon('sparkles')}<span>Looks</span></button>
+        <button type="button" class="wdx-tab" data-wdx-tab="browse" aria-pressed="true">${icon('grid')}<span>Browse</span></button>
+        <button type="button" class="wdx-tab" data-wdx-tab="wearing" aria-pressed="false">${icon('hanger')}<span>Wearing</span><span class="wdx-tab-n" data-wdx-tab-n data-no-i18n aria-hidden="true"></span></button>
+        <button type="button" class="wdx-tab" data-wdx-share>${icon('share')}<span>Share</span></button>
+        <button type="button" class="wdx-tab wdx-tab-write" data-wdx-write aria-haspopup="dialog">${icon('save')}<span>Write</span></button>
+      </nav>
+      <div class="wdx-snack" data-wdx-snack role="status" hidden></div>
+      <dialog class="wdx-dlg" data-wdx-write-dlg aria-labelledby="wdx-write-h"></dialog>
+      <dialog class="wdx-dlg wdx-keys" data-wdx-keys-dlg aria-labelledby="wdx-keys-h"></dialog>
+      <dialog class="wdx-dlg wdx-chars-dlg" data-wdx-chars-dlg aria-labelledby="wdx-chars-h"></dialog>
+    </footer>
+    <div class="wdx-overlay" data-wdx-region="overlay"></div>
+    <p class="wdx-live vh" data-wdx-region="live" role="status" aria-live="polite" aria-atomic="true"></p>
+  </div>`;
+}
+
+function makeCtx(root, host, v, signal) {
+  const T = typeof host.T === 'function' ? host.T : s => s;
+  const ctx = {
+    version: CONTRACT_VERSION, root, host, signal,
+    // a text in the page's language, for text that isn't in the page (a canvas, a file name, a confirm); {0}, {1} filled
+    // (numbers go in first, so the page finds the text as it finds any text with numbers; other values after)
+    t(s, ...args) {
+      const fill = x => String(x).replace(/\{(\d+)\}/g, (m, i) => (args[i] ?? m));
+      return args.every(a => typeof a === 'number' || /^\d+$/.test(String(a))) ? String(T(fill(s))) : fill(T(s));
+    },
+    esc: typeof host.esc === 'function' ? host.esc : s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`),
+    // a stylesheet of ui/wardrobe/ (by file name), added once
+    css(name) {
+      if (!/^[a-z0-9-]+\.css$/.test(name) || typeof document === 'undefined') return;
+      const href = new URL(name, import.meta.url).pathname + v;
+      if (!document.querySelector(`link[data-wdx-css="${name}"]`)) document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${href}" data-wdx-css="${name}">`);
+    },
+    region: name => root.querySelector(`[data-wdx-region="${name}"]`),
+    // the live region (screen readers): English in, the page's language out; the same words twice are read twice
+    announce(text) {
+      const el = ctx.region('live');
+      if (!el) return;
+      const s = text ? ctx.t(String(text)) : '';
+      el.textContent = '';
+      if (s) setTimeout(() => { if (!signal.aborted) el.textContent = s; }, 60);
+    },
+    // the shell's layout now: 'desktop' | 'compact' | 'tablet' | 'phone' (LAYOUTS); layout:change says when it changes
+    layout: () => root.querySelector('[data-wdx-shell]')?.dataset.wdxLayout || 'desktop',
+    // dress the other character (as the bar's Lucia and Jason buttons do): char:change, the catalogue, the 3D view
+    setWho: who => setWho(ctx, who),
+    prefs: {
+      get(k, d = null) { try { const p = JSON.parse(localStorage.getItem('sg-wdx-prefs') || '{}'); return k in p ? p[k] : d; } catch { return d; } },
+      set(k, val) { try { const p = JSON.parse(localStorage.getItem('sg-wdx-prefs') || '{}'); p[k] = val; localStorage.setItem('sg-wdx-prefs', JSON.stringify(p)); } catch { /* storage off */ } },
+    },
+  };
+  return ctx;
+}
+
+// ---- the shell's own parts, all reading the ctx of the mounted editor
+const shell = ctx => ctx.root.querySelector('[data-wdx-shell]');
+const q = (ctx, sel) => ctx.root.querySelector(sel);
+const qa = (ctx, sel) => [...ctx.root.querySelectorAll(sel)];
+
+function syncBar(ctx) {
+  const {store} = ctx, who = store.get().who, sh = shell(ctx);
+  if (!sh) return;
+  sh.dataset.wdxWhoNow = who;
+  for (const b of qa(ctx, '[data-wdx-who]')) b.setAttribute('aria-pressed', String(b.dataset.wdxWho === who));
+  const u = q(ctx, '[data-wdx-undo]'), r = q(ctx, '[data-wdx-redo]'), h = store.history(who);
+  if (u) { u.disabled = !store.canUndo(who); u.title = u.disabled ? ctx.t('Undo') : `${ctx.t('Undo')}: ${ctx.t(h.undo[h.undo.length - 1] || '')}`; }
+  if (r) { r.disabled = !store.canRedo(who); r.title = r.disabled ? ctx.t('Redo') : `${ctx.t('Redo')}: ${ctx.t(h.redo[h.redo.length - 1] || '')}`; }
+}
+
+// the 3D quality picker (its options are in the page's language: a select's text isn't translated by the page)
+function drawQuality(ctx) {
+  const sel = q(ctx, '[data-wdx-quality]');
+  if (!sel) return;
+  sel.setAttribute('aria-label', ctx.t('3D quality'));         // the page's translator leaves a <select> alone
+  const hasHdp = !!ctx.host.models3d?.()?.manifest?.hdplus;
+  const now = ctx.store.get().quality === 'hd' && hasHdp && ctx.prefs.get('hdplus', false) ? 'hdp' : ctx.store.get().quality;
+  sel.innerHTML = QUALITY_CHOICES.filter(([k]) => k !== 'hdp' || hasHdp)
+    .map(([k, label]) => `<option value="${k}"${k === now ? ' selected' : ''}>${ctx.esc(ctx.t(label))}</option>`).join('');
+}
+
+function setQuality(ctx, choice) {
+  const hdplus = choice === 'hdp', quality = hdplus ? 'hd' : choice;
+  if (!['simple', 'web', 'hd'].includes(quality)) return;
+  ctx.prefs.set('hdplus', hdplus);
+  ctx.store.set({quality});
+  ctx.bus.emit('quality:change', {quality, hdplus});
+  try { ctx.host.setQuality?.(quality); } catch (e) { ctx.bus.emit('error', {module: 'index', code: 'quality', detail: String(e?.message || e)}); }
+}
+
+// the footer: what is on, the check's words per status, and whether Write to save can go
+function drawFooter(ctx) {
+  const me = current;
+  if (!me || !ctx.store) return;
+  const st = ctx.store.get(), o = ctx.store.outfit(st.who), n = o.pieces.length;
+  const status = q(ctx, '[data-wdx-status]'), list = q(ctx, '[data-wdx-counts]');
+  const check = me.ui.check[st.who];
+  const tabN = q(ctx, '[data-wdx-tab-n]');
+  if (tabN) tabN.textContent = n ? String(n) : '';
+  if (status) status.textContent = !n ? (me.ui.touched ? 'Nothing on yet. Pick clothes in Browse, or start from a look.' : 'Try things on. Nothing changes in your save until you write it.')
+    : n === 1 ? '1 piece on.' : `${n} pieces on.`;
+  if (list) {
+    list.innerHTML = n && check ? statusCounts(o, check).map(([s, k]) => `<li class="wdx-st wdx-st-${s}">${icon(STATUS_ICON[s])}<span>${STATUS_TEXT[s].replace('{0}', k)}</span></li>`).join('') : '';
+  }
+  const demo = !!ctx.host.demo, file = ctx.host.file?.() || '';
+  for (const b of qa(ctx, '[data-wdx-write]')) {
+    b.classList.toggle('wdx-is-demo', demo);
+    if (!b.classList.contains('wdx-tab')) b.classList.toggle('primary', !demo && !!file && n > 0);
+    b.setAttribute('aria-disabled', String(!demo && (!file || !n)));
+  }
+  const t = q(ctx, '[data-wdx-write-t]');
+  if (t) t.textContent = demo ? 'Write to a save (in the app)' : 'Write to save';
+}
+
+function drawLoad(ctx, p) {
+  const el = q(ctx, '[data-wdx-load]');
+  if (!el) return;
+  const hd = p?.hd || {done: 0, total: 0}, loaded = Number(p?.loaded) || 0, total = Number(p?.total) || 0;
+  let text = '', frac = 1;
+  if (total && loaded < total) { text = `Loading ${loaded} of ${total}`; frac = loaded / total; }
+  else if (hd.total && hd.done < hd.total) { text = `HD ${hd.done} of ${hd.total}`; frac = hd.done / hd.total; }
+  el.hidden = !text;
+  q(ctx, '[data-wdx-load-t]').textContent = text;
+  q(ctx, '[data-wdx-load-fill]').style.inlineSize = `${Math.round(frac * 100)}%`;
+}
+
+// a quiet line in the footer for a while (a module had a problem, the 3D view was lost)
+function note(ctx, text, ms = 8000) {
+  const el = q(ctx, '[data-wdx-fnote]');
+  if (!el) return;
+  el.textContent = text;
+  el.hidden = false;
+  clearTimeout(note.t);
+  note.t = setTimeout(() => { el.hidden = true; }, ms);
+}
+
+// a toast with Undo (what came off, a look loaded): the shell's own, since the page's toast can't call the builder
+function snack(ctx, text, kind) {
+  const el = q(ctx, '[data-wdx-snack]');
+  if (!el) return;
+  el.className = `wdx-snack wdx-snack-${kind || 'info'}`;
+  el.innerHTML = `<span>${ctx.esc(text)}</span><button type="button" class="btn small quiet" data-wdx-snack-undo>${icon('undo')}<span>Undo</span></button>
+    <button type="button" class="wdx-sb wdx-snack-x" data-wdx-snack-close aria-label="Close">${icon('x')}</button>`;
+  el.hidden = false;
+  clearTimeout(snack.t);
+  snack.t = setTimeout(() => { el.hidden = true; }, 6500);
+}
+
+// ---- the layout: which one, and the state of the rail, the drawer, the sheet and full screen
+function applyUi(ctx) {
+  const sh = shell(ctx), me = current;
+  if (!sh || !me) return;
+  const ui = ctx.store.get().ui, L = sh.dataset.wdxLayout;
+  const railPref = ctx.prefs.get('rail', null);
+  const rail = L === 'phone' ? 'closed' : railPref || (L === 'desktop' ? 'open' : 'icons');
+  sh.dataset.wdxRail = rail;
+  sh.dataset.wdxSheet = SHEETS.includes(ui.sheet) ? ui.sheet : 'half';
+  // the phone's sheet holds Looks, Browse or the Wearing list (elsewhere Wearing is the strip under the stage)
+  sh.dataset.wdxPanel = ui.panel === 'looks' || ui.panel === 'wearing' ? ui.panel : 'browse';
+  sh.dataset.wdxPhoto = String(!!ui.photo);
+  sh.dataset.wdxCompare = ui.compare || '';
+  sh.dataset.wdxDrawer = String(L === 'tablet' && me.ui.drawer);
+  sh.dataset.wdxFull = String(L === 'phone' && me.ui.full);
+  const stage = ctx.region('stage');
+  if (stage) stage.setAttribute('aria-busy', String((ui.busy || 0) > 0));
+  const rb = q(ctx, '[data-wdx-rail-toggle]');
+  if (rb) rb.setAttribute('aria-expanded', String(rail === 'open'));
+  const db = q(ctx, '[data-wdx-drawer-toggle]');
+  if (db) db.setAttribute('aria-expanded', sh.dataset.wdxDrawer);
+  for (const b of qa(ctx, '[data-wdx-tab]')) b.setAttribute('aria-pressed', String(b.dataset.wdxTab === sh.dataset.wdxPanel));
+  const grip = q(ctx, '[data-wdx-grip]');
+  if (grip) grip.setAttribute('aria-expanded', String(sh.dataset.wdxSheet !== 'peek'));
+  if (ui.rail !== rail) ctx.store.set({ui: {...ui, rail}});            // the Looks module draws itself as the rail is
+  // a panel out of sight is out of the tab order too (the phone's other panel, a closed drawer)
+  const hide = {looks: L === 'phone' && sh.dataset.wdxPanel !== 'looks', browse: (L === 'phone' && sh.dataset.wdxPanel !== 'browse') || (L === 'tablet' && !me.ui.drawer),
+    wearing: L === 'phone' && me.ui.full && sh.dataset.wdxPanel !== 'wearing'};
+  for (const [k, off] of Object.entries(hide)) { const p = q(ctx, `[data-wdx-panel-of="${k}"]`); if (p) p.inert = off || !!ui.photo; }
+}
+
+function setLayout(ctx, width) {
+  const sh = shell(ctx);
+  if (!sh) return;
+  const L = layoutFor(width);
+  if (sh.dataset.wdxLayout === L) return;
+  sh.dataset.wdxLayout = L;
+  if (L !== 'tablet' && current) current.ui.drawer = false;
+  if (!ctx.store) return;
+  applyUi(ctx);
+  ctx.bus.emit('layout:change', {layout: L});
+}
+
+function setUi(ctx, patch) { ctx.store.set({ui: {...ctx.store.get().ui, ...patch}}); }
+
+function setSheet(ctx, sheet, say = true) {
+  if (!SHEETS.includes(sheet)) return;
+  setUi(ctx, {sheet});
+  if (say) ctx.announce({peek: 'Panel lowered.', half: 'Panel at half height.', full: 'Panel raised to full height.'}[sheet]);
+}
+
+function openPanel(ctx, panel) {
+  const ui = ctx.store.get().ui;
+  setUi(ctx, {panel, sheet: ui.sheet === 'peek' ? 'half' : ui.sheet});
+}
+
+// ---- the write sheet: what changes, which outfit slot, the check's words, then the Outfit editor's path (builder.stage)
+function namesOf(ctx, ids, who) {
+  return ids.map(id => ({id, name: ctx.data?.item?.(id, who)?.name || `0x${id.toUpperCase()}`}));
+}
+
+async function openWrite(ctx) {
+  const me = current, dlg = q(ctx, '[data-wdx-write-dlg]');
+  if (!me || !dlg) return;
+  const {host, store} = ctx, who = store.get().who, o = store.outfit(who), E = ctx.esc;
+  const close = `<button type="button" class="btn" data-wdx-dlg-close>Close</button>`;
+  const shellOf = (title, body, acts) => `<div class="wdx-dlg-box"><h2 id="wdx-write-h" tabindex="-1">${title}</h2>${body}<div class="wdx-dlg-acts">${acts}</div></div>`;
+  if (host.demo) {
+    dlg.innerHTML = shellOf('Writing needs the SaveBench app', `<p>The demo can’t change a save. Everything else works here: dress Lucia and Jason, share the look as a code and take photos.</p>`,
+      `<a class="btn primary" href="/download">${icon('download')}<span>Download SaveBench</span></a><button type="button" class="btn" data-wdx-dlg-close>Keep exploring</button>`);
+  } else if (!host.file?.()) {
+    dlg.innerHTML = shellOf('Open a save first', '<p>Pick one of your saves, then come back here to put this outfit into one of its outfit slots.</p>', close);
+  } else if (!o.pieces.length) {
+    dlg.innerHTML = shellOf('Nothing to write yet', '<p>Put something on first. Pick clothes in Browse, or start from a look.</p>', close);
+  } else {
+    dlg.innerHTML = shellOf('Write this outfit to your save', '<p class="wdx-dlg-wait" role="status">Reading the outfit slots…</p>', close);
+    show(dlg);
+    try { await host.outfitEditor?.(); } catch { /* the slots list says so */ }
+    if (!dlg.open || current !== me) return;
+    const slots = (host.outfitSlots?.(who) || []).filter(s => s.listed !== false);
+    const d = ctx.builder.diff(who), check = me.ui.check[who], counts = Object.fromEntries(statusCounts(o, check));
+    const row = (label, ids, cls) => ids.length ? `<div class="wdx-wdiff ${cls}"><h3>${label}</h3><ul>${namesOf(ctx, ids, who).map(x => `<li data-no-i18n>${E(x.name)}</li>`).join('')}</ul></div>` : '';
+    const pick = o.slot && slots.some(s => s.slot === o.slot) ? o.slot : (slots.find(s => s.free) || slots[0] || {}).slot || '';
+    const opt = s => `<option value="${E(s.slot)}"${s.slot === pick ? ' selected' : ''}>${E(ctx.t('Outfit {0}', s.number))}${s.name ? E(` · ${s.name}`) : ''}${s.empty ? E(` · ${ctx.t('Empty')}`) : ''}</option>`;
+    const body = `${row('Comes on', d.added, 'wdx-wdiff-on')}${row('Comes off', d.removed, 'wdx-wdiff-off')}${row('Worn differently', d.changed.map(c => c.id), 'wdx-wdiff-changed')}
+      ${!d.added.length && !d.removed.length && !d.changed.length ? '<p>This is the outfit as it is in your save.</p>' : ''}
+      <ul class="wdx-counts">${statusCounts(o, check).map(([s, k]) => `<li class="wdx-st wdx-st-${s}">${icon(STATUS_ICON[s])}<span>${STATUS_TEXT[s].replace('{0}', k)}</span></li>`).join('')}</ul>
+      ${slots.length ? `<label class="wdx-field"><span>Outfit slot</span><select data-wdx-slot>${slots.map(opt).join('')}</select></label><p class="wdx-fine" data-wdx-slot-note></p>`
+        : '<p class="wdx-warn">This save has no outfit slot the editor can write to.</p>'}
+      ${counts.refused ? `<p class="wdx-warn" role="alert">${icon('lock')}<span>Some pieces can’t be written. Take off the ones marked refused first.</span></p>` : ''}
+      ${counts.experimental ? `<p class="wdx-fine">${icon('flask')}<span>Experimental pieces are in this outfit. The game may not show them.</span></p>` : ''}
+      <p class="wdx-fine">This puts the outfit in your edits, as the Outfit editor does. Nothing is written until you press Save edits to this save.</p>`;
+    const ok = slots.length && !counts.refused;
+    dlg.innerHTML = shellOf('Write this outfit to your save', body,
+      `<button type="button" class="btn" data-wdx-dlg-close>Cancel</button><button type="button" class="btn primary" data-wdx-write-go ${ok ? '' : 'disabled'}>${icon('save')}<span>Add to my edits</span></button>`);
+    const sel = dlg.querySelector('[data-wdx-slot]'), noteEl = dlg.querySelector('[data-wdx-slot-note]');
+    const say = () => {
+      const s = slots.find(x => x.slot === sel?.value);
+      if (!noteEl) return;
+      noteEl.textContent = !s ? '' : s.staged ? 'Saved outfits is changing this slot. Pick another one, or undo it there first.' : s.free ? 'This slot is free.' : 'This replaces the outfit in this slot.';
+      const go = dlg.querySelector('[data-wdx-write-go]');
+      if (go) go.disabled = !ok || !s || !!s.staged;
+    };
+    sel?.addEventListener('change', say);
+    say();
+    dlg.querySelector('h2')?.focus();
+    return;
+  }
+  show(dlg);
+  dlg.querySelector('h2')?.focus();
+}
+
+function show(dlg) {
+  if (dlg.open) return;
+  try { dlg.showModal(); } catch { dlg.setAttribute('open', ''); }
+}
+
+async function writeGo(ctx) {
+  const me = current, dlg = q(ctx, '[data-wdx-write-dlg]'), who = ctx.store.get().who;
+  const slot = dlg?.querySelector('[data-wdx-slot]')?.value || '';
+  if (!me || !slot) return;
+  const go = dlg.querySelector('[data-wdx-write-go]');
+  if (go) { go.disabled = true; go.setAttribute('aria-busy', 'true'); }
+  if (ctx.store.outfit(who).slot !== slot) ctx.builder.apply({type: 'slot', slot, who});
+  const number = (ctx.host.outfitSlots?.(who) || []).find(s => s.slot === slot)?.number || '';
+  const done = new Promise(res => {
+    const off = ctx.bus.on('write:done', d => { if (!d || d.who === who) { off(); clearTimeout(t); res(d || {ok: false, code: 'unknown'}); } });
+    const t = setTimeout(() => { off(); res({ok: false, code: 'timeout'}); }, 15000);
+  });
+  ctx.bus.emit('write:request', {who});
+  const r = await done;
+  if (current !== me) return;
+  dlg.close?.();
+  if (r.ok && me.ui.full && shell(ctx)?.dataset.wdxLayout === 'phone') { me.ui.full = false; applyUi(ctx); }   // the page's Save edits bar shows again
+  if (r.ok) {
+    const text = ctx.t('It’s in outfit {0} now. Press Save edits to this save to write it.', number);
+    ctx.announce(text);
+    ctx.host.toast?.(text, 'ok');
+  } else {
+    const why = {no_engine: 'Writing needs the SaveBench app.', no_slot: 'Pick an outfit slot first.', timeout: 'The outfit didn’t reach your edits. Try again.'}[r.code]
+      || 'The outfit couldn’t go into your edits. The Outfit editor shows why.';
+    ctx.announce(why);
+    ctx.host.toast?.(ctx.t(why), 'error');
+  }
+}
+
+function openKeys(ctx) {
+  const dlg = q(ctx, '[data-wdx-keys-dlg]');
+  if (!dlg) return;
+  const group = (where, title) => `<h3>${title}</h3><dl class="wdx-keys-l">${SHORTCUTS.filter(s => s[2] === where)
+    .map(([k, what]) => `<div><dt>${k.split(', ').map(x => `<kbd data-no-i18n>${ctx.esc(x)}</kbd>`).join(' ')}</dt><dd>${what}</dd></div>`).join('')}</dl>`;
+  dlg.innerHTML = `<div class="wdx-dlg-box"><h2 id="wdx-keys-h" tabindex="-1">Keyboard shortcuts</h2>
+    ${group('', 'Anywhere in the editor')}${group('stage', 'On the 3D view')}${group('browse', 'In Browse')}
+    <div class="wdx-dlg-acts"><button type="button" class="btn" data-wdx-dlg-close>Close</button></div></div>`;
+  show(dlg);
+  dlg.querySelector('h2')?.focus();
+}
+
+// ---- Play as another character (1.57.0, wardrobeux; CONTRACT.md 3: host.charLooks, useCharLook, goTo). Who is dressed
+// (Lucia or Jason), and the Character looks the save offers each of them (Vicki, Mandy and the others, engine
+// charlooks.py), staged through Character looks' own handler in the page, with its Experimental gate and its warning.
+// Which parts change, putting the own look back and the player model swap stay on their pages (goTo).
+const CHAR_NOW = {lucia: {own: 'Lucia’s look now: her own.', mixed: 'Lucia’s look now: a mix of looks.'},
+  jason: {own: 'Jason’s look now: his own.', mixed: 'Jason’s look now: a mix of looks.'}};
+const CHAR_TIPS = ['Load the save as Jason, then switch to Lucia.', 'If the look doesn’t show, load the save a second time.',
+  'Another save slot may keep the look until you load that slot again.'];
+function charsInfo(ctx) { try { return ctx.host.charLooks?.() || null; } catch { return null; } }
+// the Looks card's name tags: the characters on offer, the dressed character's first (game names, never translated)
+function charsCard(ctx) {
+  const el = q(ctx, '[data-wdx-chars-names]');
+  if (!el) return;
+  const R = charsInfo(ctx), who = ctx.store?.get().who === 'jason' ? 'jason' : 'lucia', other = who === 'jason' ? 'lucia' : 'jason';
+  const names = R ? [...(R.who?.[who]?.presets || []), ...(R.who?.[other]?.presets || [])].map(p => String(p.name || '').trim()).filter((x, i, a) => x && a.indexOf(x) === i) : [];
+  const text = names.length ? names.slice(0, 3).join(' · ') + (names.length > 3 ? ` +${names.length - 3}` : '') : '';
+  if (el.textContent !== text) el.textContent = text;
+  el.hidden = !text;
+}
+function drawChars(ctx) {
+  const me = current, dlg = q(ctx, '[data-wdx-chars-dlg]');
+  if (!me || !dlg) return;
+  const {host} = ctx, E = ctx.esc, now = ctx.store.get().who, R = charsInfo(ctx), exp = !!R?.experimental;
+  const face = w => `<img src="art/${w}-avatar-256.webp" alt="" width="56" height="56" decoding="async">`;
+  const whoTile = w => `<li><button type="button" class="wdx-ch-who wdx-is-${w}" data-wdx-chars-who="${w}" aria-pressed="${now === w}">${face(w)}<span class="wdx-ch-txt"><span class="wdx-ch-name" data-no-i18n>${WHO_NAME[w]}</span><span class="wdx-ch-sub">${now === w ? 'Dressing now' : w === 'jason' ? 'Dress Jason' : 'Dress Lucia'}</span></span>${now === w ? icon('check') : ''}</button></li>`;
+  const mono = name => `<span class="wdx-ch-av" aria-hidden="true" data-no-i18n>${E(String(name || '?').trim().charAt(0).toUpperCase())}</span>`;
+  const section = w => {
+    const c = R?.who?.[w];
+    if (!c) return '';
+    const h = `<h3 id="wdx-ch-h-${w}">${w === 'jason' ? 'Looks for Jason' : 'Looks for Lucia'}</h3>`;
+    if (c.problem) return `<section class="wdx-ch-sec" aria-labelledby="wdx-ch-h-${w}">${h}<p class="wdx-fine">${w === 'jason' ? 'Jason’s look can’t be changed in this save' : 'Lucia’s look can’t be changed in this save'}</p></section>`;
+    const nowLine = c.now === 'preset' && c.nowName ? `<p class="wdx-ch-now"><span>Look now:</span> <b data-no-i18n>${E(c.nowName)}</b></p>`
+      : CHAR_NOW[w][c.now] ? `<p class="wdx-ch-now">${CHAR_NOW[w][c.now]}</p>` : '';
+    const tile = (p, i) => {
+      const picked = c.picked?.preset === p.id, id = `wdx-ch-${w}-${i}`;
+      // 1.59.0 (npcswap): a look players reported working (the host's 'players') says so in place of "Not tested yet"
+      const gen = p.tested === true ? '' : p.players ? `<span class="wdx-ch-ok">${icon('check')}<span>Confirmed by players</span></span>`
+        : `<span class="wdx-ch-sub wdx-ch-gen">${icon('sign-caution')}<span>Not tested yet</span></span>`;
+      const people = p.kind === 'people' || p.faceOnly ? `<span class="wdx-ch-sub">${w === 'jason' ? 'Face and hair only: Jason’s own body stays.' : 'Face and hair only: Lucia’s own body stays.'}</span>` : '';
+      return `<li class="wdx-ch-card${picked ? ' wdx-is-on' : ''}">${mono(p.name)}<span class="wdx-ch-txt"><span class="wdx-ch-name" id="${id}" data-no-i18n>${E(p.name)}</span><span class="wdx-ch-sub">${Number(p.pieces) | 0} look pieces from the game’s data</span>${p.confirmed ? `<span class="wdx-ch-ok">${icon('check')}<span>Matches a save confirmed working on PS5 and Xbox.</span></span>` : ''}${people}${gen}</span>
+        ${picked ? `<span class="wdx-ch-state">${icon('check')}<span>Picked</span></span><button type="button" class="btn small quiet" data-wdx-chars-unpick="${w}" aria-describedby="${id}">Remove pick</button>`
+          : `<button type="button" class="btn small" data-wdx-chars-use="${w}" data-wdx-chars-id="${E(p.id)}" aria-describedby="${id}"${exp ? '' : ' disabled'}>Use this look</button>`}</li>`;
+    };
+    // a look confirmed by working saves (Mandy, Vicki): what players do to see it in the game
+    const tips = c.presets?.some(p => p.confirmed) ? `<ul class="wdx-ch-tips">${CHAR_TIPS.map(x => `<li>${x}</li>`).join('')}</ul>` : '';
+    // 1.58.0 (npcall): hundreds of looks, in the host's order (confirmed, story characters, other people, A to Z),
+    // narrowed by the sheet's search and shown a page at a time; a picked look always shows
+    const all = c.presets || [], found = charsFind(all, me.ui.charsQ), lim = me.ui.charsMore?.[w] || CHARS_PAGE;
+    let page = found.slice(0, lim);
+    const pk = c.picked?.preset && found.find(p => p.id === c.picked.preset);
+    if (pk && !page.includes(pk)) page = [pk, ...page];
+    let grp = '';
+    const rows = page.map((p, i) => {
+      const g = p.confirmed ? 'confirmed' : p.kind === 'people' ? 'people' : 'story';
+      const sep = !String(me.ui.charsQ || '').trim() && all.length > CHARS_PAGE && g !== grp
+        ? `<li class="wdx-ch-gh" role="presentation"><h4>${g === 'confirmed' ? 'Confirmed by working saves' : g === 'people' ? 'Other people' : 'Story characters'}</h4></li>` : '';
+      grp = g;
+      return sep + tile(p, all.indexOf(p));
+    }).join('');
+    const more = found.length > page.length ? `<button type="button" class="btn small quiet wdx-ch-next" data-wdx-chars-more="${w}">Show more (${found.length - page.length} left)</button>` : '';
+    const list = !all.length ? '<p class="wdx-fine">No character looks for this body yet.</p>'
+      : page.length ? `<ul class="wdx-ch-grid">${rows}</ul>${more}` : '<p class="wdx-fine">No character matches that search.</p>';
+    return `<section class="wdx-ch-sec" aria-labelledby="wdx-ch-h-${w}">${h}${nowLine}${list}${tips}</section>`;
+  };
+  const warn = `<div class="wdx-ch-warn" role="note">${icon('sign-caution')}<p><strong>Experimental, not tested on a PS5.</strong> <span>The game may not show the new look, or may show it broken (no face, or the wrong skin). Keep a backup of your save.</span></p></div>`;
+  const off = exp ? '' : `<div class="wdx-ch-off"><p>Turn on Experimental options at the top of Wardrobe and gear to use it.</p><button type="button" class="btn small" data-wdx-chars-go="experimental">${icon('flask')}<span>Experimental options</span></button></div>`;
+  const more = `<div class="wdx-ch-more"><p class="wdx-fine">${icon('cube')}<span>The 3D view shows the character’s own look. A character look shows in the game once you save your edits and load the save.</span></p>
+      <p class="wdx-fine">${icon('user')}<span>Which parts change, putting the own look back and the player model swap are in NPC swap, with every look swap.</span></p>
+      <div class="wdx-ch-links"><button type="button" class="btn small quiet" data-wdx-chars-go="charlooks">${icon('user')}<span>Open NPC swap</span></button><button type="button" class="btn small quiet" data-wdx-chars-go="modelswap">${icon('wrench')}<span>Player model swap</span></button></div></div>`;
+  const order = now === 'jason' ? ['jason', 'lucia'] : ['lucia', 'jason'];
+  const many = order.reduce((n, w) => n + (R?.who?.[w]?.presets?.length || 0), 0) > CHARS_PAGE;
+  const search = many ? `<div class="wdx-ch-find"><label class="vh" for="wdx-ch-q">Search characters</label><input type="search" id="wdx-ch-q" data-wdx-chars-q value="${E(me.ui.charsQ || '')}" placeholder="Search characters, like “Nicole” or “police”" autocomplete="off" spellcheck="false"></div>` : '';
+  const body = host.demo ? '<p>Character looks need the SaveBench app.</p>' : !host.file?.() ? '<p class="wdx-ch-now">Open a save first</p>'
+    : !R ? '<p>Character looks can’t read this save.</p>' : warn + off + search + order.map(section).join('') + more;
+  // what had focus is found again after the redraw (a pick redraws the page, and this sheet with it)
+  const a = typeof document !== 'undefined' ? document.activeElement : null;
+  const was = me.ui.charsFocus || (a && dlg.contains(a) ? (a.getAttribute('aria-describedby') || (a.dataset.wdxCharsWho ? `who:${a.dataset.wdxCharsWho}` : a.dataset.wdxCharsGo ? `go:${a.dataset.wdxCharsGo}` : '')) : '');
+  dlg.innerHTML = `<div class="wdx-dlg-box"><div class="wdx-ch-top"><h2 id="wdx-chars-h" tabindex="-1">Play as another character</h2><span class="wdx-exp-tag">${icon('flask')}<span>Experimental</span></span>
+      <button type="button" class="wdx-sb wdx-ch-x" data-wdx-dlg-close aria-label="Close">${icon('x')}</button></div>
+    <p>You play as Lucia and Jason. A character look puts another character’s face, hair and body on one of them, from the game’s own data, and you can put their own look back later.</p>
+    <section class="wdx-ch-sec" aria-labelledby="wdx-ch-h-who"><h3 id="wdx-ch-h-who">Who you dress</h3><ul class="wdx-ch-whos">${whoTile('lucia')}${whoTile('jason')}</ul></section>
+    ${body}
+    <div class="wdx-dlg-acts"><button type="button" class="btn" data-wdx-dlg-close>Close</button></div></div>`;
+  charsCard(ctx);
+  if (!was) return;
+  if (was === 'q' || was.startsWith('more:')) {       // the search keeps its caret; Show more keeps focus in its section
+    const el = was === 'q' ? dlg.querySelector('[data-wdx-chars-q]') : dlg.querySelector(`[data-wdx-chars-more="${was.slice(5)}"]`) || dlg.querySelector('h2');
+    el?.focus();
+    if (was === 'q' && el) { const n = el.value.length; try { el.setSelectionRange(n, n); } catch { /* search inputs */ } }
+    return;
+  }
+  const back = was.startsWith('who:') ? dlg.querySelector(`[data-wdx-chars-who="${was.slice(4)}"]`) : was.startsWith('go:') ? dlg.querySelector(`[data-wdx-chars-go="${was.slice(3)}"]`)
+    : /^wdx-ch-(lucia|jason)-\d+$/.test(was) ? dlg.querySelector(`[aria-describedby="${was}"]`) : null;
+  (back && !back.disabled ? back : dlg.querySelector('h2'))?.focus();
+}
+// the sheet's search (1.58.0, npcall): every word in the name (accents ignored), or in the model name
+const CHARS_PAGE = 24;
+const fold = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function charsFind(list, q) {
+  const words = fold(q).split(/\s+/).filter(Boolean);
+  return words.length ? list.filter(p => words.every(x => fold(`${p.name} ${p.model || ''}`).includes(x))) : list;
+}
+let charsTimer = 0;
+function charsSearch(ctx, el) {
+  clearTimeout(charsTimer);
+  charsTimer = setTimeout(() => {
+    if (!current) return;
+    current.ui.charsQ = el.value;
+    current.ui.charsMore = {};
+    current.ui.charsFocus = 'q';
+    drawChars(ctx);
+    current.ui.charsFocus = '';
+  }, 200);
+}
+function charsMore(ctx, w) {
+  if (!current || !['lucia', 'jason'].includes(w)) return;
+  current.ui.charsMore = {...current.ui.charsMore, [w]: (current.ui.charsMore?.[w] || CHARS_PAGE) + CHARS_PAGE};
+  current.ui.charsFocus = `more:${w}`;
+  drawChars(ctx);
+  current.ui.charsFocus = '';
+}
+function openChars(ctx) {
+  const dlg = q(ctx, '[data-wdx-chars-dlg]');
+  if (!dlg) return;
+  drawChars(ctx);
+  show(dlg);
+  dlg.querySelector('h2')?.focus();
+}
+function useChar(ctx, who, id, el) {
+  if (current) current.ui.charsFocus = el?.getAttribute?.('aria-describedby') || '';
+  let ok = false;
+  try { ok = !!ctx.host.useCharLook?.(who, id || null); } catch (e) { ctx.bus.emit('error', {module: 'index', code: 'charlooks', detail: String(e?.message || e)}); }
+  if (ok && id) ctx.announce('Look picked. It is written when you save.');
+  const dlg = q(ctx, '[data-wdx-chars-dlg]');
+  if (dlg?.open) drawChars(ctx);          // focus back on the same character's button (Remove pick, or Use this look)
+  if (current) current.ui.charsFocus = '';
+}
+
+// ---- the splitter between the stage and Browse (1.57.0, wardrobeux): drag it, or arrows on it, to give Browse more or
+// less room; kept in ctx.prefs 'browseW' (px), never narrower than 300 px nor squeezing the stage under 360 px
+const SPLIT = {min: 300, stage: 360, step: 24};
+function splitBounds(ctx) {
+  const sh = shell(ctx), w = sh?.getBoundingClientRect?.().width, rail = q(ctx, '.wdx-p-looks')?.getBoundingClientRect?.().width || 0;
+  if (!Number.isFinite(w) || w <= 0) return null;
+  return {min: SPLIT.min, max: Math.max(SPLIT.min, Math.round(w - rail - SPLIT.stage - 2 * 12))};
+}
+function setSplit(ctx, px, save = false) {
+  const sh = shell(ctx), el = q(ctx, '[data-wdx-split]'), b = splitBounds(ctx);
+  if (!sh || !el || !b || !Number.isFinite(px)) return;
+  const v = Math.round(Math.min(b.max, Math.max(b.min, px)));
+  sh.style.setProperty('--wdx-browse-w', `${v}px`);
+  el.setAttribute('aria-valuenow', String(Math.round(((v - b.min) / Math.max(1, b.max - b.min)) * 100)));
+  if (save) ctx.prefs.set('browseW', v);
+}
+function splitHandlers(ctx, el) {
+  let start = null;
+  const sh = shell(ctx), rtl = () => typeof getComputedStyle === 'function' && getComputedStyle(sh).direction === 'rtl';
+  const width = () => q(ctx, '.wdx-p-browse')?.getBoundingClientRect?.().width || 400;
+  const down = e => { if (e.button > 0) return; start = {x: e.clientX, w: width()}; el.setPointerCapture?.(e.pointerId); sh.dataset.wdxSplitting = 'true'; e.preventDefault(); };
+  const move = e => { if (!start) return; const dx = e.clientX - start.x; setSplit(ctx, start.w + (rtl() ? dx : -dx)); };
+  const up = () => { if (!start) return; start = null; delete sh.dataset.wdxSplitting; setSplit(ctx, width(), true); };
+  const key = e => {
+    const b = splitBounds(ctx);
+    if (!b) return;
+    const grow = rtl() ? 'ArrowRight' : 'ArrowLeft', shrink = rtl() ? 'ArrowLeft' : 'ArrowRight';
+    const w = width(), to = e.key === grow ? w + SPLIT.step : e.key === shrink ? w - SPLIT.step : e.key === 'Home' ? b.min : e.key === 'End' ? b.max : null;
+    if (to == null) return;
+    e.preventDefault();
+    setSplit(ctx, to, true);
+  };
+  const reset = () => { sh.style.removeProperty('--wdx-browse-w'); ctx.prefs.set('browseW', null); el.setAttribute('aria-valuenow', '50'); };
+  const on = [['pointerdown', down], ['pointermove', move], ['pointerup', up], ['pointercancel', up], ['keydown', key], ['dblclick', reset]];
+  for (const [n, f] of on) el.addEventListener(n, f);
+  return () => { for (const [n, f] of on) el.removeEventListener(n, f); };
+}
+
+async function setWho(ctx, who) {
+  if (!['lucia', 'jason'].includes(who)) return;
+  const changed = ctx.store.get().who !== who;
+  ctx.store.set({who, selected: null, hover: null});
+  ctx.bus.emit('char:change', {who});
+  if (changed) ctx.announce(who === 'jason' ? 'Dressing Jason.' : 'Dressing Lucia.');
+  syncBar(ctx);
+  drawFooter(ctx);
+  charsCard(ctx);
+  try { await ctx.data.load(who); await ctx.viewer.setCharacter(who); await ctx.viewer.dress(ctx.store.outfit(who).pieces); } catch (e) { ctx.bus.emit('error', {module: 'index', code: 'load', detail: String(e?.message || e)}); }
+  ctx.browse.refresh();
+}
+
+// the sheet's grip on a phone: drag it up or down (it follows the finger, then settles on the nearest height), or press
+// it (and arrow keys on it) to step through the heights
+function gripHandlers(ctx, grip) {
+  let start = null;
+  const sheet = () => q(ctx, `[data-wdx-panel-of="${shell(ctx).dataset.wdxPanel}"]`);
+  const down = e => {
+    if (shell(ctx)?.dataset.wdxLayout !== 'phone' || e.button > 0) return;
+    const el = sheet();
+    start = {y: e.clientY, h: el?.getBoundingClientRect().height || 0, moved: false};
+    grip.setPointerCapture?.(e.pointerId);
+  };
+  const move = e => {
+    if (!start) return;
+    const dy = e.clientY - start.y;
+    if (Math.abs(dy) > 6) start.moved = true;
+    if (start.moved) shell(ctx).style.setProperty('--wdx-sheet-drag', `${Math.max(64, start.h - dy)}px`);
+  };
+  const up = e => {
+    if (!start) return;
+    const s = start; start = null;
+    shell(ctx).style.removeProperty('--wdx-sheet-drag');
+    if (!s.moved) return;
+    e.preventDefault();
+    grip.dataset.wdxDragged = '1';
+    const h = s.h - (e.clientY - s.y), vh = window.innerHeight || 844;
+    setSheet(ctx, h < vh * 0.24 ? 'peek' : h < vh * 0.5 ? 'half' : 'full');
+  };
+  grip.addEventListener('pointerdown', down);
+  grip.addEventListener('pointermove', move);
+  grip.addEventListener('pointerup', up);
+  grip.addEventListener('pointercancel', up);
+  return () => { grip.removeEventListener('pointerdown', down); grip.removeEventListener('pointermove', move); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up); };
+}
+
+// root: the element the page keeps for the editor; host: the page's bridge (CONTRACT.md, "Host bridge"). Answers the
+// handle {ctx, update(), unmount()}.
+export async function mount(root, host = {}) {
+  if (current) unmount();
+  const abort = new AbortController(), v = query();
+  const who0 = typeof host.who === 'function' ? host.who() : 'lucia';
+  root.classList.add('wdx');
+  root.innerHTML = shellHtml(who0);
+  const ctx = makeCtx(root, host, v, abort.signal);
+  const me = current = {root, ctx, mods: {}, abort, offs: [], ui: {drawer: false, full: ctx.prefs.get('full', true) !== false, check: {}, touched: false}};
+  ctx.css('shell.css');
+  const sh = shell(ctx);
+  if (sh && typeof window !== 'undefined') sh.dataset.wdxLayout = layoutFor(window.innerWidth || 1280);
+  const loaded = await Promise.all(MODULES.map(n => import(`./${n}.js${v}`)));
+  if (current !== me) return {ctx, update() {}, unmount() {}};          // unmounted while loading
+  // every module's exports (constants such as viewer.AUTO_FRAME, data.CATEGORIES, builder.STATUS), read-only
+  ctx.exports = Object.freeze(Object.fromEntries(MODULES.map((n, i) => [n, loaded[i]])));
+  MODULES.forEach((n, i) => {
+    const m = loaded[i];
+    if (n === 'store') ctx.store = m.create({bus: ctx.bus, initial: {who: who0, file: host.file?.() || '', quality: host.quality?.() || 'web'}});
+    else ctx[n] = m.create(ctx);
+    me.mods[n] = ctx[n];
+  });
+  ctx.store.restore();
+  // a phone opens on Browse at half height; a desktop with the rail as the person left it
+  applyUi(ctx);
+  for (const [region, mods] of Object.entries(REGIONS)) {
+    for (const mod of [mods].flat()) {
+      if (mod === 'index') continue;
+      try { ctx[mod].mount?.(ctx.region(region)); } catch (e) { ctx.bus.emit('error', {module: mod, code: 'mount', detail: String(e?.message || e)}); }
+    }
+  }
+  drawQuality(ctx);
+  const B = ctx.bus;
+  me.offs.push(
+    B.on('outfit:change', d => { me.ui.touched = true; syncBar(ctx); drawFooter(ctx); if (d?.who && d.who === ctx.store.get().who) { /* the builder announces what changed */ } }),
+    B.on('check:result', d => { if (d?.who) { me.ui.check[d.who] = d; drawFooter(ctx); } }),
+    B.on('store:change', d => { if (d?.keys?.includes('ui')) applyUi(ctx); if (d?.keys?.includes('quality')) drawQuality(ctx); }),
+    B.on('announce', d => ctx.announce(d?.text)),
+    B.on('toast', d => { if (!d?.text) return; if (d.undo) snack(ctx, ctx.t(d.text), d.kind); else host.toast?.(ctx.t(d.text), d.kind || 'info'); }),
+    B.on('viewer:progress', d => drawLoad(ctx, d)),
+    B.on('viewer:lost', () => { const t = 'The 3D view stopped and switched to Simple quality.'; note(ctx, t); ctx.announce(t); }),
+    B.on('photo:open', () => setUi(ctx, {photo: true})),
+    B.on('photo:close', () => setUi(ctx, {photo: false})),
+    B.on('error', d => {
+      try { console.warn('New Wardrobe:', d?.module || '?', d?.code || '', d?.detail || ''); } catch { /* no console */ }
+      if (d?.code !== 'load' || d?.module !== 'index') note(ctx, 'Part of the editor had a problem. The rest still works.');
+    }),
+  );
+  const onClick = e => {
+    const t = e.target;
+    const w = t.closest?.('[data-wdx-who]');
+    if (w) { setWho(ctx, w.dataset.wdxWho); return; }
+    if (t.closest?.('[data-wdx-undo]')) { ctx.builder.undo(); return; }
+    if (t.closest?.('[data-wdx-redo]')) { ctx.builder.redo(); return; }
+    if (t.closest?.('[data-wdx-snack-undo]')) { ctx.builder.undo(); q(ctx, '[data-wdx-snack]').hidden = true; return; }
+    if (t.closest?.('[data-wdx-snack-close]')) { q(ctx, '[data-wdx-snack]').hidden = true; return; }
+    if (t.closest?.('[data-wdx-share]')) { B.emit('share:open', {}); return; }          // the Share module opens its sheet
+    if (t.closest?.('[data-wdx-write]')) { openWrite(ctx); return; }
+    if (t.closest?.('[data-wdx-write-go]')) { writeGo(ctx); return; }
+    if (t.closest?.('[data-wdx-dlg-close]')) { t.closest('dialog')?.close(); return; }
+    if (t.closest?.('[data-wdx-keys]')) { openKeys(ctx); return; }
+    if (t.closest?.('[data-wdx-chars]')) { openChars(ctx); return; }
+    const cw = t.closest?.('[data-wdx-chars-who]');
+    if (cw) { const w = cw.dataset.wdxCharsWho; q(ctx, '[data-wdx-chars-dlg]')?.close(); setWho(ctx, w); return; }
+    const cu = t.closest?.('[data-wdx-chars-use]');
+    if (cu) { useChar(ctx, cu.dataset.wdxCharsUse, cu.dataset.wdxCharsId, cu); return; }
+    const cx = t.closest?.('[data-wdx-chars-unpick]');
+    if (cx) { useChar(ctx, cx.dataset.wdxCharsUnpick, null, cx); return; }
+    const cm = t.closest?.('[data-wdx-chars-more]');
+    if (cm) { charsMore(ctx, cm.dataset.wdxCharsMore); return; }
+    const cg = t.closest?.('[data-wdx-chars-go]');
+    if (cg) { q(ctx, '[data-wdx-chars-dlg]')?.close(); ctx.host.goTo?.(cg.dataset.wdxCharsGo, ctx.store.get().who); return; }
+    if (t.closest?.('[data-wdx-rail-toggle]')) { ctx.prefs.set('rail', sh.dataset.wdxRail === 'open' ? 'icons' : 'open'); applyUi(ctx); return; }
+    if (t.closest?.('[data-wdx-drawer-toggle]')) { me.ui.drawer = !me.ui.drawer; applyUi(ctx); if (me.ui.drawer) ctx.browse.focusSearch?.(); return; }
+    if (t.closest?.('[data-wdx-full-on]')) { me.ui.full = true; ctx.prefs.set('full', true); applyUi(ctx); q(ctx, '[data-wdx-full-off]')?.focus(); return; }
+    if (t.closest?.('[data-wdx-full-off]')) { me.ui.full = false; ctx.prefs.set('full', false); applyUi(ctx); q(ctx, '[data-wdx-full-on]')?.focus(); return; }
+    const tab = t.closest?.('[data-wdx-tab]');
+    if (tab) {                                                   // a phone's Looks or Browse: the sheet, full screen
+      if (sh.dataset.wdxLayout === 'phone' && !me.ui.full) { me.ui.full = true; ctx.prefs.set('full', true); }
+      openPanel(ctx, tab.dataset.wdxTab); applyUi(ctx); return;
+    }
+    const grip = t.closest?.('[data-wdx-grip]');
+    if (grip) {
+      if (grip.dataset.wdxDragged) { delete grip.dataset.wdxDragged; return; }
+      const s = ctx.store.get().ui.sheet;
+      setSheet(ctx, s === 'peek' ? 'half' : s === 'half' ? 'full' : 'peek');
+    }
+  };
+  const onChange = e => {
+    if (e.target.matches?.('[data-wdx-quality]')) setQuality(ctx, e.target.value);
+  };
+  // the editor's keys (CONTRACT.md "index.js"; SHORTCUTS): never while typing, never over a module's own handling
+  const onKey = e => {
+    const t = e.target, typing = t.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
+    if (t.closest?.('[data-wdx-grip]') && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+      e.preventDefault();
+      const i = SHEETS.indexOf(ctx.store.get().ui.sheet) + (e.key === 'ArrowUp' ? 1 : -1);
+      setSheet(ctx, SHEETS[Math.max(0, Math.min(SHEETS.length - 1, i))]);
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !typing) {
+      const k = e.key.toLowerCase();
+      if (k === 'z' && !e.shiftKey) { e.preventDefault(); ctx.builder.undo(); }
+      else if ((k === 'z' && e.shiftKey) || k === 'y') { e.preventDefault(); ctx.builder.redo(); }
+      return;
+    }
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'Escape') {
+      if (t.closest?.('dialog')) return;                                  // the dialog closes itself
+      const ui = ctx.store.get().ui;
+      if (ui.photo) { e.preventDefault(); ctx.lighting.closePhoto(); }
+      else if (me.ui.drawer) { e.preventDefault(); me.ui.drawer = false; applyUi(ctx); q(ctx, '[data-wdx-drawer-toggle]')?.focus(); }
+      else if (sh.dataset.wdxLayout === 'phone' && ui.sheet === 'full') { e.preventDefault(); setSheet(ctx, 'half'); }
+      return;
+    }
+    if (typing) return;
+    if (e.key === '/') {
+      e.preventDefault();
+      if (sh.dataset.wdxLayout === 'tablet' && !me.ui.drawer) { me.ui.drawer = true; applyUi(ctx); }
+      if (sh.dataset.wdxLayout === 'phone') openPanel(ctx, 'browse');
+      ctx.browse.focusSearch();
+    } else if (e.key === '?') { e.preventDefault(); openKeys(ctx); }
+  };
+  const onInput = e => { if (e.target.matches?.('[data-wdx-chars-q]')) charsSearch(ctx, e.target); };   // the sheet's search (1.58.0)
+  root.addEventListener('click', onClick);
+  root.addEventListener('change', onChange);
+  root.addEventListener('keydown', onKey);
+  root.addEventListener('input', onInput);
+  me.offs.push(() => root.removeEventListener('click', onClick), () => root.removeEventListener('change', onChange), () => root.removeEventListener('keydown', onKey),
+    () => root.removeEventListener('input', onInput));
+  const grip = q(ctx, '[data-wdx-grip]');
+  if (grip) me.offs.push(gripHandlers(ctx, grip));
+  const split = q(ctx, '[data-wdx-split]');
+  if (split) me.offs.push(splitHandlers(ctx, split));
+  const keptW = Number(ctx.prefs.get('browseW', null));
+  if (keptW > 0) setSplit(ctx, keptW);
+  if (typeof window !== 'undefined') {
+    const onResize = () => { setLayout(ctx, window.innerWidth); const w = Number(ctx.prefs.get('browseW', null)); if (w > 0) setSplit(ctx, w); };
+    window.addEventListener('resize', onResize, {signal: abort.signal});
+  }
+  await setWho(ctx, ctx.store.get().who || who0);
+  syncBar(ctx);
+  drawFooter(ctx);
+  debugHook(ctx, me);
+  return {ctx, update, unmount};
+}
+
+// the QA hook (CONTRACT.md, index.js): read-only numbers for tests/ui/wardrobe3d (whose probe sets window.__wdxQA before
+// the page loads) or anyone who sets localStorage 'sg-wdx-debug' to '1'; never there otherwise, gone at unmount
+export const DEBUG_KEY = 'sg-wdx-debug';
+function debugHook(ctx, me) {
+  if (typeof window === 'undefined') return;
+  let on = !!window.__wdxQA;
+  try { on ||= localStorage.getItem(DEBUG_KEY) === '1'; } catch { /* storage off */ }
+  if (!on) return;
+  const safe = f => { try { return f(); } catch { return null; } };
+  window.__wdxDebug = Object.freeze({
+    contract: CONTRACT_VERSION,
+    stats: () => safe(() => ctx.viewer?.stats?.() || null),
+    layout: () => ctx.layout(),
+    who: () => ctx.store.get().who,
+    worn: () => safe(() => ctx.store.outfit().pieces.map(p => p.id)) || [],
+    status: () => safe(() => ({...(me.ui.check[ctx.store.get().who]?.pieces || {})})) || {},
+  });
+  me.offs.push(() => { if (window.__wdxDebug?.contract === CONTRACT_VERSION) delete window.__wdxDebug; });
+}
+
+// the page drew again (another save, the language, the 3D list arrived): the modules hear host:update
+export function update() {
+  if (!current?.ctx.bus) return;
+  const {ctx} = current, file = ctx.host.file?.() || '';
+  if (file !== ctx.store.get().file) { ctx.store.set({file}); ctx.store.reset(); ctx.store.restore(); current.ui.check = {}; }
+  const q3 = ctx.host.quality?.();
+  if (q3 && q3 !== ctx.store.get().quality) ctx.store.set({quality: q3});
+  drawQuality(ctx);
+  drawFooter(ctx);
+  charsCard(ctx);
+  // a redraw of the page moves the editor's root (app.js nw3Mount): a dialog that was open is shown as a modal again
+  for (const d of ctx.root.querySelectorAll('dialog[open]')) {
+    try { if (typeof d.matches === 'function' && !d.matches(':modal')) { d.close(); d.showModal(); } } catch { /* an old browser: left as it is */ }
+  }
+  const cd = q(ctx, '[data-wdx-chars-dlg]');
+  if (cd?.open) drawChars(ctx);
+  ctx.bus.emit('host:update', {});
+}
+
+export function unmount() {
+  const me = current;
+  if (!me) return;
+  current = null;
+  me.abort.abort();
+  clearTimeout(note.t); clearTimeout(snack.t);
+  for (const d of me.root.querySelectorAll('dialog[open]')) { try { d.close(); } catch { /* gone */ } }
+  for (const f of me.offs.splice(0)) { try { f(); } catch { /* gone already */ } }
+  for (const n of [...MODULES].reverse()) { try { me.mods[n]?.dispose?.(); } catch (e) { try { console.error(`Wardrobe: ${n} did not close`, e); } catch { /* no console */ } } }
+  me.root.innerHTML = '';
+  me.root.classList.remove('wdx');
+}

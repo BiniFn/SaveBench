@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' garlic-skin:; img-src 'self' data: garlic-skin:; font-src 'self' data: garlic-skin:">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GarlicTransfer</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="cmp_skin.css">
+  <link rel="stylesheet" href="youtube_mode.css">
+  <script src="youtube_mode.js"></script>
+</head>
+<body data-ui-page="console">
+  <aside class="sidebar">
+    <div class="brand"><span class="classic-brand">Garlic<strong>Transfer</strong></span><span class="cmp-brand cmp-only"><img alt="Spicy Garlic mascot"><span>Spicy<br>Garlic<small>GarlicTransfer</small></span></span></div>
+    <nav class="nav">
+      <button class="nav-item active" data-page="console" type="button">Console</button>
+      <button class="nav-item" data-page="download" type="button">Download</button>
+      <button class="nav-item" data-page="upload" type="button">Upload</button>
+      <button class="nav-item" data-page="library" type="button">Library</button>
+      <button id="themeCryptoNav" class="nav-item" data-page="crypto" data-layout-theme-only type="button" hidden>Encrypt / Decrypt</button>
+      <button id="cmpCryptoNav" class="cmp-nav-btn cmp-only" type="button">Encrypt / Decrypt</button>
+      <div class="nav-divider"></div>
+      <button class="nav-item" data-page="settings" type="button">Settings</button>
+      <button class="nav-item" data-page="help" type="button">Help</button>
+    </nav>
+    <div id="cmpUserPanel" class="cmp-only cmp-user-panel">
+      <label for="cmpUserSelect">USER · source saves</label>
+      <select id="cmpUserSelect" aria-label="Filter source saves by user"><option value="">All users</option></select>
+      <p>Choose the upload destination separately.</p>
+    </div>
+    <div id="sidebarSkinPanel" class="skin-sidebar">
+      <label for="uiLayout">SKIN</label>
+      <select id="uiLayout" aria-label="Choose skin"><option value="classic">Garlic Classic</option></select>
+      <div class="skin-sidebar-actions">
+        <button id="openSkinsFolder" type="button" title="Open Skins Folder" aria-label="Open Skins Folder">Open</button>
+        <button id="reloadSkins" type="button" title="Reload Skins" aria-label="Reload Skins">Reload</button>
+      </div>
+      <p id="layoutStatus" class="skin-sidebar-status" role="status">Skin changes save automatically.</p>
+      <details id="skinWarnings" class="skin-warnings" hidden><summary id="skinWarningSummary">Skin warnings</summary><ul id="skinWarningList"></ul></details>
+    </div>
+    <div class="sidebar-footer">
+      <div id="privacySidebar" class="privacy-sidebar">
+        <label id="privacyToggleLabel" class="checkbox" title="Hides personal details, network addresses, account IDs, local paths and activity logs in GarlicTransfer. Save filenames stay visible. System file dialogs are not hidden."><input id="youtubeMode" type="checkbox" aria-describedby="privacyModeHint youtubeModeStatus"> Privacy</label>
+        <span id="privacyModeHint" hidden>Hides personal details, network addresses, account IDs, local paths and activity logs in GarlicTransfer. Save filenames stay visible. System file dialogs are not hidden.</span>
+        <p id="youtubeModeStatus" class="hint privacy-status" role="status" aria-live="polite"></p>
+        <button id="privacyRetryBtn" type="button" aria-describedby="youtubeModeStatus" hidden>Retry</button>
+      </div>
+      <div id="sidebarConsole" class="console-badge">
+        <span class="status-dot"></span>
+        <div class="console-info">
+          <span id="sidebarConsoleName">Not connected</span>
+          <span id="sidebarConsoleDetail">Discover a PS5 to begin</span>
+        </div>
+      </div>
+      <button id="garlicStatus" class="console-badge garlic-status" type="button" hidden title="GarlicSaves volunteer workers. Click for the statistics.">
+        <span class="status-dot"></span>
+        <span class="console-info">
+          <span id="garlicStatusName">GarlicSaves</span>
+          <span id="garlicStatusDetail">Checking…</span>
+        </span>
+      </button>
+      <span id="appVersion" class="version"></span>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="status-bar">
+      <div class="status-content">
+        <p id="status">Ready. Connect to a console to begin.</p>
+      </div>
+      <div class="status-actions">
+        <button id="powerBtn" class="btn-power" hidden type="button">Simulate power button</button>
+        <button id="cancelBtn" class="btn-cancel" disabled type="button">Cancel</button>
+      </div>
+    </div>
+
+    <div id="cmpConnection" class="cmp-connection cmp-only" hidden>
+      <label><span id="cmpTargetLabel">Source/Receiving PS5</span><span id="cmpTarget" class="cmp-target">Locate a PS5 to begin</span></label>
+      <label>JB helper PS5 IPv4<input id="cmpOracleHost" spellcheck="false" placeholder="192.168.0.125"></label>
+      <label class="cmp-worker"><input id="cmpWorker" type="checkbox"> Use GarlicWorker</label>
+      <button id="cmpConnectionSettings" type="button">Connection settings</button>
+      <button id="cmpViewLog" type="button">View log</button>
+    </div>
+    <div class="page-scroll">
+
+      <!-- ═══ Console ═══ -->
+      <section id="consolePage" class="page">
+        <div class="page-header">
+          <h2>Locate PS5</h2>
+          <p class="page-desc">Find PlayStations and choose your JB helper and source or receiving PS5.</p>
+        </div>
+
+        <div id="consoleDiscoveryCard" class="card">
+          <div class="console-locator-heading">
+            <h3>Find PlayStations</h3>
+            <button id="discoverBtn" class="btn-primary" type="button">Find PlayStations</button>
+          </div>
+          <p class="card-hint">Choose JB for your jailbroken helper, or OFW for the PS5 you transfer saves from or to.</p>
+          <p id="consolePairingHint" class="card-hint">Right-click Paired in the Pairing column to forget that PS5's pairing.</p>
+          <select id="consoleSelect" hidden aria-hidden="true" tabindex="-1"><option value="">Choose an OFW PS5</option></select>
+          <div class="table-wrap console-locator-table" role="region" aria-label="PlayStations on the network" tabindex="0">
+            <table>
+              <thead><tr><th scope="col">Console name</th><th scope="col">Type</th><th scope="col">IPv4 address</th><th scope="col">Firmware</th><th scope="col">Console ID</th><th scope="col">Pairing</th><th scope="col">JB</th><th scope="col">OFW</th></tr></thead>
+              <tbody id="consoleLocatorRows"></tbody>
+            </table>
+          </div>
+          <div id="consoleTargetGroup" class="console-target-group console-locator-current">
+            <label><span id="transferConsoleLabel">Source/Receiving PS5</span>
+              <input id="transferConsoleHost" readonly spellcheck="false" placeholder="Choose OFW in the list">
+            </label>
+            <div id="consoleNetwork" class="console-network" hidden>
+              <div class="network-actions">
+                <button id="networkRefresh" type="button" disabled>Check network</button>
+                <button id="networkProperties" type="button" title="Open Windows Network Connections, then choose your adapter's Properties." hidden>Adapter settings…</button>
+                <button id="firewallHelperBtn" type="button" title="Allow local transfer ports until GarlicTransfer closes.">Allow local network access</button>
+              </div>
+              <span id="networkStatus" role="status"><button id="networkProfile" class="network-profile" type="button" hidden disabled></button></span>
+              <span id="networkInstructions" class="hint" role="status"></span>
+              <span id="firewallStatus" role="status"></span>
+            </div>
+          </div>
+          <p id="consoleLocatorStatus" class="card-hint" role="status" aria-live="polite">Find PlayStations to choose a console.</p>
+          <details class="manual-drawer">
+            <summary>Enter IP address manually</summary>
+            <div class="manual-group">
+              <label>PS5 IPv4 address
+                <input id="manualHost" inputmode="decimal" spellcheck="false" placeholder="192.168.0.125">
+              </label>
+              <button id="manualConnectBtn" type="button">Connect</button>
+            </div>
+          </details>
+        </div>
+
+        <div id="pairingCard" class="card">
+          <div class="pairing-preference">
+            <div class="pairing-preference-copy">
+              <label id="rememberPairingLabel" for="rememberPairing">Remember PS5 pairing</label>
+              <p id="rememberPairingHint">Keep the pairing so you do not have to pair this PS5 again next time. If the PS5 refuses a saved pairing, the app forgets it and asks you to pair again.</p>
+              <button id="clearPairingsBtn" class="link-button" type="button">Clear remembered pairings</button>
+              <p id="clearPairingsStatus" class="card-hint" role="status" aria-live="polite"></p>
+            </div>
+            <div class="pairing-preference-control">
+              <p id="rememberPairingStatus" role="status" aria-live="polite">Auto-save · Applies after restart</p>
+              <label class="pairing-switch">
+                <input id="rememberPairing" type="checkbox" role="switch" checked aria-labelledby="rememberPairingLabel" aria-describedby="rememberPairingHint rememberPairingStatus">
+                <span class="pairing-switch-track" aria-hidden="true"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ Download ═══ -->
+      <section id="downloadPage" class="page" hidden>
+        <div class="page-header">
+          <h2>Download Saves</h2>
+          <p class="page-desc">Browse your console's saves and download them to your PC.</p>
+        </div>
+
+        <div class="card action-card">
+          <button id="downloadBtn" class="btn-primary btn-large" type="button">
+            Browse Console Saves
+            <small>Opens Data Transfer on the console to list saves</small>
+          </button>
+        </div>
+
+        <section id="saveBrowser" class="card" hidden>
+          <h3>Console saves</h3>
+          <p class="hint">Showing the connected PS5's game folders. Save filenames are read during download; ⓘ means a local copy exists.</p>
+          <label class="save-search">Search saves
+            <input id="saveSearch" type="search" placeholder="Title, title ID, user, or entry ID" spellcheck="false">
+          </label>
+          <div class="browser-actions">
+            <label class="checkbox"><input id="selectAllEntries" type="checkbox" disabled> Select all</label>
+            <span id="entryCount">No items selected</span>
+            <button id="downloadSelectedBtn" type="button" disabled>Download selected</button>
+          </div>
+          <div id="cmpRemoteTree" class="cmp-only"></div>
+          <div class="table-wrap classic-remote-table">
+            <table>
+              <thead><tr><th></th><th>Title</th><th>User</th><th>Size (MiB)</th><th>Action</th></tr></thead>
+              <tbody id="entries"><tr><td colspan="5" class="empty">Browse a console to list its saves.</td></tr></tbody>
+            </table>
+          </div>
+          <details id="otherBlock" class="other-drawer" hidden>
+            <summary>Other content (experimental)</summary>
+            <details id="appBlock" class="other-category" hidden>
+              <summary>Applications</summary>
+              <div class="table-wrap"><table><thead><tr><th></th><th>Title</th><th>User</th><th>Size (MiB)</th><th>Action</th></tr></thead><tbody id="appEntries"></tbody></table></div>
+            </details>
+            <details id="profileBlock" class="other-category" hidden>
+              <summary>Profiles</summary>
+              <div class="table-wrap"><table><thead><tr><th></th><th>Title</th><th>User</th><th>Size (MiB)</th><th>Action</th></tr></thead><tbody id="profileEntries"></tbody></table></div>
+            </details>
+            <details id="mediaBlock" class="other-category" hidden>
+              <summary>Media</summary>
+              <div class="table-wrap"><table><thead><tr><th></th><th>Title</th><th>User</th><th>Size (MiB)</th><th>Action</th></tr></thead><tbody id="mediaEntries"></tbody></table></div>
+            </details>
+            <details id="miscBlock" class="other-category" hidden>
+              <summary>Miscellaneous</summary>
+              <div class="table-wrap"><table><thead><tr><th></th><th>Title</th><th>User</th><th>Size (MiB)</th><th>Action</th></tr></thead><tbody id="otherEntries"></tbody></table></div>
+            </details>
+          </details>
+        </section>
+
+        <button id="finishBtn" class="btn-finish" hidden type="button">Finish and reboot console</button>
+      </section>
+
+      <!-- ═══ Upload ═══ -->
+      <section id="uploadPage" class="page" hidden>
+        <div class="page-header">
+          <h2>Upload Saves</h2>
+          <p class="page-desc">Upload previously downloaded saves back to your console.</p>
+        </div>
+
+        <div class="card action-card">
+          <button id="uploadBtn" class="btn-primary btn-large" type="button">
+            Prepare Upload
+            <small>Select saves to send back to the console</small>
+          </button>
+        </div>
+
+        <section id="uploadDestination" class="card upload-dest" hidden>
+          <h3>Upload destination</h3>
+          <label id="userSelectLabel" hidden>Upload to user
+            <span class="upload-user-row">
+              <select id="userSelect"></select>
+              <button id="refreshUploadUsersBtn" type="button" class="btn-secondary upload-users-refresh" title="Read the user list on the PS5 again (restart needed)">Refresh users</button>
+            </span>
+          </label>
+          <p id="cmpUploadSummary" class="cmp-only card-hint">No entries selected.</p>
+          <div id="cmpUploadTree" class="cmp-only"></div>
+          <label id="uploadSaveSelectLabel" hidden>Select saves to upload (Ctrl/Cmd-click for multiple)
+            <select id="uploadSaveSelect" multiple size="5"></select>
+          </label>
+          <div id="externalUploadControls" class="upload-external" hidden>
+            <div class="upload-external-btns">
+              <button id="addExternalSaveBtn" type="button">Add external save…</button>
+              <button id="addExternalFolderBtn" type="button">Add save folder…</button>
+              <button id="addExternalZipBtn" type="button">Add save ZIP…</button>
+              <button id="exportZipBtn" type="button">Export selected as ZIP…</button>
+            </div>
+            <label>Game title ID (for external save)
+              <input id="externalTitleId" placeholder="PPSA12345 / CUSA12345" spellcheck="false" maxlength="9" autocomplete="off" aria-describedby="externalTitleHint">
+            </label>
+            <p id="externalTitleHint" class="card-hint external-title-hint" role="status" aria-live="polite"></p>
+            <p class="card-hint external-resign-hint">The save must be resigned for the destination user's Account ID (Library → Resign). Otherwise the PS5 keeps it but the game does not show it, and the next uploads of it are skipped.</p>
+            <p class="upload-drop-note">You can also drop a save file, save folder or save ZIP on this page.</p>
+          </div>
+          <button id="confirmUploadBtn" class="btn-primary upload-confirm" hidden type="button">Upload</button>
+        </section>
+      </section>
+
+      <!-- ═══ Library ═══ -->
+      <section id="libraryPage" class="page" hidden>
+
+        <section id="localDownloadSession" class="local-download-session" hidden aria-label="Download session">
+          <p id="localDownloadSessionStatus" role="status"></p>
+          <button id="localFinishDownloadBtn" class="secondary" type="button">Finish download session</button>
+        </section>
+
+        <div class="wizard-steps">
+          <button class="wizard-step active" data-step="0" type="button"><span class="step-num">1</span> Browse</button>
+          <span class="step-arrow"></span>
+          <button class="wizard-step" data-step="1" type="button" disabled><span class="step-num">2</span> Select</button>
+          <span class="step-arrow"></span>
+          <button class="wizard-step" data-step="2" type="button" disabled><span class="step-num">3</span> Edit</button>
+        </div>
+
+        <div class="wizard-viewport">
+          <!-- Step 0: Browse -->
+          <div class="wizard-panel active" data-wizard="0">
+            <div class="page-header">
+              <h2>Browse Saves</h2>
+              <p class="page-desc">Choose an account or LocalFolder, then browse its PS5 and PS4 saves.</p>
+            </div>
+            <section class="card">
+              <div class="section-heading">
+                <div class="profile-selectors">
+                  <label>User
+                    <select id="localUserSelect"><option value="">All users</option></select>
+                  </label>
+                </div>
+                <div class="button-row local-save-toolbar">
+                  <button id="chooseSaveStorageBtn" class="secondary" type="button">Save storage…</button>
+                  <button id="openLocalFolderBtn" class="secondary" type="button">Open LocalFolder</button>
+                  <button id="refreshMySavesBtn" class="secondary" type="button">Refresh</button>
+                  <div class="local-save-actions">
+                    <div id="decryptExternalDropZone" class="decrypt-drop-zone" title="Choose a save, or drop one encrypted save ZIP here.">
+                      <button id="decryptExternalBtn" class="secondary" type="button" aria-describedby="decryptExternalDropHint">Decrypt another save…</button>
+                      <span id="decryptExternalDropHint" class="hint">or drop one encrypted ZIP here</span>
+                    </div>
+                    <div id="encryptExternalDropZone" class="decrypt-drop-zone" title="Drop a decrypted folder or ZIP, or click to choose a ZIP.">
+                      <button id="encryptExternalBtn" class="secondary" type="button" aria-describedby="encryptExternalDropHint">Encrypt Your Save</button>
+                      <span id="encryptExternalDropHint" class="hint">or drop a decrypted folder or ZIP here</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p id="saveStoragePath" class="hint"></p>
+              <label class="save-search"><span>Search saves</span>
+                <span id="mySavesSearchCount" class="hint" aria-live="polite" hidden></span>
+                <input id="mySavesSearch" type="search" placeholder="Title, title ID, filename, user, or entry ID" spellcheck="false">
+              </label>
+              <div id="cmpLibraryTree" class="cmp-only"></div>
+              <div id="classicLibraryTree" class="cmp-tree classic-library-tree"></div>
+            </section>
+          </div>
+
+          <!-- Step 1: Selected save -->
+          <div class="wizard-panel" data-wizard="1" hidden>
+            <section id="selectedSavePanel" class="card" hidden>
+              <div class="page-header">
+                <h2 id="selectedSaveName">Save</h2>
+                <p id="selectedSaveDetails" class="page-desc hint"></p>
+              </div>
+              <div class="save-actions">
+                <button id="mySaveDecryptBtn" class="btn-primary" type="button">Decrypt &amp; edit <small>Make changes to this save</small></button>
+                <button id="uploadSaveBtn" class="secondary" type="button">Upload to PS5</button>
+                <div class="dropdown" id="saveExportMenu">
+                  <button id="saveMoreBtn" class="secondary" type="button" aria-haspopup="true" aria-expanded="false">More ▾</button>
+                  <div id="saveMoreOptions" class="dropdown-content" hidden>
+                    <button id="decryptExportBtn" type="button">Decrypt and export</button>
+                    <button id="mySaveExportBtn" type="button">Export</button>
+                    <button id="mySaveImportBtn" type="button">Replace</button>
+                    <button id="mySaveResignBtn" type="button">Resign</button>
+                    <button id="resignReRegionBtn" type="button">ReRegion…</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <button class="wizard-back" data-go="0" type="button">← Back to saves</button>
+          </div>
+
+          <!-- Step 2: Editor workspace -->
+          <div class="wizard-panel" data-wizard="2" hidden>
+            <section id="workspacePanel" class="card workspace-card">
+              <div class="workspace-header">
+                <div class="workspace-heading"><h2>Edit your save</h2></div>
+                <div class="workspace-toolbar">
+                  <button id="encryptSaveBtn" class="btn-primary" type="button">Save &amp; encrypt</button>
+                  <button id="uploadEncryptedBtn" type="button">Upload to PS5</button>
+                  <div class="dropdown" id="workspaceMoreMenu">
+                    <button id="workspaceMoreBtn" type="button" aria-haspopup="true" aria-expanded="false">More ▾</button>
+                    <div id="workspaceMoreOptions" class="dropdown-content" hidden>
+                      <button id="reRegionBtn" type="button">ReRegion…</button>
+                      <button id="exportDecryptedBtn" type="button">Export decrypted ZIP</button>
+                      <button id="addFilesBtn" type="button">Add files…</button>
+                      <button id="closeWorkspaceBtn" type="button">Close files</button>
+                    </div>
+                  </div>
+                </div>
+                <p id="workspaceSummary" class="workspace-summary hint"><span id="workspaceCounts"></span><span aria-hidden="true">·</span><span id="workspaceAccountSlot"><span id="workspaceCurrentAccount" class="workspace-current-account">Current Account: <span id="workspaceAccountId">Not available</span><span id="workspaceBatchAccountId" title="Each save keeps its own Account ID when Use current ID is checked." hidden>Multiple accounts</span></span></span><span aria-hidden="true">·</span><span id="workspaceGameId"></span><span aria-hidden="true">·</span><span id="workspaceGameName"></span></p>
+                <p id="workspaceBatchWarning" class="hint" hidden></p>
+                <div id="workspaceAccountControls" class="workspace-account-controls">
+                  <label class="workspace-use-current checkbox"><input id="useCurrentAccountId" type="checkbox" checked> Use current ID</label>
+                  <div class="workspace-target-group">
+                    <label class="workspace-target-account">Target account
+                      <select id="targetAccountSelect" aria-label="Target account for encrypt and resign" disabled>
+                        <option value="">Choose account…</option>
+                      </select>
+                    </label>
+                    <button id="addCurrentAccountBtn" type="button" hidden>Add Account…</button>
+                  </div>
+                  <span id="workspaceTargetTitle" class="workspace-region-status hint" hidden></span>
+                </div>
+              </div>
+              <div id="encryptPanel" class="operation-form" hidden>
+                <label>Account ID for the encrypted save
+                  <input id="encryptAccountId" maxlength="16" spellcheck="false" placeholder="16 hexadecimal characters">
+                </label>
+                <button id="confirmEncryptBtn" class="btn-primary" type="button">Encrypt now</button>
+              </div>
+              <div class="workspace-grid">
+                <div class="table-wrap workspace-files">
+                  <table class="workspace-tree-table" role="treegrid" aria-label="Decrypted save files">
+                    <thead><tr><th>File</th><th>Size</th></tr></thead>
+                    <tbody id="workspaceFiles" role="rowgroup"></tbody>
+                  </table>
+                </div>
+
+              </div>
+            </section>
+            <button class="wizard-back" data-go="1" type="button">← Back to save</button>
+          </div>
+        </div>
+
+        <section class="card status-panel"><p id="mySavesStatus" aria-live="polite">Select a save to get started.</p></section>
+        <details class="card log-panel" data-i18n-skip><summary>Save activity</summary><pre id="mySavesLog" aria-live="polite"></pre></details>
+      </section>
+
+      <section id="cryptoPage" class="page" data-layout-theme-only hidden>
+        <div class="page-header"><h2>Encrypt / Decrypt</h2></div>
+        <div class="card">
+          <button id="cryptoDecryptBtn" type="button" class="secondary" data-ui-action="decrypt-save" data-ui-drop="true" aria-describedby="cryptoDecryptHint">Decrypt another save…</button>
+          <p id="cryptoDecryptHint" class="hint">Choose encrypted save files or drop one encrypted ZIP here.</p>
+          <button id="cryptoEncryptBtn" type="button" class="secondary" data-ui-action="encrypt-save" data-ui-drop="true" aria-describedby="cryptoEncryptHint">Encrypt Your Save</button>
+          <p id="cryptoEncryptHint" class="hint">Choose a decrypted ZIP or drop a decrypted folder or ZIP here.</p>
+        </div>
+      </section>
+
+      <!-- ═══ Settings ═══ -->
+      <section id="settingsPage" class="page" hidden>
+        <div class="page-header">
+          <h2>Settings</h2>
+          <p class="page-desc">Configure paths, oracle, and network settings.</p>
+        </div>
+
+        <div class="card">
+          <label>Language
+            <select id="uiLanguage"><option value="auto">Automatic (system language)</option></select>
+          </label>
+          <p class="card-hint">Saving a different language reloads this window when it is safe to do so.</p>
+        </div>
+
+        <div class="card">
+          <h3>Network proxy</h3>
+          <label>Proxy address
+            <input id="proxyUrl" type="text" placeholder="http://127.0.0.1:7890" spellcheck="false" autocomplete="off" aria-describedby="proxyHint">
+          </label>
+          <p id="proxyHint" class="proxy-hint">Optional HTTP, HTTPS or SOCKS5 proxy for authorization, online save tools and update checks. Leave blank to connect directly. Console transfers use the local network.</p>
+          <div class="settings-actions">
+            <button id="proxyTestBtn" type="button">Test proxy</button>
+            <p id="proxyTestStatus" class="card-hint" role="status" aria-live="polite">Test the entered address before saving settings.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Save storage</h3>
+          <label>Save storage folder
+            <span class="file-row"><input id="saveStorageRoot" readonly spellcheck="false"><button id="chooseSaveStorageSettingsBtn" type="button">Choose folder…</button></span>
+          </label>
+          <p class="hint">This folder contains Saves, Saves\LocalFolder and Transfer-Metadata. Changing it does not move existing files.</p>
+          <input id="output" type="hidden">
+          <input id="metadata" type="hidden">
+          <input id="assets" type="hidden">
+        </div>
+
+        <div class="card">
+          <h3>Oracle</h3>
+          <label class="jb-firmware-setting">Maximum JB firmware
+            <input id="jbFirmwareLimit" value="13.60" inputmode="decimal" spellcheck="false" placeholder="13.60" aria-describedby="jbFirmwareHint">
+          </label>
+          <p id="jbFirmwareHint" class="card-hint">PS5 firmware at or below this version can be selected as JB. Update this limit when a newer firmware is supported.</p>
+          <label class="checkbox"><input id="useRemoteOracle" type="checkbox" checked> Use remote oracle (no jailbroken console needed)</label>
+          <p class="card-hint">Volunteer-run workers derive your save encryption keys. Authorize each installation with your own GarlicSaves account.</p>
+          <p class="card-hint">This choice also applies to Encrypt, Decrypt and Resign. Turn it off to use your jailbroken PS5 at the local oracle IP.</p>
+          <div class="settings-grid">
+            <label>Server URL<input id="serverUrl" value="https://garlicsaves.com" spellcheck="false"></label>
+            <label>Server key<input id="workerKey" type="password" placeholder="Authorize this installation or enter your own key" spellcheck="false"></label>
+            <label>Local oracle IP (when remote is off)<input id="oracleHost" value="192.168.0.125" spellcheck="false"></label>
+          </div>
+          <p id="localOracleHint" class="card-hint local-oracle-hint" hidden>Keys now come from GarlicWorker on your jailbroken PS5 at the local oracle IP (port 9022). Without one, or if pairing stops with "closed the connection without keys", turn Use remote oracle back on.</p>
+          <input id="installationId" type="hidden">
+          <input id="authorizedUser" type="hidden">
+          <div class="settings-actions">
+            <button id="authorizeDeviceBtn" type="button">Authorize this installation</button>
+            <p id="deviceAuthStatus" class="card-hint" role="status" aria-live="polite">Authorization opens GarlicSaves in your browser.</p>
+          </div>
+          <div id="deviceAuthFallback" class="device-auth-fallback" hidden>
+            <p>If your browser doesn't open, copy this into the browser to authorize:</p>
+            <div class="device-auth-copy-row">
+              <input id="deviceAuthUrl" type="text" readonly spellcheck="false" aria-label="GarlicSaves authorization URL">
+              <button id="deviceAuthCopyBtn" type="button">Copy link</button>
+            </div>
+            <p class="device-auth-code">Authorization code: <code id="deviceAuthCode"></code></p>
+          </div>
+        </div>
+
+        <div id="priorityCard" class="card priority-card">
+          <h3>GarlicSaves Priority Queue</h3>
+          <p class="card-hint">Priority jobs on GarlicSaves start before the free queue. See whether your account has it and until when, then get, renew, manage or cancel it without leaving the app.</p>
+          <div id="priorityBody" class="priority-body" aria-live="polite"></div>
+          <div class="settings-actions priority-actions">
+            <button id="priorityGetBtn" class="btn-primary" type="button">Get priority</button>
+            <button id="priorityManageBtn" type="button" hidden>Manage or cancel</button>
+            <button id="priorityRefreshBtn" type="button">Refresh status</button>
+          </div>
+          <p id="priorityStatus" class="card-hint" role="status" aria-live="polite"></p>
+        </div>
+
+        <details id="accountListDetails" class="card account-list-card">
+          <summary class="card-toggle">Saved accounts</summary>
+          <div class="account-list-content">
+            <p class="card-hint">The selected target account applies to Encrypt and Resign. Use current ID keeps the save's current account. Names save automatically as you type.</p>
+            <label class="saved-account-display">Show saved accounts as
+              <select id="savedAccountDisplay">
+                <option value="name">Display name</option>
+                <option value="id">Account ID</option>
+              </select>
+            </label>
+            <div class="settings-actions">
+              <button id="addAccountIdBtn" type="button">Add an Account ID…</button>
+            </div>
+            <div class="table-wrap saved-account-table" role="region" aria-label="Saved account list" tabindex="0">
+              <table aria-label="Saved accounts">
+                <thead><tr><th scope="col">Account ID</th><th scope="col">Name</th><th scope="col">Remove</th></tr></thead>
+                <tbody id="savedAccountRows"></tbody>
+              </table>
+            </div>
+            <p id="savedAccountEmpty" class="hint">No saved accounts yet. Use Add an Account ID, or Add current ID in the save editor.</p>
+            <p id="savedAccountStatus" class="hint" role="status" aria-live="polite"></p>
+          </div>
+        </details>
+
+        <details class="card">
+          <summary class="card-toggle">Advanced connection settings</summary>
+          <div class="settings-grid adv-grid">
+            <label>Upload display name<input id="uploadDisplayName" value="GarlicTransfer" maxlength="32" spellcheck="false"></label>
+            <label>PC IPv6 interface<input id="interface" value="" placeholder="Automatic" spellcheck="false"></label>
+            <label>Client hardware ID (0 = auto)<input id="hardware" value="0" inputmode="numeric"></label>
+            <label>Source command port<input id="sourcePort" value="1004" inputmode="numeric"></label>
+            <label>Source data port<input id="dataPort" value="1005" inputmode="numeric"></label>
+            <label>Discovery UDP port<input id="discoveryPort" value="1006" inputmode="numeric"></label>
+          </div>
+        </details>
+
+        <div id="supportCard" class="card support-card">
+          <h3>Support the project</h3>
+          <p class="card-hint">GarlicTransfer is free. If it helps you, you can support its developers and the GarlicSaves hosting.</p>
+          <div id="supportLinks" class="support-links"></div>
+          <p id="supportStatus" class="card-hint" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="card settings-footer">
+          <button id="settingsSave" class="btn-primary" type="button">Save settings</button>
+          <p id="settingsStatus" class="settings-hint">Settings are stored in config.ini.</p>
+        </div>
+        <div class="card settings-footer">
+          <button id="updateCheckBtn" type="button">Check for updates</button>
+          <button id="updateOpenBtn" type="button" hidden>Open download</button>
+          <p id="updateStatus" class="settings-hint" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section id="helpPage" class="page help-page" hidden>
+        <div class="page-header">
+          <h2>Help</h2>
+          <p class="page-desc">Plain answers to the questions people ask most. Search, or click a question to open it.</p>
+        </div>
+
+        <div class="help-search">
+          <input id="helpSearch" type="search" placeholder="Search the help" aria-label="Search the help" spellcheck="false" autocomplete="off">
+          <p id="helpNoResult" class="hint" role="status" hidden>No answer matches your search. Try other words, or report the problem below.</p>
+        </div>
+
+        <h3 class="help-group">Getting started</h3>
+        <details class="card faq" open>
+          <summary>What do I need?</summary>
+          <ul>
+            <li>A PS5 and this PC on the same network (Wi-Fi or cable).</li>
+            <li>A free GarlicSaves account, or a jailbroken PS5 that replaces it.</li>
+            <li>Nothing to install on the PS5. It stays on its normal system software.</li>
+          </ul>
+        </details>
+
+        <details class="card faq">
+          <summary>How do I make my first transfer?</summary>
+          <ol>
+            <li>Settings → Oracle: authorize this installation with your GarlicSaves account.</li>
+            <li>Console: click “Find PlayStations”, choose your PS5 and pair it if the app asks.</li>
+            <li>Download: browse the saves of the PS5 and download the ones you want. They go to the Library.</li>
+            <li>Upload: choose the PS5 user and the saves, then click “Upload”.</li>
+          </ol>
+        </details>
+
+        <details class="card faq">
+          <summary>Is it safe for my PS5?</summary>
+          <p>The app uses the PS5's own Data Transfer feature, the one Sony made to move data between consoles. It does not jailbreak or modify the PS5.</p>
+          <p>Keep a copy of your saves before uploading: an upload replaces save data on the PS5. Never turn off the PS5 or this PC during a transfer.</p>
+        </details>
+
+        <details class="card faq">
+          <summary>What is GarlicSaves and why must I authorize the app?</summary>
+          <p>A transfer needs keys that only a PS5 can create. GarlicSaves is a free service where volunteer consoles create them for you. Authorizing links this installation to your GarlicSaves account.</p>
+          <p>For a transfer, only a small key request is sent. To decrypt, encrypt or resign a save, the save itself is processed by a volunteer console.</p>
+          <p>The GarlicSaves badge at the bottom of the sidebar shows the jobs waiting and the workers online. Click it for the statistics: they refresh every 5 seconds.</p>
+        </details>
+
+        <details class="card faq">
+          <summary>What do OFW and JB mean?</summary>
+          <p>“OFW” (official firmware) is a normal PS5: the console you copy saves from or to. “JB” (jailbroken) is a modified PS5 that can create the keys itself instead of GarlicSaves. A JB console is optional.</p>
+        </details>
+
+        <h3 class="help-group">Transfers</h3>
+        <details class="card faq">
+          <summary>The app asks me to press the PS5 power button</summary>
+          <p>Press the power button briefly, until the PS5 beeps once, then let go. Do not hold it down: holding it turns the PS5 off. The PS5 must be on its home screen.</p>
+        </details>
+
+        <details class="card faq">
+          <summary>Why must I delete a save on the PS5 before uploading?</summary>
+          <p>The PS5's Data Transfer never replaces data that is already on the console: it skips it. To replace a save, download a copy of it, delete it on the PS5, then upload.</p>
+        </details>
+
+        <details class="card faq">
+          <summary>Can I upload a PS4 save?</summary>
+          <p>Yes. On the Upload page, click “Add external save…”, choose the save, then enter its game ID: CUSA and five digits, for example CUSA12345. The PS5 keeps it as a PS4 save, for the PS4 version of the game. PS5 games use PPSA.</p>
+        </details>
+
+        <details class="card faq">
+          <summary>Which user gets the uploaded save?</summary>
+          <p>The one chosen in “Upload to user”. The saves are grouped by the account they belong to. If a user of the PS5 is missing, click “Refresh users”.</p>
+        </details>
+
+        <h3 class="help-group">Library and save editing</h3>
+        <details class="card faq">
+          <summary>Where are my saves on this PC?</summary>
+          <p>In “Documents\GarlicTransfer” by default. You can choose another folder in “Settings → Save storage”.</p>
+        </details>
+
+        <details class="card faq">
+          <summary>What do Decrypt, Encrypt and Resign do?</summary>
+          <dl class="faq-errors">
+            <dt>Decrypt</dt>
+            <dd>Opens a save so you can edit its files.</dd>
+            <dt>Encrypt</dt>
+            <dd>Turns an edited save back into a save the PS5 accepts. If the Library already has a save with this name, the app asks before replacing it and keeps the old file in the backup folder.</dd>
+            <dt>Resign</dt>
+            <dd>Makes a copy of a save for another account, given by its Account ID.</dd>
+          </dl>
+          <p>They use GarlicSaves, or your jailbroken PS5 when “Use remote oracle” is off.</p>
+        </details>
+
+        <details class="card faq">
+          <summary>What is an Account ID?</summary>
+          <p>Sixteen characters (0–9 and a–f) that identify a PSN account on the PS5. Each save belongs to one. Add one by hand in “Settings → Saved accounts”: the hexadecimal ID and the decimal PSN number both work.</p>
+        </details>
+
+        <h3 class="help-group">When something goes wrong</h3>
+        <details class="card faq">
+          <summary>Common messages and what to do</summary>
+          <dl class="faq-errors">
+            <dt>The PS5 refused the connection</dt>
+            <dd>The PSN account does not match a user on this PS5, or the saved pairing is old. Pair the PS5 again on the Console page.</dd>
+            <dt>The PS5 closed the connection</dt>
+            <dd>Return the PS5 to its home screen, check that both devices are on the same network, then try again.</dd>
+            <dt>Waiting for metadata download does not finish</dt>
+            <dd>Press the PS5 power button briefly when the app asks. On Windows, allow GarlicTransfer through the firewall.</dd>
+            <dt>GarlicSaves is busy</dt>
+            <dd>All volunteer consoles are working. The app tries again by itself; if it keeps failing, try later.</dd>
+            <dt>Unsupported encrypted save filename</dt>
+            <dd>Some games give their saves unusual names, such as “.txt”. This version accepts them. If the message still appears, report the problem with the game's name.</dd>
+            <dt>An encrypted save with this name already exists</dt>
+            <dd>The Library already has a save with this name. Confirm when the app asks to replace it: the old file is kept in the backup folder.</dd>
+            <dt>The save is not on the PS5 after an upload</dt>
+            <dd>The PS5 already had this save and skipped it. Delete it on the PS5, then upload again.</dd>
+            <dt>The game does not show the uploaded save</dt>
+            <dd>The save was made for another account. Resign it for the destination user (Library → Resign), delete the copy on the PS5 (Settings → Storage → Saved data), then upload it again.</dd>
+          </dl>
+        </details>
+
+        <div id="reportCard" class="card report-card">
+          <h3>Report a problem</h3>
+          <p class="hint">Say what happened, then export the report and attach it to an issue. Names, IDs, network addresses and file paths are replaced by [hidden].</p>
+          <div class="report-grid">
+            <label>What were you doing?
+              <select id="reportArea">
+                <option value="download">Download</option>
+                <option value="upload">Upload</option>
+                <option value="pairing">Finding or pairing the PS5</option>
+                <option value="library">Library: decrypt, encrypt, resign</option>
+                <option value="garlicsaves">GarlicSaves</option>
+                <option value="other" selected>Something else</option>
+              </select>
+            </label>
+            <label class="report-text">What happened?
+              <textarea id="reportText" rows="4" maxlength="4000" spellcheck="true" placeholder="What did you expect, and what did the app do instead?"></textarea>
+            </label>
+          </div>
+          <label class="checkbox"><input id="reportIncludeLog" type="checkbox" checked> Include the activity log</label>
+          <div class="settings-actions report-actions">
+            <button id="bugReportBtn" class="btn-primary" type="button">Export a bug report</button>
+            <button id="bugSummaryBtn" type="button">Copy a short summary</button>
+            <button id="openIssueBtn" type="button">Open a new issue</button>
+          </div>
+          <p id="bugReportStatus" class="hint" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+    </div>
+
+    <div id="logDock" class="log-dock">
+      <button id="logToggle" class="log-toggle" type="button">
+        <svg class="log-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 15 12 9 18 15"/></svg>
+        Activity Log
+      </button>
+      <button id="logCopyBtn" class="log-copy" type="button">Copy</button>
+      <pre id="log" aria-live="polite" data-i18n-skip></pre>
+    </div>
+  </div>
+
+  <dialog id="updateRequiredDialog" class="modal" aria-labelledby="updateRequiredHeading" aria-describedby="updateRequiredDescription updateRequiredVersions updateRequiredPackage">
+    <h2 id="updateRequiredHeading">Update Available</h2>
+    <p id="updateRequiredVersions"></p>
+    <p id="updateRequiredPackage" class="modal-hint"></p>
+    <p id="updateRequiredDescription">Download the latest version now, or choose Download Later to continue this session.</p>
+    <h3 id="updateRequiredNotesHeading">Release notes</h3>
+    <div id="updateRequiredNotes" class="update-release-notes" role="region" aria-labelledby="updateRequiredNotesHeading" tabindex="0"></div>
+    <p id="updateRequiredStatus" class="modal-hint" role="status" aria-live="polite"></p>
+    <div class="modal-actions">
+      <button id="updateRequiredDownload" class="btn-primary" type="button" autofocus>Download update</button>
+      <button id="updateRequiredLater" type="button">Download Later</button>
+    </div>
+  </dialog>
+
+  <dialog id="fileEditorDialog" class="modal file-editor-modal" aria-labelledby="fileEditorDialogHeading">
+    <div class="editor-modal-heading">
+      <h2 id="fileEditorDialogHeading">Edit file</h2>
+      <button id="closeFileEditorBtn" type="button" aria-label="Close file editor">Close</button>
+    </div>
+                <div id="fileEditorPanel" class="file-editor" hidden>
+                  <div class="editor-heading">
+                    <strong id="editorFileName"></strong>
+                    <select id="editorMode" aria-label="Editor mode"><option value="hex">Hex</option><option value="text">Text</option></select>
+                  </div>
+                  <div class="editor-tools">
+                    <input id="editorSearch" placeholder="Find text or hex bytes" aria-label="Find text or hex bytes">
+                    <button id="editorFindNext" type="button">Find</button>
+                    <input id="editorOffset" placeholder="Offset (hex)" aria-label="Offset in hexadecimal">
+                    <button id="editorGoOffset" type="button">Go</button>
+                    <button id="editorRevert" type="button">Revert</button>
+                    <span id="editorByteCount">0 bytes</span>
+                  </div>
+                  <div class="editor-area">
+                    <textarea id="fileEditor" spellcheck="false" aria-label="Save file editor"></textarea>
+                    <div id="editorScroll" aria-hidden="true" hidden><div id="editorScrollTrack"></div></div>
+                  </div>
+                  <p id="editorHint" class="hint">Select a file to edit. Metadata and sce_sys files are protected from deletion.</p>
+                  <details id="saveAssistantPanel" class="save-inspector">
+                    <summary>Ask about this save</summary>
+                    <p class="hint">Ollama on this device receives your question, the game and file names, and up to the first 4 KiB of the saved file.</p>
+                    <form id="saveAssistantForm">
+                      <label for="saveAssistantQuestion">Question</label>
+                      <input id="saveAssistantQuestion" required maxlength="1500" placeholder="What format does this file use?">
+                      <button type="submit">Ask Ollama</button>
+                    </form>
+                    <p id="saveAssistantAnswer" role="status" aria-live="polite"></p>
+                  </details>
+                  <details id="wildsInventoryPanel" class="save-inspector" hidden>
+                    <summary>Monster Hunter Wilds inventory</summary>
+                    <label for="wildsInventorySearch">Filter by item name, ID, or location</label>
+                    <input id="wildsInventorySearch" type="search">
+                    <p id="wildsInventoryStatus" role="status" aria-live="polite"></p>
+                    <div class="save-inventory-table">
+                      <table>
+                        <thead><tr><th>Item</th><th>Amount</th><th>Location</th><th>Hunter</th><th>Slot</th><th>Item ID</th></tr></thead>
+                        <tbody id="wildsInventoryRows"></tbody>
+                      </table>
+                    </div>
+                  </details>
+                  <div class="editor-actions">
+                    <button id="saveEncryptFileBtn" class="btn-primary editor-btn" type="button">Save &amp; encrypt</button>
+                    <button id="saveFileBtn" class="editor-btn" type="button">Save file</button>
+                    <div class="dropdown" id="fileMoreMenu">
+                      <button id="fileMoreBtn" class="editor-btn" type="button" aria-haspopup="true" aria-expanded="false">More ▾</button>
+                      <div id="fileMoreOptions" class="dropdown-content" hidden>
+                        <button id="replaceFileBtn" type="button">Replace file…</button>
+                        <button id="downloadFileBtn" type="button">Export file</button>
+                        <button id="deleteFileBtn" class="danger" type="button">Delete file</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+    <p id="editorStatus" class="hint" role="status" aria-live="polite"></p>
+  </dialog>
+
+  <dialog id="reRegionDialog" class="modal re-region-modal" aria-labelledby="reRegionHeading">
+    <form id="reRegionForm" novalidate>
+      <h2 id="reRegionHeading">ReRegion</h2>
+      <p>Current: <strong id="reRegionCurrentTitle"></strong></p>
+      <p id="reRegionScope" class="hint" hidden></p>
+      <label>Replace with
+        <input id="targetTitleId" maxlength="9" spellcheck="false" autocomplete="off" placeholder="PPSA12345" aria-describedby="targetTitleIdHint reRegionError">
+      </label>
+      <p id="targetTitleIdHint" class="hint">Leave blank to keep the title. A changed PPSA exports a new encrypted ZIP.</p>
+      <div id="regionKeystoneDropZone" class="region-keystone-drop">
+        <button id="chooseRegionKeystoneBtn" type="button">Choose keystone…</button>
+        <span class="hint">Drop your region’s keystone here</span>
+      </div>
+      <div class="region-keystone-selection">
+        <span id="regionKeystoneName" class="hint">No replacement keystone selected.</span>
+        <button id="clearRegionKeystoneBtn" type="button" disabled>Clear</button>
+      </div>
+      <p id="regionKeystoneHint" class="hint">Keystone is optional. If the save does not appear on the console, replacing it with your destination region’s keystone may be required.</p>
+      <p id="reRegionError" class="account-name-error" role="status" aria-live="polite"></p>
+      <div class="modal-actions">
+        <button id="applyReRegionBtn" class="btn-primary" type="submit">Apply</button>
+        <button id="cancelReRegionBtn" type="button">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="resignDialog" class="modal resign-modal" aria-labelledby="resignHeading" aria-describedby="resignStatus">
+    <form id="resignForm" novalidate>
+      <h2 id="resignHeading">Resign save</h2>
+      <label>Account ID to resign to
+        <select id="resignAccountSelect" aria-describedby="resignError" data-youtube-private></select>
+      </label>
+      <label id="resignAccountInputLabel" hidden>Account ID
+        <input id="resignAccountId" maxlength="16" spellcheck="false" autocomplete="off" placeholder="16 hexadecimal characters" aria-describedby="resignError" data-youtube-private>
+      </label>
+      <p id="resignStatus" class="modal-hint">Choose a saved account or select Other to enter an Account ID.</p>
+      <p id="resignError" class="account-name-error" role="status" aria-live="polite" data-youtube-private></p>
+      <div class="modal-actions">
+        <button id="confirmResignBtn" class="btn-primary" type="submit">Resign</button>
+        <button id="cancelResignBtn" type="button">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="readyResignDialog" class="modal resign-modal" aria-labelledby="resignResultHeading" aria-describedby="resignResultSummary">
+    <h2 id="resignResultHeading">Resigned save ready</h2>
+    <p id="resignResultSummary" class="modal-hint" data-youtube-private></p>
+    <p class="modal-hint">Export as a ZIP or move the resigned copy into its account folder. The original save is kept.</p>
+    <p id="resignResultError" class="account-name-error" role="status" aria-live="polite" data-youtube-private></p>
+    <div class="modal-actions">
+      <button id="resignExportBtn" class="btn-primary" type="button">Export ZIP</button>
+      <button id="resignMoveBtn" type="button">Move to account folder</button>
+      <button id="cancelResignResultBtn" type="button">Cancel</button>
+    </div>
+  </dialog>
+
+  <dialog id="accountNameDialog" class="modal account-name-modal" aria-labelledby="accountNameHeading" aria-describedby="accountNameDescription">
+    <form id="accountNameForm">
+      <h2 id="accountNameHeading">Add account</h2>
+      <p id="accountNameDescription" class="modal-hint">Choose a display name for this account.</p>
+      <p class="account-name-current">Account ID: <span id="accountNameId"></span></p>
+      <label id="accountNameIdField" hidden>Account ID
+        <input id="accountNameIdInput" name="psnAccount" maxlength="24" autocomplete="off" spellcheck="false" placeholder="62ab595a5643ca0b or 7110289404124461579" aria-describedby="accountNameIdHint">
+        <span id="accountNameIdHint" class="hint">16 hexadecimal characters, or the decimal PSN account ID from an account ID lookup site.</span>
+      </label>
+      <label>Name
+        <input id="accountNameInput" name="accountName" maxlength="64" autocomplete="off" spellcheck="false" placeholder="Account name" autofocus>
+      </label>
+      <p id="accountNameError" class="account-name-error" role="status" aria-live="polite"></p>
+      <div class="modal-actions">
+        <button id="accountNameSaveBtn" class="btn-primary" type="submit">Save</button>
+        <button id="accountNameCancelBtn" type="button">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="garlicStatsDialog" class="modal garlic-stats-dialog" aria-labelledby="garlicStatsHeading">
+    <div class="gs-title">
+      <h2 id="garlicStatsHeading">GarlicSaves statistics</h2>
+      <button id="garlicStatsClose" class="gs-close" type="button" aria-label="Close">×</button>
+    </div>
+    <p class="gs-intro">Volunteer consoles create the keys for transfers, decrypt, encrypt and resign. These figures come from garlicsaves.com.</p>
+    <div id="garlicStatsBody" class="gs-body"></div>
+    <div class="gs-actions">
+      <button id="garlicStatsRefresh" class="btn-primary" type="button">Refresh</button>
+      <button id="garlicStatsSite" type="button">Full history on garlicsaves.com</button>
+    </div>
+    <p class="gs-note"><span id="garlicStatsChecked" data-i18n-skip></span> <span>Refreshed every 5 seconds, also when the app is in the background.</span></p>
+  </dialog>
+
+  <dialog id="powerModal" class="modal">
+    <h2>Console action required</h2>
+    <p>Navigate to the home screen then press the power until it beeps then release</p>
+    <span class="modal-hint">Waiting for metadata download…</span>
+  </dialog>
+  <dialog id="pairingModal" class="modal">
+    <h2>Pair this PS5</h2>
+    <ol>
+      <li>On the PS5, open <strong>Settings → System → System Software → Data Transfer</strong>.</li>
+      <li>Select <strong>GarlicTransfer Pairing</strong> when it appears.</li>
+      <li>"Can't transfer data" is expected. Wait here while pairing completes.</li>
+    </ol>
+    <p>The modal will close automatically when the PS5 is paired.</p>
+    <button id="pairingCancelBtn" type="button">Cancel pairing</button>
+  </dialog>
+  <dialog id="uploadModal" class="modal">
+    <h2>Upload save</h2>
+    <ol>
+      <li>If replacing an existing save, delete it on the PS5. New external saves do not need this step.</li>
+      <li>Open <strong>Settings → System → System Software → Data Transfer</strong> and select <strong>GarlicTransfer</strong>.</li>
+      <li>Follow the on-screen prompts to import the data.</li>
+    </ol>
+    <button id="uploadModalCloseBtn" type="button">Close instructions</button>
+  </dialog>
+  <dialog id="authorizationModal" class="modal" aria-labelledby="authorizationHeading" aria-describedby="authorizationDescription">
+    <h2 id="authorizationHeading">Authorize the app first!</h2>
+    <p id="authorizationDescription">Remote oracle and online save tools require an authorized GarlicTransfer installation. Authorize this app with your GarlicSaves account to continue.</p>
+    <div id="authorizationFallback" class="device-auth-fallback" hidden>
+      <p>Authorize in your browser. If your browser doesn't open, copy this into the browser to authorize:</p>
+      <div class="device-auth-copy-row">
+        <input id="authorizationUrl" type="text" readonly spellcheck="false" aria-label="GarlicSaves authorization URL">
+        <button id="authorizationCopyBtn" type="button">Copy link</button>
+      </div>
+      <p class="device-auth-code">Authorization code: <code id="authorizationCode"></code></p>
+    </div>
+    <div class="modal-actions">
+      <button id="authorizationNowBtn" class="btn-primary" type="button">Authorize now</button>
+      <button id="authorizationCancelBtn" type="button">Cancel</button>
+    </div>
+  </dialog>
+  <dialog id="importModal" class="modal">
+    <h2>Replace local save</h2>
+    <p id="importWarning">This will replace an existing save. Make sure you have backed it up. Are you sure you want to do this?</p>
+    <div class="modal-actions">
+      <button id="confirmImportBtn" class="btn-danger" type="button">Replace save</button>
+      <button id="cancelImportBtn" type="button">Cancel</button>
+    </div>
+  </dialog>
+  <script src="i18n.js"></script>
+  <script src="locales/zh-CN.js"></script>
+  <script src="folder_paths.js"></script>
+  <script src="cmp_skin.js"></script>
+  <script src="tree_bridge.js"></script>
+  <script src="ui_actions.js"></script>
+  <script src="theme_layout.js"></script>
+  <script src="skin_appearance.js"></script>
+  <script src="download_search.js"></script>
+  <script src="console_info.js"></script>
+  <script src="console_locator.js"></script>
+  <script src="update_prompt.js"></script>
+  <script src="ps5_errors.js"></script>
+  <script src="renderer.js"></script>
+  <script src="priority_queue_view.js"></script>
+  <script src="settings_extras.js"></script>
+  <script src="accounts_ui.js"></script>
+  <script src="archive_name.cjs"></script>
+  <script src="workspace_tree.js"></script>
+  <script src="editor_bytes.js"></script>
+  <script src="paged_text.js"></script>
+  <script src="paged_editor.js"></script>
+  <script src="editor_text_scroll.js"></script>
+  <script src="editor_scroll.js"></script>
+  <script src="save_inspector.js"></script>
+  <script src="my_saves.js"></script>
+  <script src="garlic_stats_view.js"></script>
+  <script src="garlic_status_ui.js"></script>
+  <script src="private_text.js"></script>
+  <script src="help.js"></script>
+</body>
+</html>

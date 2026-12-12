@@ -1,0 +1,91 @@
+/* Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+   The new Wardrobe's 3D stage (lane A; ui/wardrobe/CONTRACT.md, "viewer.js"): the canvas, the camera bar, the HD
+   indicator, the Preview mark, the loading silhouette and the messages. Logical properties only, so Arabic mirrors the
+   bar and the tools column; the 3D picture is never mirrored. */
+.wdx-view { position: absolute; inset: 0; overflow: hidden; container-type: size; container-name: wdx-stage; }
+.wdx-canvas { position: absolute; inset: 0; outline: none; touch-action: none; cursor: grab; }
+.wdx-canvas:active { cursor: grabbing; }
+.wdx-canvas canvas { display: block; inline-size: 100%; block-size: 100%; }
+.wdx-canvas:focus-visible { box-shadow: inset 0 0 0 2px var(--sg-focus); border-radius: inherit; }
+
+/* the silhouette while the body loads: soft, still under reduced motion */
+.wdx-ghost {
+  position: absolute; inset-block: 12% 22%; inset-inline: 50%; inline-size: min(34%, 220px); translate: -50% 0;
+  border-radius: 46% 46% 30% 30% / 18% 18% 10% 10%; pointer-events: none;
+  background: radial-gradient(circle at 50% 9%, color-mix(in srgb, var(--sg-text-1) 14%, transparent) 0 8%, transparent 8.5%),
+    linear-gradient(180deg, transparent 15%, color-mix(in srgb, var(--sg-text-1) 9%, transparent) 16% 100%);
+  mask-image: linear-gradient(90deg, transparent 18%, #000 30% 70%, transparent 82%);
+  animation: wdx-ghost 1.6s var(--sg-ease-in-out, ease-in-out) infinite alternate;
+}
+.wdx-ghost[hidden] { display: none; }
+@keyframes wdx-ghost { from { opacity: .45; } to { opacity: .9; } }
+
+.wdx-pill, .wdx-hd {
+  position: absolute; inset-block-start: var(--sg-space-3, .75rem); margin: 0; display: inline-flex; align-items: center; gap: .4rem;
+  padding: .25rem .7rem; border-radius: var(--sg-radius-pill); font-size: var(--sg-text-small, .8rem); line-height: 1.4;
+  background: color-mix(in srgb, var(--sg-night-950) 72%, transparent); color: var(--sg-text-1);
+  border: 1px solid var(--sg-line-1); backdrop-filter: blur(6px); pointer-events: none;
+}
+.wdx-pill { inset-inline-start: 50%; translate: -50% 0; border-color: var(--sg-sun-gold); color: var(--sg-sun-gold); }
+[dir="rtl"] .wdx-pill { translate: 50% 0; }
+.wdx-hd { inset-inline-end: var(--sg-space-3, .75rem); font-variant-numeric: tabular-nums; }
+.wdx-hd-dot { inline-size: .5rem; block-size: .5rem; border-radius: 50%; background: var(--sg-accent-solid); animation: wdx-pulse 1s ease-in-out infinite alternate; }
+.wdx-hd.is-done { opacity: .7; }
+.wdx-hd.is-done .wdx-hd-dot { animation: none; background: var(--sg-ok); }
+@keyframes wdx-pulse { from { opacity: .35; } to { opacity: 1; } }
+.wdx-pill[hidden], .wdx-hd[hidden], .wdx-msg[hidden], .wdx-perf[hidden] { display: none; }
+
+.wdx-msg {
+  position: absolute; inset-inline: var(--sg-space-4, 1rem); inset-block-start: 40%; margin-inline: auto; max-inline-size: 28rem;
+  padding: var(--sg-space-3, .75rem) var(--sg-space-4, 1rem); border-radius: var(--sg-radius-md);
+  background: color-mix(in srgb, var(--sg-night-950) 85%, transparent); border: 1px solid var(--sg-line-2); text-align: center;
+}
+.wdx-msg p { margin: 0 0 .5rem; color: var(--sg-text-1); }
+.wdx-msg p:last-child { margin: 0; }
+
+.wdx-perf {
+  position: absolute; inset-block-start: var(--sg-space-3, .75rem); inset-inline-start: var(--sg-space-3, .75rem); margin: 0;
+  padding: .35rem .5rem; border-radius: var(--sg-radius-sm); font: 11px/1.35 var(--sg-font-mono, monospace);
+  background: color-mix(in srgb, var(--sg-night-950) 80%, transparent); color: var(--sg-text-2); pointer-events: none; white-space: pre;
+}
+
+/* the camera bar: presets, then turn, zoom, turntable and reset */
+.wdx-cams {
+  position: absolute; inset-inline: 0; inset-block-end: 0; display: flex; flex-direction: column; align-items: center; gap: .25rem;
+  padding: var(--sg-space-2, .5rem); pointer-events: none;
+  background: linear-gradient(0deg, color-mix(in srgb, var(--sg-night-950) 70%, transparent), transparent);
+}
+.wdx-cams-row { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem; max-inline-size: 100%; pointer-events: auto; padding-block: 2px; }
+/* turn, zoom, turntable and reset: a column at the stage's inline-end side, above the presets (lighting's controls
+   sit at the inline-start side); it mirrors in Arabic as the contract asks */
+.wdx-cams-tools { position: absolute; inset-block-end: 100%; inset-inline-end: var(--sg-space-2, .5rem); flex-direction: column; flex-wrap: nowrap;
+  padding: .25rem; border-radius: var(--sg-radius-pill); background: color-mix(in srgb, var(--sg-night-950) 55%, transparent); }
+.wdx-cams-row::-webkit-scrollbar { display: none; }
+.wdx-cam-b, .wdx-cam-i { min-block-size: 44px; min-inline-size: 44px; flex: none; border-radius: var(--sg-radius-pill); }
+.wdx-cam-b { padding-inline: .8rem; white-space: nowrap; }
+.wdx-cam-b[aria-pressed="true"] { background: var(--sg-accent-solid); color: var(--sg-text-on-accent); border-color: transparent; }
+.wdx-cam-i { display: inline-grid; place-items: center; padding: 0; }
+.wdx-cam-i[aria-pressed="true"] { background: var(--sg-surface-3); color: var(--sg-text-accent); }
+
+/* the stage's own width decides (the three-column layout leaves it narrow on a laptop) */
+@container wdx-stage (max-width: 760px) {
+  .wdx-cams-row { gap: 2px; }
+  .wdx-cam-b { padding-inline: .5rem; font-size: var(--sg-text-small, .8rem); }
+}
+/* a short stage (a phone, the sheet pulled up): the presets alone; swipe turns and pinch zooms */
+@container wdx-stage (max-height: 440px) {
+  .wdx-cams { padding-block: .25rem; background: linear-gradient(0deg, color-mix(in srgb, var(--sg-night-950) 55%, transparent), transparent); }
+  .wdx-cams-tools { display: none; }
+  .wdx-cams-row { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+  .wdx-pill, .wdx-hd { inset-block-start: .4rem; padding-block: .1rem; }
+}
+@media (max-width: 720px) {
+  .wdx-cam-b { padding-inline: .65rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wdx-ghost, .wdx-hd-dot { animation: none; }
+}
+/* touch: every camera button at least 44 px (the page's small buttons are 36) */
+@media (pointer: coarse) {
+  .wdx .btn.small.wdx-cam-b, .wdx .wdx-cam-i { min-block-size: 44px; }
+}

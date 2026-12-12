@@ -1,0 +1,22 @@
+# runtime data: saves, backups and pairing files never belong in git
+data/
+build_out/
+dist/
+__pycache__/
+*.pyc
+*.spec
+.venv/
+.DS_Store
+# research notes, scratch work and save data never belong in this repo
+research*/
+dev_scratch/
+backups/
+screenshots/
+# the build marker scripts/package_release.sh writes into each package: a checkout never has one
+/build.json
+relay.token
+# local checkouts or downloads of the external hash database
+gta6-hash-database*/
+# high-quality car files that Import 3D models (engine/mmhq.py) puts on each PC; never part of the repo or a release
+/ui/mm-hq/
+mm-hq*.zip

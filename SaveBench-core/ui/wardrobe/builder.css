@@ -1,0 +1,160 @@
+/* Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+   The new Wardrobe's Wearing strip (lane E; ui/wardrobe/builder.js): one chip per piece worn (picture, name, status,
+   wear style, eye, pin, take off), the comparison with the save, the pieces that need attention with their fixes, and
+   the outfit's experimental switches. Every class starts with wdx-; sizes and colours come from tokens.css (--sg-*);
+   logical properties only, so Arabic mirrors by itself. A status is always a word and an icon, never a colour alone. */
+.wdx .wdx-wear { display: grid; gap: .6rem; min-inline-size: 0; }
+.wdx .wdx-wear-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+.wdx .wdx-wear-h { margin: 0; font-size: 1rem; }
+.wdx .wdx-wear-n { color: var(--sg-text-2); font-size: var(--sg-text-small); }
+.wdx .wdx-wear-head .btn .icon { inline-size: 1rem; block-size: 1rem; }
+.wdx .wdx-slot { margin-inline-start: auto; display: inline-flex; align-items: center; gap: .5rem; font-size: var(--sg-text-small); color: var(--sg-text-2); }
+.wdx .wdx-slot select {
+  min-block-size: var(--sg-control-h-sm); max-inline-size: 16rem; padding-inline: .6rem; border-radius: var(--sg-radius-sm);
+  border: 1px solid var(--sg-input-border); background: var(--sg-input-bg); color: var(--sg-text-1); font: inherit;
+}
+.wdx .wdx-slot select:hover { border-color: var(--sg-input-border-hover); }
+
+/* the strip: one row of chips that scrolls sideways (a swipe on a phone) */
+.wdx .wdx-chips {
+  list-style: none; margin: 0; padding: .15rem .1rem .5rem; display: flex; align-items: flex-start; gap: .5rem; overflow-x: auto;
+  scroll-snap-type: x proximity; overscroll-behavior-inline: contain; scrollbar-width: thin;
+}
+.wdx .wdx-chip {
+  position: relative; flex: 0 0 auto; inline-size: 13.5rem; display: flex; flex-direction: column; gap: .4rem; padding: .45rem;
+  border-radius: var(--sg-radius-md); background: var(--sg-surface-1); border: 1px solid var(--sg-line-1);
+  border-inline-start: 3px solid var(--sg-line-2); scroll-snap-align: start;
+}
+/* 1.57.0 (wardrobeux): a piece with ways of wearing gets the room for them on one line, so the strip stays low */
+.wdx .wdx-chip:has(.wdx-seg) { inline-size: 19.5rem; }
+.wdx .wdx-chip.wdx-is-safe { border-inline-start-color: var(--sg-sign-green); }
+.wdx .wdx-chip.wdx-is-added { border-inline-start-color: var(--sg-lagoon); }
+.wdx .wdx-chip.wdx-is-experimental { border-inline-start-color: var(--sg-sign-yellow); }
+.wdx .wdx-chip.wdx-is-refused { border-inline-start-color: var(--sg-sign-red); }
+.wdx .wdx-chip.wdx-is-sel { border-color: var(--sg-focus); box-shadow: 0 0 0 1px var(--sg-focus); }
+.wdx .wdx-chip.wdx-is-hidden .wdx-chip-pic { opacity: .4; }
+.wdx .wdx-chip.wdx-is-hidden .wdx-chip-name { text-decoration: line-through; text-decoration-color: var(--sg-text-3); }
+.wdx .wdx-chip-main {
+  display: flex; align-items: center; gap: .55rem; min-block-size: 44px; padding: 0; text-align: start; cursor: pointer;
+  background: none; border: 0; border-radius: var(--sg-radius-sm); color: inherit; font: inherit;
+}
+.wdx .wdx-chip-pic {
+  flex: none; inline-size: 48px; block-size: 48px; border-radius: var(--sg-radius-sm); object-fit: cover;
+  background: var(--sg-surface-sunken) no-repeat; display: grid; place-items: center; color: var(--sg-text-3);
+}
+.wdx .wdx-chip-pic .icon { inline-size: 1.5rem; block-size: 1.5rem; }
+.wdx .wdx-chip-txt { display: grid; gap: .15rem; min-inline-size: 0; }
+/* the name on up to two lines (the whole name is in its title and under the strip when selected) */
+.wdx .wdx-chip-name {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
+  font-size: var(--sg-text-small); font-weight: 600; line-height: 1.25;
+}
+.wdx .wdx-badge { display: inline-flex; align-items: center; gap: .25rem; font-size: .75rem; line-height: 1.2; color: var(--sg-text-2); }
+.wdx .wdx-badge .icon { flex: none; inline-size: .95rem; block-size: .95rem; }
+.wdx .wdx-badge.wdx-is-safe { color: var(--sg-sign-green-text); }
+.wdx .wdx-badge.wdx-is-added { color: var(--sg-lagoon); }
+.wdx .wdx-badge.wdx-is-experimental { color: var(--sg-sign-yellow-text); }
+.wdx .wdx-badge.wdx-is-refused { color: var(--sg-sign-red-text); }
+
+/* wear styles: a small segmented toggle, only where the game writes more than one way */
+.wdx .wdx-seg { display: flex; flex-wrap: wrap; gap: .25rem; }
+.wdx .wdx-seg-b {
+  min-block-size: 32px; padding: .15rem .6rem; border-radius: var(--sg-radius-pill); border: 1px solid var(--sg-line-control);
+  background: transparent; color: var(--sg-text-1); font: inherit; font-size: .78rem; cursor: pointer;
+}
+.wdx .wdx-seg-b[aria-pressed="true"] { background: var(--sg-accent-solid); border-color: transparent; color: var(--sg-text-on-accent); }
+.wdx .wdx-seg-raw { opacity: .7; font-size: .7rem; }
+.wdx .wdx-chip-note { margin: 0; display: flex; align-items: center; gap: .3rem; font-size: .72rem; color: var(--sg-text-2); }
+.wdx .wdx-chip-note .icon { flex: none; inline-size: .85rem; block-size: .85rem; }
+.wdx .wdx-chip-acts { display: flex; gap: .3rem; margin-block-start: auto; }
+.wdx .wdx-off { margin-inline-start: auto; }
+.wdx .wdx-ib {
+  inline-size: 34px; block-size: 34px; display: grid; place-items: center; padding: 0; cursor: pointer;
+  border-radius: 50%; border: 1px solid transparent; background: var(--sg-surface-2); color: var(--sg-text-2);
+}
+.wdx .wdx-ib .icon { inline-size: 1.05rem; block-size: 1.05rem; }
+.wdx .wdx-ib:hover { color: var(--sg-text-1); border-color: var(--sg-line-control); }
+.wdx .wdx-ib[aria-pressed="true"] { background: var(--sg-accent-solid); color: var(--sg-text-on-accent); }
+.wdx .wdx-chips-empty { padding: .9rem .5rem; color: var(--sg-text-2); }
+@media (pointer: coarse) {
+  .wdx .wdx-ib { inline-size: 44px; block-size: 44px; }
+  .wdx .wdx-seg-b { min-block-size: 44px; }
+}
+
+/* the comparison with the save */
+.wdx .wdx-diff { font-size: var(--sg-text-small); color: var(--sg-text-2); margin: 0; }
+.wdx .wdx-diff summary { cursor: pointer; min-block-size: 32px; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.wdx .wdx-diff-l { display: flex; flex-wrap: wrap; gap: .5rem 2rem; padding: .35rem 0 0; }
+.wdx .wdx-diff-l h5 { margin: 0 0 .2rem; font-size: inherit; color: var(--sg-text-1); }
+.wdx .wdx-diff-l ul { margin: 0; padding-inline-start: 1.1rem; }
+
+/* the pieces that need attention: what is wrong and the button that fixes it (folded on a phone) */
+.wdx .wdx-more { display: grid; gap: .6rem; }
+.wdx .wdx-more > summary {
+  cursor: pointer; min-block-size: 36px; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem;
+  font-size: var(--sg-text-small); font-weight: 600; color: var(--sg-text-1);
+}
+.wdx .wdx-more > summary .wdx-badge { font-weight: 400; }
+.wdx .wdx-more:not([open]) > summary { padding: .35rem .6rem; border-radius: var(--sg-radius-md); background: var(--sg-surface-1); border: 1px solid var(--sg-line-1); }
+.wdx .wdx-probs { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.wdx .wdx-prob {
+  padding: .6rem .75rem; border-radius: var(--sg-radius-md); background: var(--sg-surface-1);
+  border: 1px solid var(--sg-line-1); border-inline-start: 3px solid var(--sg-line-2);
+}
+.wdx .wdx-prob.wdx-is-refused { border-inline-start-color: var(--sg-sign-red); }
+.wdx .wdx-prob.wdx-is-experimental { border-inline-start-color: var(--sg-sign-yellow); }
+.wdx .wdx-prob.wdx-is-added { border-inline-start-color: var(--sg-lagoon); }
+.wdx .wdx-prob.wdx-is-safe { border-inline-start-color: var(--sg-sign-green); }
+.wdx .wdx-prob.wdx-is-sel { border-color: var(--sg-focus); }
+.wdx .wdx-prob-h { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; }
+.wdx .wdx-prob-t { margin: .3rem 0 0; font-size: var(--sg-text-small); }
+.wdx .wdx-prob-n { font-weight: 700; }
+.wdx .wdx-chip-code { font: 500 .72rem/1.2 var(--sg-font-mono); color: var(--sg-text-3); }
+.wdx .wdx-prob-meta { margin: .2rem 0 0; display: flex; flex-wrap: wrap; gap: .2rem .5rem; font-size: var(--sg-text-small); color: var(--sg-text-2); }
+.wdx .wdx-prob-meta > span + span::before { content: "·"; margin-inline-end: .5rem; color: var(--sg-text-3); }
+.wdx .wdx-prob-fix { display: flex; flex-wrap: wrap; gap: .4rem; margin-block-start: .5rem; }
+.wdx .wdx-prob-fix .btn .icon { inline-size: 1rem; block-size: 1rem; }
+.wdx .wdx-note { margin: .3rem 0 0; flex-basis: 100%; color: var(--sg-text-2); font-size: var(--sg-text-small); }
+
+/* the outfit's experimental switches, each with the pieces it lets through */
+.wdx .wdx-exp { padding: .7rem .85rem; border-radius: var(--sg-radius-md); border: 1px dashed var(--sg-sign-yellow); background: var(--sg-surface-1); display: grid; gap: .6rem; }
+.wdx .wdx-exp h4 { margin: 0; display: flex; align-items: center; gap: .4rem; font-size: var(--sg-text-small); color: var(--sg-sign-yellow-text); }
+.wdx .wdx-exp h4 .icon { inline-size: 1rem; block-size: 1rem; }
+.wdx .wdx-sw { display: grid; gap: .1rem; }
+.wdx .wdx-sw .note, .wdx .wdx-sw .wdx-note { margin-block-start: 0; padding-inline-start: 3.45rem; }
+.wdx .wdx-sw-for { margin: .15rem 0 0; padding-inline-start: 3.45rem; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; font-size: .78rem; color: var(--sg-text-2); }
+.wdx .wdx-sw-wrong { margin: .25rem 0 0; padding-inline-start: 3.45rem; display: flex; gap: .35rem; align-items: flex-start; font-size: var(--sg-text-small); color: var(--sg-sign-yellow-text); }
+.wdx .wdx-sw-wrong .icon { flex: none; inline-size: 1rem; block-size: 1rem; margin-block-start: .1rem; }
+.wdx .wdx-tag { padding: .05rem .5rem; border-radius: var(--sg-radius-pill); background: var(--sg-surface-2); color: var(--sg-text-1); }
+.wdx .wdx-track {
+  position: relative; flex: none; inline-size: 2.75rem; block-size: 1.625rem; border-radius: var(--sg-radius-pill);
+  border: 2px solid var(--sg-line-control); background: var(--sg-surface-sunken);
+  transition: border-color var(--sg-dur-fast), background-color var(--sg-dur-fast);
+}
+.wdx .wdx-track::after {
+  content: ""; position: absolute; inset-block-start: 2px; inset-inline-start: 2px; inline-size: 1.125rem; block-size: 1.125rem;
+  border-radius: 50%; background: var(--sg-smoke); transition: transform var(--sg-dur-base) var(--sg-ease-out);
+}
+.wdx .toggle input:checked + .wdx-track { border-color: transparent; background: var(--sg-sunset); }
+.wdx .toggle input:checked + .wdx-track::after { transform: translateX(1.125rem); background: var(--sg-shell); }
+[dir="rtl"] .wdx .toggle input:checked + .wdx-track::after { transform: translateX(-1.125rem); }
+.wdx .toggle input:focus-visible + .wdx-track { outline: 2px solid var(--sg-focus); outline-offset: 3px; }
+.wdx .toggle input:disabled + .wdx-track { opacity: .4; }
+.wdx .toggle:has(input:disabled) { cursor: not-allowed; color: var(--sg-text-3); }
+
+@media (max-width: 640px) {
+  .wdx .wdx-chips { align-items: flex-start; }
+  .wdx .wdx-chip { inline-size: 11.5rem; }
+  .wdx .wdx-slot { margin-inline-start: 0; flex-basis: 100%; }
+  .wdx .wdx-slot select { flex: 1; max-inline-size: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wdx .wdx-track, .wdx .wdx-track::after { transition: none; }
+  .wdx .wdx-chips { scroll-behavior: auto; }
+}
+
+/* the heart (1.58.0): a favourite piece, as Browse's tiles and the Looks rail show it */
+.wdx .wdx-ib.wdx-fav[aria-pressed="true"] { background: transparent; color: var(--sg-flamingo, #ff8fb3); border-color: currentColor; }
+.wdx .wdx-fav[aria-pressed="true"] .icon { fill: currentColor; }
+.wdx .wdx-prob-h .wdx-fav { margin-inline-start: auto; }
+.wdx .wdx-prob-h .wdx-fav[aria-pressed="true"] { color: var(--sg-flamingo, #ff8fb3); }

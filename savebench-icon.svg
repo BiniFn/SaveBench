@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SaveBench">
+  <rect width="64" height="64" rx="18" fill="#172319"/>
+  <path d="M17 20a5 5 0 0 1 5-5h20a5 5 0 0 1 5 5v24a5 5 0 0 1-5 5H22a5 5 0 0 1-5-5z" fill="#c7f26a"/>
+  <path d="M24 23h16v18H24z" fill="#24321f"/>
+  <circle cx="32" cy="32" r="5.5" fill="none" stroke="#c7f26a" stroke-width="2.5"/>
+  <path d="M32 28.5v4l3 2" fill="none" stroke="#c7f26a" stroke-linecap="round" stroke-width="2.5"/>
+  <path d="M11 27h6m-6 10h6m30-10h6m-6 10h6" stroke="#a8d84b" stroke-linecap="round" stroke-width="2"/>
+</svg>
