@@ -1242,7 +1242,7 @@ ipcMain.handle('device:authorize', async (_event, options) => {
     const result = await authorizeDevice({
       serverUrl,
       proxyUrl,
-      name: settings.uploadDisplayName || 'GarlicTransfer installation',
+      name: 'SaveBench',
       onPending: detail => {
         if (window && !window.isDestroyed()) window.webContents.send('device:event', { type: 'pending', ...detail });
       },

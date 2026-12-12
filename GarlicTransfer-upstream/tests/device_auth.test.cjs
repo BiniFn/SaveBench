@@ -38,6 +38,23 @@ test('device authorization polls and returns per-installation credentials', asyn
   assert.equal(JSON.parse(requests[1].options.body).device_code, 'private-device-code');
 });
 
+test('device authorization defaults to the SaveBench installation name', async () => {
+  let name;
+  await authorizeDevice({
+    serverUrl: 'https://garlicsaves.test',
+    fetchImpl: async (url, options) => {
+      if (url.endsWith('/device/code')) {
+        name = JSON.parse(options.body).name;
+        return response(201, { device_code: 'private-code', user_code: 'TEST-1234',
+          verification_uri: 'https://garlicsaves.test/device', interval: 3 });
+      }
+      return response(200, { status: 'authorized', worker_key: 'installation-key', installation_id: 'installation-id' });
+    },
+    sleep: async () => {},
+  });
+  assert.equal(name, 'SaveBench');
+});
+
 test('device authorization rejects unsafe browser URLs and server errors', async () => {
   let opened = false;
   await assert.rejects(authorizeDevice({

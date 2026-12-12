@@ -205,6 +205,21 @@ class PairingSearch(unittest.TestCase):
         # job_pair moves to pair_reading on a status line with "connected"; the search line must not
         self.assertNotIn('connected', 'PS5 search received; SaveBench Pairing answered.')
 
+    def test_queue_aware_pairing_gets_a_ten_minute_listener_window(self):
+        process = type('Process', (), {'stdout': [json.dumps({'type': 'paired'})], 'wait': lambda self: 0})()
+        seen = {}
+        def spawn(_args, **kwargs):
+            seen.update(json.loads(kwargs['stdin_text']))
+            return process
+        with tempfile.TemporaryDirectory() as folder, patch.dict(app.STATE, {'console': CONSOLE}), \
+                patch.object(app, 'prefix_path', return_value=Path(folder) / 'pairing' / 'prefix'), \
+                patch.object(app, 'relay', return_value=type('Relay', (), {'port': 30001})()), \
+                patch.object(app, 'oracle_env', return_value={}), patch.object(app, 'spawn', side_effect=spawn), \
+                patch.object(app, 'stage'), patch.object(app, 'refresh_paired'), patch.object(app, 'log'), \
+                patch.object(app.G, 'holds', return_value=False):
+            app.job_pair()
+        self.assertEqual(seen['duration'], 600)
+
 
 # ---------------------------------------------------------------- Windows Firewall: why the rules couldn't be added
 def win(code=0, local_allow='NotConfigured', service='Running', third=None, add=True, raise_on_add=None):
@@ -414,7 +429,7 @@ def new_texts():
         'If the PS5 went into rest mode or turned off, the download stops with “Your PS5 closed the connection at the power button step”. Turn it on, restart it from its Power menu, then download again.',
         'On a PS5 that was just reset or set up, sign in with the account that has the GTA VI save first, then pair again on the Pair step.',
         'The PS5 looked for Save Garage on the network and didn’t find it. These helped other players, in this order:',
-        'Click Start pairing first, then open Data Transfer on the PS5 within 5 minutes.',
+        'Click Start pairing first, then open Data Transfer on the PS5 within 10 minutes.',
         'The PS5 only finds Save Garage while the Pair step waits for it. If the PS5 already shows the error, go back and open Data Transfer again.',
         'Let Save Garage through this computer’s firewall.',
         'Windows: set the network to Private, then use Allow Save Garage through Windows Firewall on the Pair step. Mac: see the answer below about the Mac’s firewall and Local Network. Linux: allow TCP ports 1004 and 1005 and UDP port 1006.',

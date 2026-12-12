@@ -2769,7 +2769,7 @@ def refused_key_request(t0):
 def job_pair():
     c = STATE['console']; prefix_path().parent.mkdir(parents=True, exist_ok=True)
     opts = {'ps5Ip': c['host'], 'hostId': c['hostId'], 'systemVersion': c['firmware'], 'oracleHost': '127.0.0.1', 'oraclePort': relay().port,
-            'prefixPath': str(prefix_path()), 'duration': 300}
+            'prefixPath': str(prefix_path()), 'duration': 600}
     if DT_PORTS['command'] != 1004 or DT_PORTS['discovery'] != 1006:
         opts.update(commandPort=DT_PORTS['command'], discoveryPort=DT_PORTS['discovery'])
     if DT_ANNOUNCE and not MAC:     # a Mac pairs on the wildcard address and hears the search; see DT_ANNOUNCE

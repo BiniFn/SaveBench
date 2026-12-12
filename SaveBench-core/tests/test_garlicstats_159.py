@@ -2,13 +2,13 @@
 """1.59.0: GarlicSaves' public stats (GET https://garlicsaves.com/api/v1/stats) in the waiting lines and the GarlicSaves
 problem cards.
 
-  * engine/garlicstats.py keeps only the fields the page uses, each checked (counts come as strings, fields may be
+  * engine/garlicstats.py keeps only the public fields the page uses, each checked (counts come as strings, fields may be
     missing), and never GarlicSaves' paid Priority queue;
-  * it asks through Garlic._curl (curl, the app's User-Agent, no worker key, a 5 s limit), keeps an answer 30 s, sends
+  * it asks through Garlic._curl (curl, the app's User-Agent, no worker key, a 5 s limit), keeps an answer 5 s, sends
     one request at a time and backs off after a failure; a 429 there never becomes the sign-in's rate limit;
   * GET /api/garlic/stats answers the normalized subset;
   * the page says "GarlicSaves is up, but its free queue is closed" instead of "down" while workers are online, and down
-    only with no worker online or no stats; it asks only from a waiting line or a GarlicSaves card, never on a timer;
+    only with no worker online or no stats; its background polling is limited to the queue and stats screens;
   * every new text is in all 14 languages.
 
 Nothing goes to the network: curl is faked."""
@@ -46,7 +46,9 @@ SAMPLE = {"free_queue_closed": True, "free_queue_cooldown": False, "free_queue_r
           "stats": {"done": "2119261", "failed": "82517", "rate": "96%", "spm": 9.2, "total": "2206637", "total_display": "2.21M"},
           "timestamp": 1797017007, "total_users": 105462, "users_per_day": 7108.7, "wau": 49761, "weekly_jobs": 9695,
           "workers_online": 21}
-FIELDS = {'ok', 'closed', 'cooldown', 'reopenIn', 'freeQueued', 'workers', 'queued', 'decryptRate', 'encryptRate', 'age', 'stale'}
+FIELDS = {'ok', 'closed', 'cooldown', 'reopenIn', 'freeQueued', 'freeRunning', 'workers', 'queued', 'onlineNow', 'totalUsers',
+          'usersPerDay', 'weeklyActiveUsers', 'weeklyJobs', 'saveSubmissionsPerMin', 'pprSubmissionsPerMin', 'savesPerMin',
+          'successRate', 'done', 'failed', 'total', 'decryptRate', 'encryptRate', 'resignRate', 'pprRate', 'operations', 'age', 'stale'}
 
 
 class Clock:
@@ -82,7 +84,14 @@ class Normalize(unittest.TestCase):
     def test_the_sample(self):
         self.assertEqual(garlicstats.normalize(SAMPLE), {
             'closed': True, 'cooldown': False, 'reopenIn': 0, 'freeQueued': 12, 'workers': 21, 'queued': 16,
-            'decryptRate': 92, 'encryptRate': 93})
+            'freeRunning': 0, 'onlineNow': 945, 'totalUsers': 105462, 'usersPerDay': 7108.7, 'weeklyActiveUsers': 49761,
+            'weeklyJobs': 9695, 'saveSubmissionsPerMin': None, 'pprSubmissionsPerMin': None, 'savesPerMin': 9.2,
+            'successRate': 96, 'done': 2119261, 'failed': 82517, 'total': 2206637, 'decryptRate': 92, 'encryptRate': 93,
+            'resignRate': 95, 'pprRate': 99, 'operations': [
+                {'operation': 'ppr_derive', 'done': 1143987, 'failed': 6073, 'total': 1150118, 'rate': 99},
+                {'operation': 'decrypt', 'done': 488358, 'failed': 42330, 'total': 533448, 'rate': 92},
+                {'operation': 'encrypt', 'done': 345111, 'failed': 22711, 'total': 368936, 'rate': 93},
+                {'operation': 'resign', 'done': 138980, 'failed': 7288, 'total': 147116, 'rate': 95}]})
 
     def test_no_priority_and_nothing_else(self):
         out = garlicstats.normalize(SAMPLE)
@@ -112,17 +121,28 @@ class Normalize(unittest.TestCase):
         self.assertIsNone(out['encryptRate'])       # over 100 %
         self.assertIsNone(garlicstats.normalize({'workers_online': -3, 'free_queue_closed': None}))
 
+    def test_decimals_and_operation_rows_are_bounded_and_sanitized(self):
+        out = garlicstats.normalize({'workers_online': '2', 'users_per_day': '12,345.6', 'stats': {
+            'spm': 70.9, 'save_submissions_per_min': 131.6, 'ppr_submissions_per_min': -1, 'rate': '96.4%',
+            'done': '100', 'failed': '2', 'total': '102'}, 'op_stats': [
+                {'operation': 'ppr_derive', 'rate': '99.5%', 'done': '100', 'failed': '1', 'total': '101'},
+                {'operation': '<script>', 'rate': '100%'}]})
+        self.assertEqual((out['usersPerDay'], out['savesPerMin'], out['saveSubmissionsPerMin']), (12345.6, 70.9, 131.6))
+        self.assertIsNone(out['pprSubmissionsPerMin'])
+        self.assertEqual(out['successRate'], 96.4)
+        self.assertEqual(out['operations'], [{'operation': 'ppr_derive', 'done': 100, 'failed': 1, 'total': 101, 'rate': 99.5}])
+
 
 class CacheAndBackoff(unittest.TestCase):
-    def test_kept_30_s(self):
+    def test_kept_for_public_cache_window(self):
         g, clock = FakeG(ok()), Clock()
         s = garlicstats.Stats(g, clock=clock)
         a = s.get()
         self.assertEqual(set(a), FIELDS)
         self.assertEqual((a['ok'], a['workers'], a['age']), (True, 21, 0))
-        clock.t += 29
+        clock.t += 4
         b = s.get()
-        self.assertEqual((len(g.calls), b['age']), (1, 29))
+        self.assertEqual((len(g.calls), b['age']), (1, 4))
         clock.t += 2
         s.get()
         self.assertEqual(len(g.calls), 2)
@@ -221,8 +241,10 @@ class Route(unittest.TestCase):
         with patch.object(app, 'GARLIC_STATS', s):
             code, body = request('GET', '/api/garlic/stats')
         self.assertEqual(code, 200)
-        self.assertEqual(body, {'ok': True, 'closed': True, 'cooldown': False, 'reopenIn': 0, 'freeQueued': 12, 'workers': 21,
-                                'queued': 16, 'decryptRate': 92, 'encryptRate': 93, 'age': 0, 'stale': False})
+        self.assertEqual(body['ok'], True)
+        self.assertEqual((body['closed'], body['workers'], body['freeQueued'], body['decryptRate'], body['successRate']), (True, 21, 12, 92, 96))
+        self.assertNotIn('priority', json.dumps(body).lower())
+        self.assertEqual(body['age'], 0)
 
     def test_failing(self):
         s = garlicstats.Stats(FakeG(garlic.NetworkError('network: no answer')), clock=Clock())
@@ -237,8 +259,12 @@ class Route(unittest.TestCase):
             self.assertIn('`%s`' % f, doc)
 
 
-STATS = {'ok': True, 'closed': True, 'cooldown': False, 'reopenIn': 0, 'freeQueued': 12, 'workers': 21, 'queued': 16,
-         'decryptRate': 92, 'encryptRate': 93, 'age': 0, 'stale': False}
+STATS = {'ok': True, 'closed': True, 'cooldown': False, 'reopenIn': 0, 'freeQueued': 12, 'freeRunning': 0, 'workers': 21, 'queued': 16,
+         'onlineNow': 945, 'totalUsers': 105462, 'usersPerDay': 7108.7, 'weeklyActiveUsers': 49761, 'weeklyJobs': 9695,
+         'saveSubmissionsPerMin': None, 'pprSubmissionsPerMin': None, 'savesPerMin': 9.2, 'successRate': 96, 'done': 2119261,
+         'failed': 82517, 'total': 2206637, 'decryptRate': 92, 'encryptRate': 93, 'resignRate': 95, 'pprRate': 99,
+         'operations': [{'operation': 'ppr_derive', 'done': 1143987, 'failed': 6073, 'total': 1150118, 'rate': 99}],
+         'age': 0, 'stale': False}
 
 
 @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
@@ -302,7 +328,7 @@ class PageAsks(unittest.TestCase):
           const later = f => new Promise(r => setTimeout(() => r(f()), 5));
           """ + body)
 
-    def test_once_per_30_s_and_shown(self):
+    def test_once_per_refresh_window_and_shown(self):
         out = self.run_page("""globalThis.answer = () => Promise.resolve(%s);
           (async () => {
             const before = gsLine();
@@ -326,12 +352,45 @@ class PageAsks(unittest.TestCase):
           (async () => { gsWant(true); gsLine(); console.log(JSON.stringify({asked: await later(() => asked)})); })();""" % json.dumps(STATS))
         self.assertEqual(out['asked'], [])
 
+    def test_stats_view_renders_public_fields_without_fake_values(self):
+        block = JS[JS.index('  function viewStats() {'):JS.index('  // GarlicTransfer is the upstream desktop companion')]
+        script = '''
+          const nf = new Intl.NumberFormat('en');
+          GS.data = {...%s, got: Date.now()}; GS.at = Date.now(); GS.busy = false;
+        ''' % json.dumps(STATS)
+        out = pc.node(script + block + '\nconsole.log(JSON.stringify(viewStats()));')
+        self.assertIn('Service statistics', out)
+        self.assertIn('Users online now', out)
+        self.assertIn('945', out)
+        self.assertIn('Transfer-key derivation', out)
+        self.assertIn('Jobs waiting in free queue', out)
+        self.assertIn('—', out)               # missing rates stay visibly unknown, never guessed
+
+    def test_queue_assist_starts_only_after_a_fresh_open_report(self):
+        start = JS.index('  function pairAssistTick() {')
+        end = JS.index('  // whether GarlicSaves says the signed-in account has Priority', start)
+        self.assertTrue(start >= 0 and end > start)
+        out = pc.node('''
+          PAIR_ASSIST.active = true; let started = 0;
+          const S = {manualView: 'pair', mainKey: ''};
+          const running = () => false, renderMain = () => {}, act = () => { started++; };
+          GS.data = {...%s, got: Date.now()}; GS.at = Date.now(); GS.busy = false;
+          pairAssistTick(); const closed = started;
+          GS.data = {...GS.data, closed: false, stale: true, got: Date.now()}; pairAssistTick();
+          const stale = started;
+          GS.data = {...GS.data, stale: false, got: Date.now() - 16000}; pairAssistTick();
+          const old = started;
+          GS.data = {...GS.data, got: Date.now()}; pairAssistTick();
+          console.log(JSON.stringify({closed, stale, old, started, active: PAIR_ASSIST.active}));
+        ''' % json.dumps(STATS))
+        self.assertEqual(out, {'closed': 0, 'stale': 0, 'old': 0, 'started': 1, 'active': False})
+
 
 class Load(unittest.TestCase):
     def test_asked_only_where_it_helps(self):
         self.assertEqual(len(re.findall(r"\(\s*'/api/garlic/stats", JS)), 1)   # gsWant is the only place that asks
         self.assertIn("api('/api/garlic/stats')", GS_BLOCK)
-        self.assertNotRegex(GS_BLOCK, r'setInterval|setTimeout')         # never on a timer
+        self.assertNotRegex(GS_BLOCK, r'setInterval|setTimeout')         # the app timer is outside the stats client block
         self.assertIn('if (window.SG_DEMO || GS.busy', GS_BLOCK)          # never in the savegarage.dev demo
         # a GarlicSaves problem card (problemCard, for GS_CODES only) ...
         self.assertEqual(JS.count('gsWant(true)'), 1)
@@ -350,8 +409,9 @@ class Load(unittest.TestCase):
         # a view drawn once (the Sign in step's card, the Send back step's keys card) is drawn again when the line changes
         render = JS[JS.index('  function renderMain() {'):JS.index('    if (key === S.mainKey) return;')]
         self.assertIn("['signin', 'pair', 'download', 'send'].includes(view) ? gsParts(gsNow()).join('/') : ''", render)
-        # an error card left open asks no longer than 10 minutes, and no more often than every 30 s
-        self.assertIn('GS_EVERY = 30000, GS_ERROR_FOR = 600000', GS_BLOCK)
+        # an error card left open asks no longer than 10 minutes, and no more often than every 10 s
+        self.assertIn('GS_EVERY = 10000, GS_ERROR_FOR = 600000', GS_BLOCK)
+        self.assertIn("if (S.manualView === 'queue' || S.manualView === 'stats' || PAIR_ASSIST.active)", JS)
 
     def test_engine_never_asks_from_a_job(self):
         src = (ROOT / 'engine' / 'app.py').read_text('utf-8')
@@ -365,7 +425,7 @@ class Load(unittest.TestCase):
         import garlic as g
         self.assertIn('threading.Thread(target=ask, daemon=True).start()',
                       Path(g.__file__).read_text('utf-8').split('def _garlic_looks_up(self):')[1].split('def _kept(')[0])
-        self.assertEqual(garlicstats.CACHE_FOR, 30)
+        self.assertEqual(garlicstats.CACHE_FOR, 5)
         self.assertEqual(garlicstats.TIMEOUT, 5)
 
 

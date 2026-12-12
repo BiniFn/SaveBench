@@ -762,7 +762,7 @@
     // 1.56.0 (CE-112025-1, about 5 players on 7 Dec): what helped them, in order. The firewall step is the computer's own
     // (PAIR_FIREWALL by ctx.os: a Mac was shown the Windows steps); the details say how far the PS5 got (vendor/poc/dt_pair.py)
     pair_failed: {title: 'Pairing didn’t finish', why: 'Your PS5 didn’t pair with SaveBench in time. A firewall on this computer, or a network that keeps devices apart, is the most common cause.',
-      steps: [['Click Start pairing first, then open Data Transfer on the PS5 within 5 minutes and pick “SaveBench Pairing”.', `${PS5_TRANSFER}. If the PS5 already shows CE-112025-1, go back and open Data Transfer again.`],
+      steps: [['Click Start pairing first, then open Data Transfer on the PS5 within 10 minutes and pick “SaveBench Pairing”.', `${PS5_TRANSFER}. If the PS5 already shows CE-112025-1, go back and open Data Transfer again.`],
         PAIR_FIREWALL[''],
         ['Use your home network, not guest, school, college or hotel Wi-Fi.', 'Those keep devices apart (client isolation). Quick test: connect the PS5 and this computer to your phone’s hotspot and pair there.'],
         ['Still not working? Restart the PS5 and SaveBench, then pair again.', 'If this step shows Forget pairing, choose it first.']], fix: {retry: true}, help: ['connect', 'ce-112025']},
@@ -1078,16 +1078,17 @@
     const m = /^([0-9a-f]{8}) (edition|standout|call|norecord): (.+?): police spec /.exec(String(detail || ''));
     return m ? `${m[3]}: ${GA_PSPEC_CLASH_WHY[m[2]]}` : '';
   }
-  // ---- GarlicSaves right now (1.59.0): its public stats (GET /api/garlic/stats, engine/garlicstats.py), asked for only
-  // while a GarlicSaves job waits or is slow (the queue lines below) or while a GarlicSaves problem card is up (GS_CODES),
-  // never on a timer when nothing waits: about a thousand people run SaveBench at once. The engine keeps an answer 30 s
-  // and backs off after a failure; the page asks at most every GS_EVERY, and for an error card left open no longer than
+  // ---- GarlicSaves right now (1.59.0): public stats (GET /api/garlic/stats, engine/garlicstats.py) for the queue and
+  // service-statistics pages, while a job waits or is slow (the queue lines below), and while a problem card is up. The
+  // engine caches responses to GarlicSaves' five-second public cache and backs off after failure; the page asks at most
+  // every GS_EVERY, and for an error card left open no longer than
   // GS_ERROR_FOR. With no answer (offline, an older engine, the stats failing) every card and line is exactly as before.
   // GarlicSaves' paid queue is never counted here, and nothing here links anywhere or offers it. 1.60.0 (GitHub #344): for
   // an account GarlicSaves says has Priority (state.garlic.priority, gsPrio), the free queue is never given as the reason:
   // its jobs don't wait on it. Those words are only ever shown to such an account.
   const GS = {data: null, at: 0, busy: false, since: 0, seen: 0};
-  const GS_EVERY = 30000, GS_ERROR_FOR = 600000, GS_FRESH = 120;     // ms, ms, s: an answer older than GS_FRESH isn't "right now"
+  const PAIR_ASSIST = {active: false};
+  const GS_EVERY = 10000, GS_ERROR_FOR = 600000, GS_FRESH = 120;     // ms, ms, s: an answer older than GS_FRESH isn't "right now"
   // the cards GarlicSaves' state explains: no answer, a server error, busy, its queue, a sign-in's limit
   const GS_CODES = ['garlic_unreachable', 'garlic_unavailable', 'signin_unreachable', 'signin_unavailable', 'key_timeout', 'key_service_busy',
     'key_queue_cap', 'garlic_queue_cap', 'key_rate_limited', 'garlic_rate_limited', 'signin_rate_limited'];
@@ -1123,6 +1124,20 @@
     const minutes = Math.floor((value % 3600) / 60), secs = value % 60;
     return `${days ? `${days}d ` : ''}${days || hours ? `${String(hours).padStart(2, '0')}:` : ''}${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   };
+  function pairAssistTick() {
+    if (!PAIR_ASSIST.active || running()) return;
+    const d = gsNow();
+    // Start only on a fresh, explicit public report that the free queue is open. Never guess when the status is absent,
+    // stale, or still in cooldown; a user can still choose ordinary Start pairing at any time.
+    if (d && d.closed === false && d.cooldown !== true && d.stale !== true && gsAge(d) <= 15) {
+      PAIR_ASSIST.active = false;
+      S.manualView = null;
+      S.mainKey = '';
+      renderMain();
+      toast('The free queue is open. Pairing is starting now; select SaveBench Pairing on your PS5.', 'ok');
+      act('/api/pair');
+    }
+  }
   // whether GarlicSaves says the signed-in account has Priority (the Sign in step's chip): only then the words below
   const gsPrio = () => typeof S !== 'undefined' && S.state?.garlic?.priority === true;
   // 1.59.3 (GitHub #348): GarlicSaves hasn't said yet whether the signed-in account has Priority (its account check never
@@ -1308,7 +1323,7 @@
   const pbHash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
   function problemCard(err, opts = {}) {
     const p = err?.pb ? err : problemOf(err, opts.ctx);
-    if (GS_CODES.includes(p.code)) gsWant(true);         // GarlicSaves right now, for this card (gsWant: at most every 30 s)
+    if (GS_CODES.includes(p.code)) gsWant(true);         // GarlicSaves right now, for this card (gsWant: at most every 10 s)
     const lvl = opts.level || 2, title = opts.title || p.title;
     const id = 'pb-' + pbHash(p.code + '|' + title + '|' + (opts.compact ? 'c' : '') + (opts.ctx?.kind || ''));   // the same card draws the same (no redraw)
     const why = opts.whyHtml || (p.why ? `<span>${esc(p.why)}</span>` : '');
@@ -1655,7 +1670,7 @@
   const mustSignIn = st => !!(!st?.localEdit && st?.garlic && !st.garlic.signedIn && !st.ownPs5?.alone);
 
   // views outside the steps, opened from the masthead, the footer or a Help link; the steps stay as they are under them
-  const SIDE = ['credits', 'help', 'usage', 'queue', 'transfer'];
+  const SIDE = ['credits', 'help', 'usage', 'queue', 'stats', 'transfer'];
   // the screen to show: Credits or Help when one was opened, else the step the flow is at
   // the experimental Xbox cloud transfer (pull request #120, ui/xbox-download.js): only on Windows, once chosen there;
   // everywhere else this is false and the steps below are the PS5's, as before
@@ -1987,6 +2002,7 @@
     if (!st) return;
     $('#help-pill').setAttribute('aria-current', viewFor(st) === 'help' ? 'page' : 'false');
     document.querySelector('[data-view="queue"]')?.setAttribute('aria-current', viewFor(st) === 'queue' ? 'page' : 'false');
+    document.querySelector('[data-view="stats"]')?.setAttribute('aria-current', viewFor(st) === 'stats' ? 'page' : 'false');
     document.querySelector('[data-view="transfer"]')?.setAttribute('aria-current', viewFor(st) === 'transfer' ? 'page' : 'false');
     const view = flowView(st);
     const steps = stepsOf(st);
@@ -2321,14 +2337,15 @@
       ['edit', 'send'].includes(view) ? noteSig(st) : '',      // 1.58.0 (#306): a save's own name and note   // st3: the time hint moves into the job box while it runs
       // 1.59.0: GarlicSaves right now, once it comes, on a sign-in card or the Send back step's keys card (gsLine)
       ['signin', 'pair', 'download', 'send'].includes(view) ? gsParts(gsNow()).join('/') : '',
-      view === 'queue' ? `${GS.at}/${GS.busy ? 'loading' : 'idle'}/${GS.data?.got || ''}/${Math.floor(gsAge(gsNow() || {}) || 0)}` : ''].join('|');
+      ['queue', 'stats'].includes(view) ? `${GS.at}/${GS.busy ? 'loading' : 'idle'}/${GS.data?.got || ''}/${Math.floor(gsAge(gsNow() || {}) || 0)}` : '',
+      view === 'pair' && PAIR_ASSIST.active ? `pair-assist/${Math.floor(gsAge(gsNow() || {}) || 0)}` : ''].join('|');
     if (key === S.mainKey) return;
     const codeShown = !!main.querySelector('[data-signin-code]');
     const newView = view !== S.shownView;
     const had = main.contains(document.activeElement) && document.activeElement !== main ? focusKey(document.activeElement) : null;
     S.mainKey = key; S.shownView = view;
     const scroll = window.scrollY, inner = keepScrolls(), editor = view === 'edit' ? keepEditor(newView) : null;
-    main.innerHTML = (xboxUI() && view === 'edit' ? window.SGXboxFlow.editorNav() : '') + ({connect: viewConnect, signin: viewSignin, pair: viewPair, download: viewDownload, edit: viewEdit, send: viewSend, credits: viewCredits, help: viewHelp, usage: viewUsage, queue: viewQueue, transfer: viewTransfer})[view]();
+    main.innerHTML = (xboxUI() && view === 'edit' ? window.SGXboxFlow.editorNav() : '') + ({connect: viewConnect, signin: viewSignin, pair: viewPair, download: viewDownload, edit: viewEdit, send: viewSend, credits: viewCredits, help: viewHelp, usage: viewUsage, queue: viewQueue, stats: viewStats, transfer: viewTransfer})[view]();
     if (xboxUI() && view === 'edit') main.insertAdjacentHTML('beforeend', window.SGXboxFlow.editorSend());
     const kept = editor ? editor() : false;      // the wardrobe editor: the same elements, patched (keepEditor), before anything mounts in it
     const recent = main.querySelector('[data-local-recent]');
@@ -3624,7 +3641,10 @@
     ? `<div class="callout signin-first"><span>${esc(ERR.not_signed_in)}</span><button class="btn small primary" data-act="signin" data-back="${back}">${ic('sign-in', 1)}Sign in to GarlicSaves</button></div>` : '';
 
   function viewPair() {
+    gsWant(false);
     const st = S.state, prev = st.pairingStatus === 'previous', keep = st.rememberPairing !== false;
+    const live = gsNow(), queueClosed = live && (live.closed === true || live.cooldown === true);
+    const assistWait = PAIR_ASSIST.active;
     const ready = ['The PS5 is on and shows its home screen.', 'The PS5 and this computer are on the same home network.'];
     if (IS_WIN) ready.push('Windows calls this network Private, not Public.');
     if (IS_MAC) ready.push('The Mac’s firewall lets SaveBench in, and Local Network is on for it.');
@@ -3647,6 +3667,19 @@
           <button class="btn primary" data-act="pair" ${running() ? 'disabled' : ''}>${ic('pair')}Start pairing</button>
           ${st.paired ? `<button class="btn quiet" data-act="pair-forget" ${running() ? 'disabled' : ''}>Forget pairing</button>` : ''}
         </div>
+        ${gsPrio() ? '' : `<section class="panel pair-assist" aria-live="polite">
+          <div><h2 class="h3">${assistWait ? 'Waiting for the free queue' : queueClosed ? 'Queue-aware pairing' : 'Avoid waiting on the PS5'}</h2>
+            <p>${assistWait
+              ? (queueClosed ? `SaveBench is watching the live status${gsReopenLeft(live) == null ? '.' : ` · ${queueTime(gsReopenLeft(live))} estimated`}. Pairing starts only after GarlicSaves reports the free queue open.`
+                : live && live.closed === false && live.cooldown !== true ? 'The free queue is open. Pairing will start as soon as the live status refresh is confirmed.' : 'Waiting for a fresh public status that confirms the free queue is open. You can leave this page open.')
+              : queueClosed ? 'Leave the PS5 on the Data Transfer screen. SaveBench waits for GarlicSaves to report the free queue open, then starts the pairing listener so its 10-minute setup window is not spent in the queue.'
+                : 'When the free queue is closed, wait here and SaveBench will start pairing after it reopens. The service can still become busy again.'}</p>
+          </div>
+          ${assistWait
+            ? '<button class="btn small quiet" type="button" data-act="pair-assist-cancel">Stop waiting</button>'
+            : `<button class="btn small" type="button" data-act="pair-assist" ${running() || st.paired || !st.console || mustSignIn(st) ? 'disabled' : ''}>${queueClosed ? 'Wait, then start pairing' : 'Start when the queue is confirmed open'}</button>`}
+          ${assistWait && !live ? '<p class="detail">Live status is unavailable; SaveBench will not start pairing based on a guess. Use Start pairing if you want to continue now.</p>' : ''}
+        </section>`}
         ${running() ? '' : st3Time(JOB_TIME.pair)}
         ${st3Trap(`<span>SaveBench Pairing isn’t in the list?</span> ${helpLink('connect', 'not-listed', 'Check the firewall and network')}`)}
         ${IS_MAC ? st3Trap(`<span>On a Mac, the PS5 doesn’t find SaveBench?</span> ${helpLink('connect', 'mac', 'The Mac’s firewall and Local Network')}`) : ''}
@@ -25451,7 +25484,7 @@
           'Still not listed on Windows? Turn on Internet Connection Sharing: press Win + R, open ncpa.cpl, open the Properties of the adapter that has internet, then Sharing, and tick Allow other network users to connect. A player’s pairing worked after that.')],
       ['ce-112025', 'The PS5 says it can’t find the other console (CE-112025-1) when pairing',
         para('The PS5 looked for SaveBench on the network and didn’t find it. These helped other players, in this order:')
-        + howList([['Click Start pairing first, then open Data Transfer on the PS5 within 5 minutes.', 'The PS5 only finds SaveBench while the Pair step waits for it. If the PS5 already shows the error, go back and open Data Transfer again.'],
+        + howList([['Click Start pairing first, then open Data Transfer on the PS5 within 10 minutes.', 'The PS5 only finds SaveBench while the Pair step waits for it. If the PS5 already shows the error, go back and open Data Transfer again.'],
           ['Let SaveBench through this computer’s firewall.', 'Windows: set the network to Private, then use Allow SaveBench through Windows Firewall on the Pair step. Mac: see the answer below about the Mac’s firewall and Local Network. Linux: allow TCP ports 1004 and 1005 and UDP port 1006.'],
           ['Use your home network, not guest, school, college or hotel Wi-Fi.', 'Those networks, and routers with client isolation or AP isolation on, keep devices apart, so the PS5 can’t see this computer. Turn off any VPN on this computer too.'],
           ['Test with your phone’s hotspot.', 'Connect the PS5 and this computer to it and pair there. If that works, the router or the network is the cause. Pairing only has to work once.'],
@@ -25598,10 +25631,61 @@
           <p class="queue-countdown" data-no-i18n>${esc(countdown)}</p><p class="detail">${esc(detail)}</p>
           <dl class="kv"><dt>Waiting in free queue</dt><dd>${esc(queued)}</dd><dt>Workers online</dt><dd>${esc(workers)}</dd><dt>Last status update</dt><dd>${esc(freshness)}</dd></dl>
           <div class="row"><button class="btn small" type="button" data-act="queue-refresh">Refresh status</button>
+            <button class="btn small quiet" type="button" data-act="go" data-view="stats">View service stats</button>
             <a class="btn small quiet" href="https://garlicsaves.com/stats" target="_blank" rel="noopener noreferrer">GarlicSaves status page</a></div>
         </section>
         <p class="note">The countdown uses GarlicSaves’ public estimate and updates while this page is open. Queue availability can change; no estimate is shown when the service doesn’t publish one.</p>
         <div class="row"><button class="btn" type="button" data-act="go" data-view="back">Back</button></div>
+      </div>`;
+  }
+
+  // Live service metrics published by GarlicSaves' public stats endpoint. Only fields whitelisted by engine/garlicstats.py
+  // are shown; there is no client-side history, inferred capacity, or separate paid-queue count.
+  function viewStats() {
+    gsWant(false);
+    const d = gsNow();
+    const value = (v, decimals = 0) => Number.isFinite(v) ? nf.format(decimals ? Number(v.toFixed(decimals)) : v) : '—';
+    const percent = v => Number.isFinite(v) ? `${value(v, 1)}%` : '—';
+    const status = !d ? 'Live status unavailable' : d.closed || d.cooldown ? (d.cooldown ? 'Free queue paused' : 'Free queue closed')
+      : d.closed === false ? 'Free queue open' : 'Status not reported';
+    const left = gsReopenLeft(d);
+    const timer = !d ? (GS.busy ? 'Loading live status…' : 'No current reopening estimate')
+      : !(d.closed || d.cooldown) ? (d.closed === false ? 'Queue is open' : 'No reopening estimate reported')
+      : left == null ? 'No reopening estimate reported' : left === 0 ? 'Estimate elapsed · checking for an update' : queueTime(left);
+    const age = d ? `${Math.max(0, Math.floor(gsAge(d)))} sec ago${d.stale ? ' · retrying' : ''}` : 'not available';
+    const cards = [
+      ['i-time', 'Jobs waiting in free queue', value(d?.freeQueued), d?.freeRunning == null ? 'Waiting count reported by GarlicSaves' : `${value(d.freeRunning)} running in free queue`],
+      ['i-panel', 'Workers online', value(d?.workers), 'Volunteer workers reported online'],
+      ['i-gauge', 'Users online now', value(d?.onlineNow), 'Current public user count'],
+      ['i-list', 'Jobs waiting overall', value(d?.queued), 'Combined public waiting count'],
+      ['i-stats', 'Saves per minute', value(d?.savesPerMin, 1), 'Published save processing rate'],
+      ['i-sparkles', 'Save requests per minute', value(d?.saveSubmissionsPerMin, 1), 'Published request rate'],
+      ['i-key', 'Transfer-key requests per minute', value(d?.pprSubmissionsPerMin, 1), 'Published key request rate'],
+      ['i-check-circle', 'Success rate', percent(d?.successRate), 'Across completed public jobs'],
+      ['i-time', 'Jobs in the last 7 days', value(d?.weeklyJobs), 'Published weekly total'],
+      ['i-user', 'Weekly active users', value(d?.weeklyActiveUsers), 'Published weekly total'],
+      ['i-user', 'Total users', value(d?.totalUsers), `${value(d?.usersPerDay, 1)} new users per day`],
+    ];
+    const metricCards = cards.map(([icon, label, val, hint]) => `<article class="sb-stat-card"><span class="sb-stat-icon">${ic(icon)}</span><div><strong>${esc(val)}</strong><h3>${esc(label)}</h3><p>${esc(hint)}</p></div></article>`).join('');
+    const done = Number.isFinite(d?.done) ? d.done : null, failed = Number.isFinite(d?.failed) ? d.failed : null;
+    const total = Number.isFinite(d?.total) && d.total > 0 ? d.total : (done != null && failed != null ? done + failed : null);
+    const donePct = total && done != null ? Math.max(0, Math.min(100, done / total * 100)) : null;
+    const progress = donePct == null ? '<p class="detail">Completion totals are not currently reported.</p>' : `<div class="sb-job-bar" role="img" aria-label="${esc(`${percent(donePct)} completed`)}"><span style="width:${donePct.toFixed(2)}%"></span></div>
+      <div class="sb-job-labels"><span>Completed ${esc(value(done))}</span><span>Failed ${esc(value(failed))}</span></div>`;
+    const ops = Array.isArray(d?.operations) ? d.operations : [];
+    const opName = name => ({decrypt: 'Decrypt', encrypt: 'Encrypt', resign: 'Resign', ppr_derive: 'Transfer-key derivation'}[name] || name.replace(/[_-]+/g, ' ').replace(/^./, c => c.toUpperCase()));
+    const operationRows = ops.length ? ops.map(op => `<tr><th scope="row">${esc(opName(op.operation))}</th><td>${esc(value(op.done))}</td><td>${esc(value(op.failed))}</td><td>${esc(value(op.total))}</td><td>${esc(percent(op.rate))}</td></tr>`).join('') : '<tr><td colspan="5">Operation totals are not currently reported.</td></tr>';
+    return `<section class="title-card"><span class="chip">Public service data</span><h1>Service statistics</h1>
+      <p>Live GarlicSaves queue and processing figures. This page refreshes automatically while open.</p></section>
+      <div class="stack">
+        <section class="panel sb-stats-summary" aria-live="polite"><div><p class="detail">Free queue</p><h2 class="h3">${esc(status)}</h2><p class="queue-countdown" data-no-i18n>${esc(timer)}</p></div>
+          <div class="sb-stats-update"><span>${esc(d?.stale ? 'Last successful update' : 'Updated')} ${esc(age)}</span><button class="btn small" type="button" data-act="queue-refresh">Refresh now</button></div></section>
+        ${d?.stale ? '<p class="note">The latest public figures are shown while the status service retries. They may be out of date.</p>' : ''}
+        <section class="sb-stat-grid" aria-label="Current statistics">${metricCards}</section>
+        <section class="panel sb-jobs-panel"><h2 class="h3">All jobs</h2>${progress}<p class="detail">${esc(value(d?.total))} total jobs reported · ${esc(percent(d?.successRate))} success rate</p></section>
+        <section class="panel sb-ops-panel"><h2 class="h3">Operations</h2><div class="sb-table-wrap"><table><thead><tr><th scope="col">Operation</th><th scope="col">Completed</th><th scope="col">Failed</th><th scope="col">Total</th><th scope="col">Success</th></tr></thead><tbody>${operationRows}</tbody></table></div></section>
+        <p class="note">Figures come from GarlicSaves’ public status endpoint and refresh every few seconds. Queue counts and estimates can change at any time; missing fields are shown as —.</p>
+        <div class="row"><button class="btn" type="button" data-act="go" data-view="queue">Free queue countdown</button><button class="btn quiet" type="button" data-act="go" data-view="back">Back</button></div>
       </div>`;
   }
 
@@ -26800,7 +26884,7 @@
   }
   const oeFixButton = e => oeErrFix(e).replace(/^<div class="row">|<\/div>$/g, '');
   // how long a running job usually takes, in plain words, in its job box (1.53.0, st3)
-  const JOB_TIME = {pair: 'Pairing waits up to 5 minutes for you.', download: 'Usually a few minutes. Keep this page open.',
+  const JOB_TIME = {pair: 'Pairing waits up to 10 minutes for you. Queue-aware waiting starts this timer only after the free queue opens.', download: 'Usually a few minutes. Keep this page open.',
     upload: 'Usually a few minutes. Keep this page open until it says Done.', 'send-prep': 'Usually a few minutes. Keep this page open.'};
   // 1.56.0 (kingdesta: the press did nothing on a PS5 just reset; swetoon: a beep, then the PS5's own wait ran out): when the
   // power step hasn't moved on for a while (state.job.stageElapsed), what to check, before the PS5 gives up by itself
@@ -27652,6 +27736,11 @@
     if (a === 'gg3-more') { (S.wd.gg3Open ||= new Set()).add(b.dataset.key); const m = $('#wd-items'), sl = slotOf(S.slot); if (m && sl) m.innerHTML = wdList(sl); $(`[data-gg3="${CSS.escape(b.dataset.key)}"] .gg3-sw:last-child input`)?.focus({preventScroll: true}); return; }
     if (a.startsWith('w3e-')) { w3eAct(a, b); return; }
     if (a === 'lightbox-close') { lightboxDlg?.close(); return; }
+    if (a === 'pair-assist') {
+      if (running() || S.state?.paired || !S.state?.console || mustSignIn(S.state)) return;
+      PAIR_ASSIST.active = true; GS.at = 0; gsWant(false); S.mainKey = ''; renderMain(); pairAssistTick(); return;
+    }
+    if (a === 'pair-assist-cancel') { PAIR_ASSIST.active = false; S.mainKey = ''; renderMain(); toast('Pairing wait stopped.', 'info'); return; }
     if (a === 'queue-refresh') {
       GS.at = 0; GS.since = 0; gsWant(false); S.mainKey = ''; renderMain(); return;
     }
@@ -27714,7 +27803,7 @@
     if (a === 'signout-keep') { S.signoutAfter = false; S.mainKey = ''; renderMain(); return; }
     // pairing, downloading, saving edits and sending need the GarlicSaves sign-in: without it, the sign-in step comes first
     if (['pair', 'download', 'retry-decrypt', 'upload', 'send-prep'].includes(a) && mustSignIn(S.state)) { goSignIn(SIGNIN_BACK[a]); return; }
-    if (a === 'pair') { act('/api/pair'); return; }
+    if (a === 'pair') { PAIR_ASSIST.active = false; act('/api/pair'); return; }
     if (a === 'fw-allow') { firewallAllow(); return; }
     if (a === 'fw-disable') { firewallDisable(); return; }
     if (a === 'fw-recheck') { FW.result = null; showFirewall($('[data-fw-check]'), true); return; }
@@ -29360,7 +29449,7 @@
   // ------------------------------------------------------------ start
   const openHash = () => {
     if (location.hash === '#usage') { S.manualView = 'usage'; S.mainKey = ''; renderMain(); renderStatus?.(); return; }
-    if (location.hash === '#queue' || location.hash === '#transfer') { S.manualView = location.hash.slice(1); S.mainKey = ''; renderMain(); return; }
+    if (['#queue', '#stats', '#transfer'].includes(location.hash)) { S.manualView = location.hash.slice(1); S.mainKey = ''; renderMain(); return; }
     // a shared look's link (#wdx=SG2-L-... or SG2-J-..., SG1- before 1.57.0, ui/wardrobe/share.js LINK_PREFIX): the new
     // Wardrobe, on for this visit (the switch isn't stored), on the code's character; its Share module reads the link
     // and puts the look on
@@ -29375,7 +29464,7 @@
   takeCarry();                                   // after a reload for a new version: the edits, save, tab and PS5 it had
   api('/api/network', {}).catch(() => {});
   window.setInterval(() => {
-    if (S.manualView === 'queue') { gsWant(false); renderMain(); }
+    if (S.manualView === 'queue' || S.manualView === 'stats' || PAIR_ASSIST.active) { gsWant(false); pairAssistTick(); renderMain(); }
   }, 1000);
   poll();
   openHash();

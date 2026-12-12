@@ -224,6 +224,16 @@ class UserAgent(unittest.TestCase):
             self.assertEqual(cmd[1], '-q')
             self.assertEqual(cmd[cmd.index('-A') + 1], 'SaveGarage/9.9.9 (+x)')
 
+    def test_device_authorization_uses_savebench_brand_name(self):
+        g = garlic.Garlic('https://garlic.invalid')
+        answers = [(201, {}, {'device_code': 'device-code', 'user_code': 'ABCD-1234',
+                              'verification_uri': 'https://garlic.invalid/device', 'expires_in': 60, 'interval': 3}),
+                   (200, {}, {'status': 'authorized', 'worker_key': 'k' * 40, 'installation_id': 'savebench-test'})]
+        stop = type('Stop', (), {'wait': lambda self, _seconds: False, 'is_set': lambda self: False})()
+        with patch.object(g, '_device', side_effect=answers) as device:
+            g.sign_in(lambda *_: None, stop, clock=lambda: 1)
+        self.assertEqual(device.call_args_list[0].args[1], {'name': 'SaveBench'})
+
 
 class CurlEnv(unittest.TestCase):
     def test_not_frozen_inherits(self):

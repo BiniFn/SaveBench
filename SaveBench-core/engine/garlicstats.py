@@ -1,10 +1,9 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """GarlicSaves' public stats (1.59.0): GET <server>/api/v1/stats, no sign-in, JSON, behind Cloudflare.
 
-The page asks for them (GET /api/garlic/stats, docs/API.md) only while a GarlicSaves job waits or is slow, or while a
-GarlicSaves problem card is up, so it can say what GarlicSaves is doing right now ("free queue closed, 12 waiting, 21
-workers online") and not call GarlicSaves down while its workers are online. About a thousand people run Save Garage at
-once, so this asks GarlicSaves as little as it can:
+The page asks for them (GET /api/garlic/stats, docs/API.md) while its queue countdown or statistics page is open, while a
+GarlicSaves job waits or is slow, or while a GarlicSaves problem card is up, so it can show current public status and not
+call GarlicSaves down while its workers are online. The request is cached and bounded so it does not poll continuously:
 
   * an answer is kept CACHE_FOR seconds, and every request in that time gets it;
   * one request at a time goes to GarlicSaves: a request that comes while one is out waits for that one's answer;
@@ -19,11 +18,12 @@ Only the fields below are kept. GarlicSaves' paid Priority queue is never passed
 not show or promote it."""
 import json
 import math
+import re
 import threading
 import time
 
 STATS_PATH = '/api/v1/stats'
-CACHE_FOR = 30          # seconds an answer is kept (GarlicSaves itself says max-age=5)
+CACHE_FOR = 5           # seconds an answer is kept (GarlicSaves itself says max-age=5)
 STALE_FOR = 120         # keep the last published estimate through a short status outage
 TIMEOUT = 5             # seconds a request to GarlicSaves may take in all
 BACKOFF = (30, 60, 120, 300)    # seconds before asking again after 1, 2, 3, then 4 or more failures in a row
@@ -31,7 +31,10 @@ WAIT_FOR = TIMEOUT + 7  # seconds a request waits for the one already out (curl'
 # free_queue_reopen_in: GarlicSaves doesn't document its unit. It is taken as seconds, as the answer's timestamp is Unix
 # seconds and its other durations are too. A value over a day can't be seconds until the queue reopens, so it is dropped.
 REOPEN_MAX = 86400
-FIELDS = ('closed', 'cooldown', 'reopenIn', 'freeQueued', 'workers', 'queued', 'decryptRate', 'encryptRate', 'stale')
+FIELDS = ('closed', 'cooldown', 'reopenIn', 'freeQueued', 'freeRunning', 'workers', 'queued', 'onlineNow',
+          'totalUsers', 'usersPerDay', 'weeklyActiveUsers', 'weeklyJobs', 'saveSubmissionsPerMin',
+          'pprSubmissionsPerMin', 'savesPerMin', 'successRate', 'done', 'failed', 'total', 'decryptRate',
+          'encryptRate', 'resignRate', 'pprRate', 'operations', 'stale')
 
 
 def _count(v, high=10 ** 9):
@@ -45,9 +48,24 @@ def _count(v, high=10 ** 9):
             v = float(v)
         except ValueError:
             return None
-    if not isinstance(v, (int, float)) or not math.isfinite(v) or v < 0 or v > high:
+    if not isinstance(v, (int, float)) or not math.isfinite(v) or v < 0 or v > high or not float(v).is_integer():
         return None
     return int(v)
+
+
+def _metric(v, high=10 ** 9):
+    """A finite, non-negative public rate/metric, including decimal values; None for malformed or out-of-range input."""
+    if isinstance(v, bool):
+        return None
+    if isinstance(v, str):
+        v = v.strip().replace(',', '').rstrip('%').strip()
+        try:
+            v = float(v)
+        except ValueError:
+            return None
+    if not isinstance(v, (int, float)) or not math.isfinite(v) or v < 0 or v > high:
+        return None
+    return int(v) if float(v).is_integer() else round(float(v), 2)
 
 
 def _flag(v):
@@ -67,30 +85,52 @@ def _rate(op):
     r = op.get('rate')
     if isinstance(r, str):
         r = r.strip().rstrip('%').strip()
-    r = _count(r, 100)
+    r = _metric(r, 100)
     if r is not None:
         return r
     done, total = _count(op.get('done')), _count(op.get('total'))
     if done is None or not total or done > total:
         return None
-    return int(round(100.0 * done / total))
+    return round(100.0 * done / total)
+
+
+def _operation(op):
+    """A safe, bounded row for the public operations table."""
+    name = op.get('operation')
+    if not isinstance(name, str) or not re.fullmatch(r'[a-z0-9_-]{1,40}', name):
+        return None
+    done, failed, total = (_count(op.get(k)) for k in ('done', 'failed', 'total'))
+    return {'operation': name, 'done': done, 'failed': failed, 'total': total, 'rate': _rate(op)}
 
 
 def normalize(ans):
     """The subset of a stats answer the page uses, every field checked: {closed, cooldown, reopenIn, freeQueued,
-    workers, queued, decryptRate, encryptRate}, each None when it is missing or not what it should be. None when the
+    public queue, usage and operation fields, each checked. Priority-specific counts are never passed through. None when the
     answer isn't a JSON object, or says neither whether the free queue is closed nor how many workers are online
     (nothing worth showing)."""
     if not isinstance(ans, dict):
         return None
     ops = {}
+    rows = []
     for op in ans.get('op_stats') if isinstance(ans.get('op_stats'), list) else ():
-        if isinstance(op, dict) and isinstance(op.get('operation'), str):
-            ops.setdefault(op['operation'], op)
+        row = _operation(op) if isinstance(op, dict) else None
+        if row is not None:
+            ops.setdefault(row['operation'], row)
+            if len(rows) < 32:
+                rows.append(row)
+    stats = ans.get('stats') if isinstance(ans.get('stats'), dict) else {}
     reopen = _count(ans.get('free_queue_reopen_in'), REOPEN_MAX)
     out = {'closed': _flag(ans.get('free_queue_closed')), 'cooldown': _flag(ans.get('free_queue_cooldown')),
-           'reopenIn': reopen, 'freeQueued': _count(ans.get('free_queued')), 'workers': _count(ans.get('workers_online')),
-           'queued': _count(ans.get('queued')), 'decryptRate': _rate(ops.get('decrypt')), 'encryptRate': _rate(ops.get('encrypt'))}
+           'reopenIn': reopen, 'freeQueued': _count(ans.get('free_queued')), 'freeRunning': _count(ans.get('free_running')),
+           'workers': _count(ans.get('workers_online')), 'queued': _count(ans.get('queued')),
+           'onlineNow': _count(ans.get('online_now')), 'totalUsers': _count(ans.get('total_users')),
+           'usersPerDay': _metric(ans.get('users_per_day')), 'weeklyActiveUsers': _count(ans.get('wau')),
+           'weeklyJobs': _count(ans.get('weekly_jobs')), 'saveSubmissionsPerMin': _metric(stats.get('save_submissions_per_min')),
+           'pprSubmissionsPerMin': _metric(stats.get('ppr_submissions_per_min')), 'savesPerMin': _metric(stats.get('spm')),
+           'successRate': _rate(stats), 'done': _count(stats.get('done')), 'failed': _count(stats.get('failed')),
+           'total': _count(stats.get('total')), 'decryptRate': _rate(ops.get('decrypt')),
+           'encryptRate': _rate(ops.get('encrypt')), 'resignRate': _rate(ops.get('resign')),
+           'pprRate': _rate(ops.get('ppr_derive')), 'operations': rows or None}
     if out['closed'] is None and out['workers'] is None:
         return None
     return out

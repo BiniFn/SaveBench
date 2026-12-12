@@ -1277,18 +1277,27 @@ code, and a save job's checks (`garlic.Cancelled`). A save job's own wait shows 
 
 ### GET /api/garlic/stats
 
-1.59.0. GarlicSaves right now, from its public stats (`GET <server>/api/v1/stats`, no sign-in; `engine/garlicstats.py`),
-for the page's waiting lines and its GarlicSaves problem cards. The answer is always HTTP 200:
+1.59.0. GarlicSaves' public queue and service statistics (`GET <server>/api/v1/stats`, no sign-in; `engine/garlicstats.py`),
+for the queue countdown, Service statistics page, waiting lines, and GarlicSaves problem cards. The answer is always HTTP 200:
 
 ```json
-{"ok": true, "closed": true, "cooldown": false, "reopenIn": 0, "freeQueued": 12, "workers": 21, "queued": 16,
- "decryptRate": 92, "encryptRate": 93, "age": 4, "stale": false}
+{"ok": true, "closed": true, "cooldown": false, "reopenIn": 0, "freeQueued": 12, "freeRunning": 0,
+ "workers": 21, "queued": 16, "onlineNow": 945, "totalUsers": 105462, "usersPerDay": 7108.7,
+ "weeklyActiveUsers": 49761, "weeklyJobs": 9695, "saveSubmissionsPerMin": 0, "pprSubmissionsPerMin": 0,
+ "savesPerMin": 9.2, "successRate": 96, "done": 2119261, "failed": 82517, "total": 2206637,
+ "decryptRate": 92, "encryptRate": 93, "resignRate": 95, "pprRate": 99,
+ "operations": [{"operation": "decrypt", "done": 488358, "failed": 42330, "total": 533448, "rate": 92}],
+ "age": 4, "stale": false}
 ```
 
 `closed` and `cooldown`: GarlicSaves' `free_queue_closed` and `free_queue_cooldown`. `reopenIn`: `free_queue_reopen_in`,
-taken as seconds (GarlicSaves doesn't give its unit; a value over a day is dropped). `freeQueued`: jobs waiting in its
-free queue. `workers`: `workers_online`. `queued`: all jobs waiting. `decryptRate`, `encryptRate`: `op_stats`' success
-rate of each, in whole percent (its `rate`, else `done` / `total`). `age`: seconds since GarlicSaves gave the answer.
+taken as seconds (GarlicSaves doesn't give its unit; a value over a day is dropped). `freeQueued` and `freeRunning` are
+free-queue waiting and running counts. `workers`: `workers_online`; `queued` is the combined public waiting count.
+`onlineNow`, `totalUsers`, `usersPerDay`, `weeklyActiveUsers` and `weeklyJobs` map to public user and job figures.
+`saveSubmissionsPerMin`, `pprSubmissionsPerMin` and `savesPerMin` are published rates. `done`, `failed`, `total` and
+`successRate` describe all jobs. `decryptRate`, `encryptRate`, `resignRate` and `pprRate` are operation success rates.
+`operations` contains at most 32 sanitized rows from `op_stats`, each with its operation name, counts and rate. Counts
+are whole non-negative numbers; rates can be decimals where GarlicSaves publishes decimals. `age` is seconds since the answer.
 `stale` is true only when the request failed and the app is keeping its last good answer for up to two minutes while it retries.
 Every data field is `null` when GarlicSaves left it out or sent something that isn't one (its counts come as strings, such
 as `"488356"`, and are read as numbers). With no stats (no answer in 5 s, not HTTP 200, not the JSON expected, or
@@ -1296,17 +1305,17 @@ neither `free_queue_closed` nor `workers_online` in it) `ok` is `false` and ever
 GarlicSaves' paid Priority queue is passed on.
 
 The request goes as every other GarlicSaves request does (`Garlic._curl`: curl, the app's User-Agent, the proxy), with
-no worker key and a 5 s limit. An answer is kept 30 s; while a request is out, another waits for its answer instead of
+no worker key and a 5 s limit. An answer is kept 5 s; while a request is out, another waits for its answer instead of
 sending a second; after a failure GarlicSaves isn't asked again for 30 s, then 60, 120 and 300 s after more failures in
 a row. A 429 there is only a failed stats request: it never starts the sign-in's rate limit, and it never counts in
 `state.garlicHealth`. No job waits for the stats. From 1.59.1 a save job that waits on a busy backup service asks for
 them in the background (the same cache, at most every 30 s) to tell whether GarlicSaves takes jobs again.
 
-The page asks only while a GarlicSaves wait is on screen (`job.queue`, a save job queued for 20 s or more in
+The page asks while the free-queue countdown or Service statistics page is open, and while a GarlicSaves wait is on screen (`job.queue`, a save job queued for 20 s or more in
 `job.crypto`, the Save Garage line, the Send back step's keys card) or a GarlicSaves problem card is up
 (`garlic_unreachable`, `garlic_unavailable`, `signin_unreachable`, `signin_unavailable`, `key_timeout`,
 `key_service_busy`, `key_queue_cap`, `garlic_queue_cap`, `key_rate_limited`, `garlic_rate_limited`,
-`signin_rate_limited`), at most every 30 s, and for a card left open at most 10 minutes. It shows "GarlicSaves right
+`signin_rate_limited`), at most every 10 s, and for a card left open at most 10 minutes. It shows "GarlicSaves right
 now: free queue closed · 12 waiting · 21 workers online" (and "reopens in about N min" while the queue is closed and
 `reopenIn` is given), and a `garlic_unavailable`, `garlic_unreachable` or `signin_unreachable` card says GarlicSaves is
 up while `workers` is above 0: "GarlicSaves is up, but its free queue is closed" while `closed` or `cooldown`, else that
