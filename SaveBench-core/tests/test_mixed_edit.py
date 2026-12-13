@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """A large mixed edit, built part by part the way the page builds it, through app.patch_edits and savedit.apply on real
 saves (S1N1S73R, 1.50.0: "The edit didn't match this save", FAIL save_bad_request with 38 changes on a VCIA Takedown
 save). Each part the page offers is picked as a player would: World (special meter, skills, the criminal profile, the

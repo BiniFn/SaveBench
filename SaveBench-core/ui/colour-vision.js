@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 'use strict';
 // Colour vision: a set of interface colours for protanopia, deuteranopia or tritanopia, or high contrast, chosen from
 // the Colours button in the top bar (ui/colour-vision.css holds the sets). The choice goes on <html> as data-cv and is

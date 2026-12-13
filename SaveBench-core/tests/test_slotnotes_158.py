@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""1.58.0 (branch slotnotes-158, GitHub #306, FloyyMP): a save slot's own name and note, kept only in Save Garage on this
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""1.58.0 (branch slotnotes-158, GitHub #306, FloyyMP): a save slot's own name and note, kept only in SaveBench on this
 computer (engine/slotnotes.py, <DATA>/slot-notes.json), never written into the save.
 
 - the key follows the PS5 console, the PS5 user and the slot, so Manual save 2 keeps its name in the next download of
@@ -36,7 +36,7 @@ CSS = (ROOT / 'ui' / 'styles.css').read_text('utf-8')
 HTML = (ROOT / 'ui' / 'index.html').read_text('utf-8')
 LANGS = {f.stem: json.loads(f.read_text('utf-8')) for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json'))}
 WORDS = ('Name and note for this save', 'Name', 'Note', 'Save', 'Cancel',
-         'Kept only in Save Garage on this computer, never in the save. The game’s load menu still shows the mission name. Leave both empty to remove them.',
+         'Kept only in SaveBench on this computer, never in the save. The game’s load menu still shows the mission name. Leave both empty to remove them.',
          'Edit name and note', 'Name this save', 'Name and note saved.', 'Name and note removed.')
 HOST, OTHER_HOST = 'C0151B94DE35', '0123456789AB'
 OWNER, OTHER_OWNER, TITLE = '1447854c', '2bcd0001', 'PPSA01547'
@@ -299,7 +299,7 @@ class Downloads(unittest.TestCase):
 
 def page_block():
     a = UI.index("  // ---- a save's own name and note (1.58.0")
-    return UI[a:UI.index('  // the steps: a Save Garage from before 1.30.0', a)]
+    return UI[a:UI.index('  // the steps: a SaveBench from before 1.30.0', a)]
 
 
 @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
@@ -416,12 +416,12 @@ out.after = noteTag(S.state.slots[0]); out.calls = calls.length;
             'the save picker': '`<span class="t" data-no-i18n>${esc(missionName(x))}</span>`}${noteTag(x, true)}',   # 1.59.0: a decrypting save shows "name shows once decrypted" instead
             'the save on its card': "${noteBlock(s, 'head')}",
             'the section bar': '${esc(missionName(s))}</h1>`}${noteTag(s)}',
-            'a download’s saves': "${noteTag({note: notes?.[name]}, true)}</button>",
+            'a download’s saves': "${noteTag({note: notes?.[name]}, true)}${saved(times[name], newest)}</button>",
             'saves edited on this computer': 'sub: noteOf(f) ? `<span class="dl-sub sn-sub">${noteTag(f, true)}</span>`',
-            'the Send back list': "${missionName(x) ? `: ${esc(missionName(x))}` : ''}${noteTag(x)}${saved(x.savedAt)}",
+            'the Send back list': "${missionName(x) ? `: ${esc(missionName(x))}` : ''}${noteTag(x)}${saved(x.savedAt, newest)}",
             'sent with edits, and the save bar': '<span data-no-i18n>${esc(missionName(s))}</span>${noteTag(s)}</span>`;',
             'Copy to other saves': '<span data-no-i18n>${esc(missionName(x))}</span>${noteTag(x)}${x.modified',
-            'Send to PS5 replaces': '${esc(missionName(target))}</span>${noteTag(target)}',
+            'Send to PS5 replaces': "${esc(missionName(x))}</span>` : ''}${noteTag(x)}`",   # 1.60.0 sendpick: the card's own save list
             'the redraw': "['edit', 'send'].includes(view) ? noteSig(st) : ''",
             'a new download closes the form': 'SN.edit = null;                          // 1.58.0 (#306)',
         }

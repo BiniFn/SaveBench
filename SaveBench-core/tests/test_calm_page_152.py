@@ -17,10 +17,10 @@ NEW = ['Step {0} of {1}', 'Next:', 'More help', 'Less help', 'Why?', 'Advanced o
        'Open a save on this computer', 'What you can change', 'What a re-pack does',
        'Check your internet connection, then try again. The decryption service (garlicsaves.com) can’t be reached.',
        'Go back to the PS5 home screen and try again. The power-button wait timed out.',
-       'Wait a minute and try again. GarlicSaves’ key service didn’t answer in time, because its worker consoles are busy. Nothing is wrong with your PS5 or Save Garage.',
-       'Wait a few minutes, then try again. GarlicSaves’ servers are down or overloaded right now. Nothing is wrong with your PS5 or Save Garage.',
+       'Wait a minute and try again. GarlicSaves’ key service didn’t answer in time, because its worker consoles are busy. Nothing is wrong with your PS5 or SaveBench.',
+       'Wait a few minutes, then try again. GarlicSaves’ servers are down or overloaded right now. Nothing is wrong with your PS5 or SaveBench.',
        'Go back to the PS5 home screen, make sure no other tool is using Data Transfer, and try again. The PS5 didn’t answer.',
-       'Wait a minute and try again. GarlicSaves is getting too many requests right now, so it is briefly limiting them. Nothing is wrong with your PS5 or Save Garage.']
+       'Wait a minute and try again. GarlicSaves is getting too many requests right now, so it is briefly limiting them. Nothing is wrong with your PS5 or SaveBench.']
 
 
 def between(a, b):
@@ -43,13 +43,13 @@ class CalmPage(unittest.TestCase):
         self.assertIn("advanced('dlAdvanced', S.reuse,", download)
         self.assertIn('localFold()', download)
         pair = between('function viewPair()', '// Windows Firewall and pairing')
-        self.assertIn("advanced('pairAdvanced', !keep,", pair)
+        self.assertIn("advanced('pairAdvanced', !keep || !!st.reachOut?.on,", pair)   # 1.60.0: open when Reach out to the PS5 is on (#333)
         # the picker's own upload is no longer a second primary button
         self.assertNotIn('btn small primary file-btn', JS)
 
     def test_send_options_fold_but_open_when_on(self):
         send = between('function viewSend()', 'const stallSlot')
-        self.assertIn("advanced('sendAdvanced', S.ipv4 || !!st.console?.sendIpv4 || S.globalIpv6 || S.overwrite,", send)
+        self.assertIn("advanced('sendAdvanced', S.ipv4 || !!st.console?.sendIpv4 || S.globalIpv6 || S.overwrite || !!st.reachOut?.on,", send)
         self.assertIn("'If sending fails')", send)
         for attr in ('data-ipv4-send', 'data-global-ipv6', 'data-overwrite-send'):
             self.assertLess(send.index("advanced('sendAdvanced'"), send.index(attr))

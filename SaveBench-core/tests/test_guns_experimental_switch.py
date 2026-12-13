@@ -24,7 +24,7 @@ LINE = 'Added guns go to your car’s trunk, like guns you buy: open the trunk t
 TEXTS = [LINE, 'Everything: every finish and part', 'Add guns a character doesn’t have (they go to the car’s trunk):',
          'Adds guns a character doesn’t have yet, each with the kit and default parts the game gives a gun you buy. Tested on '
          'a PS5: a Duke {0} added this way was in the car’s trunk, and Jason took it and carried it. Only guns whose parts '
-         'Save Garage has seen the game write are offered, and nothing a character already has is changed. Each gun takes a '
+         'SaveBench has seen the game write are offered, and nothing a character already has is changed. Each gun takes a '
          'few inventory slots, up to {1} in all.']
 
 

@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // Leonida 3D map: the map's state and its rules, with no page and no three.js (Node tests these): the places as one
 // flat list, their levels, the filters and counts, found tracking, the search, the deep links, clustering and the
 // camera's geometry.

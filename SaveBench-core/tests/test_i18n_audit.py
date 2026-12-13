@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """tools/i18n_audit.py, the developer tool that audits ui/i18n/*.json and compares two releases. Every test builds its own
 small repository in a temporary folder (malformed files included), so nothing here depends on the real translations: a
 translation slip in a future release can't fail this suite. The one test on the real folder only checks that the tool
@@ -23,12 +23,12 @@ A = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(A)
 HAVE_GIT = shutil.which('git') is not None
 
-DE = {'Save Garage': 'Save Garage', 'Open the garage': 'Garage öffnen', 'Imported {0} cars.': '{0} Autos importiert.',
+DE = {'SaveBench': 'SaveBench', 'Open the garage': 'Garage öffnen', 'Imported {0} cars.': '{0} Autos importiert.',
       '{0} of {1} added': '{1} Autos, davon {0} hinzugefügt', 'Lucia, km': 'Lucia, km', 'PS5': 'PS5',
       'Choose gta6_save_tool.py from the folder.': 'Wähle gta6_save_tool.py aus dem Ordner.',
       'Error code CE-100028-1 on the PS5': 'Fehlercode CE-100028-1 auf der PS5',
       'Press the button, then wait for the page.': 'Drücke die Taste und warte auf die Seite.'}
-TR = {'Save Garage': 'Save Garage', 'Open the garage': 'Garajı aç', 'Imported {0} cars.': '{0} araç içe aktarıldı.',
+TR = {'SaveBench': 'SaveBench', 'Open the garage': 'Garajı aç', 'Imported {0} cars.': '{0} araç içe aktarıldı.',
       '{0} of {1} added': '{1} araçtan {0} tanesi eklendi', 'Lucia, km': 'Lucia, km', 'PS5': 'PS5',
       'Choose gta6_save_tool.py from the folder.': 'Klasörden gta6_save_tool.py dosyasını seçin.',
       'Error code CE-100028-1 on the PS5': 'PS5’te CE-100028-1 hata kodu',
@@ -82,7 +82,7 @@ class Structure(Fixture):
         res = self.audit({'de': DE, 'tr': TR})
         self.assertEqual(res['findings'], [])
         self.assertEqual(res['stats']['tr']['translated'], len(TR))
-        self.assertEqual(res['stats']['tr']['kept_as_is'], 3)               # Save Garage, Lucia, km and PS5 stay in English
+        self.assertEqual(res['stats']['tr']['kept_as_is'], 3)               # SaveBench, Lucia, km and PS5 stay in English
 
     def test_invalid_json_and_unicode_are_definite_errors(self):
         bad = {'de': DE, 'tr': dump(TR)[:-10], 'xx': b'{"a": "\xff"}', 'yy': dump(DE).replace(b'Garage \xc3\xb6ffnen', b'Garage \xef\xbf\xbdffnen'),
@@ -234,7 +234,7 @@ class Advisory(Fixture):
         self.assertEqual(t[0]['detail']['inconsistent'], ['Garage empty', 'Garage full'])
 
     def test_page_text_missing_from_every_locale_file(self):
-        html = '<p>Open the garage</p><p>A brand new <b>sentence</b> here.</p><span data-no-i18n>Save Garage 2026</span><script>var a = "Hidden text here";</script>'
+        html = '<p>Open the garage</p><p>A brand new <b>sentence</b> here.</p><span data-no-i18n>SaveBench 2026</span><script>var a = "Hidden text here";</script>'
         res = self.audit({'de': DE, 'tr': TR}, html=html)
         self.assertEqual([(f['code'], f['key']) for f in res['findings']], [('html-source-uncollected', 'A brand new'), ('html-source-uncollected', 'here.'), ('html-source-uncollected', 'sentence')])
 

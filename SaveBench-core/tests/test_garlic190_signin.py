@@ -1,6 +1,6 @@
 """GitHub #190: on a ChromeOS Linux container the sign-in said "Can't reach GarlicSaves" while curl in a terminal got its
 device code, and Show details said nothing but the error code. Now an unreachable sign-in carries what curl did (exit
-code, its words scrubbed, which curl and its version, whether a proxy was used), Save Garage sends its own User-Agent,
+code, its words scrubbed, which curl and its version, whether a proxy was used), SaveBench sends its own User-Agent,
 and the proxy taken from the environment is the one curl itself would use for HTTPS (https_proxy, never http_proxy).
 
 The sign-in runs the real curl against a fake GarlicSaves on 127.0.0.1. Nothing goes to the network."""
@@ -123,7 +123,7 @@ class RealCurl(unittest.TestCase):
         with self.assertRaises(garlic.SignInError) as c:
             first_code(g)
         d = c.exception.detail
-        # the reason is the system's words, in its language on Windows (GitHub #280): only Save Garage's part is fixed
+        # the reason is the system's words, in its language on Windows (GitHub #280): only SaveBench's part is fixed
         self.assertRegex(d, r'(?m)^curl exit code: none \(curl could not be started: [^\n]+\)$')
         if os.name != 'nt':
             self.assertIn('curl exit code: none (curl could not be started: No such file or directory)', d)
@@ -138,7 +138,7 @@ class Proxy(unittest.TestCase):
             return garlic.Garlic.detect_proxy(server, with_source=True)
 
     def test_http_proxy_is_not_used_for_https(self):
-        # curl never uses http_proxy for an https:// address; before 1.56.0 Save Garage did (GitHub #190)
+        # curl never uses http_proxy for an https:// address; before 1.56.0 SaveBench did (GitHub #190)
         self.assertEqual(self.detect(http_proxy='http://10.0.0.1:3128'), ('', None))
         self.assertEqual(self.detect(HTTP_PROXY='10.0.0.1:3128'), ('', None))
 
@@ -218,7 +218,7 @@ class UserAgent(unittest.TestCase):
             raise OSError(2, 'No such file or directory')
         with patch.object(garlic.subprocess, 'run', run):
             with self.assertRaises(garlic.SignInError):
-                g._device('/api/v1/device/code', {'name': 'Save Garage'})
+                g._device('/api/v1/device/code', {'name': 'SaveBench'})
             g.reachable()
         for cmd in seen[:1] + seen[-1:]:
             self.assertEqual(cmd[1], '-q')
@@ -264,7 +264,7 @@ class AppState(unittest.TestCase):
 
 
 class Page(unittest.TestCase):
-    STEPS = ('Save Garage used a proxy set on this computer (see Show details). If you don’t use a proxy, remove that setting and start Save Garage again.',
+    STEPS = ('SaveBench used a proxy set on this computer (see Show details). If you don’t use a proxy, remove that setting and start SaveBench again.',
              'If websites open but this keeps happening, copy the details below and add them to your report.')
 
     def test_steps_and_details_on_the_card(self):

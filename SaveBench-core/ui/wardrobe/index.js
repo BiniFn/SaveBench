@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The new Wardrobe (preview), put together (lane H; ui/wardrobe/CONTRACT.md). ui/app.js imports this file only while
 // "Try the new Wardrobe (preview)" is on, and calls mount(root, host) with an element it keeps across the page's
 // drawings and the host bridge (app.js nw3Host: the engine, the save's outfit draft, the 3D assets, the page's words).
@@ -30,7 +30,7 @@ export const BUDGETS = Object.freeze({
   longTaskMs: 50,                               // no main-thread task longer during a try-on
   firstFrameMs: {warm: 1000, cold: 2500},       // first lit frame after opening
   tryOnMs: {warm: 150, cold: 600},              // one piece on the model
-  previewDelayMs: 120,                          // hover or long-press before a preview
+  previewDelayMs: 350,                          // hover before a preview (1.60.0: was 120; passing over tiles no longer swaps pieces)
   hdParallel: 2,                                // HD fetches at a time
   domTiles: 60,                                 // Browse tiles in the DOM at once
   manifestGzipBytes: 400 * 1024,                // the per-character wardrobe manifest, over the wire
@@ -43,9 +43,12 @@ export const SHEETS = Object.freeze(['peek', 'half', 'full']);
 export const SHORTCUTS = Object.freeze([
   ['Ctrl+Z', 'Undo', ''], ['Ctrl+Shift+Z, Ctrl+Y', 'Redo', ''], ['/', 'Search the clothes', ''],
   ['?', 'Show the keyboard shortcuts', ''], ['Esc', 'Close a panel, a drawer or Photo mode', ''],
+  ['F6, Shift+F6', 'Go to the next or previous area', ''], ['←  →  ↑  ↓', 'Move inside a group of buttons', ''],
   ['←  →', 'Turn the character', 'stage'], ['+  -', 'Zoom in or out', 'stage'], ['1-7', 'Camera presets', 'stage'], ['R', 'Reset the camera', 'stage'],
   ['←  →  ↑  ↓', 'Move between tiles', 'browse'], ['Enter', 'Put it on', 'browse'], ['Space', 'Preview it on the model', 'browse'], ['F', 'Add to or remove from favourites', 'browse'],
-  ['[  ]', 'Change its colour', 'browse']]);
+  ['[  ]', 'Change its colour', 'browse'], ['Delete', 'Take the piece off', 'wearing']]);
+// the editor's main areas, in the order of the page (the skip links at the top of the editor, F6): [area, English name]
+export const AREAS = Object.freeze([['looks', 'Looks'], ['stage', '3D view'], ['browse', 'Browse'], ['wearing', 'Wearing']]);
 // the 3D quality choices: [value, English label]; 'hdp' is High with the HD+ tier (04-hdplus-contract.md), offered only
 // when the assets have it (host.models3d().manifest.hdplus)
 export const QUALITY_CHOICES = Object.freeze([['simple', 'Simple'], ['web', 'Normal'], ['hd', 'High'], ['hdp', 'Highest (HD+)']]);
@@ -84,22 +87,27 @@ function shellHtml(who) {
   const card = `<button type="button" class="wdx-chars-card" data-wdx-chars aria-haspopup="dialog">
       <span class="wdx-chars-faces" aria-hidden="true"><img src="art/lucia-avatar-256.webp" alt="" width="36" height="36" decoding="async"><img src="art/jason-avatar-256.webp" alt="" width="36" height="36" decoding="async"></span>
       <span class="wdx-chars-txt"><span class="wdx-chars-t">Play as another character</span><span class="wdx-chars-names" data-wdx-chars-names data-no-i18n></span></span>
-      <span class="wdx-exp-tag">${icon('flask')}<span>Experimental</span></span></button>`;
-  return `<div class="wdx-shell" data-wdx-shell data-wdx-layout="desktop" data-wdx-who-now="${who}" data-wdx-sheet="half" data-wdx-panel="browse" data-wdx-rail="open" data-wdx-drawer="false" data-wdx-full="false" data-wdx-photo="false">
+      <span class="wdx-exp-tag">${icon('flask')}<span>Experimental</span></span></button>
+    <div class="wdx-npc" data-wdx-npc hidden></div>`;
+  return `<div class="wdx-shell" data-wdx-shell data-wdx-quick="false" data-wdx-layout="desktop" data-wdx-who-now="${who}" data-wdx-sheet="half" data-wdx-panel="browse" data-wdx-rail="open" data-wdx-drawer="false" data-wdx-full="false" data-wdx-photo="false">
+    <nav class="wdx-skip" aria-label="Skip to">${AREAS.map(([k, label]) => `<button type="button" class="wdx-skip-b" data-wdx-skip="${k}">${label}</button>`).join('')}</nav>
     <header class="wdx-bar" data-wdx-region="bar">
       <button type="button" class="wdx-sb wdx-back" data-wdx-full-off aria-label="Back to the page">${icon('chevron-right')}</button>
       <button type="button" class="wdx-sb wdx-rail-b" data-wdx-rail-toggle aria-expanded="true" aria-controls="wdx-p-looks" aria-label="Looks">${icon('panel', true)}</button>
       <div class="wdx-who" role="group" aria-label="Lucia or Jason">${b('lucia')}${b('jason')}</div>
       <button type="button" class="wdx-chars-b" data-wdx-chars aria-haspopup="dialog">${icon('user')}<span class="wdx-chars-bt">Play as another character</span><span class="wdx-exp-tag">${icon('flask')}<span>Experimental</span></span></button>
+      <span class="wdx-npc-tag" data-wdx-npc-tag hidden>${icon('user')}<span data-wdx-npc-tag-t></span></span>
       <div class="wdx-bar-end">
         <div class="wdx-hist">
           <button type="button" class="wdx-sb" data-wdx-undo aria-label="Undo" aria-keyshortcuts="Control+Z" disabled>${icon('undo', true)}</button>
           <button type="button" class="wdx-sb" data-wdx-redo aria-label="Redo" aria-keyshortcuts="Control+Shift+Z Control+Y" disabled>${icon('redo', true)}</button>
         </div>
+        <button type="button" class="wdx-quick-b" data-wdx-quick aria-pressed="false" title="No 3D view: faster, like the classic editor">${icon('gauge')}<span>Quick mode</span></button>
         <label class="wdx-q">${icon('sparkles')}<select data-wdx-quality aria-label="3D quality"></select></label>
         <button type="button" class="wdx-sb wdx-drawer-b" data-wdx-drawer-toggle aria-expanded="false" aria-controls="wdx-p-browse" aria-label="Browse">${icon('search')}</button>
         <button type="button" class="wdx-sb wdx-full-b" data-wdx-full-on aria-label="Open the editor full screen">${icon('zoom')}</button>
         <button type="button" class="wdx-sb wdx-keys-b" data-wdx-keys aria-label="Keyboard shortcuts" aria-keyshortcuts="Shift+?">${icon('keyboard')}</button>
+        <button type="button" class="btn small quiet wdx-classic-b wdx-classic-bar" data-wdx-classic title="Back to the classic editor">${icon('list')}<span>Back to the classic editor</span></button>
       </div>
     </header>
     ${panel('looks', 'Looks', 'sparkles', card).replace('<section ', '<section id="wdx-p-looks" ')}
@@ -113,6 +121,7 @@ function shellHtml(who) {
       <p class="wdx-load" data-wdx-load hidden><span class="wdx-load-t" data-wdx-load-t></span><span class="wdx-load-bar" aria-hidden="true"><span data-wdx-load-fill></span></span></p>
       <p class="wdx-fnote" data-wdx-fnote hidden></p>
       <div class="wdx-acts">
+        <button type="button" class="btn small quiet wdx-classic-b" data-wdx-classic>${icon('list')}<span>Back to the classic editor</span></button>
         <button type="button" class="btn quiet" data-wdx-share>${icon('share')}<span>Share</span></button>
         <button type="button" class="btn primary" data-wdx-write aria-haspopup="dialog">${icon('save')}<span data-wdx-write-t>Write to save</span></button>
       </div>
@@ -175,6 +184,92 @@ function makeCtx(root, host, v, signal) {
 const shell = ctx => ctx.root.querySelector('[data-wdx-shell]');
 const q = (ctx, sel) => ctx.root.querySelector(sel);
 const qa = (ctx, sel) => [...ctx.root.querySelectorAll(sel)];
+
+// ---- moving around with the keyboard (1.60.0): one Tab stop per group of buttons, skip links and F6 between areas
+// A group is any element with data-wdx-rove (a module marks its own: the camera presets, the categories, a list of
+// looks). Its buttons keep one of them in the Tab order: the one last focused, else the pressed or current one, else the
+// first; the arrows (left and right mirrored right to left), Home and End move between them. A module's own keys come
+// first (a handler that calls preventDefault keeps the key). The Wearing strip and Browse's tiles do this themselves.
+const ROVE_ITEM = 'button:not([disabled])';
+// a button's key in its group (kept across drawings): its data-* attributes and its list row's, else its words
+const roveKey = b => [...b.attributes, ...(b.closest('li')?.attributes || [])].filter(a => a.name.startsWith('data-')).map(a => `${a.name}=${a.value}`).join('&') || (b.textContent || '').trim();
+function roveItems(g) {
+  return [...g.querySelectorAll(ROVE_ITEM)].filter(b => b.closest('[data-wdx-rove]') === g && !b.closest('form, [hidden]') && b.getClientRects().length);
+}
+function roveFix(me, g) {
+  const items = roveItems(g);
+  if (!items.length) return;
+  const kept = me.rove.get(g.dataset.wdxRove);
+  const on = items.find(b => kept && roveKey(b) === kept) || items.find(b => b.matches('[aria-pressed="true"], [aria-current]:not([aria-current="false"]), [aria-selected="true"], .wdx-is-on')) || items[0];
+  for (const b of g.querySelectorAll(ROVE_ITEM)) if (b.closest('[data-wdx-rove]') === g && !b.closest('form')) b.tabIndex = b === on ? 0 : -1;
+}
+function roveAll(me) {
+  me.roveT = 0;
+  for (const g of me.root.querySelectorAll('[data-wdx-rove]')) roveFix(me, g);
+}
+function roveSoon(me) {
+  if (me.roveT || typeof requestAnimationFrame !== 'function') return;
+  me.roveT = requestAnimationFrame(() => { if (current === me) roveAll(me); });
+}
+function roveKeys(me, e) {
+  const b = e.target.closest?.(ROVE_ITEM), g = b?.closest('[data-wdx-rove]');
+  if (!g || !me.root.contains(g) || e.ctrlKey || e.metaKey || e.altKey) return false;
+  const items = roveItems(g), i = items.indexOf(b);
+  if (i < 0) return false;
+  const rtl = getComputedStyle(g).direction === 'rtl';
+  const step = {ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1, ArrowDown: 1, ArrowUp: -1}[e.key];
+  const to = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 : step ? (i + step + items.length) % items.length : -1;
+  if (to < 0) return false;
+  e.preventDefault();
+  me.rove.set(g.dataset.wdxRove, roveKey(items[to]));
+  for (const x of items) x.tabIndex = x === items[to] ? 0 : -1;
+  items[to].focus();
+  return true;
+}
+// the first place to land in an area: Browse's search, the Wearing strip's chip, the 3D view itself, Looks' first button
+function areaTarget(ctx, area) {
+  const tabbable = el => el && [...el.querySelectorAll('button, input, select, [tabindex]')].find(x => x.tabIndex >= 0 && !x.disabled && !x.closest('[hidden], [inert]') && x.getClientRects().length);
+  if (area === 'stage') return q(ctx, '[data-wdx-canvas]') || tabbable(ctx.region('stage'));
+  if (area === 'browse') return q(ctx, '[data-wdx-q]') || tabbable(ctx.region('browse'));
+  if (area === 'wearing') return q(ctx, '[data-wdx-region="wearing"] [data-wdx-b="select"][tabindex="0"]') || tabbable(ctx.region('wearing'));
+  return tabbable(q(ctx, '[data-wdx-panel-of="looks"]'));
+}
+// go to an area: open what holds it first (the tablet's drawer, the phone's sheet), then focus its first place
+function goArea(ctx, area) {
+  const me = current, sh = shell(ctx);
+  if (!me || !sh) return;
+  const L = sh.dataset.wdxLayout;
+  if (area === 'stage' && sh.dataset.wdxQuick === 'true') return;            // no 3D view in Quick mode
+  if (ctx.store.get().ui.photo && area !== 'stage') ctx.lighting.closePhoto?.();
+  if (area === 'browse' && L === 'tablet' && !me.ui.drawer) { me.ui.drawer = true; applyUi(ctx); }
+  if (L === 'phone' && area !== 'stage') { me.ui.full = true; openPanel(ctx, area); applyUi(ctx); }
+  const go = () => { const t = areaTarget(ctx, area); if (t) { t.focus({preventScroll: true}); t.scrollIntoView?.({block: 'nearest'}); } };
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(go); else go();
+}
+// the area the focus is in (null in the bar or the footer), for F6
+function areaOf(ctx, el) {
+  if (!el?.closest) return null;
+  if (el.closest('[data-wdx-panel-of="looks"]')) return 'looks';
+  if (el.closest('[data-wdx-region="stage"]')) return 'stage';
+  if (el.closest('[data-wdx-panel-of="browse"]')) return 'browse';
+  if (el.closest('[data-wdx-panel-of="wearing"]')) return 'wearing';
+  return null;
+}
+
+// Quick mode (1.60.0): the editor without its 3D view (the viewer pauses: no model, no loads), Browse in the stage's
+// place; kept per browser in ctx.prefs 'quick'. "Basic is one click away", as the classic editor is
+function setQuick(ctx, on, say = true) {
+  const sh = shell(ctx);
+  if (!sh) return;
+  on = !!on;
+  ctx.prefs.set('quick', on);
+  sh.dataset.wdxQuick = String(on);
+  for (const b of qa(ctx, 'button[data-wdx-quick]')) b.setAttribute('aria-pressed', String(on));
+  if (on && ctx.store?.get().ui.photo) ctx.lighting?.closePhoto?.();
+  applyUi(ctx);
+  try { ctx.viewer?.pause?.(on); } catch (e) { ctx.bus?.emit('error', {module: 'index', code: 'quick', detail: String(e?.message || e)}); }
+  if (say) ctx.announce(on ? 'Quick mode on: the 3D view is off.' : 'Quick mode off: the 3D view is back.');
+}
 
 function syncBar(ctx) {
   const {store} = ctx, who = store.get().who, sh = shell(ctx);
@@ -290,7 +385,8 @@ function applyUi(ctx) {
   if (grip) grip.setAttribute('aria-expanded', String(sh.dataset.wdxSheet !== 'peek'));
   if (ui.rail !== rail) ctx.store.set({ui: {...ui, rail}});            // the Looks module draws itself as the rail is
   // a panel out of sight is out of the tab order too (the phone's other panel, a closed drawer)
-  const hide = {looks: L === 'phone' && sh.dataset.wdxPanel !== 'looks', browse: (L === 'phone' && sh.dataset.wdxPanel !== 'browse') || (L === 'tablet' && !me.ui.drawer),
+  const quick = sh.dataset.wdxQuick === 'true';
+  const hide = {looks: L === 'phone' && sh.dataset.wdxPanel !== 'looks', browse: (L === 'phone' && sh.dataset.wdxPanel !== 'browse') || (L === 'tablet' && !me.ui.drawer && !quick),
     wearing: L === 'phone' && me.ui.full && sh.dataset.wdxPanel !== 'wearing'};
   for (const [k, off] of Object.entries(hide)) { const p = q(ctx, `[data-wdx-panel-of="${k}"]`); if (p) p.inert = off || !!ui.photo; }
 }
@@ -322,7 +418,7 @@ function openPanel(ctx, panel) {
 
 // ---- the write sheet: what changes, which outfit slot, the check's words, then the Outfit editor's path (builder.stage)
 function namesOf(ctx, ids, who) {
-  return ids.map(id => ({id, name: ctx.data?.item?.(id, who)?.name || `0x${id.toUpperCase()}`}));
+  return ids.map(id => ({id, name: ctx.data?.item?.(id, who)?.name || ''}));   // '': no name yet (1.60.0: no raw codes)
 }
 
 async function openWrite(ctx) {
@@ -345,7 +441,7 @@ async function openWrite(ctx) {
     if (!dlg.open || current !== me) return;
     const slots = (host.outfitSlots?.(who) || []).filter(s => s.listed !== false);
     const d = ctx.builder.diff(who), check = me.ui.check[who], counts = Object.fromEntries(statusCounts(o, check));
-    const row = (label, ids, cls) => ids.length ? `<div class="wdx-wdiff ${cls}"><h3>${label}</h3><ul>${namesOf(ctx, ids, who).map(x => `<li data-no-i18n>${E(x.name)}</li>`).join('')}</ul></div>` : '';
+    const row = (label, ids, cls) => ids.length ? `<div class="wdx-wdiff ${cls}"><h3>${label}</h3><ul>${namesOf(ctx, ids, who).map(x => (x.name ? `<li data-no-i18n>${E(x.name)}</li>` : '<li>Piece (no name yet)</li>')).join('')}</ul></div>` : '';
     const pick = o.slot && slots.some(s => s.slot === o.slot) ? o.slot : (slots.find(s => s.free) || slots[0] || {}).slot || '';
     const opt = s => `<option value="${E(s.slot)}"${s.slot === pick ? ' selected' : ''}>${E(ctx.t('Outfit {0}', s.number))}${s.name ? E(` · ${s.name}`) : ''}${s.empty ? E(` · ${ctx.t('Empty')}`) : ''}</option>`;
     const body = `${row('Comes on', d.added, 'wdx-wdiff-on')}${row('Comes off', d.removed, 'wdx-wdiff-off')}${row('Worn differently', d.changed.map(c => c.id), 'wdx-wdiff-changed')}
@@ -353,9 +449,10 @@ async function openWrite(ctx) {
       <ul class="wdx-counts">${statusCounts(o, check).map(([s, k]) => `<li class="wdx-st wdx-st-${s}">${icon(STATUS_ICON[s])}<span>${STATUS_TEXT[s].replace('{0}', k)}</span></li>`).join('')}</ul>
       ${slots.length ? `<label class="wdx-field"><span>Outfit slot</span><select data-wdx-slot>${slots.map(opt).join('')}</select></label><p class="wdx-fine" data-wdx-slot-note></p>`
         : '<p class="wdx-warn">This save has no outfit slot the editor can write to.</p>'}
-      ${counts.refused ? `<p class="wdx-warn" role="alert">${icon('lock')}<span>Some pieces can’t be written. Take off the ones marked refused first.</span></p>` : ''}
+      ${counts.refused ? refusedHtml(ctx, who, o) : ''}
       ${counts.experimental ? `<p class="wdx-fine">${icon('flask')}<span>Experimental pieces are in this outfit. The game may not show them.</span></p>` : ''}
-      <p class="wdx-fine">This puts the outfit in your edits, as the Outfit editor does. Nothing is written until you press Save edits to this save.</p>`;
+      <p class="wdx-fine">This puts the outfit in your edits, as the Outfit editor does. Nothing is written until you press Save edits to this save.</p>
+      ${npcWear(ctx, who, o, d)}`;
     const ok = slots.length && !counts.refused;
     dlg.innerHTML = shellOf('Write this outfit to your save', body,
       `<button type="button" class="btn" data-wdx-dlg-close>Cancel</button><button type="button" class="btn primary" data-wdx-write-go ${ok ? '' : 'disabled'}>${icon('save')}<span>Add to my edits</span></button>`);
@@ -374,6 +471,85 @@ async function openWrite(ctx) {
   }
   show(dlg);
   dlg.querySelector('h2')?.focus();
+}
+
+// 1.60.0 (npcdress): Wear it now, for a character with an NPC look on (host.wearNow): the outfit's clothes go into the
+// outfit the character has on, with the look's face, hair and body kept there (engine npcdress.py)
+function npcWear(ctx, who, o, d) {
+  const x = npcLook(ctx, who);
+  if (!x || x.own) return '';
+  let staged = null;
+  try { staged = ctx.host.wornNow?.(who) || null; } catch { staged = null; }
+  // a piece refused for an outfit slot can still be worn now when the outfit worn holds it already (the look's own
+  // clothes, only NPCs wear them: GitHub #312); one put on here that is refused stops it (the engine refuses it too)
+  const added = new Set(d?.added || []), exp = !!charsInfo(ctx)?.experimental;
+  const blocked = (o?.pieces || []).some(p => added.has(p.id) && ctx.builder.status?.(p.id, who) === 'refused');
+  return `<div class="wdx-npc-wear"><p class="wdx-npc-t">${icon('user')}<span>${ctx.esc(x.label)}</span></p><p class="wdx-fine">${ctx.esc(NPC_WEAR)}</p>
+    ${staged ? `<p class="wdx-fine" role="status">${icon('check')}<span>${ctx.esc(ctx.t('Worn now when you save: {0} pieces, with the NPC look kept.', staged.length))}</span></p>
+      <button type="button" class="btn quiet" data-wdx-wear-undo>Don’t wear it now</button>`
+      : `<button type="button" class="btn" data-wdx-wear-now${exp && !blocked ? '' : ' disabled'}>${icon('hanger')}<span>Wear it now with this look</span></button>`}</div>`;
+}
+function wearNow(ctx, on) {
+  const who = ctx.store.get().who, dlg = q(ctx, '[data-wdx-write-dlg]');
+  const kits = on ? (ctx.builder.target(who)?.kits || []) : null;
+  let ok = false;
+  try { ok = !!ctx.host.wearNow?.(who, kits); } catch { ok = false; }
+  const text = !ok ? 'Wear it now needs an NPC look and Experimental options on.' : on ? 'These clothes go on over the NPC look when you save.' : 'It won’t be worn now. The outfit stays in your edits.';
+  ctx.announce(text);
+  ctx.host.toast?.(ctx.t(text), ok ? 'ok' : 'error');
+  if (ok) dlg?.close?.();
+}
+
+// 1.60.0 (outfitsize-160; Discord 1581313397792833556, frogy0211: Cyborg mask and Necktie, model 2 refused with Lucia,
+// the switch they needed out of sight): the pieces that stop the write, by name, and for the ones the outfit's own
+// "Allow pieces the game hasn't given" lets through, the button that turns it on here (builder.blockers)
+const ALLOW_NEED = {lucia: 'These pieces need “Allow pieces the game hasn’t given Lucia (this outfit only)”:',
+  jason: 'These pieces need “Allow pieces the game hasn’t given Jason (this outfit only)”:'};
+function pieceNames(ctx, ids, who) {
+  return namesOf(ctx, ids, who).map(x => (x.name ? `<span class="wdx-tag" data-no-i18n>${ctx.esc(x.name)}</span>` : '<span class="wdx-tag">Piece (no name yet)</span>')).join(' ');
+}
+function refusedHtml(ctx, who, o) {
+  let bl = [];
+  try { bl = ctx.builder.blockers?.(who) || []; } catch { bl = []; }
+  const allow = bl.filter(b => b.need === 'allow').flatMap(b => b.ids), rest = bl.filter(b => b.need !== 'allow');
+  if (!allow.length || o.allowUnwritten) return `<p class="wdx-warn" role="alert">${icon('lock')}<span>Some pieces can’t be written. Take off the ones marked refused first.</span></p>`;
+  return `<div class="wdx-warn" role="alert"><p>${icon('lock')}<span>${ALLOW_NEED[who] || ALLOW_NEED.lucia}</span> ${pieceNames(ctx, allow, who)}</p>
+    <p class="wdx-fine">Allowed pieces are experimental: the game may hide the outfit or drop the piece. Or take them off.</p>
+    ${rest.length ? '<p class="wdx-fine">Other pieces can’t be written either. Problems and options, under the pieces you wear, says why.</p>' : ''}
+    <button type="button" class="btn small" data-wdx-write-allow>${icon('check-circle')}<span>Allow them for this outfit</span></button></div>`;
+}
+async function writeAllow(ctx) {
+  const who = ctx.store.get().who, dlg = q(ctx, '[data-wdx-write-dlg]');
+  const slot = dlg?.querySelector('[data-wdx-slot]')?.value || '';
+  if (slot && ctx.store.outfit(who).slot !== slot) ctx.builder.apply({type: 'slot', slot, who});
+  ctx.builder.apply({type: 'allow', on: true, who});
+  try { await ctx.builder.check(who); } catch { /* the dialog says what the last check said */ }
+  ctx.announce('Allowed for this outfit. Pieces the game hasn’t given can now be saved in it (experimental).');
+  if (dlg?.open) openWrite(ctx);
+}
+
+// a write refused (builder.stage's {code, names, need}): what stops it, the pieces by name, and what to do
+function writeWhy(ctx, who, r) {
+  const names = (r.names || []).join(', '), n = names ? [names] : [];
+  const W = WHO_NAME[who] || 'Lucia';
+  const say = (withNames, without) => (n.length ? ctx.t(withNames, ...n) : ctx.t(without));
+  if (r.need === 'allow') return say(W === 'Jason' ? 'These pieces need “Allow pieces the game hasn’t given Jason (this outfit only)”: {0}. Turn it on under Problems and options, or take them off, then add the outfit again.'
+    : 'These pieces need “Allow pieces the game hasn’t given Lucia (this outfit only)”: {0}. Turn it on under Problems and options, or take them off, then add the outfit again.',
+  W === 'Jason' ? 'Some pieces need “Allow pieces the game hasn’t given Jason (this outfit only)”. Turn it on under Problems and options, or take them off, then add the outfit again.'
+    : 'Some pieces need “Allow pieces the game hasn’t given Lucia (this outfit only)”. Turn it on under Problems and options, or take them off, then add the outfit again.');
+  if (r.need === 'untested') return say('These pieces need “Allow pieces with an untested way of wearing”: {0}. Turn it on under Problems and options, or take them off.',
+    'Some pieces need “Allow pieces with an untested way of wearing”. Turn it on under Problems and options, or take them off.');
+  if (r.code === 'unknown_label') return ctx.t('The outfit’s name isn’t one the game uses here. Pick another name, or turn on “Also save untested ways of wearing a piece and untested names” under Problems and options.');
+  if (r.need === 'ack') return say('These pieces are worn in a way the game hasn’t used for them: {0}. Wear them the usual way, or turn on “Also save untested ways of wearing a piece and untested names” under Problems and options.',
+    'A piece is worn in a way the game hasn’t used for it. Wear it the usual way, or turn on “Also save untested ways of wearing a piece and untested names” under Problems and options.');
+  const fixed = {no_engine: 'Writing needs the SaveBench app.', no_slot: 'Pick an outfit slot first.', timeout: 'The outfit didn’t reach your edits. Try again.',
+    empty_outfit: 'Put something on first. Pick clothes in Browse, or start from a look.', slot_worn: 'That outfit slot holds the outfit being worn now. Pick another slot.',
+    too_many_kits: 'That’s too many pieces for one outfit.', options_not_staged: 'Your experimental options didn’t reach your edits. Reload the page and try again.'}[r.code];
+  if (fixed) return ctx.t(fixed);
+  if (r.code === 'slot_clash') return say('These pieces sit at the same place on the body, which hides the outfit in the game: {0}. Keep one of them.',
+    'Two pieces sit at the same place on the body, which hides the outfit in the game. Keep one of them.');
+  return say('These pieces can’t be saved in an outfit: {0}. Take them off. Problems and options, under the pieces you wear, says why.',
+    'The outfit couldn’t go into your edits. Problems and options, under the pieces you wear, says why.');
 }
 
 function show(dlg) {
@@ -403,10 +579,9 @@ async function writeGo(ctx) {
     ctx.announce(text);
     ctx.host.toast?.(text, 'ok');
   } else {
-    const why = {no_engine: 'Writing needs the SaveBench app.', no_slot: 'Pick an outfit slot first.', timeout: 'The outfit didn’t reach your edits. Try again.'}[r.code]
-      || 'The outfit couldn’t go into your edits. The Outfit editor shows why.';
+    const why = writeWhy(ctx, who, r);
     ctx.announce(why);
-    ctx.host.toast?.(ctx.t(why), 'error');
+    ctx.host.toast?.(why, 'error');
   }
 }
 
@@ -440,6 +615,44 @@ function charsCard(ctx) {
   const text = names.length ? names.slice(0, 3).join(' · ') + (names.length > 3 ? ` +${names.length - 3}` : '') : '';
   if (el.textContent !== text) el.textContent = text;
   el.hidden = !text;
+  drawNpc(ctx);
+}
+// 1.60.0 (npcdress; the owner: dress the NPC swap models in the Wardrobe too): which model the character is dressed as
+// ("Dressing Lucia as Mandy", in the bar and at the top of Looks), the model picker (the character's own look and NPC
+// swap's looks: host.pickModel, Character looks' own actions, as NPC swap stages them) and the notes. The 3D view keeps
+// the player's own model: the 3D assets have no models of the game's other people. Wear it now is in the Write sheet.
+const NPC_GROUPS = [['confirmed', 'Confirmed by working saves'], ['story', 'Story characters'], ['people', 'Other people']];
+const NPC_NOTE = 'The clothes here are the ones the character can buy in the game. Pieces only NPCs wear can’t go into a saved outfit: the game leaves that outfit empty. To wear the NPC’s own clothes, tick the look’s clothes option in NPC swap.';
+const NPC_WEAR = 'A saved outfit can’t hold the NPC’s face, so wearing it at a wardrobe in the game may bring the own face back. Wear it now puts the clothes into the outfit the character has on, and keeps the NPC’s face, hair and body there.';
+const NPC_3D = 'The 3D view keeps the player’s own model: there are no 3D models of the game’s other people yet.';
+function npcLook(ctx, who) { try { return ctx.host.npcLook?.(who) || null; } catch { return null; } }
+function drawNpc(ctx) {
+  const el = q(ctx, '[data-wdx-npc]'), tag = q(ctx, '[data-wdx-npc-tag]');
+  if (!el) return;
+  const who = ctx.store?.get().who === 'jason' ? 'jason' : 'lucia', L = charsInfo(ctx)?.who?.[who], x = npcLook(ctx, who);
+  const npc = !!x && !x.own, label = npc ? x.label : `Dressing ${WHO_NAME[who]}`, E = ctx.esc;
+  if (tag) {
+    tag.hidden = !npc;
+    const t = tag.querySelector('[data-wdx-npc-tag-t]');
+    if (t && t.textContent !== label) t.textContent = label;
+  }
+  if (!L || !Array.isArray(L.presets)) { el.hidden = true; el.textContent = ''; delete el.dataset.wdxNpcKey; return; }
+  const exp = !!charsInfo(ctx)?.experimental, sel = npc && x.id ? x.id : '', g = p => p.confirmed ? 'confirmed' : p.kind === 'people' ? 'people' : 'story';
+  const key = JSON.stringify([who, label, sel, exp, !!x?.staged, L.presets.length]);
+  el.hidden = false;
+  if (el.dataset.wdxNpcKey === key) return;                  // the same: no redraw (keeps the picker's focus)
+  el.dataset.wdxNpcKey = key;
+  const own = ctx.t(who === 'jason' ? 'Jason (his own look)' : 'Lucia (her own look)');
+  const opts = NPC_GROUPS.map(([k, l]) => { const list = L.presets.filter(p => g(p) === k);
+    return list.length ? `<optgroup label="${E(ctx.t(l))}">${list.map(p => `<option value="${E(p.id)}"${p.id === sel ? ' selected' : ''}>${E(p.name)}</option>`).join('')}</optgroup>` : ''; }).join('');
+  el.innerHTML = `<p class="wdx-npc-t">${icon('user')}<span>${E(label)}</span></p>
+    <span class="wdx-exp-tag">${icon('flask')}<span>Experimental, not tested on a PS5 yet</span></span>
+    <label class="wdx-field wdx-npc-pick"><span>Model to dress</span><select data-wdx-model aria-describedby="wdx-npc-note"${exp ? '' : ' disabled'}><option value=""${sel ? '' : ' selected'}>${E(own)}</option>${opts}</select></label>
+    ${exp ? '' : '<p class="wdx-fine">Turn on Experimental options to pick a model.</p>'}
+    ${npc && x.staged ? '<p class="wdx-fine">Not in the save yet: it goes in when you press Save edits.</p>' : ''}
+    <details class="wdx-npc-more"><summary>About dressing a model</summary>
+      ${npc ? `<p class="wdx-fine">${E(NPC_3D)}</p>` : ''}
+      <p class="wdx-fine" id="wdx-npc-note">${E(NPC_NOTE)}</p></details>`;
 }
 function drawChars(ctx) {
   const me = current, dlg = q(ctx, '[data-wdx-chars-dlg]');
@@ -458,9 +671,12 @@ function drawChars(ctx) {
     const tile = (p, i) => {
       const picked = c.picked?.preset === p.id, id = `wdx-ch-${w}-${i}`;
       // 1.59.0 (npcswap): a look players reported working (the host's 'players') says so in place of "Not tested yet"
-      const gen = p.tested === true ? '' : p.players ? `<span class="wdx-ch-ok">${icon('check')}<span>Confirmed by players</span></span>`
+      // 1.60.0 (nikolook): the host's 'playersLabel' when the report names its own ("Confirmed on PS5 (community)")
+      const gen = p.tested === true ? '' : p.players ? `<span class="wdx-ch-ok">${icon('check')}<span>${E(p.playersLabel || 'Confirmed by players')}</span></span>`
         : `<span class="wdx-ch-sub wdx-ch-gen">${icon('sign-caution')}<span>Not tested yet</span></span>`;
-      const people = p.kind === 'people' || p.faceOnly ? `<span class="wdx-ch-sub">${w === 'jason' ? 'Face and hair only: Jason’s own body stays.' : 'Face and hair only: Lucia’s own body stays.'}</span>` : '';
+      const people = (p.kind === 'people' || p.faceOnly ? `<span class="wdx-ch-sub">${w === 'jason' ? 'Face and hair only: Jason’s own body stays.' : 'Face and hair only: Lucia’s own body stays.'}</span>` : '')
+        // 1.60.0 (npcskin): the host's 'skinUnsure' (charlooks.skin_unsure); Keep the own skin is in NPC swap
+        + (p.skinUnsure ? '<span class="wdx-ch-sub wdx-ch-skin">Skin may not match this character in game (not confirmed on a PS5).</span>' : '');
       return `<li class="wdx-ch-card${picked ? ' wdx-is-on' : ''}">${mono(p.name)}<span class="wdx-ch-txt"><span class="wdx-ch-name" id="${id}" data-no-i18n>${E(p.name)}</span><span class="wdx-ch-sub">${Number(p.pieces) | 0} look pieces from the game’s data</span>${p.confirmed ? `<span class="wdx-ch-ok">${icon('check')}<span>Matches a save confirmed working on PS5 and Xbox.</span></span>` : ''}${people}${gen}</span>
         ${picked ? `<span class="wdx-ch-state">${icon('check')}<span>Picked</span></span><button type="button" class="btn small quiet" data-wdx-chars-unpick="${w}" aria-describedby="${id}">Remove pick</button>`
           : `<button type="button" class="btn small" data-wdx-chars-use="${w}" data-wdx-chars-id="${E(p.id)}" aria-describedby="${id}"${exp ? '' : ' disabled'}>Use this look</button>`}</li>`;
@@ -611,6 +827,19 @@ async function setWho(ctx, who) {
   ctx.browse.refresh();
 }
 
+// 1.60.0 (editpremade): the page's Change it in the Outfit editor on a saved outfit (a ready-made one such as SWAT too)
+// while the preview is on: host.takeEdit() hands that outfit over once ({who, slot, label, flag, allowUnwritten, kits}),
+// and it becomes the character's draft in that same outfit slot (one undo step), so Write to save puts the changes
+// back where the outfit is. Its costume pieces stay allowed there (engine outfiteditor.py KEPT PIECES).
+async function openEdit(ctx) {
+  let e = null;
+  try { e = ctx.host.takeEdit?.() || null; } catch { e = null; }
+  if (!e || !['lucia', 'jason'].includes(e.who) || !/^[0-9a-f]{8}$/.test(e.slot || '') || !Array.isArray(e.kits) || !e.kits.length) return false;
+  if (ctx.store.get().who !== e.who) await setWho(ctx, e.who);
+  return !!ctx.builder?.apply?.({type: 'load', who: e.who, outfit: {slot: e.slot, label: e.label, flag: e.flag, allowUnwritten: !!e.allowUnwritten,
+    pieces: e.kits.map(k => ({id: k[0], state: k[1]}))}});
+}
+
 // the sheet's grip on a phone: drag it up or down (it follows the finger, then settles on the nearest height), or press
 // it (and arrow keys on it) to step through the heights
 function gripHandlers(ctx, grip) {
@@ -654,7 +883,7 @@ export async function mount(root, host = {}) {
   root.classList.add('wdx');
   root.innerHTML = shellHtml(who0);
   const ctx = makeCtx(root, host, v, abort.signal);
-  const me = current = {root, ctx, mods: {}, abort, offs: [], ui: {drawer: false, full: ctx.prefs.get('full', true) !== false, check: {}, touched: false}};
+  const me = current = {root, ctx, mods: {}, abort, offs: [], rove: new Map(), roveT: 0, ui: {drawer: false, full: ctx.prefs.get('full', true) !== false, check: {}, touched: false}};
   ctx.css('shell.css');
   const sh = shell(ctx);
   if (sh && typeof window !== 'undefined') sh.dataset.wdxLayout = layoutFor(window.innerWidth || 1280);
@@ -698,6 +927,10 @@ export async function mount(root, host = {}) {
     const t = e.target;
     const w = t.closest?.('[data-wdx-who]');
     if (w) { setWho(ctx, w.dataset.wdxWho); return; }
+    const sk = t.closest?.('[data-wdx-skip]');
+    if (sk) { goArea(ctx, sk.dataset.wdxSkip); return; }
+    if (t.closest?.('button[data-wdx-quick]')) { setQuick(ctx, sh.dataset.wdxQuick !== 'true'); return; }   // (the shell carries data-wdx-quick too)
+    if (t.closest?.('[data-wdx-classic]')) { host.close?.(); return; }
     if (t.closest?.('[data-wdx-undo]')) { ctx.builder.undo(); return; }
     if (t.closest?.('[data-wdx-redo]')) { ctx.builder.redo(); return; }
     if (t.closest?.('[data-wdx-snack-undo]')) { ctx.builder.undo(); q(ctx, '[data-wdx-snack]').hidden = true; return; }
@@ -705,6 +938,9 @@ export async function mount(root, host = {}) {
     if (t.closest?.('[data-wdx-share]')) { B.emit('share:open', {}); return; }          // the Share module opens its sheet
     if (t.closest?.('[data-wdx-write]')) { openWrite(ctx); return; }
     if (t.closest?.('[data-wdx-write-go]')) { writeGo(ctx); return; }
+    if (t.closest?.('[data-wdx-write-allow]')) { writeAllow(ctx); return; }
+    if (t.closest?.('[data-wdx-wear-now]')) { wearNow(ctx, true); return; }       // 1.60.0 (npcdress)
+    if (t.closest?.('[data-wdx-wear-undo]')) { wearNow(ctx, false); return; }
     if (t.closest?.('[data-wdx-dlg-close]')) { t.closest('dialog')?.close(); return; }
     if (t.closest?.('[data-wdx-keys]')) { openKeys(ctx); return; }
     if (t.closest?.('[data-wdx-chars]')) { openChars(ctx); return; }
@@ -736,10 +972,19 @@ export async function mount(root, host = {}) {
   };
   const onChange = e => {
     if (e.target.matches?.('[data-wdx-quality]')) setQuality(ctx, e.target.value);
+    if (e.target.matches?.('[data-wdx-model]')) ctx.host.pickModel?.(ctx.store.get().who, e.target.value || null);   // 1.60.0 (npcdress)
   };
   // the editor's keys (CONTRACT.md "index.js"; SHORTCUTS): never while typing, never over a module's own handling
   const onKey = e => {
     const t = e.target, typing = t.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
+    if (e.key === 'F6' && !e.ctrlKey && !e.metaKey && !e.altKey && !t.closest?.('dialog')) {   // the next or previous area
+      const list = AREAS.map(a => a[0]).filter(a => a !== 'stage' || sh.dataset.wdxQuick !== 'true'), at = list.indexOf(areaOf(ctx, t));   // goArea opens a phone's sheet or the drawer
+      const to = at < 0 ? (e.shiftKey ? list.length - 1 : 0) : (at + (e.shiftKey ? list.length - 1 : 1)) % list.length;
+      e.preventDefault();
+      goArea(ctx, list[to]);
+      return;
+    }
+    if (!e.defaultPrevented && !typing && roveKeys(me, e)) return;
     if (t.closest?.('[data-wdx-grip]') && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
       e.preventDefault();
       const i = SHEETS.indexOf(ctx.store.get().ui.sheet) + (e.key === 'ArrowUp' ? 1 : -1);
@@ -782,14 +1027,32 @@ export async function mount(root, host = {}) {
   if (split) me.offs.push(splitHandlers(ctx, split));
   const keptW = Number(ctx.prefs.get('browseW', null));
   if (keptW > 0) setSplit(ctx, keptW);
+  // the groups of buttons keep one Tab stop as the modules draw them again (roving tabindex, above)
+  if (typeof MutationObserver === 'function') {
+    const mo = new MutationObserver(() => roveSoon(me));
+    mo.observe(root, {childList: true, subtree: true});
+    const onFocusIn = e => { const g = e.target.closest?.('[data-wdx-rove]'); if (g && e.target.matches?.(ROVE_ITEM)) { me.rove.set(g.dataset.wdxRove, roveKey(e.target)); roveFix(me, g); } };
+    root.addEventListener('focusin', onFocusIn);
+    me.offs.push(() => mo.disconnect(), () => root.removeEventListener('focusin', onFocusIn), () => { if (me.roveT) cancelAnimationFrame(me.roveT); });
+    roveAll(me);
+  }
+  // the footer's height for the Wearing strip, which sticks just above it (shell.css --wdx-foot-h)
+  const foot = q(ctx, '.wdx-foot');
+  if (foot && sh && typeof ResizeObserver === 'function') {
+    const ro = new ResizeObserver(() => sh.style.setProperty('--wdx-foot-h', `${Math.ceil(foot.getBoundingClientRect().height)}px`));
+    ro.observe(foot);
+    me.offs.push(() => ro.disconnect());
+  }
   if (typeof window !== 'undefined') {
     const onResize = () => { setLayout(ctx, window.innerWidth); const w = Number(ctx.prefs.get('browseW', null)); if (w > 0) setSplit(ctx, w); };
     window.addEventListener('resize', onResize, {signal: abort.signal});
   }
+  if (ctx.prefs.get('quick', false) === true) setQuick(ctx, true, false);   // Quick mode as this browser left it: no 3D load at all
   await setWho(ctx, ctx.store.get().who || who0);
   syncBar(ctx);
   drawFooter(ctx);
   debugHook(ctx, me);
+  await openEdit(ctx);
   return {ctx, update, unmount};
 }
 
@@ -830,6 +1093,7 @@ export function update() {
   const cd = q(ctx, '[data-wdx-chars-dlg]');
   if (cd?.open) drawChars(ctx);
   ctx.bus.emit('host:update', {});
+  openEdit(ctx).catch(() => {});
 }
 
 export function unmount() {

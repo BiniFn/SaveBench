@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Merge Cars (engine/garage.py PART SWAP; EXPERIMENTAL, largely not tested on a PS5). The feature, by
 expcodes (github.com/expcodes/save-garage), was ported in with permission of the GPL-3.0 licence.
 
@@ -260,7 +260,7 @@ class ButtonsAreWired(unittest.TestCase):
 
 LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'zh-TW', 'tr']
 # the five new UX-clarity strings, verbatim as ui/app.js uses them (curly apostrophe U+2019)
-MM_NO_CATALOGUE = ('Merge Cars fits parts from Save Garage’s 3D parts catalogue, and that catalogue hasn’t '
+MM_NO_CATALOGUE = ('Merge Cars fits parts from SaveBench’s 3D parts catalogue, and that catalogue hasn’t '
                    'loaded. Until it does, picking a part here does nothing, because the parts come from it. An offline '
                    'connection, or a firewall, antivirus or network filter blocking savegarage.dev, is the usual reason.')
 MM_CATALOGUE_LOADING = 'Loading the 3D parts catalogue. Merge Cars needs it before you can pick parts.'
@@ -276,7 +276,7 @@ class UxClarity(unittest.TestCase):
     """The "Merge Cars button does nothing" follow-up (branch mergefix-156). Two message changes so a control that
     silently no-ops is explained:
 
-    1) When Save Garage's 3D parts catalogue (the assets manifest) has not loaded, the Workbench is inert: a
+    1) When SaveBench's 3D parts catalogue (the assets manifest) has not loaded, the Workbench is inert: a
        pick stages nothing because src.gv is falsy. The empty state used to be a bare "Load the 3D view"; it now routes
        through mmNoParts, which names the real reason (the catalogue failed, with a Try again; it is still loading; or
        this car has no 3D model) and, for a failure, that an offline or blocked connection to the 3D assets is why.

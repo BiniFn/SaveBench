@@ -1,9 +1,9 @@
 """1.57.0 WEAPON TYPES (Discord, "Can someone help me please": a player asked how to add Donnie's revolver and couldn't
-find it). Save Garage offered it as Donnie's H&L .38, but only under Wardrobe and gear, Weapon parts, after picking the
+find it). SaveBench offered it as Donnie's H&L .38, but only under Wardrobe and gear, Weapon parts, after picking the
 H&L .38, and a search for "revolver" found nothing.
 
 Checked here:
-- engine/weapontypes.py (tools/gen_weapontypes.py, from the game's item database): every weapon Save Garage offers has
+- engine/weapontypes.py (tools/gen_weapontypes.py, from the game's item database): every weapon SaveBench offers has
   a type, and a weapon variant has its gun's (the H&L .38 and Donnie's H&L .38 are revolvers); the catalogue the page
   gets carries it ('wt') with the game's own words ('ww');
 - the Guns tab (guns.read): every weapon it lists has a type, and its new Character and edition weapons list offers
@@ -152,7 +152,8 @@ class GunsTab(unittest.TestCase):
     def test_the_page_writes_the_same_pick(self):
         body = cut(JS, 'function onGunVariant(el)', 'function gvPrune(file)')
         self.assertIn('key = wdKey(who, id, gun)', body)
-        self.assertIn('if (el.checked) d.items[key] = {owner: who, item: id, gun}; else delete d.items[key];', body)
+        self.assertIn('if (el.checked) d.items[key] = {owner: who, item: id, gun};', body)
+        self.assertIn('else delete d.items[key];', body)            # 1.60.0 (#364): a full gun's pick takes its Replace off first
         wd = cut(JS, 'function wdSet(file, who, e, gun, on)', 'const WD_ADD_ALL_SKIP')
         self.assertIn('d.items[key] = {owner: who, item: e.id, ...(gun ? {gun} : {})};', wd)
         self.assertIn("if (el.dataset.gvar && el.type === 'checkbox') onGunVariant(el);", JS)

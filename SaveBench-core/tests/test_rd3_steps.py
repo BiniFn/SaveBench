@@ -49,7 +49,7 @@ class Steps(unittest.TestCase):
         tp = between('function panelTeleport(s)', 'function tpFromDraft(')
         self.assertLess(tp.index('data-tpm-host'), tp.index('id="tp-read"'))
         self.assertIn('data-keep="tpRisk"', tp)
-        fix = between('function panelFix()', '// ---- Support Save Garage')
+        fix = between('function panelFix()', '// ---- Support SaveBench')
         self.assertIn('data-act="fix-go"', fix)
         self.assertIn('Open the fix', fix)
 

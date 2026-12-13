@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""1.57.0 (branch diskfull2-157; fishman3757, Discord, Save Garage 1.56.0 on Windows, PS5): Send back stopped at
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""1.57.0 (branch diskfull2-157; fishman3757, Discord, SaveBench 1.56.0 on Windows, PS5): Send back stopped at
 "preparing" with "tool_failed ... dt_metadata.py ... write_json_replace ... OSError: [Errno 28] No space left on device".
 The PC's drive was full. The disk_full card (diskfull-157) only caught OSErrors raised in the engine itself; a PS5 tool
 (its own process, or a thread in process-free mode) ends with its error as text.
@@ -28,9 +28,9 @@ MB = 1024 * 1024
 
 # fishman3757's report, as dt_metadata printed it
 REPORT = '''Traceback (most recent call last):
-  File "C:\\Users\\x\\AppData\\Local\\Programs\\Save Garage\\vendor\\poc\\dt_metadata.py", line 301, in main
+  File "C:\\Users\\x\\AppData\\Local\\Programs\\SaveBench\\vendor\\poc\\dt_metadata.py", line 301, in main
     write_json_replace(args.manifest_output, manifest)
-  File "C:\\Users\\x\\AppData\\Local\\Programs\\Save Garage\\vendor\\poc\\dt_metadata.py", line 100, in write_json_replace
+  File "C:\\Users\\x\\AppData\\Local\\Programs\\SaveBench\\vendor\\poc\\dt_metadata.py", line 100, in write_json_replace
     temporary.write_text(json.dumps(document, indent=2) + "\\n")
 OSError: [Errno 28] No space left on device
 '''

@@ -194,8 +194,8 @@ class HeldTheOldWay(unittest.TestCase):
 class Page(unittest.TestCase):
     ROOT = pathlib.Path(__file__).resolve().parents[1]
     TEXTS = ['Lucia: these guns may not work in the game', 'Jason: these guns may not work in the game',
-             'An earlier version of Save Garage added them with only a finish and no standard kit, a way the game never '
-             'writes a gun. Look for them in your car’s trunk first. Save Garage never changes a gun a character already has, '
+             'An earlier version of SaveBench added them with only a finish and no standard kit, a way the game never '
+             'writes a gun. Look for them in your car’s trunk first. SaveBench never changes a gun a character already has, '
              'so if they aren’t there, open a download from before that edit under Earlier downloads and add them again there.',
              'The Kozlov KVGA-{0}, Hillinger Heathen, Girardi ES18, Scorpio Akulus, Goodwin Comshot {1}, Fairview FF-{2} and '
              'Shrewsbury SMS-{3} now come with the gun shop’s standard kit and parts, as the game sells them. Earlier versions '

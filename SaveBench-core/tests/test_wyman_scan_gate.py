@@ -1,4 +1,4 @@
-"""1.52.0 (Discord, aliamin2006, Save Garage 1.50.0, PS5): the Completion tab's WAiNK pick marked all 146 keys of the
+"""1.52.0 (Discord, aliamin2006, SaveBench 1.50.0, PS5): the Completion tab's WAiNK pick marked all 146 keys of the
 scan family found on a save where Wyman's Classic Car Collection waited on the '70 Riata's parts; the wrecks went and
 the chain never moved again, so the family was held back (collectibles2 THE SCAN FAMILY AND THE MISSIONS).
 1.56.0 (GitHub #240, Paoaoaoaoao): the gate is split per category (collectibles2 GATE_NEEDS). Wyman's Classic Car

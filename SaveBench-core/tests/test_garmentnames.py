@@ -91,7 +91,7 @@ class Coverage(unittest.TestCase):
         self.assertEqual(GN.label('6df7e091'), 'Animal suit (Mascot costume)')
 
     def test_names_from_the_hash_database_1_49(self):
-        """1.49.0: names gta6-hash-database holds that Save Garage lacked (outfitdata.NAMES). A costume piece keeps its
+        """1.49.0: names gta6-hash-database holds that SaveBench lacked (outfitdata.NAMES). A costume piece keeps its
         costume label as the words, the internal name's numbers after them; an item with no costume label is named
         from the internal name."""
         self.assertEqual(GN.label('05040263'), 'Racer jacket (Blacked-out biker costume), style 0, colour 2, variant 1')

@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.57.0 (branch winpath-157; wilmer789., Discord thread 1580578595372277791, the Windows app in Portuguese, version
 unknown): decrypting ended with "Error code: internal" and FileNotFoundError(2, 'O sistema não pode encontrar o caminho
 especificado'), Windows' "The system cannot find the path specified" (ERROR_PATH_NOT_FOUND, 3, errno 2 in Python), and
@@ -6,7 +6,7 @@ the support bot took it for the GarlicSaves outage.
 
 Windows says that for a folder that isn't there and for a path past MAX_PATH (260 with the closing NUL) when long paths
 aren't on. These tests:
-  * measure the paths Save Garage builds: the slot cache's are 220 characters into the data folder, past the limit in
+  * measure the paths SaveBench builds: the slot cache's are 220 characters into the data folder, past the limit in
     C:\\Users\\<name>\\AppData\\Local\\SaveGarage for any name of five characters or more; the re-signed cache's over 330;
   * run the slot cache and a decrypt's extraction on a file system that refuses, as Windows does, any path past the
     limit that isn't in the extended form (MaxPath below), before (refused) and after (works) winpath.long_path;
@@ -171,7 +171,7 @@ class Helper(unittest.TestCase):
 
 
 class Layout(unittest.TestCase):
-    """The longest paths Save Garage builds in the data folder, on a usual Windows install."""
+    """The longest paths SaveBench builds in the data folder, on a usual Windows install."""
 
     def test_the_slot_cache_is_past_max_path_for_a_nine_letter_user_name(self):
         console = Path('/D') / 'consoles' / 'C0151B94DE35'
@@ -341,7 +341,7 @@ class Curl(Tmp):
         self.assertEqual((e.exit, e.errno, e.filename, e.writing), (26, errno.ENOENT, str(missing), False))
         self.assertNotIsInstance(e, garlic.GarlicError)
         self.assertNotIsInstance(e, garlic.NetworkError)
-        self.assertEqual(saveline.outcome_of(e), 'failed')      # the Save Garage line never hears GarlicSaves is down
+        self.assertEqual(saveline.outcome_of(e), 'failed')      # the SaveBench line never hears GarlicSaves is down
 
     def test_an_answer_curl_cant_write_is_a_local_file_error(self):
         blocker = self.root / 'file'
@@ -510,22 +510,22 @@ class Mapping(Tmp):
 
 
 class Page(unittest.TestCase):
-    TEXTS = ['Save Garage couldn’t find a folder it was using on this computer. Something moved or deleted it while Save Garage was working, or its path is too long for Windows. GarlicSaves and your PS5 are fine.',
-             'A folder Save Garage uses wasn’t there',
-             'Don’t move, rename or delete files in Save Garage’s data folder while it is working.',
-             'If an antivirus or a cleanup tool removed files from it, allow Save Garage there.',
-             'Add Save Garage’s data folder as an exception in that program.',
-             'The path of a file Save Garage was using is too long for Windows. Windows stops at {0} characters unless long paths are turned on.',
+    TEXTS = ['SaveBench couldn’t find a folder it was using on this computer. Something moved or deleted it while SaveBench was working, or its path is too long for Windows. GarlicSaves and your PS5 are fine.',
+             'A folder SaveBench uses wasn’t there',
+             'Don’t move, rename or delete files in SaveBench’s data folder while it is working.',
+             'If an antivirus or a cleanup tool removed files from it, allow SaveBench there.',
+             'Add SaveBench’s data folder as an exception in that program.',
+             'The path of a file SaveBench was using is too long for Windows. Windows stops at {0} characters unless long paths are turned on.',
              'Choose a shorter data folder.',
-             'Set the SAVEGARAGE_DATA environment variable to a short folder, such as C:\\SaveGarage, then start Save Garage again.',
+             'Set the SAVEGARAGE_DATA environment variable to a short folder, such as C:\\SaveGarage, then start SaveBench again.',
              'Or turn on long paths in Windows.',
              'Set LongPathsEnabled to {0} in the registry, under HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, then restart the computer.',
              'The folder that wasn’t there:',
              'Length of that path: {0} characters']
 
     def test_the_card_is_there_and_never_blames_garlicsaves(self):
-        self.assertIn("data_path_missing: 'Save Garage couldn’t find a folder", JS)
-        self.assertIn("data_path_missing: {title: 'A folder Save Garage uses wasn’t there'", JS)
+        self.assertIn("data_path_missing: 'SaveBench couldn’t find a folder", JS)
+        self.assertIn("data_path_missing: {title: 'A folder SaveBench uses wasn’t there'", JS)
         self.assertIn("const DATA_CODES = ['disk_full', 'data_folder_denied', 'data_path_missing'];", JS)
         card = JS[JS.index("data_path_missing: {title"):JS.index("open_folder_failed: {tone")]
         self.assertNotRegex(card, r'(?i)down|outage|unreachable')

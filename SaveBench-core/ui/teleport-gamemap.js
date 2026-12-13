@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The Teleport tab's "Game map" views (an ES module, loaded by teleport-map.js when one is chosen): Leonida drawn in
 // the style of the game's pause-menu map. Light grey land, turquoise water that deepens away from the shore, green
 // parks, white streets and pale yellow highways with outlines, light blue-grey building blocks and the place names.

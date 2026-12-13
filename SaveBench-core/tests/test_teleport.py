@@ -510,7 +510,7 @@ class Page(unittest.TestCase):
         script_src = next(p for p in csp.split(';') if p.strip().startswith('script-src'))
         self.assertNotIn('unsafe-inline', script_src)
         self.assertNotIn('unsafe-eval', script_src)
-        # no address but the Save Garage 3D assets' (savegarage.dev by default) and discord.com (the invite check), connections only
+        # no address but the SaveBench 3D assets' (savegarage.dev by default) and discord.com (the invite check), connections only
         self.assertNotIn('http', csp.replace('connect-src \'self\' blob: https://discord.com https://savegarage.dev;', '').replace('img-src \'self\' data: blob: https://savegarage.dev;', ''))
         # no other inline script, and no inline event handlers in the page or the code that writes it
         self.assertEqual(len(re.findall(rb'<script(?![^>]*\bsrc=)', html)), 1)

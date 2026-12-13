@@ -1,9 +1,9 @@
 """GitHub #242 (real-geekfan, 1.55.0): WAiNK scan targets like "Peewees billboards" and "Vice Beach utility markings",
-swept by Save Garage, still show UNSCANNED in game and can't be rescanned once the activity is over.
+swept by SaveBench, still show UNSCANNED in game and can't be rescanned once the activity is over.
 
 The scan family's write marks the collectibles table (UniqueCollectibles: the completion count and the WAiNK/underwater
 lines), but the per-location scanned state the in-game map reads is the Discovery bitfield 0xa452f0bf (discovery.py:
-"probably WAiNK scans and underwater discoveries", unconfirmed: which bit is which target is unknown). Save Garage
+"probably WAiNK scans and underwater discoveries", unconfirmed: which bit is which target is unknown). SaveBench
 deliberately leaves that category alone, so a save edit cannot set the per-target scan state, unlike the Ahol
 street-art category (0x570bff9c, confirmed) which collectibles2 does complete. This is a game-data limitation, not a
 wrong-key/wrong-state bug, so no speculative write is made; these tests lock that in."""

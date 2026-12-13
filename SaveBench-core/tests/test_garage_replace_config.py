@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Replacing a parked car with a game configuration look or Standout Vehicle, in place (garage.py replace + the add's
 standout path: STANDOUT VEHICLES, GAME CONFIGURATION LOOKS). The replacement keeps the garage spot, the old car's rows
 and record go completely, and an invalid target is refused before anything is written. Synthetic saves only."""

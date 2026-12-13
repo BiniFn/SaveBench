@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // Leonida 3D map: the data (no three.js here, so Node can test it). Everything is our own: the files tools/gen_teleportmap.py
 // and tools/gen_map3d.py write from map data derived from the game's files, and the places file.
 //

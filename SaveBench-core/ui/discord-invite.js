@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 'use strict';
 // The SaveBench Discord invite, with a failover. This is the one place the two URLs live: the vanity invite is used
 // by default, and the older permanent invite is used only when the vanity cannot be resolved. The page asks Discord's

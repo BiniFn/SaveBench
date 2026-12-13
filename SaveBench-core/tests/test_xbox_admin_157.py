@@ -1,13 +1,13 @@
 """The link to the Xbox app and Run as administrator, 1.57.0.
 
-GitHub #264 (AsWePass, KarmaNyx, Save Garage 1.56.0): "ListContainers: network failure (OSError)" on Download and the
-same at Send. Both got past it by running Save Garage as administrator. The OSError was the write to the broker's pipe
+GitHub #264 (AsWePass, KarmaNyx, SaveBench 1.56.0): "ListContainers: network failure (OSError)" on Download and the
+same at Send. Both got past it by running SaveBench as administrator. The OSError was the write to the broker's pipe
 failing (the broker had already stopped) on the first request after the link sat unused (Connect, then Download;
 editing, then Send). 1.57.0 starts a new broker then (test_xbox_net_157); this adds:
-- the failure's details say whether Save Garage runs as administrator (and whether the broker did);
+- the failure's details say whether SaveBench runs as administrator (and whether the broker did);
 - a lost link says what became of the broker: how long the link sat unused, and whether the broker ended itself (its
   state file, complete, with what it threw) or its process ended without a word;
-- when the link kept stopping even on a new link each try, the card's last step on Windows is to start Save Garage once
+- when the link kept stopping even on a new link each try, the card's last step on Windows is to start SaveBench once
   with Run as administrator, unless the details say it already runs that way.
 Also jaycippedits (Discord, 1.56.0): Open Xbox app with no Xbox app installed was "Problem: internal ...
 FileNotFoundError(2, ...)"; now xbox_app_not_found, naming what Windows couldn't open.
@@ -32,8 +32,8 @@ from xbox_cloud.controller import Controller               # noqa: E402
 
 app = TX.app
 ROOT = Path(__file__).resolve().parents[1]
-ADMIN_STEP = 'If it keeps failing, close Save Garage and start it once with Run as administrator.'
-ADMIN_HOW = ('Right-click Save Garage on the desktop or in the Start menu, then choose Run as administrator. '
+ADMIN_STEP = 'If it keeps failing, close SaveBench and start it once with Run as administrator.'
+ADMIN_HOW = ('Right-click SaveBench on the desktop or in the Start menu, then choose Run as administrator. '
              'In the Start menu it can be under More.')
 
 
@@ -41,20 +41,20 @@ class AdminLine(unittest.TestCase):
     def test_off_windows_it_cannot_tell(self):
         self.assertIsNone(native_bridge.elevated())
         self.assertIsNone(native_bridge.process_state(1234))
-        self.assertEqual(native_bridge.admin_line(), 'Save Garage as administrator: unknown')
+        self.assertEqual(native_bridge.admin_line(), 'SaveBench as administrator: unknown')
 
     def test_each_answer(self):
         for value, word in ((True, 'yes'), (False, 'no'), (None, 'unknown')):
             with patch.object(native_bridge, 'elevated', lambda v=value: v):
-                self.assertEqual(native_bridge.admin_line(), 'Save Garage as administrator: ' + word)
+                self.assertEqual(native_bridge.admin_line(), 'SaveBench as administrator: ' + word)
 
     def test_the_brokers_own_answer_when_it_gave_one(self):
         with patch.object(native_bridge, 'elevated', lambda: False):
             broker = SimpleNamespace(state={'xuid': '1', 'elevated': False})
             self.assertEqual(native_bridge.admin_line(broker),
-                             'Save Garage as administrator: no; Xbox app link as administrator: no')
+                             'SaveBench as administrator: no; Xbox app link as administrator: no')
             for odd in ({}, {'elevated': 'yes'}, None):           # an older broker, or nonsense: left out
-                self.assertEqual(native_bridge.admin_line(SimpleNamespace(state=odd)), 'Save Garage as administrator: no')
+                self.assertEqual(native_bridge.admin_line(SimpleNamespace(state=odd)), 'SaveBench as administrator: no')
 
     def test_a_failed_xbox_job_logs_it(self):
         c = Controller(app)
@@ -69,7 +69,7 @@ class AdminLine(unittest.TestCase):
             with self.assertRaises(app.Fail) as e:
                 c.dispatch('download', {})
         self.assertEqual(e.exception.code, 'xbox_broker_closed')
-        self.assertIn('Save Garage as administrator: no', logs)
+        self.assertIn('SaveBench as administrator: no', logs)
 
     def test_a_log_that_fails_never_hides_the_error(self):
         c = Controller(app)
@@ -198,10 +198,10 @@ class Card(unittest.TestCase):
           const kept = 'ListContainers: lost the link to the Xbox app on this PC (OSError, errno 22); 3 tries, a new link to the Xbox app for each try';
           const x = (code, detail, os, log) => problemOf({code, detail, log: log || []}, {kind: 'xbox', os, retry: ['download', 'Try again']}).steps;
           console.log(JSON.stringify({
-            win: x('xbox_broker_closed', kept, 'win', [{m: 'Save Garage as administrator: no'}]),
+            win: x('xbox_broker_closed', kept, 'win', [{m: 'SaveBench as administrator: no'}]),
             unknown: x('xbox_broker_closed', kept, 'win'),
             inLog: x('xbox_broker_closed', 'x', 'win', [{m: 'FAIL xbox_broker_closed ' + kept}]),
-            already: x('xbox_broker_closed', kept, 'win', [{m: 'Save Garage as administrator: yes'}]),
+            already: x('xbox_broker_closed', kept, 'win', [{m: 'SaveBench as administrator: yes'}]),
             once: x('xbox_broker_closed', 'AcquireLock: lost the link to the Xbox app on this PC (OSError); 1 try, not sent again: it may have reached Xbox cloud storage', 'win'),
             mac: x('xbox_broker_closed', kept, 'mac'),
             none: x('xbox_broker_closed', kept),
@@ -319,7 +319,7 @@ class Translations(unittest.TestCase):
             for k in (ADMIN_STEP, ADMIN_HOW):
                 self.assertTrue(d.get(k), (f.stem, k))
                 self.assertNotIn('—', d[k], f.stem)
-                self.assertIn('Save Garage', d[k], f.stem)
+                self.assertIn('SaveBench', d[k], f.stem)
                 self.assertNotIn('PowerShell', d[k], f.stem)
 
 

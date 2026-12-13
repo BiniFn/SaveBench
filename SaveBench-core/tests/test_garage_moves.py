@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Moving and swapping parked cars between the spots of their own garage (garage.py MOVING CARS: _plan_moves /
 _write_moves; pull request #171 by huoadf). A move names the car (record id or row GUID) and the spot it goes to; a car
 standing there takes the moved car's old spot. Only the vehicle row's SlotIds and ParkingSpots change; experimental

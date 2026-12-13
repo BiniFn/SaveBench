@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """The Mod shop's Parts from other cars (engine/garage.py PARTS FROM OTHER CARS, 1.55.0; EXPERIMENTAL, not tested on a
 PS5).
 

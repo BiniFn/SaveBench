@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """GitHub #279 (almarar10): a recovery imported into one save while another was being decrypted in the background left
 that other save reading "Decrypting this save…" for good. job_recover switched the open session to the recovery copy;
 the running decrypt's outcome was dropped for the old session, a queued one skipped, and request_decrypt took the save

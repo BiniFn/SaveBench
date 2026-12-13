@@ -26,8 +26,8 @@ XB = (ROOT / 'ui' / 'xbox-download.js').read_text('utf-8')
 KEYS_REPO = 'https://github.com/alfizari/GTA-6-Save-decrypt'
 NEW = ('In your browser, open the GitHub page below and download gta6_save_tool.py.',
        'Choose Load the file myself, then choose gta6_save_tool.py.',
-       'The window to choose the file can open behind Save Garage. If nothing happens, look for it on the taskbar.',
-       'The window to choose the file can open behind Save Garage.',
+       'The window to choose the file can open behind SaveBench. If nothing happens, look for it on the taskbar.',
+       'The window to choose the file can open behind SaveBench.',
        'If nothing happens, look for it on the taskbar.')
 
 

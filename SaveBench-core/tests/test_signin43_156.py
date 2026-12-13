@@ -1,6 +1,6 @@
 """1.56.0 Windows sign-in bug (tenhomerdanocu): the sign-in failed with signin_unreachable and Show details read
 "curl exit code: 43 ... curl: (43) A libcurl function was given a bad argument". Exit 43 (a libcurl function was given
-a bad argument) means the curl command Save Garage built was handed a value curl can't use, not a GarlicSaves outage.
+a bad argument) means the curl command SaveBench built was handed a value curl can't use, not a GarlicSaves outage.
 
 On the sign-in curl line the User-Agent is sanitised (garlic.user_agent) and the URL is a constant/rstrip'd server; the
 one free-form argument assembled from outside config or the environment is the proxy, passed raw to curl's -x. A proxy
@@ -8,7 +8,7 @@ with an empty host (Windows' own proxy switched on but blank, which getproxies()
 or a control character in the value (a proxy pasted into config.json with a stray space or a trailing newline), makes
 curl reject the argument: exit 43 on the Windows system curl, exit 5 ("Unsupported proxy syntax") on others.
 
-clean_proxy now drops such a value (Save Garage goes straight to GarlicSaves) so curl is never given a bad -x, while a
+clean_proxy now drops such a value (SaveBench goes straight to GarlicSaves) so curl is never given a bad -x, while a
 real proxy still goes through. These tests build the actual curl command and assert its -x is never malformed."""
 import os
 import sys
@@ -104,7 +104,7 @@ class CurlArgs(unittest.TestCase):
             raise OSError(2, 'No such file or directory')    # stop before any network, keep the built argv
         with patch.object(garlic.subprocess, 'run', run):
             with self.assertRaises(garlic.SignInError):
-                g._device('/api/v1/device/code', {'name': 'Save Garage'})
+                g._device('/api/v1/device/code', {'name': 'SaveBench'})
             g.reachable()
         return [c for c in seen if '--version' not in c]      # the request commands, not the curl --version probe
 

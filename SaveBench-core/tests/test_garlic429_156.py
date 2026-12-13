@@ -1,5 +1,5 @@
 """GarlicSaves answers HTTP 429 when its queue is full (backpressure, to let its workers drain), not because it is down.
-Save Garage must read a 429 as "busy, it will retry shortly", never as the service being unreachable: reachable() stays
+SaveBench must read a 429 as "busy, it will retry shortly", never as the service being unreachable: reachable() stays
 true on a 429 (and records the Retry-After as the rate limit GarlicSaves announced), and key_service_check reports
 'limited' with the wait left, not 'unreachable'. The installation id GarlicSaves gives at sign-in rides every
 worker-key request in the X-Installation-Id header (garlicsaves.com/api/docs), sent only when there is one, so today's
@@ -27,7 +27,7 @@ def free_port():
 
 class FakeGarlicSaves(http.server.ThreadingHTTPServer):
     """Answers requests with a chosen status (and a Retry-After for a 429), with optional per-path overrides, and keeps
-    the paths and headers each request carried, so a test can see what Save Garage sent."""
+    the paths and headers each request carried, so a test can see what SaveBench sent."""
 
     def __init__(self, status=200, retry_after=None, statuses=None):
         self.status, self.retry_after, self.statuses = status, retry_after, statuses or {}

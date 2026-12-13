@@ -1,7 +1,7 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """GitHub #201 (hj-0909): adding the Charred Toros. The game's Charred Toros is the nameless San4San campaign preset
 toros_cmp_san4san_drug_house_preset1 (0x842a9a8f); its gold body and scorched rear are a mission-only modkit the game
-does not put on a car you own, and the base paint (0xff012433) is not a colour Save Garage writes. So the add can only
+does not put on a car you own, and the base paint (0xff012433) is not a colour SaveBench writes. So the add can only
 give the model's plain Toros. This test pins what the add DOES write (the game's real Charred Toros configuration: its
 model, base spec, item, V_PRESET and part list, not a default black Toros), and that the card carries the note that
 explains the game controls the look and points to the Lustrous Toros (the game's gold Toros, 0x5016bd80)."""
@@ -18,7 +18,7 @@ from test_vehicles_all_discovered import veh_save
 
 
 TOROS = 0xba5334ac
-CHARRED = 0x842a9a8f               # toros_cmp_san4san_drug_house_preset1 (Save Garage's "Charred Toros")
+CHARRED = 0x842a9a8f               # toros_cmp_san4san_drug_house_preset1 (SaveBench's "Charred Toros")
 LUSTROUS = 0x5016bd80              # toros_unique_leaflinks_golden_preset1 (the game's named gold Toros)
 TOROS_ITEM = 0x383e3797
 TOROS_SPEC = 0x1acae664            # joaat("toros_base_spec")

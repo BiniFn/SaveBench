@@ -1,6 +1,6 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The colour-vision sets in a real browser (headless Chromium, Playwright), for tests/test_colourvision.py, which
-// starts Save Garage's own server for the page and a plain one for the synthetic fixture
+// starts SaveBench's own server for the page and a plain one for the synthetic fixture
 // (tests/fixtures/colourvision_fixture.html), runs this, and checks what it prints: one JSON object of measurements.
 //   node tests/colourvision_browser.mjs <app url> <fixture url> [<folder for screenshots>]
 // It only measures; the pass and fail limits are in the Python test.

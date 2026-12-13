@@ -1,5 +1,5 @@
 """PLATE WORD: a plate_text part word in a record's tag-1 list overrides the tag-7 plate in the game, so every plate
-Save Garage writes also takes those words out of that record (and leaves records whose plate it doesn't set alone)."""
+SaveBench writes also takes those words out of that record (and leaves records whose plate it doesn't set alone)."""
 import unittest
 import zlib
 

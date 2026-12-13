@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.57.0 (skeletonpelican, Discord thread 1580407615278686438, 1.56.0, PS5): "the edit for garage didnt match this save
 (garage.py line 3640)", save_bad_request on every save of an edit with a '92 Patriot added on police spec. With
 Experimental on the page offered Call it with ScooterBrothers on a police spec pick and called military vehicles by
@@ -255,7 +255,7 @@ def new_strings(js):
     err = re.search(r"    save_police_spec_conflict: '([^']+)'", js).group(1)
     return block('GA_PSPEC_FIXED') + block('GA_PSPEC_CLASH_WHY') + [one('GA_PSPEC_NO_CALL'), err,
         'A car to add can’t have Police spec with that choice',
-        'Open the Garage. Save Garage takes Police spec off that car by itself and says so under it.',
+        'Open the Garage. SaveBench takes Police spec off that car by itself and says so under it.',
         'Your changes are back. Police spec was taken off a car to add that it can’t go with: see the note under that car in the Garage.']
 
 

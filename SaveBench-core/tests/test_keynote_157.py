@@ -1,6 +1,6 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.57.0 (branch keynote-157, GitHub #295 and #290, lilhooka, the Mac zip of 1.56.0): the send-back page kept saying
-"GarlicSaves' key service is slow or busy" while Show details said Save Garage's backup key service had answered in
+"GarlicSaves' key service is slow or busy" while Show details said SaveBench's backup key service had answered in
 1.2 s; the PS5 then read the save list and stopped at File 0 of 8 because a GTA VI save was still on it (CE-120064-3),
 and the card that said so went again when the PS5 connected once more. The player and support read it as a GarlicSaves
 outage.
@@ -29,10 +29,10 @@ import nodescript  # noqa: E402
 UI = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 LANGS = {f.stem: json.loads(f.read_text('utf-8')) for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json'))}
 WORDS = ('The PS5 stopped like this earlier in this send, and nothing has been sent since, so this is most likely still the problem.',
-         'Keys came from Save Garage’s backup service, so GarlicSaves being busy doesn’t hold up this send.',
-         'Keys came from a community console in the Save Garage pool, so GarlicSaves being busy doesn’t hold up this send.',
-         'Transfer keys came from GarlicSaves in {0} s.', 'Transfer keys came from Save Garage’s backup service in {0} s.',
-         'Transfer keys came from a community console in the Save Garage pool in {0} s.',
+         'Keys came from SaveBench’s backup service, so GarlicSaves being busy doesn’t hold up this send.',
+         'Keys came from a community console in the SaveBench pool, so GarlicSaves being busy doesn’t hold up this send.',
+         'Transfer keys came from GarlicSaves in {0} s.', 'Transfer keys came from SaveBench’s backup service in {0} s.',
+         'Transfer keys came from a community console in the SaveBench pool in {0} s.',
          'Transfer keys came from your own PS5 in {0} s.', 'No transfer keys yet for this try.')
 SLOW = 'GarlicSaves’ key service is slow or busy right now'
 
@@ -53,7 +53,7 @@ def key_line(by=None, secs=1.2, answered=True, first=False, late=None):
     d.requests = 1
     if by:
         d.by_local, d.by_first = True, first
-        d.local_name = {'backup': 'the Save Garage relay', 'pool': 'a community console in the Save Garage pool',
+        d.local_name = {'backup': 'the SaveBench relay', 'pool': 'a community console in the SaveBench pool',
                         'own': 'the local worker'}[by]
     if answered is not None:
         d.answered, d.seconds = answered, secs
@@ -68,12 +68,12 @@ class Page(unittest.TestCase):
     @unittest.skipUnless(shutil.which('node'), 'node not installed')
     def test_in_node(self):
         lines = {
-            'hedge': 'Key service: no keys from GarlicSaves after 6 s, so the Save Garage relay is asked too',
+            'hedge': 'Key service: no keys from GarlicSaves after 6 s, so the SaveBench relay is asked too',
             'backup': key_line('backup', 1.2), 'pool': key_line('pool', 2.4), 'own': key_line('own', 0.4, first=True),
             'garlic': key_line(None, 1.8), 'late': key_line(None, 31.0, late=30),
             'noWorker': key_line(None, 30.0, answered=None),
         }
-        self.assertTrue(lines['backup'].startswith("Key service: Save Garage's backup key service answered in 1.2 s"), lines['backup'])
+        self.assertTrue(lines['backup'].startswith("Key service: SaveBench's backup key service answered in 1.2 s"), lines['backup'])
         self.assertTrue(lines['late'].startswith('Key service: answered too late'), lines['late'])
         script = r'''
 const S = {}; const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); const ic = n => `<i data-ic="${n}"></i>`;
@@ -154,12 +154,12 @@ console.log(JSON.stringify(out));
         self.assertIn(SLOW, o['waiting'])
         self.assertIn('No transfer keys yet for this try.', o['waitingLine'])
         self.assertNotIn(SLOW, o['backup'])
-        self.assertIn('Keys came from Save Garage’s backup service, so GarlicSaves being busy doesn’t hold up this send.', o['backup'])
-        self.assertIn('Transfer keys came from Save Garage’s backup service in 1.2 s.', o['backupLine'])
+        self.assertIn('Keys came from SaveBench’s backup service, so GarlicSaves being busy doesn’t hold up this send.', o['backup'])
+        self.assertIn('Transfer keys came from SaveBench’s backup service in 1.2 s.', o['backupLine'])
         self.assertEqual(o['backupKeys'], {'by': 'backup', 'secs': 1.2})
         self.assertNotIn(SLOW, o['pool'])
-        self.assertIn('Keys came from a community console in the Save Garage pool', o['pool'])
-        self.assertIn('Transfer keys came from a community console in the Save Garage pool in 2.4 s.', o['poolLine'])
+        self.assertIn('Keys came from a community console in the SaveBench pool', o['pool'])
+        self.assertIn('Transfer keys came from a community console in the SaveBench pool in 2.4 s.', o['poolLine'])
         self.assertEqual(o['own'], '')
         self.assertIn('Transfer keys came from your own PS5 in 0.4 s.', o['ownLine'])
         self.assertEqual(o['garlic'], '')
@@ -179,7 +179,7 @@ console.log(JSON.stringify(out));
         for c in (kept, kept2):
             self.assertEqual((c['hint'], c['again'], c['ended']), ('upload_save_on_ps5', True, False))
             for w in ('The PS5 didn’t take the save', 'CE-120064-3', 'Delete the GTA VI save on the PS5.',
-                      'Start Data Transfer on the PS5 again and pick Save Garage.', 'Keep this page open: it waits for the PS5.', WORDS[0]):
+                      'Start Data Transfer on the PS5 again and pick SaveBench.', 'Keep this page open: it waits for the PS5.', WORDS[0]):
                 self.assertIn(w, c['html'])
         self.assertNotIn(WORDS[0], first['html'])
         self.assertEqual((o['ended']['ended'], o['ended']['again']), (True, True))
@@ -204,7 +204,8 @@ console.log(JSON.stringify(out));
         self.assertIn('trackRefusal(job);\n    trackStall(job);', UI)
         self.assertIn('S.noFiles?.id === job.id) S.stall = null', UI)         # the network checklist waits behind it
         self.assertIn('keyBusyCard(keyBlock(st), true)', UI)
-        self.assertIn("uploading && keyBlock(st) && !sendKeys(job)?.by && !sendRefusal(job) ? keyBusyCard(keyBlock(st), true)", UI)
+        # 1.60.0 (sendkeys-160): not while the send-back waits before its PS5 step, whose own box says why
+        self.assertIn("uploading && job.stage !== 'key_gate' && keyBlock(st) && !sendKeys(job)?.by && !sendRefusal(job) ? keyBusyCard(keyBlock(st), true)", UI)
         self.assertEqual(UI.count(SLOW), 1)
 
     def test_words_in_every_language(self):

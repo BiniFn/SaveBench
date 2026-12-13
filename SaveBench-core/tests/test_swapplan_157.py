@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.57.0, after issue #276: a swap cut at any step, or a plan a power cut left empty or unreadable, settles whole.
 
 Two edges the #276 fix left: finish_swap removed its plan before it cleared what it had set aside, so a cut between the

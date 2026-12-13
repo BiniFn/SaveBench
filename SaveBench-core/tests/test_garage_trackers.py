@@ -3,13 +3,13 @@
 A car's tracker is a word in its record's parts (advanced_tracker bcd8a25f, integrated_tracker 3a402c7e) and, on some
 cars, one row under it (vehiclemod_advanced_tracker 2650b00f / vehiclemod_integrated_tracker 24532939 at
 slotid_vmod_<model>_base_tracker). Taking both out made a mod shop accept the car, tested on a PS5 by someasshole.
-Up to 1.49.0 Save Garage wrote one on 33 models (12 donor records, 26 stock builds less the overlap: the V-STR, the
+Up to 1.49.0 SaveBench wrote one on 33 models (12 donor records, 26 stock builds less the overlap: the V-STR, the
 Toros and the rest), on the police '19 Buffalo (the patrol list's integrated word) and under the police Tempesta (the
 game-made Tempesta's tracker row): mr.moony_'s Police '19 Buffalo "says it has a tracker" (Discord, 1.49.0), and a
 V-STR "came with a tracker after being added". 1.50.0's first answer (a mod shop won't take police or emergency cars
 at all) was a guess and is gone.
 
-Checked here: the names; which builds carry a tracker, and that nothing Save Garage now writes does; record_drop_words;
+Checked here: the names; which builds carry a tracker, and that nothing SaveBench now writes does; record_drop_words;
 that every add and replace writes what 1.49.0 wrote less exactly the tracker (1.49.0's output, through the
 WRITE_TRACKERS switch, with "untrack" applied, is section for section the 1.50.0 add, on a game-written save and on the
 1.45.0 PS5 test's own saves); the "untrack" edit on synthetic and real saves with its refusals and read-back; the police
@@ -54,7 +54,7 @@ DIRTY_WORK = BACKUP + 'sdimg_SAVEDATASARC0003/SARC0003'                         
 # the game's own saves after the owner drove the 1.45.0 PS5 test's police cars (3 Dec 2026), and that test's build
 REPLAYED = '/home/helm/projects/gta-6-save/research_scratch/player-model/saves-1737/dec/sdimg_SAVEDATASARC0001/SARC0001'
 PS5TEST = '/home/helm/projects/gta-6-save/research_scratch/ps5test-145/build/'
-# the owner's 1 Dec 2026 download: cars Save Garage added that the game then saved, with the game's tracker words
+# the owner's 1 Dec 2026 download: cars SaveBench added that the game then saved, with the game's tracker words
 DELIVERED = ('/home/helm/projects/gta-6-save/save-garage/data/consoles/C0151B94DE35/sessions/20261201-234123/dec/'
              'sdimg_SAVEDATASARC0006/SARC0006')
 HAVE = {p: os.path.exists(p) for p in (GAME, DIRTY_WORK, REPLAYED, DELIVERED)}
@@ -348,7 +348,7 @@ class Untrack(unittest.TestCase):
 
 @unittest.skipUnless(HAVE[DELIVERED], "the owner's 1 Dec 2026 download isn't on this machine")
 class OnCarsTheGameSaved(unittest.TestCase):
-    """Cars Save Garage added that the game then delivered and saved, with the game's tracker words: parked ones are
+    """Cars SaveBench added that the game then delivered and saved, with the game's tracker words: parked ones are
     offered, the ones in a safehouse's parking only with experimental (1.56.0: trackerWhy 'parking', up to 1.55.0
     'not_parked')."""
     def test_every_parked_one(self):
@@ -535,7 +535,7 @@ console.log(JSON.stringify(out));
         self.assertIn('standard tracker', out['std'])
         self.assertIn('The tracker comes out when you save.', out['staged'])
         for k in ('adv', 'std', 'staged', 'add'):   # what a PS5 showed (the owner's test, 5 Dec 2026), with someasshole's credit
-            self.assertIn('Tested on a PS5: a mod shop took cars Save Garage added without a tracker, and cars it took the tracker out of (someasshole found what a tracker is).', out[k])
+            self.assertIn('Tested on a PS5: a mod shop took cars SaveBench added without a tracker, and cars it took the tracker out of (someasshole found what a tracker is).', out[k])
             self.assertNotIn('Not tested on our PS5 yet', out[k])
         self.assertIn('parked in one of your garages', out['away'])
         self.assertIn('can’t take this tracker out', out['odd'])
@@ -559,13 +559,13 @@ console.log(JSON.stringify(out));
 
     def test_every_language_has_the_sentences(self):
         app = self.app()
-        en = ['Save Garage adds them without a tracker, so a mod shop should customise them.',
-              'Tested on a PS5: a mod shop took cars Save Garage added without a tracker, and cars it took the tracker out of (someasshole found what a tracker is).',
+        en = ['SaveBench adds them without a tracker, so a mod shop should customise them.',
+              'Tested on a PS5: a mod shop took cars SaveBench added without a tracker, and cars it took the tracker out of (someasshole found what a tracker is).',
               'This car has an advanced tracker, so a mod shop can refuse it.',
               'This car has a standard tracker, so a mod shop can refuse it.',
-              'Save Garage adds it without a tracker, so a mod shop should customise it.',
-              'Save Garage takes a tracker out only of a car parked in one of your garages.',
-              'Save Garage can’t take this tracker out: the car’s record isn’t laid out the way it expects.',
+              'SaveBench adds it without a tracker, so a mod shop should customise it.',
+              'SaveBench takes a tracker out only of a car parked in one of your garages.',
+              'SaveBench can’t take this tracker out: the car’s record isn’t laid out the way it expects.',
               'The tracker comes out when you save.', 'Remove tracker', 'Keep the tracker',
               'Tested on a PS5: both cars arrive with the police look and can be fuelled.']
         gone = ['A player found on a PS5 that a mod shop won’t customise a police car, even with tracker removal unlocked.',

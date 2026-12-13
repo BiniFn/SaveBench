@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""The 3D garage editor (1.51.0): garage3d.js puts the player's mods and liveries on a car of the Save Garage 3D assets
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""The 3D garage editor (1.51.0): garage3d.js puts the player's mods and liveries on a car of the SaveBench 3D assets
 (one part per slot: the configuration's part in that slot goes, the new part's pieces, hidden nodes and decals come),
 matches a parked car's record to the closest game configuration, and the page sends the mods the engine takes
 (garage.py MODS). Also the showroom fixes in viewer3d.js the owner's review of the Police '19 Buffalo asked for."""

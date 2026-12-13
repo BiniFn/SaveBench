@@ -1,7 +1,7 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Save Garage 1.57.0: the Anime Akane (Discord request; dev_scratch/research/animeakane-157.md).
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""SaveBench 1.57.0: the Anime Akane (Discord request; dev_scratch/research/animeakane-157.md).
 
-A player (dangar._.) shared the car from their own save as a Save Garage car code. CODE below is that code with only
+A player (dangar._.) shared the car from their own save as a SaveBench car code. CODE below is that code with only
 its plate changed to a neutral one (SGV  157): no account or console value is in a car code. It holds the Akane with
 OriginalPresets 06e1588a, which is the name of the Akane's configuration 5 in the game's vehicle data, and the words of
 that configuration. Its livery part 31c04842 is the anime wrap. So the car is offered as a game configuration look
@@ -86,7 +86,7 @@ class TheCode(unittest.TestCase):
         self.assertEqual((c['model'], c['preset'], c['name'], c['plate']), ('%08x' % AKANE, '%08x' % ANIME,
                                                                          ['00000000', '00000000'], 'SGV  157'))
         self.assertEqual((len(c['words']), len(c['rows'])), (156, 20))
-        self.assertIsNone(vs._code_base(CODE))                                  # raw words: no Save Garage build needed
+        self.assertIsNone(vs._code_base(CODE))                                  # raw words: no SaveBench build needed
         self.assertEqual(vs.decode(vs.encode(c)), c)
 
     def test_it_is_configuration_5(self):

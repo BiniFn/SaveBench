@@ -9,7 +9,9 @@
 
 SaveBench runs on your Mac. Its web interface is served locally; the general PS5 transfer workflow opens the included GarlicTransfer companion. SaveBench also includes an editor for supported GTA VI story saves.
 
-Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage). SaveBench is an unofficial modified version and is not made or supported by NotHGM.
+The bundled editor core is updated through **1.60.1**. It includes save-by-save send-back controls, recovery from damaged sign-in settings, more resilient slow downloads, and display options for theme and text size.
+
+Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage). SaveBench is an unofficial modified version of Save Garage, not the official Save Garage app, and is not made or supported by NotHGM.
 
 ## Quick start
 

@@ -4,7 +4,7 @@ failed: CRYPT_E_NO_REVOCATION_CHECK (0x80092012)". Windows' curl checks a certif
 the whole connection when the revocation server (CRL or OCSP) can't be reached: a firewall, antivirus, proxy or a
 school, work or ISP network that blocks it is enough. CRYPT_E_REVOCATION_OFFLINE (0x80092013) is the same thing.
 
-Every curl Save Garage runs on Windows now gets --ssl-revoke-best-effort (curl 7.70+), asked of curl --version once and
+Every curl SaveBench runs on Windows now gets --ssl-revoke-best-effort (curl 7.70+), asked of curl --version once and
 kept (garlic.revoke_args): the certificate is still checked and a revoked one still refused; only an unreachable
 revocation server no longer ends the connection. Never --ssl-no-revoke, never -k. An older curl that still fails that
 way gives a clear error, tls_revocation_check, instead of signin_unreachable / garlic_unreachable / xbox_keys_download.
@@ -99,7 +99,7 @@ class Base(unittest.TestCase):
         g._curl_version = 'curl (test)'         # Show details' own curl --version (diagnose) is not what is counted here
         with patch.object(garlic.subprocess, 'run', fake):
             with self.assertRaises(garlic.SignInError):
-                g._device('/api/v1/device/code', {'name': 'Save Garage'})
+                g._device('/api/v1/device/code', {'name': 'SaveBench'})
             g.reachable()
         return fake.cmds
 
@@ -250,7 +250,7 @@ class Classified(Base):
                 g = garlic.Garlic('https://127.0.0.1:9')
             with patch.object(garlic.subprocess, 'run', fake):
                 with self.assertRaises(garlic.SignInError) as cm:
-                    g._device('/api/v1/device/code', {'name': 'Save Garage'})
+                    g._device('/api/v1/device/code', {'name': 'SaveBench'})
                 self.assertEqual(cm.exception.code, 'tls_revocation_check')
                 self.assertIn('curl exit code: 35', cm.exception.detail)        # Show details still has what curl said
                 self.assertIn('0x8009201', cm.exception.detail)
@@ -265,7 +265,7 @@ class Classified(Base):
                 g = garlic.Garlic('https://127.0.0.1:9')
             with patch.object(garlic.subprocess, 'run', fake):
                 with self.assertRaises(garlic.SignInError) as cm:
-                    g._device('/api/v1/device/code', {'name': 'Save Garage'})
+                    g._device('/api/v1/device/code', {'name': 'SaveBench'})
                 self.assertEqual(cm.exception.code, 'unreachable')
                 self.assertFalse(g.reachable())
                 self.assertFalse(g.tls_revocation)

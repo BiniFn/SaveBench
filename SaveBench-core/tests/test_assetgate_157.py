@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.57.0: the 3D models at savegarage.dev are for official releases (engine/assetgrant.py, engine/models3d.py index,
 ui/app.js m3dLoad, m3dRenew and M3D_WHY_GATE; the site's side: savegarage-site relay/server.py POST /relay/grant and
 docker/nginx.conf).
@@ -305,7 +305,7 @@ class Page(unittest.TestCase):
         words = self.gate_words()
         self.assertEqual(set(words), {'no_token', 'refused', 'clock', 'ok', 'other'})
         self.assertTrue(set(G.STATES) - {'no_token', 'refused', 'clock'} <= {'busy', 'unavailable', 'network'})  # 'other'
-        help_ = re.search(r"para\('(The models are for official Save Garage releases:[^']*)'\)", JS).group(1)
+        help_ = re.search(r"para\('(The models are for official SaveBench releases:[^']*)'\)", JS).group(1)
         for text in list(words.values()) + [help_]:
             self.assertNotIn('\u2014', text)
             for code, d in LANGS.items():

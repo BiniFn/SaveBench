@@ -210,7 +210,7 @@ class Page(unittest.TestCase):
         out = self.node("const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');\n" + fn
                         + 'console.log(JSON.stringify([pbFound({files: 3, names: ["a.txt", "b.png", "c.json"]}), pbFound({files: 1, names: ["x"]}),'
                           ' pbFound({files: 0, names: []}), pbFound({files: 20, names: ["a"]}), pbFound(null)]));')
-        self.assertIn('Save Garage found 3 files, and none looks like a GTA VI story save:', out[0])
+        self.assertIn('SaveBench found 3 files, and none looks like a GTA VI story save:', out[0])
         self.assertIn('a.txt, b.png, c.json</code>', out[0])
         self.assertIn('SARC0001 or memory.dat (decrypted), or sdimg_SAVEDATASARC0001', out[0])
         self.assertIn('found 1 file, and it doesn’t look like', out[1])
@@ -239,9 +239,9 @@ class Page(unittest.TestCase):
 
 class EveryLanguage(unittest.TestCase):
     # the page's texts as the translation looks them up (numbers are {0})
-    KEYS = ('Save Garage found no files in it.',
-            'Save Garage found {0} file, and it doesn’t look like a GTA VI story save:',
-            'Save Garage found {0} files, and none looks like a GTA VI story save:',
+    KEYS = ('SaveBench found no files in it.',
+            'SaveBench found {0} file, and it doesn’t look like a GTA VI story save:',
+            'SaveBench found {0} files, and none looks like a GTA VI story save:',
             'A GTA VI story save is a file named like SARC0001 or memory.dat (decrypted), or sdimg_SAVEDATASARC0001 or sdimg_sce_sdmemory (encrypted).',
             'These are encrypted PS5 save images (sdimg_…). Open them with Open an encrypted save, below.')
 

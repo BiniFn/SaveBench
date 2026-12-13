@@ -27,7 +27,7 @@ PIECES = sorted({g for o in D.OUTFITS if not o.get('story') for g, _ in o['kits'
 RAW = re.compile(r'(^|\s)(0x)?[0-9a-fA-F]{8}($|\s)|garment_|groom_|cosmetic_s01_|phone_mod_|\bunknown\b', re.I)
 
 # Items the game names nowhere (in its item database with no link to a text label, no internal name, no award text):
-# Save Garage's own plain description (src 'described', 1.52.0; they read as only their kind before).
+# SaveBench's own plain description (src 'described', 1.52.0; they read as only their kind before).
 DESCRIBED = {
     '1b3fcbdd': 'makeup from an edited save', '5549e0bc': 'makeup from an edited save',
     '8d8ecee5': 'makeup from an edited save', '9f50f269': 'makeup from an edited save',

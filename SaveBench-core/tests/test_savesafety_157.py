@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.57.0 (branch savesafety-157): the two save-safety problems behind the lost-save reports of the GarlicSaves outage.
 
 1. Downloads looked gone after a restart or a new pairing. They never were: every download is kept under
@@ -229,7 +229,7 @@ class NoTempOnlyOriginals(unittest.TestCase):
             self.assertEqual((sess / 'orig' / SLOT).read_bytes(), b'\x01' * 64)
             self.assertTrue((sess / 'orig' / 'hashes.json').is_file())
             self.assertFalse(any(p.is_file() and p.name.startswith('sdimg_') for p in temp.rglob('*')))
-            app.cleanup_session_pairings()                   # Save Garage closes: the temp folder goes
+            app.cleanup_session_pairings()                   # SaveBench closes: the temp folder goes
             self.assertFalse(temp.exists())
             self.assertTrue((sess / 'orig' / SLOT).is_file())
             app.STATE['console'] = None                      # started again, no PS5 chosen yet
@@ -248,7 +248,7 @@ class SendBackNotice(unittest.TestCase):
               'Your original save and a backup stay on this computer. The PS5 only takes your edited save once its old one is gone, so you delete it right before you send, not earlier. If sending fails, your save is still here and you can send it again.',
               'I understand. I delete the save on my PS5 only at the step below, right before I send.',
               'Don’t delete the save on your PS5.',
-              'Save Garage writes your edited save over it. Your original and a backup stay on this computer.',
+              'SaveBench writes your edited save over it. Your original and a backup stay on this computer.',
               'I understand. My original and a backup stay on this computer.']
     AFTER_FAIL = ['Your save is safe on this computer.',
                   'The send-back didn’t finish, but nothing is lost: your original save, its backup and your edits are still on this computer. If you already deleted the save on your PS5, send it again and the PS5 gets your edited save.',
@@ -256,15 +256,15 @@ class SendBackNotice(unittest.TestCase):
     OTHER = ['Do it now, right before you send. Your backup is checked and kept on this computer.',
              'Your edits are ready. The PS5 only takes a save once its old one is gone, so you delete it right before you send, in the steps below.',
              'Tick “I understand” in the box above first.', 'Leave the GTA VI save on the PS5.',
-             'The folder didn’t open', 'Save Garage couldn’t open a window for it on this computer. Your saves are still there.',
+             'The folder didn’t open', 'SaveBench couldn’t open a window for it on this computer. Your saves are still there.',
              'Open Show details and copy the folder’s path.', 'Paste it into your file manager’s address bar.',
              'Not decrypted yet', 'The folder is open in a new window.',
              'This download isn’t decrypted yet. Its original save is safe in its folder on this computer. To edit it, find the PS5 it came from on the Connect step, then open the download from this list.',
              'Every download is kept in this folder, from every PS5, also after a restart:',
              'Your downloads are safe on this computer.',
-             'Save Garage keeps every download, from every PS5, even after a restart. You don’t need to find your PS5 to open one.',
+             'SaveBench keeps every download, from every PS5, even after a restart. You don’t need to find your PS5 to open one.',
              'Show my downloads', 'Where are my downloads and backups on this computer?',
-             'Save Garage keeps every download on this computer: the original saves from your PS5, the backup it checks before a send-back, and your edits. They stay there after a restart, from every PS5 and every pairing, and only go when you delete them yourself.',
+             'SaveBench keeps every download on this computer: the original saves from your PS5, the backup it checks before a send-back, and your edits. They stay there after a restart, from every PS5 and every pairing, and only go when you delete them yourself.',
              'Open a save on this computer lists them all, even before you find your PS5. A send-back that fails leaves them there too, so you can send again.']
 
     def view_send(self):

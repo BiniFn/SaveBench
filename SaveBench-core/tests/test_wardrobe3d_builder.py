@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """The new Wardrobe's outfit builder (lane E: ui/wardrobe/builder.js and store.js, CONTRACT.md "builder.js" and
 "Store"), run in Node with the engine's data as /api/outfit-editor gives it and a fake page: the starting draft is what
 the save shows the character wearing (no undo step), putting a piece on takes off what shares its wardrobe slot or part
@@ -102,11 +102,22 @@ out.again = b.apply({type: 'wear', id: G2});
 out.hist = store.history('lucia').undo.length;
 bus.emit('item:try', {id: T, who: 'lucia'});
 out.teeState = b.target().kits.find(k => k[0] === T)?.[1];
+// the strip's chip says the way it is worn; the toggle is in the selected piece's details (1.60.0)
+out.chipWay = /class="wdx-chip-way">Tucked in</.test(html);
+store.set({selected: T});
 out.seg = /data-wdx-state="44e21c90"/.test(html) && /data-wdx-state="cf0f312f"/.test(html) && html.includes('Tucked in') && html.includes('Standard');
+out.oneStop = (html.match(/data-wdx-b="select"[^>]*tabindex="0"/g) || []).length;
+out.noRawCode = !/>0x[0-9A-F]{8}</.test(html.replace(/<span class="wdx-chip-code"[^>]*>0x[0-9A-F]{8}<\/span>/g, ''));
+store.set({selected: null});
 b.apply({type: 'state', id: T, state: BASE});
 out.teeBase = b.target().kits.find(k => k[0] === T)?.[1];
 out.diff = b.diff();
 out.three = html.includes('Usual way in 3D');
+// a tile clicked twice fast: on, then off (item:try with off, 1.60.0); a double hide toggle ends where it began
+bus.emit('item:try', {id: H1, who: 'lucia'}); bus.emit('item:try', {id: H1, who: 'lucia', off: true});
+out.toggled = ids().includes(H1);
+b.apply({type: 'hide', id: T, hidden: true}); b.apply({type: 'hide', id: T, hidden: false});
+out.hiddenAfter = store.outfit('lucia').pieces.find(p => p.id === T)?.hidden;
 b.apply({type: 'pin', id: T, pinned: true}); b.apply({type: 'clear', keepPinned: true});
 out.cleared = ids(); out.clearToast = ev.toast.at(-1)?.undo;
 b.apply({type: 'clear'}); out.empty = ids();
@@ -156,6 +167,11 @@ console.log(JSON.stringify(out));''')
         o = self.out
         self.assertEqual(o['teeState'], 'cf0f312f', 'the way the save wears it')
         self.assertTrue(o['seg'], 'a toggle with the game\'s own states, in words')
+        self.assertTrue(o['chipWay'], 'the chip says how it is worn')
+        self.assertFalse(o['toggled'], 'a worn tile clicked again takes it off')
+        self.assertIs(o['hiddenAfter'], False)
+        self.assertEqual(o['oneStop'], 1, 'the strip is one Tab stop (roving tabindex)')
+        self.assertTrue(o['noRawCode'], 'no raw code on screen outside the details')
         self.assertEqual(o['teeBase'], '44e21c90')
         self.assertTrue(o['three'])
         self.assertEqual(o['diff']['removed'], ['000000a1'])
@@ -190,7 +206,7 @@ b.apply({type: 'untested', on: false});
 b.apply({type: 'allow', on: true}); await b.check();
 out.allowed = b.status(KIT);
 b.apply({type: 'wear', id: UT}); await b.check();
-out.ut = {status: b.status(UT), btn: row(html).includes('data-wdx-b="sw-untested"'), allowBtnForIt: /Save Garage doesn’t know yet[\s\S]*?sw-allow/.test(row(html))};
+out.ut = {status: b.status(UT), btn: row(html).includes('data-wdx-b="sw-untested"'), allowBtnForIt: /SaveBench doesn’t know yet[\s\S]*?sw-allow/.test(row(html))};
 exp = false; b.apply({type: 'hide', id: UT, hidden: true}); await b.check();
 out.gated = {btn: row(html).includes('data-wdx-b="sw-untested"'), words: row(html).includes('turn on Experimental options at the top of Wardrobe and gear')};
 exp = true;
@@ -238,7 +254,8 @@ console.log(JSON.stringify(out));''')
         o = self.out
         self.assertEqual(o['noSlot'], {'ok': False, 'code': 'no_slot'})
         self.assertEqual(o['savedNow'], '22222222')
-        self.assertEqual(o['refused'], {'ok': False, 'code': 'unknown_state'})
+        self.assertEqual({k: o['refused'][k] for k in ('ok', 'code', 'ids', 'need')}, {'ok': False, 'code': 'unknown_state', 'ids': ['000000b3'], 'need': 'untested'})
+        self.assertEqual(o['refused']['names'], ['Piece 000000b3'], '1.60.0: the refusal names the pieces')
         self.assertEqual(o['ok'], {'ok': True, 'code': ''})
         who, slot, target, opts = o['staged']
         self.assertEqual((who, slot), ('lucia', '22222222'))
@@ -266,7 +283,7 @@ class Words(unittest.TestCase):
         out |= {s.strip() for s in re.findall(r'>([^<>${}`]*[A-Za-z]{2}[^<>${}`]*)<', SRC)}
         out |= set(re.findall(r'(?:title|aria-label)="([^"$]+)"', SRC))
         code = re.compile(r"[=;\\]|\?\?|\.replace|\bchip\(|\n")
-        return {s for s in out if s and not code.search(s) and not s.startswith(('Arrow', 'Save Garage - Copyright'))}
+        return {s for s in out if s and not code.search(s) and not s.startswith(('Arrow', 'SaveBench - Copyright'))}
 
     def test_every_word_has_all_languages(self):
         self.assertEqual(len(LANGS), 14)

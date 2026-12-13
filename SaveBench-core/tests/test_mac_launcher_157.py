@@ -1,4 +1,4 @@
-"""The macOS zip's "Start Save Garage.command" (written by scripts/package_release.sh), run on Linux with stubs.
+"""The macOS zip's "Start SaveBench.command" (written by scripts/package_release.sh), run on Linux with stubs.
 
 1.57.0: a player who unzipped the Mac zip to the Desktop saw pip crash at os.getcwd() with "PermissionError: [Errno 1]
 Operation not permitted" (macOS privacy, TCC, keeps Terminal out of Desktop, Downloads and Documents), followed by
@@ -15,8 +15,8 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-BLOCKED = ('macOS is blocking Terminal from reading the folder Save Garage is in (Desktop, Downloads or Documents). '
-           'Move the Save Garage folder to your home folder or Applications, or allow Terminal in System Settings, '
+BLOCKED = ('macOS is blocking Terminal from reading the folder SaveBench is in (Desktop, Downloads or Documents). '
+           'Move the SaveBench folder to your home folder or Applications, or allow Terminal in System Settings, '
            'Privacy & Security, Files and Folders (or Full Disk Access), then start it again.')
 INTERNET = 'Setup failed. Check your internet connection and try again.'
 PRESS = 'Press any key to close.'
@@ -84,7 +84,7 @@ exec %(real)s "$@"
 
 def launcher_source():
     script = (ROOT / 'scripts' / 'package_release.sh').read_text('utf-8')
-    m = re.search(r"cat > \"\$MAC/Start Save Garage\.command\" <<'SH'\n(.*?)\nSH\n", script, re.S)
+    m = re.search(r"cat > \"\$MAC/Start SaveBench\.command\" <<'SH'\n(.*?)\nSH\n", script, re.S)
     assert m, 'the macOS launcher heredoc is not in package_release.sh'
     return m.group(1) + '\n'
 
@@ -99,7 +99,7 @@ class MacLauncherTests(unittest.TestCase):
         (self.app / 'engine').mkdir(parents=True)
         (self.app / 'engine' / 'main.py').write_text('print("hi")\n', encoding='utf-8')
         (self.app / 'requirements.txt').write_text('cryptography>=41.0.0,<45.0.0\npsutil>=7.0.0,<8.0.0\n', encoding='utf-8')
-        self.launcher = self.here / 'Start Save Garage.command'
+        self.launcher = self.here / 'Start SaveBench.command'
         self.launcher.write_text(launcher_source(), encoding='utf-8')
         self.launcher.chmod(0o755)
         self.support = self.home / 'Library' / 'Application Support' / 'SaveGarage'
@@ -155,11 +155,11 @@ class MacLauncherTests(unittest.TestCase):
         self.assertIn('sys %s -m venv %s' % (sup, self.venv), calls)
         self.assertEqual([c for c in calls if c.startswith('app ')], ['app %s %s --open' % (sup, self.app / 'engine' / 'main.py')])
         self.assertTrue(all(c.split(' ', 1)[1].startswith(sup + ' ') for c in calls), calls)   # never in the unzipped folder
-        self.assertIn('Save Garage is running', out)
+        self.assertIn('SaveBench is running', out)
         self.assertNotIn(PRESS, out)
 
     def test_started_from_inside_its_folder_by_a_relative_path(self):
-        r, out, calls = self.run_launcher(cwd=self.here, argv0='./Start Save Garage.command')
+        r, out, calls = self.run_launcher(cwd=self.here, argv0='./Start SaveBench.command')
         self.assertEqual(r.returncode, 0, out)
         self.assertTrue(all(c.split(' ', 1)[1].startswith('%s ' % self.support) for c in calls), calls)
         self.assertIn('app %s %s/./app/engine/main.py --open' % (self.support, self.here), calls)
@@ -212,7 +212,7 @@ class MacLauncherTests(unittest.TestCase):
         r, out, calls = self.run_launcher(read='denied')
         self.assertEqual(r.returncode, 1)
         self.assertIn('Permission denied', out)
-        self.assertIn("Save Garage can't read its files in %s. Unzip the download again" % self.app, out)
+        self.assertIn("SaveBench can't read its files in %s. Unzip the download again" % self.app, out)
         self.assertNotIn(BLOCKED, out)
         self.assertIn(PRESS, out)
         self.assertEqual(calls, [])

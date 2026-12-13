@@ -44,7 +44,7 @@ class ArchReport(unittest.TestCase):
 
 class NativeMachineDetection(unittest.TestCase):
     """1.55.0: a Windows on ARM PC was reported as AMD64 (the error stayed xbox_gaming_services and never became
-    xbox_windows_arm), because an emulated x64 Save Garage reads AMD64 from its environment when IsWow64Process2 fails."""
+    xbox_windows_arm), because an emulated x64 SaveBench reads AMD64 from its environment when IsWow64Process2 fails."""
     def setUp(self):
         from unittest.mock import patch, MagicMock
         from types import SimpleNamespace

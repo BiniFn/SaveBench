@@ -1,5 +1,5 @@
 """The /api/platform/ endpoints (saves from Xbox, VIctory and Whiplash, EXPERIMENTAL): a real server on this computer, a
-data folder of its own and made-up key values (the game's are never part of Save Garage). A save goes in as a player
+data folder of its own and made-up key values (the game's are never part of SaveBench). A save goes in as a player
 has it, opens in the editor as a local file, is edited, and comes out for each platform."""
 import pathlib
 import sys

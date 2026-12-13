@@ -179,10 +179,10 @@ def between(text, start, end):
 
 
 NEW = ('Windows Security Center reports this firewall as on:', 'Windows Security Center reports these firewalls as on:',
-       'Don’t have this firewall, or only Windows Security (Microsoft Defender)? Choose This isn’t right, and Save Garage goes on with the Windows Firewall steps.',
+       'Don’t have this firewall, or only Windows Security (Microsoft Defender)? Choose This isn’t right, and SaveBench goes on with the Windows Firewall steps.',
        'This isn’t right', 'Going on with Windows Firewall only',
        'You said the other firewall isn’t on this computer, so only Windows Firewall’s steps are shown.',
-       'You said the other firewall isn’t on this computer. Windows Firewall already lets Save Garage in on private networks, so start pairing again.',
+       'You said the other firewall isn’t on this computer. Windows Firewall already lets SaveBench in on private networks, so start pairing again.',
        'Show the other firewall again')
 
 
@@ -246,7 +246,7 @@ const problemCard = (p, o) => `<section data-pb="${p.code}"><h3>${esc(p.title)}<
         self.assertIn('Windows Security Center reports these firewalls as on:', out[0])
         self.assertIn('Open Norton, then Settings', out[0])
         self.assertIn('data-act="fw-not-third"', out[0])
-        self.assertIn('Windows Firewall already lets Save Garage in on private networks', out[1])
+        self.assertIn('Windows Firewall already lets SaveBench in on private networks', out[1])
 
     def test_actions_are_wired(self):
         self.assertIn("a === 'fw-not-third' || a === 'fw-yes-third'", JS)

@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.59.1, POLICE TRUNKS (garage.py; Discord, roxxiee.5oh, 1.58.0: "with the exception of the police Tempesta" the
 police '19 Buffalo, Gauntlet Hellfire, Coquette D10 and Lowline she added wouldn't let her characters stow a bag).
 1.57.0 to 1.59.0 gave a police look garagedata's trunk only, so every police look and variant but the Tempesta's and

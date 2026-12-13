@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""The Save Garage line (engine/saveline.py; dev_scratch/research/queue/01-design.md): the app takes a ticket before a
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""The SaveBench line (engine/saveline.py; dev_scratch/research/queue/01-design.md): the app takes a ticket before a
 GarlicSaves job, beats while it waits, goes to GarlicSaves itself once admitted, and says how the job went.
 
   * Off by default, and fail-open: a line that is off, old, full, refusing or unreachable never holds anyone up; the
@@ -471,7 +471,7 @@ class Research(unittest.TestCase):
         deletes = []
         gs = FakeGarlicSaves(checks=['queued'] * 100000)
 
-        def curl(args, timeout=320, key=True, data=None, stall=None):
+        def curl(args, timeout=320, key=True, data=None, stall=None, floor=1, stop=None):
             if args[:2] == ['-X', 'DELETE']:
                 deletes.append(args[2])
                 return 404, {}, b''
@@ -498,7 +498,7 @@ class Research(unittest.TestCase):
         deletes = []
         gs = FakeGarlicSaves(checks=['queued'] * 30)
 
-        def curl(args, timeout=320, key=True, data=None, stall=None):
+        def curl(args, timeout=320, key=True, data=None, stall=None, floor=1, stop=None):
             if args[:2] == ['-X', 'DELETE']:
                 deletes.append(args[2])
                 return 204, {}, b''
@@ -618,7 +618,7 @@ class FakeGarlicSaves:
         self.lock = threading.Lock()
         self.order = []
 
-    def __call__(self, args, timeout=320, key=True, data=None, stall=None):
+    def __call__(self, args, timeout=320, key=True, data=None, stall=None, floor=1, stop=None):
         url = next(a for a in reversed(args) if a.startswith('http'))
         h = {'content-type': 'application/json'}
         with self.lock:
@@ -817,24 +817,24 @@ class App(unittest.TestCase):
 # ---------------------------------------------------------------- the page and its 14 languages
 LANGS = ('de', 'nl', 'fr', 'es', 'pt-BR', 'it', 'pl', 'ru', 'ar', 'ja', 'ko', 'zh-CN', 'zh-TW', 'tr')
 EM = '\u2014'
-KEYS = ['Waiting in the Save Garage line', 'Wait in the Save Garage line when GarlicSaves is busy',
-        'When GarlicSaves is overloaded or coming back from an outage, Save Garage players take turns instead of all asking at once, so it doesn’t get swamped and everyone gets through sooner. Only a ticket goes to savegarage.dev: no save, no key request, no account and no sign-in. If the line can’t be reached, Save Garage goes to GarlicSaves directly, as before.',
+KEYS = ['Waiting in the SaveBench line', 'Wait in the SaveBench line when GarlicSaves is busy',
+        'When GarlicSaves is overloaded or coming back from an outage, SaveBench players take turns instead of all asking at once, so it doesn’t get swamped and everyone gets through sooner. Only a ticket goes to savegarage.dev: no save, no key request, no account and no sign-in. If the line can’t be reached, SaveBench goes to GarlicSaves directly, as before.',
         'This works together with waiting in the GarlicSaves queue, so that needs to be on too.',
-        'It’s your turn. Start Data Transfer on your PS5 now.', 'It’s your turn. Save Garage is connecting to your PS5.',
-        'Save Garage holds your turn for {0} more minutes.', 'You’re number {0} in line', 'Get your PS5 ready, you’re next.',
-        'Turn it on and open Data Transfer, but wait for Save Garage before you start it.', 'Make sure it is on.',
-        'GarlicSaves isn’t answering right now. Save Garage starts you as soon as it’s back, in your place.',
-        'The line keeps Save Garage players from all asking GarlicSaves at once, so it doesn’t get swamped and everyone gets through sooner.',
-        'Keep this page open. Your place is kept, even if you restart Save Garage within {0} minutes.',
+        'It’s your turn. Start Data Transfer on your PS5 now.', 'It’s your turn. SaveBench is connecting to your PS5.',
+        'SaveBench holds your turn for {0} more minutes.', 'You’re number {0} in line', 'Get your PS5 ready, you’re next.',
+        'Turn it on and open Data Transfer, but wait for SaveBench before you start it.', 'Make sure it is on.',
+        'GarlicSaves isn’t answering right now. SaveBench starts you as soon as it’s back, in your place.',
+        'The line keeps SaveBench players from all asking GarlicSaves at once, so it doesn’t get swamped and everyone gets through sooner.',
+        'Keep this page open. Your place is kept, even if you restart SaveBench within {0} minutes.',
         'Don’t wait, start now', 'Use the backup service now']
 
 
 # 03-smart-line.md: four v1 texts were reworded (still translated, see KEYS); the page now says these
-REWORDED = {'Save Garage holds your turn for {0} more minutes.',
-            'Turn it on and open Data Transfer, but wait for Save Garage before you start it.',
-            'GarlicSaves isn’t answering right now. Save Garage starts you as soon as it’s back, in your place.',
-            'Keep this page open. Your place is kept, even if you restart Save Garage within {0} minutes.',
-            'When GarlicSaves is overloaded or coming back from an outage, Save Garage players take turns instead of all asking at once, so it doesn’t get swamped and everyone gets through sooner. Only a ticket goes to savegarage.dev: no save, no key request, no account and no sign-in. If the line can’t be reached, Save Garage goes to GarlicSaves directly, as before.'}
+REWORDED = {'SaveBench holds your turn for {0} more minutes.',
+            'Turn it on and open Data Transfer, but wait for SaveBench before you start it.',
+            'GarlicSaves isn’t answering right now. SaveBench starts you as soon as it’s back, in your place.',
+            'Keep this page open. Your place is kept, even if you restart SaveBench within {0} minutes.',
+            'When GarlicSaves is overloaded or coming back from an outage, SaveBench players take turns instead of all asking at once, so it doesn’t get swamped and everyone gets through sooner. Only a ticket goes to savegarage.dev: no save, no key request, no account and no sign-in. If the line can’t be reached, SaveBench goes to GarlicSaves directly, as before.'}
 SMART = json.loads((Path('/home/helm/projects/gta-6-save/dev_scratch/i18n/smartline_157/keys.json')).read_text('utf-8')) \
     if Path('/home/helm/projects/gta-6-save/dev_scratch/i18n/smartline_157/keys.json').exists() else []
 
@@ -853,7 +853,7 @@ class Page(unittest.TestCase):
             for part in k.split('{0}'):
                 self.assertIn(part, js, k)
         for s in ("data-act=\"save-line\"", "data-act=\"line-skip\"", "'/api/line/settings'", "'/api/line/skip'",
-                  "line_wait: 'Waiting in the Save Garage line'", '${lineBox(job)}'):
+                  "line_wait: 'Waiting in the SaveBench line'", '${lineBox(job)}'):
             self.assertIn(s, js)
 
     def test_translated_in_every_language(self):

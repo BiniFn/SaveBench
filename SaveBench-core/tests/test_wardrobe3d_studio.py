@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """The new Wardrobe's studio pass (branch wdx-studio-157, ui/wardrobe/CONTRACT.md "viewer.js", changelog): the game's
 idle pose (viewer-stances.js, made by tools/gen_wardrobe_stances.py) and Viewer.setStance, the clothes inset and the
 mask-gap cover in Viewer.cull, the still picture (viewer-still.js), strand hair self-shadowing and stochastic coverage,

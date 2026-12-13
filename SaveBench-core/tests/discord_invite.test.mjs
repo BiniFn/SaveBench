@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The Discord invite failover (ui/discord-invite.js): vanity when it resolves, the older invite when it does not, and
 // the two URLs kept in one place. Run with: node --test tests/discord_invite.test.mjs
 import { test } from 'node:test';

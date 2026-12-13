@@ -50,7 +50,7 @@ PICKLE = pathlib.Path('/home/helm/sandbox/gamefiles/work/playaswrite158/records.
 ROWS = [DEV / 'SARC0001', DEV / 'SARC0005', DEV / 'SARC0002']
 LOAD = 'Load this manual save, not the Autosave. If the look doesn’t show at first, load the same manual save again.'
 SKIP = {w: '%s’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in '
-           'a way Save Garage hasn’t seen. The game may not show it. Keep a backup.' % P.NAME[w] for w in L.WHO}
+           'a way SaveBench hasn’t seen. The game may not show it. Keep a backup.' % P.NAME[w] for w in L.WHO}
 NOW_WARN = 'Written without the game’s drawing data'
 # 1.58.0's write of the four confirmed looks on test_mandysave_157's synthetic save (sha256, first 16 hex digits),
 # every part: the tag fix and the new rules must leave these byte for byte
@@ -429,7 +429,7 @@ class Page(unittest.TestCase):
         for w in L.WHO:
             self.assertIn("'%s'" % SKIP[w], APP)
         self.assertIn('clSkipNote((st.slots || []).find(x => x.file === job.slotFile)?.changes)', APP)
-        self.assertIn('c?.cacheMissing && CL_SKIP[who]', APP)
+        self.assertIn('cw?.cacheMissing && CL_SKIP[who]', APP)
         self.assertIn("...(kept.barber ? {barber: kept.barber} : {})", APP)
         for code in LANGS:
             d = json.loads((ROOT / 'ui' / 'i18n' / ('%s.json' % code)).read_text(encoding='utf-8'))

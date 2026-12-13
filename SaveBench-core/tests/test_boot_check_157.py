@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.57.0 (branch macblank-157; Discord, 10 Dec 2026, 3 users of the 1.56.0 Mac app): the window opened, but its middle
 was empty, with no Connect step. ui/app.js and ui/i18n.js each held a regular expression with lookbehind ((?<= and
 (?<!), which Safari and WKWebView before WebKit 16.4 (macOS 11 and 12 without the Safari updates) refuse at parse
@@ -109,7 +109,7 @@ class CardWords(unittest.TestCase):
     def test_the_windows_hint_names_the_tray_menu(self):
         # winstart-157: desktop/windows MainForm.TrayMenu has "Open in your browser"; WebHost catches sg-app://browser
         # in a window whose user agent ends with SaveGarage/<version>
-        self.assertIn('right-click the Save Garage icon by the clock and choose Open in your browser', BOOT)
+        self.assertIn('right-click the SaveBench icon by the clock and choose Open in your browser', BOOT)
         self.assertIn('function inWinApp()', BOOT)
 
 

@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Whole outfits in a clothes search (1.57.0, branch outfitsearch-157; Discord: a new player searched the wardrobe for
 "costume party", saw only that costume's boots and gloves, and took the costume for broken). A search that names a
 ready-made outfit, a story outfit or a costume look shows the whole outfit above the single pieces, with whose it is

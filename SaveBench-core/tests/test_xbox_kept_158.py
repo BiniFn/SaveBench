@@ -291,7 +291,7 @@ class Page(unittest.TestCase):
         self.assertEqual(self.out['more'].count('class="sgxb-kept-item"'), 7)
         self.assertNotIn('data-xbox-action="kept-more"', self.out['more'])
         self.assertIn('Read back after a send', self.out['more'])
-        self.assertIn('No story save Save Garage can read is in this one.', self.out['more'])
+        self.assertIn('No story save SaveBench can read is in this one.', self.out['more'])
 
     def test_container_names_only_under_show_details(self):
         html = self.out['list']
@@ -364,18 +364,18 @@ class Card(unittest.TestCase):
 class Languages(unittest.TestCase):
     TEXTS = ('Restore an older save', 'Download of your cloud saves', 'Backup made before a send', 'Backup made before a restore',
              'Read back after a send', 'Read back after a restore', 'Put the ticked saves back on Xbox',
-             'No story save Save Garage can read is in this one.', 'Reading the backups on this PC…',
+             'No story save SaveBench can read is in this one.', 'Reading the backups on this PC…',
              'No download of this account on this PC yet. Choose Download saves: every download stays here.',
              'No Xbox download on this PC yet.', 'Show older backups',
-             'Every download stays on this PC, and so does the backup Save Garage makes of your cloud saves before each send. Tick the saves to put back, in place of the saves in the same slots on your Xbox. Newest first.',
+             'Every download stays on this PC, and so does the backup SaveBench makes of your cloud saves before each send. Tick the saves to put back, in place of the saves in the same slots on your Xbox. Newest first.',
              'To put a save back, sign in first: Check Xbox account, then Use this account (step {0}).',
              'Downloads of your other Xbox accounts stay on this PC too: sign in with that account to see them.',
              'These saves go back on your Xbox, in place of the saves in the same slots there:',
-             'This is experimental. Save Garage backs up your cloud saves first, so Restore backup can undo it.',
+             'This is experimental. SaveBench backs up your cloud saves first, so Restore backup can undo it.',
              'Put back and checked: the cloud has the saves you chose. Start GTA VI on the Xbox to load them.',
              'That backup isn’t on this PC any more. Its list is read again now: choose the saves again.',
              'That backup is of another Xbox account. Sign in with that account to put its saves back.',
-             'This file is part of an Xbox download Save Garage made. Its numbered folders, such as {0} and {1}, are your cloud’s save slots, not backups of different times, and their files don’t open one by one.',
+             'This file is part of an Xbox download SaveBench made. Its numbered folders, such as {0} and {1}, are your cloud’s save slots, not backups of different times, and their files don’t open one by one.',
              'This is part of an Xbox download',
              'To put an older save back on your Xbox, use Restore an older save.',
              'It lists every Xbox download on this PC with its date and time, and each save’s slot, mission and completion, newest first.',

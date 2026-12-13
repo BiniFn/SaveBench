@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.57.0 (pendslot-157; pow4764 on Discord, PS5, most likely 1.56.0): "after downloading a fresh save, they picked Manual
 save 4, but Save edits and the send both stayed on the Autosave. Discard only cleared the first dialog, and edits made
 again still attached to the Autosave."

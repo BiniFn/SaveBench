@@ -1,9 +1,9 @@
-"""xbox_not_jsav, 1.56.0 (qyyg, Discord, 8 Dec 2026, Save Garage 1.55.0 on Windows: "the content is not JSAV", read as
+"""xbox_not_jsav, 1.56.0 (qyyg, Discord, 8 Dec 2026, SaveBench 1.55.0 on Windows: "the content is not JSAV", read as
 "my save is damaged", then every save deleted in the game).
 
 xbox_not_jsav means a container whose header checksum, integrity trailer (an HMAC over the header and the encrypted
 data), padding, LZ4 block and both sizes are all right, and whose content still isn't a story save's JSAV. Only whoever
-sealed it with the game's key values made it so. Save Garage never writes one:
+sealed it with the game's key values made it so. SaveBench never writes one:
 
 - every writer checks the JSAV before sealing (xboxsave.encode) or decodes the container it was given first (convert,
   fit_slot, make_asav's 1 to 1 path), and decodes what it wrote again;
@@ -15,7 +15,7 @@ sealed it with the game's key values made it so. Save Garage never writes one:
   written into an Xbox container the way the Xbox editor does it read back as a JSAV, on a game-written save when the
   owner's saves and key file are on this machine.
 
-The card says so: Save Garage can't read the save, nothing was sent and no save was changed, download again from the
+The card says so: SaveBench can't read the save, nothing was sent and no save was changed, download again from the
 Xbox cloud (or choose another copy) or check that it is a story save, in all 14 languages."""
 import copy
 import hashlib
@@ -276,9 +276,9 @@ class TheCard(unittest.TestCase):
           problemOf({code: 'xbox_not_jsav', detail: 'SARC0005 (Autosave): the content is not JSAV'}, {kind: 'xbox'}),
           problemOf({code: 'xbox_bad_tag'})]));""")
         for p in (file, xbox):
-            self.assertEqual((p['title'], p['tone']), ('Save Garage can’t read this save', 'warn'))
+            self.assertEqual((p['title'], p['tone']), ('SaveBench can’t read this save', 'warn'))
             self.assertNotIn('damaged', p['title'])
-            self.assertEqual(p['why'], 'Save Garage can’t read what’s inside this save, so it won’t open it. It may not be a story save, or it may be damaged.')
+            self.assertEqual(p['why'], 'SaveBench can’t read what’s inside this save, so it won’t open it. It may not be a story save, or it may be damaged.')
             self.assertEqual(p['steps'][0], 'Nothing was sent, and no save was changed.')
             self.assertIn('Check that it is a story save: the Autosave or a save you made in the game.', p['steps'])
             self.assertIn('Error code: xbox_not_jsav', p['raw'])
@@ -290,7 +290,7 @@ class TheCard(unittest.TestCase):
         self.assertEqual(other['title'], 'This save is damaged')                  # the other refusals keep their card
 
     def test_in_every_language(self):
-        texts = ['Save Garage can’t read this save', 'Save Garage can’t read what’s inside this save, so it won’t open it. It may not be a story save, or it may be damaged.',
+        texts = ['SaveBench can’t read this save', 'SaveBench can’t read what’s inside this save, so it won’t open it. It may not be a story save, or it may be damaged.',
                  'Nothing was sent, and no save was changed.', 'Check that it is a story save: the Autosave or a save you made in the game.',
                  'Download your saves again from the Xbox cloud, then open the editor.', 'Choose another copy of the save.', 'Go to Download']
         self.assertEqual(len(PC.LANGS), 14)

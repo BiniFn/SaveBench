@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Standout adds through the normal Garage path, using synthetic saves (garage.py STANDOUT VEHICLES; pull request #92
 by DKSus17). Since 1.51.0: no tracker in any recipe or anything written, and no police standout (the Valiant Tempesta
 is in the Police & emergency section)."""
@@ -227,7 +227,7 @@ class Standout(unittest.TestCase):
             'The game’s standout looks of ordinary cars, each with its own parts and wheels, from DKSus17’s research.',
             'Each recipe is checked before anything is written, and each car goes in without a tracker, into a free spot of a garage you already own.',
             'Police standouts are under Police & emergency.',
-            'Tested on a PS5 by DKSus17 ({0} December {1}, firmware {2}): all of these loaded, worked and stayed after saving and reloading, added by an earlier Save Garage.',
+            'Tested on a PS5 by DKSus17 ({0} December {1}, firmware {2}): all of these loaded, worked and stayed after saving and reloading, added by an earlier SaveBench.',
             'This version adds them the same way but without a tracker, which a PS5 has not shown yet.',
             'Photos by DKSus17.',
             'Standout vehicles are added only with Experimental on.',
@@ -237,7 +237,7 @@ class Standout(unittest.TestCase):
             'No standard garage with a free spot',
             'No free spot',
             'No photo yet',
-            'That standout vehicle isn’t in Save Garage’s catalogue.',
+            'That standout vehicle isn’t in SaveBench’s catalogue.',
             'That standout vehicle’s recipe failed its checks, so nothing was written.',
             'the Standout vehicles: their recipes, the PS5 tests and his own photos of them.',
             'the original donor save for Dre’Quan’s Widebody Dubsta.',

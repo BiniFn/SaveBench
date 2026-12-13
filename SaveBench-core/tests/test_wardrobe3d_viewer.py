@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """The new Wardrobe's 3D stage (lane A; ui/wardrobe/CONTRACT.md "viewer.js"): ui/wardrobe/viewer.js and its private
 parts (avatar-stream.js: tiers, HD order, the abortable fetch queue, the byte-bounded cache, the frame slicer;
 viewer-hair.js: strand hair as width-true shaded ribbons; viewer-look.js: normal map convention, skin light, seam
@@ -62,7 +62,7 @@ class Files(unittest.TestCase):
         for name in MINE:
             src = (WD / name).read_text('utf-8')
             with self.subTest(name):
-                self.assertTrue(src.startswith('// Save Garage - Copyright (C) 2026 NotHGM'))
+                self.assertTrue(src.startswith('// SaveBench - Copyright (C) 2026 NotHGM'))
                 self.assertNotRegex(src, r'(?m)^\s*import\s', 'only import() inside functions')
                 self.assertNotRegex(src, r'\bnew\s+(Shared)?Worker\b|serviceWorker|WebAssembly|\beval\s*\(|new\s+Function\b')
                 self.assertNotIn(EM, src)
@@ -472,6 +472,66 @@ v.dispose();''' % (url('viewer.js'), url('bus.js'), url('store.js')))
         self.assertEqual(out['look'], [True, False], 'showLook(null) clears; no model, no look')
         for k in ('mount', 'setCharacter', 'dress', 'preview', 'endPreview', 'camera', 'highlight', 'setHidden', 'setQuality', 'setStage',
                   'renderTo', 'stats', 'three', 'dispose', 'showLook', 'on', 'wear'):
+            self.assertIn(k, out['keys'])
+
+
+class StaleLoads(unittest.TestCase):
+    """1.60.0 (wdxnext, players: "it glitched a lot when enabling and disabling pieces"): a dress() works out its steps
+    from what is drawn, loading and wanted (dressPlan), and a take-off left over from an older dress() removes only what
+    nobody wants any more (stillGone), so a fast undo or a piece put back on while another loaded stays on the model."""
+    def test_plan_and_stale_take_off(self):
+        out = node('''
+const V = await import(%s);
+const P = (d, l, w, m) => V.dressPlan(d, l, w, m);
+const A = 'aaaaaaaa', B = 'bbbbbbbb', C = 'cccccccc', D = 'dddddddd', E = 'eeeeeeee';
+const out = {};
+// B replaces C (C stays drawn until B is), D comes on at once
+out.swap = P([{id: C, hidden: false}], [], [{id: B}, {id: D}]);
+// B still loading, the person hides A and wants B: B is waited for, never loaded twice
+out.wait = P([{id: A, hidden: false}], [B], [{id: A, hidden: true}, {id: B}]);
+// taken off before it arrived: the load stops, nothing comes off
+out.stop = P([{id: A, hidden: false}], [B], [{id: A}]);
+// no 3D file: nothing to load
+out.no3d = P([], [], [{id: E}], id => id !== E);
+// the 1.59 bug: job 2 (D on, C to come off when B and D are drawn) is still waiting when job 3 puts C back on; job 2's
+// late take-off must leave C on, and still take off what nobody wants
+out.stale = V.stillGone([C, A], [{id: C}, {id: D}]);
+out.fresh = V.stillGone([C], [{id: B}]);
+out.consts = [V.BUSY_DELAY, V.PREFETCH_MAX];
+console.log(JSON.stringify(out));''' % url('viewer.js'))
+        self.assertEqual(out['swap'], {'hide': [], 'stop': [], 'gone': ['cccccccc'], 'add': ['bbbbbbbb', 'dddddddd'], 'wait': []})
+        self.assertEqual(out['wait'], {'hide': [['aaaaaaaa', True]], 'stop': [], 'gone': [], 'add': [], 'wait': ['bbbbbbbb']})
+        self.assertEqual(out['stop'], {'hide': [], 'stop': ['bbbbbbbb'], 'gone': [], 'add': [], 'wait': []})
+        self.assertEqual(out['no3d']['add'], [])
+        self.assertEqual(out['stale'], ['aaaaaaaa'], 'a piece wanted again is never taken off by an older dress()')
+        self.assertEqual(out['fresh'], ['cccccccc'])
+        self.assertEqual(out['consts'], [300, 8])
+
+    def test_take_off_uses_still_gone_and_loads_check_want(self):
+        src = (WD / 'viewer.js').read_text('utf-8')
+        body = src[src.index('async function dressNow('):src.index('// one piece\'s web file onto the body')]
+        self.assertIn('stillGone(', body, 'the take-off asks what is still unwanted')
+        self.assertIn('progress === prog', body, 'an older dress() never moves the newer one\'s count')
+        put = src[src.index('async function putOn('):]
+        self.assertRegex(put[:600], r'!want\.some\(x => x\.id === p\.id\)', 'a load whose piece is no longer wanted never lands')
+        self.assertIn("'item:preview-end'", src)
+        self.assertIn('handoff', src, 'a previewed piece put on hands the preview over, no frame of the old piece')
+
+    def test_module_has_quick_mode_and_prefetch(self):
+        out = node('''
+const V = await import(%s), B = await import(%s), S = await import(%s);
+const bus = B.create(), store = S.create({bus, session: null});
+const v = V.create({bus, store, host: {}, t: s => s, prefs: {get: (k, d) => d, set() {}}});
+v.mount(null);
+await v.pause(true); await v.dress([{id: '0263cef9'}]); const st = v.stats();
+const n = v.prefetch(['0263cef9']);
+await v.pause(false);
+console.log(JSON.stringify({paused: st.paused, pieces: st.pieces, n, keys: Object.keys(v)}));
+v.dispose();''' % (url('viewer.js'), url('bus.js'), url('store.js')))
+        self.assertTrue(out['paused'])
+        self.assertEqual(out['pieces'], [])
+        self.assertEqual(out['n'], 0, 'nothing fetched ahead without a view or in Quick mode')
+        for k in ('prefetch', 'pause'):
             self.assertIn(k, out['keys'])
 
 

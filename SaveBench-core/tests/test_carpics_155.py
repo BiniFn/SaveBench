@@ -1,4 +1,4 @@
-"""1.55.0 (carpics): the Garage's car pictures, rendered from the Save Garage 3D models by tools/carpics (every
+"""1.55.0 (carpics): the Garage's car pictures, rendered from the SaveBench 3D models by tools/carpics (every
 configuration of every model, the standouts with their own parts, the police looks with their kit livery), listed in
 <assets>/carpics/manifest.json. gaCarpics, gaCarKey and gaPic, from ui/app.js, run here: the manifest is checked (its
 format, its set, no key that could leave the folder), each kind of row finds its own picture (a model, a police row, a

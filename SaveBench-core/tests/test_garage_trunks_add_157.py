@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.57.0, TRUNKS OF ADDED CARS (garage.py; Discord, lurannh, PS5: a heist bag wouldn't go in the trunk of a car Save
 Garage added; GitHub #283, an added Neon or Dominator had none). An added car gets the trunk row the game gives its model
 (garagetrunks.py, from game-written saves, the game's item database and the model's storage type), in the shape the 13
@@ -105,7 +105,7 @@ class TheTable(unittest.TestCase):
         self.assertEqual((g.MODELS[J('ganado')]['trunk'], g.TRUNK_FROM[J('ganado')]), (4, 'garagedata'))
 
     def test_every_car_model_has_a_trunk(self):
-        # GitHub #283 (Datadelete10426): no car model Save Garage adds is left without a trunk row
+        # GitHub #283 (Datadelete10426): no car model SaveBench adds is left without a trunk row
         for mh, m in g.MODELS.items():
             if m['class'] in g.WEAR_CLASSES and m['name']:
                 self.assertIn(m['trunk'], (2, 4, 6, 10), m['name'])
@@ -378,14 +378,15 @@ class ThePage(unittest.TestCase):
         body = js[js.index('function gaTrunks('):js.index('function gaTrunkRender(')]
         self.assertIn("selM?.trunkFrom === 'estimate'", body)
         self.assertIn('${estNote}${st.size > 0 ?', body)
-        self.assertIn('slots above to add a trunk to this vehicle.</p>${ownOffer}</div>', body)
+        # 1.60.0 (trunkmark): a model the game gives no trunk says so in that line's place
+        self.assertIn("slots above to add a trunk to this vehicle.'}</p>`}${ownOffer}</div>", body)   # trunk16: 2 to 16 with Experimental
         self.assertIn('data-act="ga-tr-size" data-guid="${esc(sel.guid)}" data-size="${ownSize}"', body)
 
     @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
     def test_the_new_texts_in_every_language(self):
-        texts = ['Estimated size: the game’s files give no trunk size for this model, so Save Garage gives it 2 slots, the '
+        texts = ['Estimated size: the game’s files give no trunk size for this model, so SaveBench gives it 2 slots, the '
                  'smallest trunk the game uses. Pick another size above if the game shows a different one.',
-                 'Save Garage’s estimate for this model is a 2-slot trunk: the game’s files give no size for it.',
+                 'SaveBench’s estimate for this model is a 2-slot trunk: the game’s files give no size for it.',
                  'The game gives this model a 10-slot trunk.', 'Add a 4-slot trunk']
         i18n = (ROOT / 'ui' / 'i18n.js').read_text('utf-8')
         tpl = between(i18n, '  const NUM =', '  const SPLIT') + between(i18n, '  const norm =', '  // the units a text') \

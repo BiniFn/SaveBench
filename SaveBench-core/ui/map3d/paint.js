@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // Leonida 3D map: the ground's picture, painted on a 2D canvas for any part of the map, in either style and by day
 // or night. The 3D map lays it on its terrain (the whole map once, and the part round the camera again, sharper); the
 // flat map (no WebGL) draws it in tiles.

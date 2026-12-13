@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The new Wardrobe's Looks rail (lane F; ui/wardrobe/CONTRACT.md, "looks.js"): the game's story looks, the save's outfit
 // slots, My looks (this browser's library, with our own style tags), Favourites, Recent (the last 30 tried), Randomise
 // with pinned pieces kept and constraints, and Compare (two looks side by side or under a wipe, plus a text diff).
@@ -15,6 +15,8 @@ export const STYLE_TAGS = Object.freeze([['everyday', 'Everyday'], ['street', 'S
   ['dark', 'Dark'], ['bright', 'Bright'], ['story', 'Story']]);
 // the rail's sections: [key, English label]
 export const SOURCES = Object.freeze([['story', 'Story looks'], ['save', 'In this save'], ['mine', 'My looks'], ['favs', 'Favourites'], ['recent', 'Recent']]);
+// lane F's own: each section's icon, its title in the icons rail (looks.css, under 120 px)
+const SOURCE_ICONS = Object.freeze({story: 'flag', save: 'save', mine: 'hanger', favs: 'heart', recent: 'time'});
 export const RECENT_MAX = 30;
 export const FAVS_MAX = 500;                       // favourite pieces kept in this browser (ui/favpieces.js MAX)
 export const KEYS = Object.freeze({looks: 'sg-wdx-looks', favs: 'sg-wdx-favs', recent: 'sg-wdx-recent'});   // localStorage
@@ -514,7 +516,8 @@ export function create(ctx = {}) {
     }
     if (names.size !== before && alive) { draw(); drawCompare(); }
   }
-  const pieceName = id => { const n = name(id); return n ? esc(n) : `0x${esc(id.toUpperCase())}`; };
+  // a piece nobody has named yet says so in the page's language (1.60.0: no raw codes; it sits in data-no-i18n)
+  const pieceName = id => { const n = name(id); return esc(n || t('Piece (no name yet)')); };
   const countText = n => (n === 1 ? '1 piece' : `${n} pieces`);
   const mb = b => `${(b / 1048576).toFixed(1)} MB`;
 
@@ -643,13 +646,13 @@ export function create(ctx = {}) {
       const ids = (sec === 'favs' ? favourites('item', w) : recent(w)).slice(0, sec === 'favs' ? FAVS_MAX : RECENT_MAX);
       if (ids.length) {
         needNames(ids);
-        items = `<h4 class="wdx-lk-sub">${sec === 'favs' ? 'Pieces' : 'Pieces you tried'}</h4><ul class="wdx-lk-items">${ids.map(itemHtml).join('')}</ul>`;
+        items = `<h4 class="wdx-lk-sub">${sec === 'favs' ? 'Pieces' : 'Pieces you tried'}</h4><ul class="wdx-lk-items" data-wdx-rove="lk-items-${sec}">${ids.map(itemHtml).join('')}</ul>`;
       }
       if (looks.length) top += `<h4 class="wdx-lk-sub">${sec === 'favs' ? 'Looks' : 'Looks you wore'}</h4>`;
     }
 
     const shown = looks.slice(0, view.shown);
-    const listHtml = shown.length ? `<ul class="wdx-lk-cards" data-wdx-lk-list="${sec}">${shown.map(l => cardHtml(l, sec)).join('')}</ul>` : '';
+    const listHtml = shown.length ? `<ul class="wdx-lk-cards" data-wdx-lk-list="${sec}" data-wdx-rove="lk-${sec}">${shown.map(l => cardHtml(l, sec)).join('')}</ul>` : '';
     const more = looks.length > shown.length ? `<button type="button" class="btn small quiet wdx-lk-more" data-wdx-lk-act="more">Show more (${looks.length - shown.length} left)</button>` : '';
     const none = !shown.length && !items ? `<p class="wdx-lk-empty">${view.q && total ? 'No look matches that.' : esc(empty[sec])}</p>` : '';
     return {html: top + listHtml + more + items + none + (sec === 'favs' ? backupHtml() : ''), count: total + (sec === 'favs' ? favourites('item', w).length : 0)};
@@ -657,7 +660,7 @@ export function create(ctx = {}) {
 
   function actionsHtml() {
     const draftEmpty = !(store?.outfit(who()).pieces.length);
-    return `<div class="wdx-lk-acts">
+    return `<div class="wdx-lk-acts" role="toolbar" aria-label="Looks" data-wdx-rove="lk-acts">
       <button type="button" class="btn small" data-wdx-lk-act="save-open" aria-expanded="${view.panel === 'save'}" ${draftEmpty ? 'disabled title="Put something on first."' : ''}>${ICON('plus')}<span>Save this look</span></button>
       <span class="wdx-lk-split">
         <button type="button" class="btn small" data-wdx-lk-act="roll">${ICON('sparkles')}<span>Randomise</span></button><button type="button" class="btn small wdx-lk-caret" data-wdx-lk-act="roll-open" aria-expanded="${view.panel === 'roll'}" aria-controls="wdx-lk-panel" title="Randomise options">${ICON('chevron-down')}<span class="vh">Randomise options</span></button>
@@ -701,7 +704,7 @@ export function create(ctx = {}) {
     if (n !== drawing || !body) return;
     body.innerHTML = `${actionsHtml()}${panelHtml()}<p class="wdx-lk-status" role="status" data-wdx-lk-status>${esc(view.status || '')}</p>
       ${SOURCES.map(([k, lb]) => `<section class="wdx-lk-sec" data-wdx-lk-sec="${k}">
-        <h3 class="wdx-lk-h"><button type="button" class="wdx-lk-head" data-wdx-lk-act="open" aria-expanded="${sec === k}" aria-controls="wdx-lk-${k}">${ICON(sec === k ? 'chevron-down' : 'chevron-right')}<span>${esc(lb)}</span>${counts[k] ? `<span class="wdx-lk-count">${counts[k]}</span>` : ''}</button></h3>
+        <h3 class="wdx-lk-h"><button type="button" class="wdx-lk-head" data-wdx-lk-act="open" aria-expanded="${sec === k}" aria-controls="wdx-lk-${k}">${ICON(sec === k ? 'chevron-down' : 'chevron-right')}<span class="wdx-lk-si">${ICON(SOURCE_ICONS[k] || 'list')}</span><span>${esc(lb)}</span>${counts[k] ? `<span class="wdx-lk-count">${counts[k]}</span>` : ''}</button></h3>
         <div class="wdx-lk-list" id="wdx-lk-${k}" ${sec === k ? '' : 'hidden'}>${sec === k ? inner : ''}</div>
       </section>`).join('')}`;
     if (keep) { const x = body.querySelector(keep); if (x) { x.focus({preventScroll: true}); if (x.matches('input[type="search"], input[type="text"]')) { const v = x.value.length; try { x.setSelectionRange(v, v); } catch { /* not a text box */ } } } }

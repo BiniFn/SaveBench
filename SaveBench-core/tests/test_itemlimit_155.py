@@ -4,7 +4,7 @@ amount or a consumable's quantity too. Now (money.item_cap): a save is never ref
 edit may go money.ITEM_HEADROOM (300) past money.ITEM_MAX (5,492, the most the game itself has written, so the most
 known to load on a PS5), with a log line marking it experimental past that, and a save already past that keeps what it
 has without growing further (no ratchet from one edit to the next);
-beyond it the refusal says who has how many, what the edit adds and the most Save Garage writes, and the page says how
+beyond it the refusal says who has how many, what the edit adds and the most SaveBench writes, and the page says how
 to make room. On small synthetic saves (nothing here comes from a real save), Lucia's inventory filled to 5,492 with
 pocket rows (items.add_pocket_rows, the way a picked-up card is written)."""
 import pathlib
@@ -160,15 +160,15 @@ class Page(unittest.TestCase):
         out = PC.node("const p = problemOf({code: 'save_item_limit', detail: %s}); "
                       "console.log(JSON.stringify({why: p.why, title: p.title, fix: p.fix, steps: p.steps}));"
                       % json.dumps(M.item_detail('lucia', 5492, 400)))
-        self.assertEqual(out['why'], 'Lucia has 5,492 items. This edit adds 400, and Save Garage writes at most 5,792 for her. '
+        self.assertEqual(out['why'], 'Lucia has 5,492 items. This edit adds 400, and SaveBench writes at most 5,792 for her. '
                                      'To make room, remove owned clothing she doesn’t use (Wardrobe and gear, Tools & hair), or pick fewer items.')
         self.assertEqual((out['title'], out['fix']['go']), ('There isn’t room in the inventory', {'tab': 'wardrobe', 'wd': 'tools'}))
 
     def test_translated(self):
         langs = ['de', 'nl', 'fr', 'es', 'pt-BR', 'it', 'pl', 'ru', 'ar', 'ja', 'ko', 'zh-CN', 'zh-TW', 'tr']
         keys = ['Lucia has {0} items.', 'Jason has {0} items.',
-                'This edit adds {0}, and Save Garage writes at most {1} for her.',
-                'These picks add {0}, and Save Garage writes at most {1} for her.',
+                'This edit adds {0}, and SaveBench writes at most {1} for her.',
+                'These picks add {0}, and SaveBench writes at most {1} for her.',
                 'To make room, remove owned clothing she doesn’t use (Wardrobe and gear, Tools & hair), or pick fewer items.',
                 'To make room, remove owned clothing he doesn’t use (Wardrobe and gear, Tools & hair), or pick fewer items.',
                 'There isn’t room in the inventory', 'Open Tools & hair',

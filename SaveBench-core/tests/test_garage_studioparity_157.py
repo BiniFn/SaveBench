@@ -1,6 +1,6 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Car Editor Studio, 1.57.0 STUDIO PARITY with expcodes' fork (github.com/expcodes/save-garage, my-mods branch:
-stMerge, stMgPick, stFitUi, stFitClash, stChPut), fitted to Save Garage's own data (ui/studio/studio-cars.json and the
+stMerge, stMgPick, stFitUi, stFitClash, stChPut), fitted to SaveBench's own data (ui/studio/studio-cars.json and the
 3D assets manifest; nothing from the fork's separately downloaded car pack). Checked in Node.js on the page's own code,
 with the stubs of tests/test_garage_studiolists_157.py:
 

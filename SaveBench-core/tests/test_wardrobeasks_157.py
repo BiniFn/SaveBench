@@ -1,6 +1,6 @@
 """Three wardrobe asks from Discord (1.57.0, branch wardrobeasks-157):
-  * Add by item code (engine/itemcode.py, GET /api/item-code, Tools & hair): a code is looked up everywhere Save Garage
-    knows items and added the way Save Garage already adds that kind of item; unknown and invalid codes are refused.
+  * Add by item code (engine/itemcode.py, GET /api/item-code, Tools & hair): a code is looked up everywhere SaveBench
+    knows items and added the way SaveBench already adds that kind of item; unknown and invalid codes are refused.
   * The Mascot costume for Lucia (tryonpieces.py NO MASCOT COSTUME FOR LUCIA): the game has none, and the page says so.
   * Other characters' long straight hair for Lucia (storyhair.NPC_STYLES, the Barber's "Other characters" styles).
 Synthetic saves, and the owner's game-written saves where they are on this machine (read only); the game-file checks
@@ -278,7 +278,7 @@ class NpcHair(unittest.TestCase):
     def test_names_in_every_language(self):
         self.assertEqual(len(LANGS), 14)
         keys = [n for _, n, _, _ in SH.NPC_STYLES] + ['Other characters', 'Add by item code', TP.NO_LUCIA_MASCOT,
-                                                      'Save Garage doesn’t know this code', 'How do I add an item by its code?']
+                                                      'SaveBench doesn’t know this code', 'How do I add an item by its code?']
         for k in keys:
             self.assertNotIn('—', k)
             for lang, d in LANGS.items():

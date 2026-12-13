@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """The new Wardrobe's catalogue (lane C, ui/wardrobe/CONTRACT.md): tools/split_wardrobe_manifest.py makes a small
 wardrobe manifest per character (format save-garage-wardrobe/1) from the assets' manifest.json, with the models'
 colourways, colour families, facets, HD flags, thumbnail sprite sheets and the story looks; ui/wardrobe/data.js reads

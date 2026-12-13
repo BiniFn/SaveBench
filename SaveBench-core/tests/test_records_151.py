@@ -108,7 +108,7 @@ class Drones(unittest.TestCase):
 @unittest.skipUnless(os.path.isfile(GAME), 'the game-written save is not on this computer')
 class GameWritten(unittest.TestCase):
     def test_the_known_ids_are_the_games(self):
-        """Every ContentId Save Garage writes is in the game-written save, in the pool it writes it to, done as written."""
+        """Every ContentId SaveBench writes is in the game-written save, in the pool it writes it to, done as written."""
         p = R.pool_pairs(open(GAME, 'rb').read())
         for pool, _, _, contents in A.RACE_CONTENT + (A.DRONE_RECORDS,):
             held = {c for c, _ in p['0x%08x' % pool]}

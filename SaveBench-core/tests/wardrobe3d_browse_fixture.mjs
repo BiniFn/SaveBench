@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // A stand-in for lane C's data.js built on tests/fixtures/wardrobe3d_browse.json (every garment Lucia and Jason can
 // browse, from the live assets manifest and the engine's catalogue: dev_scratch/wdx_d_fixture.py in the outer repo).
 // It answers the data API of ui/wardrobe/CONTRACT.md with real names, categories, colourways, colour families, HD flags

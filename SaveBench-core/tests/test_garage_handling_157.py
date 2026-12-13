@@ -1,6 +1,6 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Car Editor Studio, 1.57.0 (garagefeel): HANDLING FROM OTHER CARS and the two READY-MADE PRESETS, after expcodes' My
-Mods fork (github.com/expcodes/save-garage, my-mods 2740dc0, GPL-3.0), on Save Garage's own data:
+Mods fork (github.com/expcodes/save-garage, my-mods 2740dc0, GPL-3.0), on SaveBench's own data:
 ui/studio/studio-handling.json, built by tools/gen_studiohandling.py from the game's vehicle parts library and handling
 records. Also the studio's look from the same comparison: the row notes on a second line, the lists with no name
 folded, and the car views' background picker with the studio hall (viewer3d.js garageRoom, from the fork).

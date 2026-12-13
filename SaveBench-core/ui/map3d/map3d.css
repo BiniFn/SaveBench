@@ -1,4 +1,4 @@
-/* Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+/* SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
    Leonida 3D map (ui/map3d/): the page around the map. Self-contained: every rule is under .lm3, the colours are this
    file's own (the SaveBench night-indigo with the sunset magenta), and nothing is set through inline style strings
    (the module sets positions through the style object only). Wide: the filters on the left, the map, a slim control

@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Car Editor Studio (1.57.0). The feature, from expcodes' fork (github.com/expcodes/save-garage), was ported in with
 permission of the GPL-3.0 licence, like Merge Cars before it.
 
@@ -207,7 +207,7 @@ class StudioWiring(unittest.TestCase):
             self.assertIn('data-act="st-enter"', body)
 
     def test_page_hooks(self):
-        self.assertIn("if (v.classList.contains('st-stage')) return;", self.app)        # the wheel zooms the studio's view
+        self.assertIn("if (v.closest('.st-stage, .st-rz-host')) return;", self.app)        # the wheel zooms the studio's view
         mount = self._fn_body('geMount')
         self.assertIn("document.body.classList.toggle('st-open', stOn);", mount)
         self.assertIn("document.body.classList.remove('st-open');", self._fn_body('geClose'))
@@ -217,7 +217,7 @@ class StudioWiring(unittest.TestCase):
         self.assertIn('expcodes', css.split('*/')[0])
         self.assertIn('.st {', css)
         self.assertNotIn('mm-refresh', css)            # the fork's developer refresh button stays out
-        self.assertIn('.st-imp', css)                  # Import 3D models (expcodes' fork) is styled in the Save Garage look too
+        self.assertIn('.st-imp', css)                  # Import 3D models (expcodes' fork) is styled in the SaveBench look too
         self.assertIn('<link rel="stylesheet" href="mm-studio-mymods.css" disabled>', (ROOT / 'ui' / 'index.html').read_text('utf-8'))
         self.assertIn('expcodes', (ROOT / 'ui' / 'mm-studio-mymods.css').read_text('utf-8').split('*/')[0])
 

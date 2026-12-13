@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 'use strict';
 // Favourite pieces (1.58.0, Discord feature thread 1580873289234911302: "a Favourites tab for single clothing pieces"):
 // one heart per garment, in the classic Outfit editor's picker (ui/app.js w3ePicker) and in the new Wardrobe (Browse,

@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """The new Wardrobe's Share sheet (lane G, ui/wardrobe/share.js; CONTRACT.md "share.js"): the look as an SG2 code (SG1 before 1.57.0), an
 .sgoutfit.json file and a web demo link that read back to the same look; Import of a code, file or link checked before
 anything is worn (another character's code refused with its reason, pieces for the other body or unknown to Save

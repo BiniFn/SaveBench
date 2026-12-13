@@ -1,5 +1,5 @@
 """The Palmer Fishing Warehouse watch (gangs.py PALMER, hideoutwatches.py PALMER; Discord 'crowex octane elite', PS5,
-Save Garage 1.56.0): the Crowex Octane 'Elite' a player picked up never registered, the hideout watch page said it
+SaveBench 1.56.0): the Crowex Octane 'Elite' a player picked up never registered, the hideout watch page said it
 wasn't in the wardrobe, and 'Clear gang operations already found' didn't offer the hideout.
 
 The tables are right (owner, slot, garment 147077f4, key crowex009). What was missing: a basis for a mapped hideout whose

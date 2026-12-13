@@ -4,7 +4,7 @@
 values the game wrote across that mission in the owner's saves (SARC0003 -> SARC0004 of the 24 Nov 2026 backup): the
 unlock list 6df5d2cf's 74113c00 set to 15 and 143011d4 given the bit 2, the bit 0x40 of the showroomcontact entry
 7915dfdf in ScriptAmbientObjective, and the ScriptContentPersistent bools 1b81b212 and 247feca8 true (appended at the
-end of the list where missing). On a PS5 (4 Dec 2026) a car Save Garage added could be modded at a mod shop after it.
+end of the list where missing). On a PS5 (4 Dec 2026) a car SaveBench added could be modded at a mod shop after it.
 
 Synthetic saves for the mechanics (a value already in place, a bool present as false, an empty bool list, the mission
 done, too early, bad layouts), and the owner's backup saves (when present) for the byte-for-byte match with the image

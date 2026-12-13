@@ -1,7 +1,7 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.56.0, GitHub #200: "Use my own jailbroken PS5 (GarlicTransfer helper)" on the Sign in step. The player's own PS5,
 running GarlicTransfer's save helper (engine/localworker.py), gives the transfer keys and does the save crypto, asked
-first ("Use it first": GarlicSaves, then Save Garage's relay, step in when it fails) or only when GarlicSaves is busy
+first ("Use it first": GarlicSaves, then SaveBench's relay, step in when it fails) or only when GarlicSaves is busy
 (as before). Set in the page (POST /api/worker/settings), checked with Test connection (POST /api/worker/test), used
 without a restart. The helper is faked (tests/fake_helper.py) or stubbed; nothing goes to a network or a PS5."""
 import json
@@ -234,7 +234,7 @@ class Settings(AppCase):
 
 
 class Order(AppCase):
-    """Who is asked, in order: the user's worker ("first"), GarlicSaves, then Save Garage's relay (backup switch on).
+    """Who is asked, in order: the user's worker ("first"), GarlicSaves, then SaveBench's relay (backup switch on).
     With "busy" the worker takes the relay's place, as before 1.56.0; with none, nothing changes."""
 
     def test_no_worker_builds_what_it_did_before(self):
@@ -631,11 +631,11 @@ class Page(unittest.TestCase):
              'Type your PS5’s IP address. The PS5 shows it in Settings, Network, Connection Status.',
              'Type the address only, without http:// or a slash.',
              'That isn’t an IP address or a computer name. Type the address only, without a port.',
-             'That address isn’t on a home network. The helper isn’t encrypted, so Save Garage only uses it on your home network.',
+             'That address isn’t on a home network. The helper isn’t encrypted, so SaveBench only uses it on your home network.',
              'The key port must be a whole number from {0} to {1}.', 'The job port must be a whole number from {0} to {1}.',
-             'In use: Save Garage asks your PS5 first, and GarlicSaves steps in when it fails.',
+             'In use: SaveBench asks your PS5 first, and GarlicSaves steps in when it fails.',
              'In use: your PS5 steps in when GarlicSaves is busy, slow or down.',
-             'This copy of Save Garage uses your PS5 for the transfer keys only, so decrypting and encrypting saves stay with GarlicSaves. With an official Save Garage download and the key file (Other platforms), your PS5 does those too.',
+             'This copy of SaveBench uses your PS5 for the transfer keys only, so decrypting and encrypting saves stay with GarlicSaves. With an official SaveBench download and the key file (Other platforms), your PS5 does those too.',
              'Saved. It is used from now on, no restart needed.',
              'The helper speaks plain TCP, without encryption or a password, so use it on your home network only.',
              'How to start the helper on your PS5 (GarlicTransfer’s README)',

@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.60.0, prioroute-160 (GitHub #344, #342): a GarlicSaves account with Priority while GarlicSaves' free queue is closed.
 
   * the account's answer (GET /api/v1/account, and the sign-in's own) is read leniently: "supporter" as true/1/"true",
@@ -41,9 +41,9 @@ KEY = ga.KEY
 NEW_TEXTS = (
     'very busy, your account’s Priority still applies',
     'GarlicSaves is very busy right now',
-    'GarlicSaves is up, but very busy right now, so this request didn’t go through. Your account’s Priority still applies. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.',
-    'The backup service is busy, so Save Garage went back to GarlicSaves, where your account’s Priority still applies',
-    'The backup service is busy, so Save Garage went back to GarlicSaves, whose workers are online',
+    'GarlicSaves is up, but very busy right now, so this request didn’t go through. Your account’s Priority still applies. That is on its side: your PS5, your network and SaveBench are fine. Your saves are safe on this computer.',
+    'The backup service is busy, so SaveBench went back to GarlicSaves, where your account’s Priority still applies',
+    'The backup service is busy, so SaveBench went back to GarlicSaves, whose workers are online',
     'GarlicSaves is very busy right now, so this save is still waiting for it. Your account’s Priority still applies. That is on its side: your PS5 and your network are fine.',
 )
 
@@ -242,7 +242,7 @@ class Checks(ga.Signed):
         self.assertIsNone(app.ACCOUNT_INFO['check'])
 
     def test_the_job_log_says_it_once_when_the_backup_steps_in(self):
-        side = type('Side', (), {'fallback': type('B', (), {'SERVICE': "Save Garage's backup service"})()})()
+        side = type('Side', (), {'fallback': type('B', (), {'SERVICE': "SaveBench's backup service"})()})()
         with patch.object(app, '_garlic_side', return_value=side), patch.dict(app.JOB, accountSaid=False):
             app.ACCOUNT_INFO['check'] = 'GarlicSaves account check: HTTP 200; fields: username, supporter true; Priority found'
             app.crypto_failover('decrypt', 'start', garlic.NetworkError('network: none'))
@@ -322,7 +322,7 @@ class Routing(gd.Folder):
         out, gs, r = self.failed_first(lambda: 'priority', 30, progress=seen.append)
         self.assertEqual(out, gd.IMAGE)                                              # GarlicSaves did it
         self.assertEqual(gs.posts, 2)
-        self.assertIn(('back', "Save Garage's backup service is busy, so Save Garage went back to GarlicSaves, where your "
+        self.assertIn(('back', "SaveBench's backup service is busy, so SaveBench went back to GarlicSaves, where your "
                                "account's Priority still applies (GarlicSaves' workers are online)"), self.events)
         self.assertTrue(any(x.get('back') and x.get('backWhy') == 'priority' for x in seen))
         back_at = next(t for p, t in self.at if p == 'back')
@@ -334,7 +334,7 @@ class Routing(gd.Folder):
         self.assertEqual(out, gd.IMAGE)
         back_at = next(t for p, t in self.at if p == 'back')
         self.assertGreaterEqual(back_at, garlic.FailoverGarlic.SWITCH_UNKNOWN / K)
-        self.assertIn(('back', "Save Garage's backup service is busy, so Save Garage went back to GarlicSaves, whose "
+        self.assertIn(('back', "SaveBench's backup service is busy, so SaveBench went back to GarlicSaves, whose "
                                "workers are online (whether the account has Priority isn't known yet)"), self.events)   # 1.59.3
         self.assertNotIn('free queue', ' '.join(e for p, e in self.events))
 
@@ -353,7 +353,7 @@ class Routing(gd.Folder):
     def test_an_older_garlic_up_still_works(self):
         out, gs, r = self.failed_first(lambda: True, 30)
         self.assertEqual(out, gd.IMAGE)
-        self.assertIn(('back', "Save Garage's backup service is busy, so Save Garage went back to GarlicSaves, which is "
+        self.assertIn(('back', "SaveBench's backup service is busy, so SaveBench went back to GarlicSaves, which is "
                                "taking jobs again"), self.events)
 
     def backup_first(self, priority):
@@ -404,9 +404,11 @@ class Page(unittest.TestCase):
     def test_show_details_on_the_sign_in_step(self):
         view = JS[JS.index('  function viewSignin() {'):JS.index('    const link = webLink(s.link);')]
         # 1.59.3: with where what is known of Priority came from (tests/test_priokeep_1593.py)
-        self.assertIn('${g.accountCheck || gsPrioFrom(g) ? `<details class="sh-details gs-check"><summary>Show details</summary>'
+        # 1.60.1 (GitHub #374): and the line saying an unreadable config.json was set aside (tests/test_signinsave_1601.py)
+        self.assertIn('${g.accountCheck || gsPrioFrom(g) || g.configNote ? `<details class="sh-details gs-check"><summary>Show details</summary>'
                       '${gsPrioFrom(g) ? `<p class="detail">${esc(gsPrioFrom(g))}</p>` : \'\'}'
-                      '${g.accountCheck ? `<pre data-no-i18n>${esc(g.accountCheck)}</pre>` : \'\'}</details>` : \'\'}', view)
+                      '${g.accountCheck ? `<pre data-no-i18n>${esc(g.accountCheck)}</pre>` : \'\'}'
+                      '${g.configNote ? `<pre data-no-i18n>${esc(g.configNote)}</pre>` : \'\'}</details>` : \'\'}', view)
 
     @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
     def test_the_cards_and_line(self):
@@ -420,7 +422,7 @@ class Page(unittest.TestCase):
             gsParts(ST, true), gsParts(ST, false), gsParts({...ST, closed: false}, true)]));""" % json.dumps(stats))
         mine, free, plain, silent, open_, line, freeline, openline = out
         self.assertEqual(mine['title'], 'GarlicSaves is up, but this request failed')
-        self.assertEqual(mine['why'], 'GarlicSaves answered this request with a server error, but it is up and its workers are online, so this was most likely a short problem on its side. Your PS5, your network and Save Garage are fine. Your saves are safe on this computer.')
+        self.assertEqual(mine['why'], 'GarlicSaves answered this request with a server error, but it is up and its workers are online, so this was most likely a short problem on its side. Your PS5, your network and SaveBench are fine. Your saves are safe on this computer.')
         self.assertEqual(mine['steps'], ['Wait a few minutes.', 'Try again.'])
         self.assertNotIn('free queue', json.dumps(mine))
         self.assertEqual(silent['title'], 'GarlicSaves is up, but this request got no answer')
@@ -440,7 +442,7 @@ class Page(unittest.TestCase):
 
 class JobRequest(gd.Folder):
     """1.59.2: how a job goes to GarlicSaves. GarlicSaves' own GarlicTransfer sends no priority field (save_editor.cjs
-    postMultipart, remote_oracle.cjs): Priority comes with the key. Save Garage's request is the same for a Priority
+    postMultipart, remote_oracle.cjs): Priority comes with the key. SaveBench's request is the same for a Priority
     account, one without and one not known: this sign-in's own key and installation ID, on curl's standard input."""
 
     def send(self, op, priority):
@@ -499,7 +501,7 @@ class JobRequest(gd.Folder):
 
 
 class Line(unittest.TestCase):
-    """1.59.2: a Priority account's save job never waits in the Save Garage line (its red light is the free queue)."""
+    """1.59.2: a Priority account's save job never waits in the SaveBench line (its red light is the free queue)."""
 
     class Gate:
         def __init__(self):

@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The new Wardrobe's lighting, backdrops and Photo mode (lane B; ui/wardrobe/CONTRACT.md, "lighting.js").
 //
 // Lighting: our own named moods (RIGS below), each a set of real three.js lights (a key that casts the floor shadow,
@@ -349,7 +349,7 @@ export function create(ctx = {}) {
   const PANELS = {mood: 'Lighting mood', backdrop: 'Backdrop', lights: 'Extra lights'};
   function barHtml() {
     const b = (kind, ic, text, extra = '') => `<button type="button" class="wdx-lt-btn" data-wdx-lt-open="${kind}" aria-expanded="false" aria-controls="wdx-lt-pop" title="${text}"${extra}>${ic}<span class="vh">${text}</span></button>`;
-    return `<div class="wdx-lt-bar" role="toolbar" aria-label="Lighting and backdrop" aria-orientation="vertical">
+    return `<div class="wdx-lt-bar" role="toolbar" aria-label="Lighting and backdrop" aria-orientation="vertical" data-wdx-rove="light">
       ${b('mood', `<span class="wdx-lt-dot" data-wdx-lt-dot aria-hidden="true" style="${moodDot(cur().mood)}"></span>`, 'Lighting mood')}
       ${b('backdrop', icon('image'), 'Backdrop')}
       ${b('lights', icon('sliders'), 'Extra lights')}

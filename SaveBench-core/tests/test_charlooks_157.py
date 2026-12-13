@@ -384,7 +384,7 @@ const src = js.slice(js.indexOf('  // ---- Character looks'), js.indexOf('  // -
 const store = {};
 const ctx = {
   S: {items: {f: {charLooks: R}}, wd: {}, slot: 'f'}, esc: v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])),
-  ic: n => `<i:${n}>`, T: s => s, nf: new Intl.NumberFormat('en-US'), riskTag: r => `<risk:${r}>`, EXP: false,
+  ic: n => `<i:${n}>`, T: s => s, nf: new Intl.NumberFormat('en-US'), riskTag: r => `<risk:${r}>`, testedBadge: k => `<tested:${k}>`, sign: r => `<sign:${r}>`, EXP: false,
   WD_EXP_GO: 'Turn on Experimental options', wd3Fold: (k, s, b) => `<fold ${s}>${b}</fold>`, wd3Problem: x => `<problem ${x.title}>`,
   ERR: {}, D: {}, draftOf: f => ctx.D, mdFreeSlot: () => '9dc7a0b3', ofLeft: () => 3, slotOf: () => ({file: 'f'}), toast: (m) => { ctx.last = m; },
   wdRender() {}, $: () => null, CSS: {escape: s => s}, localStorage: {getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; }},
@@ -449,7 +449,7 @@ class Page(unittest.TestCase):
           'Her clothes, in the outfit she wears', 'Load the save as Jason, then switch to Lucia.',
           'If the look doesn’t show, load the save a second time.', 'Another save slot may keep the look until you load that slot again.',
           'A look that matches a save confirmed working on PS5 and Xbox is written the way that save holds it: the face, hair and body, the outfit she wears, and the game’s own data for drawing those pieces. Leave out her clothes to keep the ones Lucia has on.',
-          'Before the first look is saved, Save Garage keeps a copy of the character’s own look in this browser, and “Put back” writes it back exactly. Without that copy (another browser or computer), it puts back the look the game gives the character at the start.',
+          'Before the first look is saved, SaveBench keeps a copy of the character’s own look in this browser, and “Put back” writes it back exactly. Without that copy (another browser or computer), it puts back the look the game gives the character at the start.',
           'While another character’s look is on, the Barber and Story hairstyles can’t change the hair: put the own look back first.',
           'Character looks can’t read this save.', 'Lucia’s look can’t be changed in this save', 'Jason’s look can’t be changed in this save',
           'Jason’s own look goes back when you save.', 'Lucia’s own look goes back when you save.',

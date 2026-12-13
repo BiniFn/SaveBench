@@ -159,6 +159,13 @@ TRY ON: OTHER CHARACTERS' PIECES (1.53.1, experimental, not tested on a PS5)
   the orange Mascot suit 408405aa and its colour 7 tail 7fe398da, on an Xbox) is 'not_shown', a hard refusal like
   hides_outfit: never written, the slot's allowUnwritten or not. read() lists them per character ('noShow').
 
+NPC PIECES (1.60.0, npccodes, GitHub #312, display only)
+  Another character's outfit piece added by its code (npcpieces.py: no catalogue item, the look of an NPC holds it) is
+  checked like any other piece added by code: 'unverified_garment' unless the slot's allowUnwritten lets it through.
+  Nothing about it is relaxed. read() names it (component()'s 'npc'), and the page says a player got one to show mixed
+  with the character's own clothes (GitHub #312, the gilet), that an outfit made only of NPC pieces comes out empty (as
+  all-NPC outfits did in saved slots on a PS5), and points to allowUnwritten's switch to add it (1.60.0 npcword).
+
 STORY OUTFITS (1.53.0, experimental, not tested on a PS5)
   The story outfits (outfitdata rows with 'story', built by tools/gen_gamewardrobe.py from the game's own looks) count
   as whole outfits and their labels as bundled labels, as the other bundled outfits do, so one written whole (Saved
@@ -195,6 +202,7 @@ import garmentdrops
 import garmentnames
 import items
 import money
+import npcpieces
 import outfitdata as D
 import outfits as O
 import tryonpieces
@@ -205,6 +213,7 @@ SEC = O.SEC
 WHO = ('lucia', 'jason')
 GENERIC = 0xcbe62f7c                                            # the game's "Outfit": the name of an outfit a player saves
 BASE = equip.BASE
+WORN_RECORD = 0x9d26590d                                         # the outfit an NPC look is worn in (charlooks.WORN)
 # the most garments one record may hold (pull request #115: 32 refused another editor's 48 and 49 garment presets). In
 # the game-written saves on hand the 11 outfit slots hold at most 19 garments; the game's own slots, the same record
 # shape in the same list, hold up to 56 in saves players sent and 64 in one third-party save (none holds 68). 60 stays
@@ -548,14 +557,17 @@ class _Evidence:
     def component(self, g, s):
         """A garment as the page shows it: 'name' the game text or internal name where one is known (the catalogue's,
         else outfitdata.NAMES, else equip.EXTRA_NAMES: a catalogue row without a name falls through to them), 'label'
-        and 'labelParts' its readable name (garmentnames: display only, never read by garment() or the checks)."""
+        and 'labelParts' its readable name (garmentnames: display only, never read by garment() or the checks). 'npc'
+        (1.60.0, npccodes, GitHub #312): another character's outfit piece, npcpieces.info (display only), else absent;
+        its name is the 'label' then when garmentnames has none."""
         e = items.ITEMS.get(g) or {}
         slot = equip._kit_slot(g, self.rowmap)
+        n = None if e else npcpieces.info(g)
         return {'id': _hex(g), 'state': _hex(s), 'name': e.get('t') or e.get('n') or D.NAMES.get(_hex(g)) or equip.EXTRA_NAMES.get(g),
-                'label': garmentnames.label(g), 'labelParts': garmentnames.parts(g),
+                'label': garmentnames.label(g) or (n and n['name']), 'labelParts': garmentnames.parts(g),
                 'slot': _hex(slot) if slot else None, 'slotName': equip.SLOT_NAME.get(slot) if slot else None,
                 'cat': e['cat'] if e else None, 'catalog': self.catalog(g), 'owned': (g in self.owned) if self.inv_ok else None,
-                'worn': (g in self.worn) if self.inv_ok else None, 'seen': g in self.states}
+                'worn': (g in self.worn) if self.inv_ok else None, 'seen': g in self.states, **({'npc': n} if n else {})}
 
     def shown(self):
         """{garment: [the StateNames it has somewhere in the evidence]}, hex."""
@@ -643,6 +655,11 @@ def read(b):
         c['current'] = {'slot': _hex(act), 'preferred': _hex(pref), 'kits': [ev.component(g, st) for g, st in kits],
                         'wornElsewhere': [_hex(i) for i, _, f in ev.rows if f and i not in {g for g, _ in kits}]}
         c['current']['takeOff'] = _take_off(t, ev, who, c['current']['wornElsewhere'])
+        # 1.60.0 (npcdress): an NPC look's pieces in the outfit worn (its face, hair and skin, npcdress.py): never clothes
+        # to copy into a saved outfit, and kept when the clothes are worn now over the look
+        if act == WORN_RECORD:
+            import npcdress
+            c['current']['lookPieces'] = [_hex(g) for g in dict.fromkeys(g for g, _ in kits) if npcdress.is_piece(who, _hex(g))]
         for slot in O.SLOTS:
             if slot not in O.OUTFIT_SLOTS:
                 continue

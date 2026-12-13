@@ -1,4 +1,4 @@
-"""Save Garage 1.55.0, the weapons gaps (dev_scratch/findings/vehicles-weapons.md items 1, 2 and 10):
+"""SaveBench 1.55.0, the weapons gaps (dev_scratch/findings/vehicles-weapons.md items 1, 2 and 10):
 * five shop guns on More guns, the Klose K17 MCD, AdB PD-90, Hillinger M306, Deever Tech GLR40 and Hauners H-AT RPG,
   and the Goodwin LMG 6 switched from Francisco's story kit to the shop's standard kit (gamekits.py);
 * the Molotov and the Flash Grenade as thrown weapons (gundata.THROWN_155, THROWN_COLUMNS);

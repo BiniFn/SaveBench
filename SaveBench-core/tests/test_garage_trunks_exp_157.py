@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.57.0, the Trunk Editor (pull request #227): a stash bag in a trunk slot goes in as it was console-tested; any other
 item in a trunk slot (a weapon, a consumable, loose loot, a raw item hash) only with experimental (garage.py TRUNKS)."""
 import pathlib
@@ -42,7 +42,7 @@ class TrunkExperimental(unittest.TestCase):
 
     def test_bad_requests_stay_bad_without_experimental(self):
         with self.assertRaises(fl.FeatureError) as ctx:
-            garage._choice({'trunks': [{'guid': GUID, 'size': 6, 'slots': [{'slotIndex': 0, 'item': '12345678', 'qty': 0}]}]})
+            garage._choice({'trunks': [{'guid': GUID, 'size': 6, 'slots': [{'slotIndex': 0, 'item': '12345678', 'qty': 'x'}]}]})
         self.assertEqual(ctx.exception.args[0], 'bad_request')
 
     def test_page_turns_experimental_on_for_them(self):

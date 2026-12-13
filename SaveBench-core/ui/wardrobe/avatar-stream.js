@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The new Wardrobe's 3D streaming parts (lane A; ui/wardrobe/CONTRACT.md, "viewer.js"), with no DOM and no three.js so
 // Node can test them: which file of a piece each quality shows (web, hd, HD+), the order HD comes in, an abortable
 // fetch queue with priorities and a limit per tier, a least-recently-used cache bounded by bytes, a frame slicer that

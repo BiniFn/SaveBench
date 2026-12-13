@@ -303,7 +303,7 @@ class DataRegion(unittest.TestCase):
     """1.57.0 (enc_cow_failed, __chanhyun's "sending save back", lepix66 and others): a data region (block_count - fs_ext)
     that isn't a whole number of 16 blocks passes the worker's checks, is filled at the 16 below and fails at the last
     step on every console. Every one reported: 162, 163 and 173 blocks of 98, 99 and 109 + 64, as declared. On a
-    geometry Save Garage knows it is made the image the worker fills (160 blocks, 96 + 64); any other is refused as the
+    geometry SaveBench knows it is made the image the worker fills (160 blocks, 96 + 64); any other is refused as the
     edits are saved, before the Send back step says to delete the PS5 save."""
     REPORTED = ((98, 162), (99, 163), (109, 173))
 

@@ -301,7 +301,7 @@ class Account(unittest.TestCase):
 class Page(unittest.TestCase):
     XB = (ROOT / 'ui' / 'xbox-download.js').read_text('utf-8')
     JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
-    TEXTS = ('Save Garage didn’t find GTA VI in this account’s Xbox game history. If your Xbox privacy settings hide your game history or achievements, it can’t be seen there. When you choose Use this account, Save Garage looks for its GTA VI cloud saves anyway.',
+    TEXTS = ('SaveBench didn’t find GTA VI in this account’s Xbox game history. If your Xbox privacy settings hide your game history or achievements, it can’t be seen there. When you choose Use this account, SaveBench looks for its GTA VI cloud saves anyway.',
              'No download of this account yet. Downloads of your other Xbox accounts stay on this PC: sign in with that account to see its last one.',
              'Xbox account checked:')
 
@@ -429,7 +429,7 @@ class Privacy(unittest.TestCase):
             denied: problemOf({code: 'xbox_cloud_denied', detail: 'ListContainers HTTP 403', log: [{m: 'Xbox sign-in: account fx; game history: 0 titles in 0 page(s) (HTTP 403), GTA VI not listed'}]}, ctx),
             deniedListed: problemOf({code: 'xbox_cloud_denied', detail: 'ListContainers HTTP 403', log: ['Xbox sign-in: account fx; game history: 3 titles in 1 page(s), GTA VI listed']}, ctx),
             empty: problemOf({code: 'xbox_cloud_not_found'}, ctx)}));""")
-        privacy = 'If your Xbox privacy settings hide your game history or achievements, Save Garage may not find GTA VI. Let others see your game and app history, then choose Check Xbox account again.'
+        privacy = 'If your Xbox privacy settings hide your game history or achievements, SaveBench may not find GTA VI. Let others see your game and app history, then choose Check Xbox account again.'
         first = lambda s: s[0] if isinstance(s, str) else s[0]
         steps = lambda p: [first(s) for s in p['steps']]
         self.assertEqual(steps(out['plain']).index(privacy), 1)          # high: right after checking the account
@@ -447,9 +447,9 @@ class Privacy(unittest.TestCase):
             self.assertNotIn('http', text.replace('xboxAct', ''))
 
     def test_every_language(self):
-        texts = ('If your Xbox privacy settings hide your game history or achievements, Save Garage may not find GTA VI. Let others see your game and app history, then choose Check Xbox account again.',
+        texts = ('If your Xbox privacy settings hide your game history or achievements, SaveBench may not find GTA VI. Let others see your game and app history, then choose Check Xbox account again.',
                  'On your Xbox: Settings, Account, Privacy & online safety, Xbox privacy.',
-                 'Save Garage checked the account signed in to the Xbox app on this PC. It didn’t find GTA VI in the account’s Xbox game history, and Xbox cloud storage has no GTA VI saves for it. Either the Xbox app is signed in to a different account from the one you play GTA VI on, or Xbox privacy settings hide this account’s game history.',
+                 'SaveBench checked the account signed in to the Xbox app on this PC. It didn’t find GTA VI in the account’s Xbox game history, and Xbox cloud storage has no GTA VI saves for it. Either the Xbox app is signed in to a different account from the one you play GTA VI on, or Xbox privacy settings hide this account’s game history.',
                  'If it is the right account, start GTA VI on your Xbox while online, save once, go to Home and wait a minute, then choose Check Xbox account again.',
                  Page.TEXTS[0])
         js = (ROOT / 'ui' / 'app.js').read_text('utf-8') + (ROOT / 'ui' / 'xbox-download.js').read_text('utf-8')

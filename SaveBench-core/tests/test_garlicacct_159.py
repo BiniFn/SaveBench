@@ -1,8 +1,8 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.59.0, garlicacct-159: the GarlicSaves account on the Sign in step.
 
   * Sign out of GarlicSaves (POST /api/signout, this computer only) forgets the worker key, the installation ID
-    GarlicSaves gave with it, the username and what Save Garage learnt of the account, keeps Save Garage's own install
+    GarlicSaves gave with it, the username and what SaveBench learnt of the account, keeps SaveBench's own install
     ID (install-token.json) and the other settings, sends nothing to GarlicSaves (it documents no revoke), and is
     refused while a task or a background decrypt needs the key; the page then offers to sign out once it is done;
   * the account's Priority comes from GET /api/v1/account (as GarlicTransfer reads it), shown only when GarlicSaves
@@ -51,12 +51,12 @@ NEW_TEXTS = (
     'Your GarlicSaves account',
     'Priority',
     'Sign out of GarlicSaves',
-    'Save Garage signs out of GarlicSaves as soon as the task is done.',
+    'SaveBench signs out of GarlicSaves as soon as the task is done.',
     'Stay signed in',
-    'You can sign out on the computer Save Garage runs on.',
-    'Signing out forgets the key on this computer, so you can sign in with another GarlicSaves account. GarlicSaves gives apps no way to cancel a key, so Save Garage only forgets it.',
+    'You can sign out on the computer SaveBench runs on.',
+    'Signing out forgets the key on this computer, so you can sign in with another GarlicSaves account. GarlicSaves gives apps no way to cancel a key, so SaveBench only forgets it.',
     'Priority comes with the GarlicSaves account you sign in with.',
-    'A task is running and still needs your GarlicSaves sign-in, so Save Garage won’t sign out in the middle of it. Sign out as soon as it is done?',
+    'A task is running and still needs your GarlicSaves sign-in, so SaveBench won’t sign out in the middle of it. Sign out as soon as it is done?',
 )
 
 
@@ -76,7 +76,7 @@ def request(method, path, client='127.0.0.1', body=None):
 
 
 class Signed(unittest.TestCase):
-    """A data folder with a stored sign-in, Save Garage's own install token, and another setting."""
+    """A data folder with a stored sign-in, SaveBench's own install token, and another setting."""
 
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp())
@@ -110,7 +110,7 @@ class SignOut(Signed):
         self.assertIsNone(app.ACCOUNT['signin'])
         self.assertEqual((app.G.key, app.G.install_id), (None, None))
         self.assertIsNone(app.ACCOUNT_INFO['info'])
-        self.assertEqual((self.dir / 'install-token.json').read_text('utf-8'), self.token)   # Save Garage's own install ID
+        self.assertEqual((self.dir / 'install-token.json').read_text('utf-8'), self.token)   # SaveBench's own install ID
         g = app.garlic_state()
         self.assertEqual((g['signedIn'], g['stored'], g['username'], g['priority']), (False, False, None, None))
 

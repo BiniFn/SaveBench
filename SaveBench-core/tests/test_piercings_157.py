@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.57.0 (vitherenegade, Discord, 9 Dec 2026, 1.56.0 on PS5 14.40): Lucia's piercings were back after "Fix Lucia's look
 after a story hairstyle" and "Remove Lucia's hair, make-up and tattoos" both. The face piercings the shop sells are
 main-list rows (an older Add everything put all 28 of Lucia's in) with a kit in her looks; the look fix takes the kits out

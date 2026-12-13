@@ -35,6 +35,8 @@ class Request:
         self._json_body = lambda n: json.loads(self.payload.read(n))
         self._send = lambda code, body=None, **_kw: self._record(code, body)
         self._send_fail = lambda error: self._record(400, {'error': error.code, 'detail': error.detail})
+        self._do_post = lambda: app.H._do_post(self)
+        self._unexpected = lambda error: self._send_fail(error)
 
     def _record(self, code, body):
         self.result = (code, body)

@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """The new Wardrobe's QA and performance harness (lane I; ui/wardrobe/CONTRACT.md sections 8 and 11).
 
     python3 -I tests/ui/wardrobe3d/run.py --lane a            # lane A's worktree (/home/helm/sandbox/wdx-a-157)

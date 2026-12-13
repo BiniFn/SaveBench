@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The new Wardrobe's strand hair (lane A, private to viewer.js). The assets export hair, brows, lashes and beards as the
 // game stores them: strands of points (glTF lines, each strand `points` long, segments k to k+1), the strand's colour in
 // COLOR_0, and in the HD+ tier its width in COLOR_0's alpha (width = alpha x 2 mm, 04-hdplus-contract.md 2.6). The

@@ -1,4 +1,4 @@
-"""1.57.0 (collectibles2 MAGAZINE STYLES, magstyleunlocks.py; Discord, kzrentv, PS5, Save Garage 1.56.0: "discovered
+"""1.57.0 (collectibles2 MAGAZINE STYLES, magstyleunlocks.py; Discord, kzrentv, PS5, SaveBench 1.56.0: "discovered
 styles at 70/70, but the magazine styles don't show up in the salon"): a real scan unlocks the style's item in the
 unlock lists (0 -> 15), which 1.56.0's pick never wrote. Synthetic saves (the collectible tables of the Kenton tests plus
 two unlock lists, nothing from a real save) for the rules and round trips; the owner's saves, read only, where they are

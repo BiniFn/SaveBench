@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """healthbar-158 (red.john666 on Discord, Xbox, 1.57.0): "Health bar for Lucia disappeared from the World tab: I can only
 modify her stamina, melee and focus, whereas for Jason I can also modify his health."
 
@@ -186,7 +186,7 @@ class Engine(unittest.TestCase):
             self.assertEqual(str(e.exception), 'out_of_range')
 
     def test_every_capacity_edit_writes_all_four_copies(self):
-        # no Save Garage version wrote only some copies: each write sets both attribute copies and both stats rows
+        # no SaveBench version wrote only some copies: each write sets both attribute copies and both stats rows
         for start in ([40, 40, 40, 40], [40, 70, 40, 40], [40, 40, 95, 95], [100, 100, 40, 100]):
             b = save(attrs={('jason', 1): start[0], ('jason', 31): start[1]},
                      stats={('jason', 'points', 'staminamax'): start[2], ('jason', 'rank', 'staminamax'): start[3]})
@@ -225,7 +225,7 @@ assert.equal((h.match(/<cell /g) || []).length, 3);
 assert.ok(!h.includes('what="healthmax"'));
 assert.ok(h.includes('data-cap-step="healthmax"') && h.includes('<strong>Health bar</strong>') && h.includes('risk experimental'));
 assert.ok(h.includes('The save holds different values for this: 110 and 110 in the character’s attributes, 100 and 100 in the stats.'));
-assert.ok(h.includes('Save Garage edits a bar from 0 to 100, so it can’t edit this one as it is. Save Garage can line them up: all four are set to the value you pick.'));
+assert.ok(h.includes('SaveBench edits a bar from 0 to 100, so it can’t edit this one as it is. SaveBench can line them up: all four are set to the value you pick.'));
 assert.ok(h.includes('A value below 110 makes the longer copies shorter.'));
 assert.ok(h.includes('<label for="w-healthmax-lucia">Line them up at</label> <input id="w-healthmax-lucia" type="number" min="0" max="100" step="1" value="100">'));
 assert.ok(h.includes('data-act="world-fill" data-what="capLine" data-q="healthmax" data-who="lucia">Line them up</button>'));
@@ -254,13 +254,13 @@ out.texts.push('Will be lined up at 70. Save edits to apply it.');
 h = capacityField(G({...OUT, value: 50, copies: [50, 50, 50, -5]}), 'lucia', {});
 assert.ok(!h.includes('makes the longer copies shorter') && h.includes('Line them up</button>'));
 h = capacityField(G({...OUT, value: 50, copies: [50, 50, 50, null], canLineUp: false}), 'lucia', {});
-assert.ok(h.includes('The save holds different values for this: 50 and 50 in the character’s attributes, and the stats don’t hold it the way Save Garage expects.'));
-assert.ok(h.includes('Save Garage can’t line them up in this save, so it is left as it is.'));
+assert.ok(h.includes('The save holds different values for this: 50 and 50 in the character’s attributes, and the stats don’t hold it the way SaveBench expects.'));
+assert.ok(h.includes('SaveBench can’t line them up in this save, so it is left as it is.'));
 assert.ok(!h.includes('data-what="capLine"') && !h.includes('Line them up at'));
 out.texts.push(...[...h.matchAll(/<p class="note">([^<]*)<\/p>/g)].map(m => m[1]));
 // a stats copy that isn't a whole number is said the same way
 h = capacityField(G({...OUT, value: 50, copies: [50, 50, 50.5, 50], canLineUp: false}), 'lucia', {});
-assert.ok(h.includes('the stats don’t hold it the way Save Garage expects'));
+assert.ok(h.includes('the stats don’t hold it the way SaveBench expects'));
 
 // the Line them up click (the page's handler branch): the picked value, nothing for an empty or wrong box, Undo
 const body = take("      } else if (what === 'capLine') {", "      } else if (who) {").replace("} else if (what === 'capLine') {", '');

@@ -28,7 +28,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 CORPUS = '/home/helm/projects/gta-6-save/backups/20261124-052755_session-20261124-052644/decrypted-original/'
 EARLY = CORPUS + 'sdimg_SAVEDATASARC0000/SARC0000'          # owns no Real Estate garage, 26 ledger entries
 MID = CORPUS + 'sdimg_SAVEDATASARC0004/SARC0004'            # owns none either, a full ledger (100 entries)
-EDITED = '/home/helm/projects/gta-6-save/saves/SARC0009'     # a played save four garages were given to with Save Garage
+EDITED = '/home/helm/projects/gta-6-save/saves/SARC0009'     # a played save four garages were given to with SaveBench
 
 
 def _col(content, vals):
@@ -271,7 +271,7 @@ class Refusals(unittest.TestCase):
         self.assertIn('phone list', detail)
 
     def test_bought_in_the_game(self):
-        # mounted the game's way (no Save Garage GUID block) with its purchase in a full history: bought, so it stays
+        # mounted the game's way (no SaveBench GUID block) with its purchase in a full history: bought, so it stays
         b = make_save(props=[(PERSISTENCE, 40)], ledger=[game_entry(1, 100, 50000), purchase(2, 34000, 16000)], po=1)
         r = next(p for p in garage.read(b)['properties'] if p['id'] == '%08x' % PERSISTENCE)['removal']
         self.assertEqual((r['origin'], r['evidence'], r['why']), ('bought', 'paid_entries', 'not_given_by_save_garage'))
@@ -292,7 +292,7 @@ class Refusals(unittest.TestCase):
         self.assertEqual((r['origin'], r['evidence'], r['removable']), ('given', 'full_history', True))
         out, _ = unown(b, PERSISTENCE)
         self.assertFalse(next(p for p in garage.read(out)['properties'] if p['id'] == '%08x' % PERSISTENCE)['owned'])
-        # and the $0 entries Save Garage wrote, one for each garage owned
+        # and the $0 entries SaveBench wrote, one for each garage owned
         b2 = make_save(props=[(PERSISTENCE, 40)], ledger=[game_entry(i + 1, 100, 1000) for i in range(99)]
                        + [json.loads(garage._ledger_entry(100, 1000))], po=1)
         r2 = next(p for p in garage.read(b2)['properties'] if p['id'] == '%08x' % PERSISTENCE)['removal']
@@ -382,12 +382,12 @@ class Page(unittest.TestCase):
 
     def test_words_in_every_language(self):
         sys.path.insert(0, str(ROOT / 'tests'))
-        words = ('Remove a garage', 'Given by Save Garage', 'Bought in the game', 'Who gave it isn’t clear', 'Will be removed',
+        words = ('Remove a garage', 'Given by SaveBench', 'Bought in the game', 'Who gave it isn’t clear', 'Will be removed',
                  'Can be removed', 'Preview what changes', 'Checking what would change…',
                  'Nothing is written until you save. Saving would change these records:',
                  'That garage can’t be removed: the story or an edition gives it.',
                  'A car belongs to that garage. Move it to another garage in the game first, then download the save again.',
-                 'That garage stays: the save doesn’t show that Save Garage gave it, so it may have been bought in the game.')
+                 'That garage stays: the save doesn’t show that SaveBench gave it, so it may have been bought in the game.')
         self.assertEqual(len(self.LANGS), 14)
         for w in words:
             self.assertIn(w, self.APP, w)

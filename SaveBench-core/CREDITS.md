@@ -1,7 +1,12 @@
 # Credits
 
-Save Garage is made by [NotHGM](https://github.com/NotHGM) and builds on the work of the projects and people below. The
-app's Credits view lists the same projects and contributors.
+SaveBench is an unofficial modified version of Save Garage and is not the official Save Garage app. It is an
+independent project; NotHGM does not make or support SaveBench.
+
+Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage).
+
+Save Garage was made by [NotHGM](https://github.com/NotHGM) and builds on the work of the projects and people below.
+SaveBench retains these upstream credits. The app's Credits view lists the source project and license notices.
 
 **Contents:** [Built on](#built-on) · [Contributors](#contributors) · [Research and saves](#research-and-saves) ·
 [Reporters and testers](#reporters-and-testers) · [Art, fonts and icons](#art-fonts-and-icons) · [Licence](#licence)
@@ -117,7 +122,9 @@ The page's languages that came from people outside the project.
   in 1.57.0 ([#293](https://github.com/NotHGM/save-garage/issues/293)). Also the Colours setting of 1.59.2: interface
   colours for protanopia, deuteranopia and tritanopia, and High contrast, with shapes as well as colours for the status
   lights, and Default left exactly as it was (`ui/colour-vision.css`, `ui/colour-vision.js`,
-  [#346](https://github.com/NotHGM/save-garage/pull/346)).
+  [#346](https://github.com/NotHGM/save-garage/pull/346)). And the Display setting of 1.60.0: a Light theme, a System
+  theme that follows the computer, and text from 100% to 200%, with Dark at 100% left exactly as it was
+  (`ui/appearance.css`, `ui/appearance.js`, [#360](https://github.com/NotHGM/save-garage/pull/360)).
 - Traditional Chinese translation: [agpple](https://github.com/agpple) (GitHub). The Traditional Chinese (Taiwan) page
   of 1.53.1 to 1.55.0, the start of 繁體中文 in 1.59.1 ([#135](https://github.com/NotHGM/save-garage/pull/135)).
 

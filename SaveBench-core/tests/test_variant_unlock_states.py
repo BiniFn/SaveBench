@@ -1,4 +1,4 @@
-"""Weapon variants made equippable (engine/weaponunlocks.py; Necrul's PS5 report, 3 Dec 2026): a variant Save Garage
+"""Weapon variants made equippable (engine/weaponunlocks.py; Necrul's PS5 report, 3 Dec 2026): a variant SaveBench
 adds showed under Progress > Weapons > Variants but the weapon locker wouldn't equip it, because its state in the
 save's unlock list (UnlockItemPackedDataArray) stayed 0. Changing it to 15 made it equippable on his PS5.
 

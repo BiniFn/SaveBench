@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The Teleport map's places (an ES module, loaded by app.js with the map): GTAVIMap's data (map data: GTAVIMap by
 // jeanropke, https://jeanropke.github.io/GTAVIMap/) in SaveBench's own format, ui/map/places.json and
 // places-vehicles.json (tools/gen_places.py), drawn on a canvas of their own over any of the map's views.

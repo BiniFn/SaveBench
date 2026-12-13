@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Send back, 1.51.0: what the page says when the PS5 asks for IPv6 and this computer has none on that adapter
 (rando4949), and when the PS5 stops before any file, its "no data to transfer" CE-120064-3 (exho.service)."""
 import json
@@ -104,7 +104,7 @@ class NoFilesTests(Uploads):
                  'The PS5 stopped before any file arrived. If it says there is no data to transfer (CE-120064-3), a GTA VI save is still on the PS5.',
                  'Turn off “Try replacing without deleting the save on the PS5” on the Send back step.',
                  'Delete the GTA VI save on the PS5.', 'Turn off auto-sync for GTA VI, so PS Plus doesn’t put the save back.',
-                 'Start Data Transfer on the PS5 again and pick Save Garage.',
+                 'Start Data Transfer on the PS5 again and pick SaveBench.',
                  'If the PS5 is still transferring, wait.', 'Keep this page open: it waits for the PS5.',
                  'The PS5 requested information this version could not supply. Show details lists the request.']
         for t in texts:
@@ -157,7 +157,7 @@ class LocalIPv6Tests(unittest.TestCase):
                  'It is the switch “Send over IPv4, the way older versions did” on this Send back step, under the steps and above Send save to PS5.',
                  'It gives the PS5 the answer older versions gave, so the save comes over IPv4.', 'Switch it on and send again',
                  'Send over IPv4 is already on for this send-back.', 'Send over IPv4, the way older versions did', 'Send save to PS5',
-                 'Keep this page open. Search again on the PS5 and select Save Garage.']
+                 'Keep this page open. Search again on the PS5 and select SaveBench.']
         for t in texts:
             self.assertIn(t, JS)
             self.assertEqual(translated(t), [], t)
@@ -168,7 +168,7 @@ class LocalIPv6Tests(unittest.TestCase):
 class NoGlobalIPv6Tests(Uploads):
     """ipv6detect (1.56.0, NW-102264-5): the PS5 asked for its data over IPv6, re-sent the power request without opening
     the data connection, and dt_source found no global IPv6 on the facing adapter (only a link-local one the console is
-    not reaching, the CFI-71xx pattern). Save Garage recognises that from the tool's "wanted a global IPv6 ... found none"
+    not reaching, the CFI-71xx pattern). SaveBench recognises that from the tool's "wanted a global IPv6 ... found none"
     line and says so up front, well before the ~30 s timeout, without touching the transport. Since 1.57.0 (#286) the card
     says what is known to work (a network with IPv6) instead of steering to IPv4, which such PS5s turn down (#7)."""
     ASKED = '[compat] the PS5 asked for the newer console info: IPv6 data, oracle keys'

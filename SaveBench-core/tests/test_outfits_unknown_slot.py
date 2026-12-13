@@ -1,4 +1,4 @@
-"""One outfit slot Save Garage doesn't know (outfits.py UNKNOWN SLOTS, 1.53.0) no longer blocks every saved outfit: a
+"""One outfit slot SaveBench doesn't know (outfits.py UNKNOWN SLOTS, 1.53.0) no longer blocks every saved outfit: a
 save where Lucia's a1205245 holds garments with no WardrobeName (unknown garment hashes, as another tool might write;
 Discord, 1.52.0, "The End of the Road", manual save 12) lists that slot, leaves it byte for byte as it is, and lets
 Saved outfits, the Story outfits and the Outfit editor work on every other slot of both characters. The slot can be

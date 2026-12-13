@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // Leonida 3D map: the 2D map (and the whole map for a browser without WebGL, or after a lost WebGL context). The same
 // controller as scene.js (setCam, project, pickGround, setPlaces, ...), drawn on a 2D canvas: in the Satellite look the
 // top-down picture pyramid of the map art (256 px tiles, loaded as they come into view, a coarser one standing in
@@ -112,7 +112,7 @@ export function createFlat(stage, B, opts = {}) {
     }
     opts.onFrame?.();
   }
-  const request = () => { if (!frame && !disposed && active) frame = requestAnimationFrame(draw); };
+  const request = () => { if (!frame && !disposed && active && canvas.isConnected) frame = requestAnimationFrame(draw); };   // not while out of the page (scene.js)
   function resize() {
     const r = stage.getBoundingClientRect();
     w = Math.max(1, r.width); h = Math.max(1, r.height);

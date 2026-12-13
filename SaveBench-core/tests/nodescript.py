@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Run a test's Node script from a file instead of `node -e` (GitHub #280).
 
 Windows' command line holds at most 32,767 characters and many tests' scripts are longer, so `node -e <script>` fails

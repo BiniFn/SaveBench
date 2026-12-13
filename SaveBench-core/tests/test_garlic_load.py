@@ -1,4 +1,4 @@
-"""How much Save Garage asks of GarlicSaves (30 Nov: GarlicSaves overloaded, issues #48 and #49).
+"""How much SaveBench asks of GarlicSaves (30 Nov: GarlicSaves overloaded, issues #48 and #49).
 
 A set of transfer keys is one ppr_derive job, and at most one more: GarlicSaves gives its queued jobs to workers oldest
 first and can't call a job off, so a second request while the first is still queued would only wait behind it and later

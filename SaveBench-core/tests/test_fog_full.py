@@ -1,4 +1,4 @@
-"""fog: Save Garage knows all 889 map regions (52 named, 837 cells: the 670 of the owner's saves and 167 from two
+"""fog: SaveBench knows all 889 map regions (52 named, 837 cells: the 670 of the owner's saves and 167 from two
 game-written saves that reveal the whole map). A reveal only appends, named regions first, then cells by id."""
 import pathlib
 import sys

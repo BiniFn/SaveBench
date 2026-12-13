@@ -58,7 +58,7 @@ class PairingPersistence(unittest.TestCase):
         self.assertFalse(app.STATE['paired'])
         self.assertEqual(app.STATE['pairingStatus'], 'unpaired')
 
-        # An older firmware pairing in Save Garage reports 'previous'
+        # An older firmware pairing in SaveBench reports 'previous'
         old_fw = self.data / 'consoles' / CONSOLE['hostId'] / 'pairing-13600000.bin'
         old_fw.parent.mkdir(parents=True)
         old_fw.write_bytes(b'\x11' * 32)

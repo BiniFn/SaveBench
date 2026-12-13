@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.59.0 (GitHub #333, jamjam915, 1.58.0, Windows, PS5): Send back ended with upload_failed and the card blamed the
 network, but the send tool had stopped on "PermissionError: [Errno 13] Permission denied" while it waited for the PS5,
 and the log didn't say what was refused. These tests run the real dt_source with a refusal at bind and at the opening
@@ -211,14 +211,14 @@ class Card(unittest.TestCase):
             self.assertEqual(p['fix'], {'act': 'upload', 'label': 'Send again'}, name)
             self.assertIn('Error code: send_permission', p['raw'])
             self.assertIn('bind refused on port TCP 1005', p['raw'])
-        self.assertEqual(out['win/port']['title'], 'Windows blocked Save Garage’s send tool')
-        self.assertEqual(out['mac/port']['title'], 'This computer blocked Save Garage’s send tool')
-        self.assertIn('Windows refused Save Garage’s send tool access to network port 1005.', out['win/port']['why'])
-        self.assertIn('Windows refused Save Garage’s send tool access to a file in its data folder.', out['win/file']['why'])
+        self.assertEqual(out['win/port']['title'], 'Windows blocked SaveBench’s send tool')
+        self.assertEqual(out['mac/port']['title'], 'This computer blocked SaveBench’s send tool')
+        self.assertIn('Windows refused SaveBench’s send tool access to network port 1005.', out['win/port']['why'])
+        self.assertIn('Windows refused SaveBench’s send tool access to a file in its data folder.', out['win/file']['why'])
         self.assertIn('a network port or a file it needs', out['win/unknown']['why'])
         self.assertIn('a network port or a file it needs', out['win/none']['why'])
         win_port = json.dumps(out['win/port']['steps'])
-        for words in ('Close every other copy of Save Garage, then restart the PC.', 'may be using port 1005', 'reserved the port',
+        for words in ('Close every other copy of SaveBench, then restart the PC.', 'may be using port 1005', 'reserved the port',
                       'Hyper-V, WSL and Docker', 'Windows NAT service'):
             self.assertIn(words, win_port)
         win_file = json.dumps(out['win/file']['steps'])

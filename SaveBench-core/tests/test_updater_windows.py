@@ -103,10 +103,10 @@ class StagedShellMinTests(unittest.TestCase):
             inst = Path(td) / 'SaveGarage'
             app_dir = inst / 'app'
             app_dir.mkdir(parents=True)
-            (inst / 'Save Garage.exe').write_bytes(b'MZ')
+            (inst / 'SaveBench.exe').write_bytes(b'MZ')
             upd = Path(td) / 'update'
             old_build = {'flavour': 'windows', 'version': '1.37.2', 'runtime': 'rt1',
-                         'files': ['engine'], 'top': ['Start Save Garage.bat']}
+                         'files': ['engine'], 'top': ['Start SaveBench.bat']}
             layout = updater.Layout(app_dir, mode='install', why=None, flavour='windows',
                                     install=inst, build=old_build, desktop=True)
 
@@ -121,8 +121,8 @@ class StagedShellMinTests(unittest.TestCase):
                 self.assertEqual(st['version'], '1.38.1')
 
             # Portable zip install (not a shell install) is unaffected by shellMin
-            (inst / 'Save Garage.exe').unlink()
-            (inst / 'Start Save Garage.bat').write_text('@echo off\r\n', encoding='utf-8')
+            (inst / 'SaveBench.exe').unlink()
+            (inst / 'Start SaveBench.bat').write_text('@echo off\r\n', encoding='utf-8')
             with mock.patch.dict(os.environ, {'SAVEGARAGE_SHELL': 'windows/0.1.0'}):
                 st = updater.staged_info(upd, layout)
                 self.assertIsNotNone(st)
@@ -169,14 +169,14 @@ class WindowsRetryTests(unittest.TestCase):
             inst = td / 'SaveGarage'
             app_dir = inst / 'app'
             app_dir.mkdir(parents=True)
-            (inst / 'Save Garage.exe').write_bytes(b'MZ')
+            (inst / 'SaveBench.exe').write_bytes(b'MZ')
             upd = td / 'update'
             prev_staged = upd / 'staged'
             prev_staged.mkdir(parents=True)
             (prev_staged / 'marker.txt').write_text('keep-me', encoding='utf-8')
 
             old_build = {'flavour': 'windows', 'version': '1.37.2', 'runtime': 'rt1',
-                         'files': ['engine'], 'top': ['Start Save Garage.bat']}
+                         'files': ['engine'], 'top': ['Start SaveBench.bat']}
             new_build = dict(old_build, version='1.38.2')
             layout = updater.Layout(app_dir, mode='install', why=None, flavour='windows',
                                     install=inst, build=old_build, desktop=True)
@@ -227,7 +227,7 @@ class PackageBuildJsonTests(unittest.TestCase):
                    APP_LIST='engine vendor ui docs LICENSE NOTICE CREDITS.md README.md requirements.txt')
         r = subprocess.run(
             [sys.executable, '-c', py_code, str(build_path), 'macos',
-             str(app_dir / 'requirements.txt'), 'Start Save Garage.command', 'README.txt'],
+             str(app_dir / 'requirements.txt'), 'Start SaveBench.command', 'README.txt'],
             env=env, capture_output=True, text=True, check=True,
         )
         self.assertEqual(r.returncode, 0)
@@ -255,9 +255,9 @@ class BootstrapEndToEndTests(unittest.TestCase):
         eng_dir = app_dir / 'engine'
         (app_dir / 'python').mkdir(parents=True)
         eng_dir.mkdir(parents=True)
-        (inst / 'Save Garage.exe').write_bytes(b'MZ')
+        (inst / 'SaveBench.exe').write_bytes(b'MZ')
 
-        for fn in ('bootstrap.py', 'updater.py', 'ed25519.py'):
+        for fn in ('bootstrap.py', 'updater.py', 'ed25519.py', 'stdfds.py'):
             shutil.copy2(ROOT / 'engine' / fn, eng_dir / fn)
 
         main_src = (
@@ -290,7 +290,7 @@ class BootstrapEndToEndTests(unittest.TestCase):
         (eng_dir / 'main.py').write_text(main_src, encoding='utf-8')
         (eng_dir / 'app.py').write_text(app_tpl.format(ver='1.0.0'), encoding='utf-8')
         b1 = {'flavour': 'windows', 'version': '1.0.0', 'runtime': 'rt1',
-              'files': ['engine'], 'top': ['Start Save Garage.bat']}
+              'files': ['engine'], 'top': ['Start SaveBench.bat']}
         (app_dir / 'build.json').write_text(json.dumps(b1), encoding='utf-8')
 
         localapp = td / 'localapp'
@@ -299,14 +299,14 @@ class BootstrapEndToEndTests(unittest.TestCase):
         st_app = st_root / 'SaveGarage' / 'app'
         st_eng = st_app / 'engine'
         st_eng.mkdir(parents=True)
-        for fn in ('bootstrap.py', 'updater.py', 'ed25519.py', 'main.py'):
+        for fn in ('bootstrap.py', 'updater.py', 'ed25519.py', 'stdfds.py', 'main.py'):
             shutil.copy2(eng_dir / fn, st_eng / fn)
         (st_eng / 'app.py').write_text(app_tpl.format(ver='1.0.1'), encoding='utf-8')
         (st_app / 'relay.token').write_text('b' * 64 + '\n', encoding='utf-8')
         b2 = {'flavour': 'windows', 'version': '1.0.1', 'runtime': 'rt1',
-              'files': ['engine', 'relay.token'], 'top': ['Start Save Garage.bat']}
+              'files': ['engine', 'relay.token'], 'top': ['Start SaveBench.bat']}
         (st_app / 'build.json').write_text(json.dumps(b2), encoding='utf-8')
-        (st_root / 'SaveGarage' / 'Start Save Garage.bat').write_text('@echo off\r\n', encoding='utf-8')
+        (st_root / 'SaveGarage' / 'Start SaveBench.bat').write_text('@echo off\r\n', encoding='utf-8')
 
         files = {}
         for p in (st_root / 'SaveGarage').rglob('*'):
@@ -385,7 +385,7 @@ class BootstrapEndToEndTests(unittest.TestCase):
                 self.assertEqual(r.returncode, 0, r.stderr)
                 self.assertEqual(updater.app_version(app_dir), '1.0.0')
                 log_text = (upd_dir / 'update.log').read_text('utf-8')
-                self.assertIn('1.0.1 waiting: another Save Garage is running', log_text)
+                self.assertIn('1.0.1 waiting: another SaveBench is running', log_text)
             finally:
                 holder.terminate()
                 holder.wait(5)
@@ -411,7 +411,7 @@ class BootstrapEndToEndTests(unittest.TestCase):
                 )
                 r = subprocess.run([sys.executable, '-c', runner], env=env, capture_output=True, text=True, timeout=15)
                 self.assertEqual(r.returncode, 0, r.stderr)
-                self.assertIn('installs when no other Save Garage is running', r.stdout)
+                self.assertIn('installs when no other SaveBench is running', r.stdout)
                 self.assertEqual(updater.app_version(app_dir), '1.0.0')
                 log_text = (upd_dir / 'update.log').read_text('utf-8')
                 self.assertIn('1.0.1 waiting: web UI port is busy', log_text)

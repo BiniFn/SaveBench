@@ -94,7 +94,7 @@ def why_not(mh, c):
 
 
 def _words(entry):
-    """The part words of a build as Save Garage writes it."""
+    """The part words of a build as SaveBench writes it."""
     if entry.get('kind') == 'stock' or 'parts_hex' in entry:
         raw, _crc = garage._stock_record_raw(entry)
     else:

@@ -281,7 +281,7 @@ console.log(JSON.stringify({n: t.n, len: t.ground.length, bld: t.bld.n, wet, sea
 
 @unittest.skipUnless(shutil.which('node'), 'node is not installed')
 class Art(unittest.TestCase):
-    """The map art manifests data.js reads (the game's own models and pictures on the Save Garage assets site)."""
+    """The map art manifests data.js reads (the game's own models and pictures on the SaveBench assets site)."""
     def test_manifests(self):
         js = """
 const m = await import(%s);

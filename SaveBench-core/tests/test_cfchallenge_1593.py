@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.59.3: Cloudflare's browser check in front of GarlicSaves ("Just a moment...", HTTP 403, cf-mitigated: challenge,
 an HTML page) is GarlicSaves being unavailable to apps (garlic.Challenged, an Unavailable, so the backup service gets
 the job), not a sign-in refusal, not "internal" (12 Dec 2026: every request to garlicsaves.com got that page)."""

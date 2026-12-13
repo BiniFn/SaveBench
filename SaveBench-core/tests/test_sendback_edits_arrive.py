@@ -1,5 +1,5 @@
 """1.52.0, players on 1.51.0 (presidentsdaughter, scaryie, sternward_, youtubetzkg, bippiddyy, aj61710, shiigetswicked):
-"changes u make aren't appearing", outfits and piercing removal, with Save Garage saying the edits were saved and the
+"changes u make aren't appearing", outfits and piercing removal, with SaveBench saying the edits were saved and the
 send-back ending without an error. presidentsdaughter's edited Autosave "Credit Check" had no piercings exported for
 VIctory (dated now since 1648fdc) and still had them on the PS5.
 
@@ -131,7 +131,7 @@ class StubGarlic(garlic.Garlic):
 
 class StubRelay:
     """Stands in for relayworker.RelayCrypto, the backup service: idle, one helper of its own."""
-    SERVICE = "Save Garage's backup service"
+    SERVICE = "SaveBench's backup service"
 
     def __init__(self, worker):
         self.worker, self.calls = worker, 0
@@ -144,7 +144,7 @@ class StubRelay:
         return self.worker.encrypt(workspace_zip, account_id_hex, out_path, on_status)
 
 
-# ---------------------------------------------------------------- a download, as Save Garage keeps it
+# ---------------------------------------------------------------- a download, as SaveBench keeps it
 def gfp5(entry, path=None, size=0, final=False):
     h = bytearray(1304)
     struct.pack_into('<II', h, 0, 0x35504647, entry)

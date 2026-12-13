@@ -172,6 +172,12 @@ THE BARBER'S HAIRSTYLE ROW (1.59.0, jasonlook)
   put back exactly as Jason's. Not tested on a console yet; the page says so under the parts. A save written before
   keeps its row: writing the look (or the story style) again takes it out. A copy kept before 1.60.0 has no row in
   it, so "Put back" with it leaves the row out.
+  1.60.0 (piercings; the same report again, thread 1581357668646256793: piercings and a ponytail after NPC swaps and
+  hairstyle changes): several rows come out together now (barber.py SEVERAL HAIRSTYLE ROWS), and "Put back" no longer
+  puts the kept row back beside hair the barber doesn't sell (wears_row): a copy kept from a save that already held
+  the bad shape (the base save of the confirmed looks, a Story hairstyles write of Chapter 2 waves beside its row
+  1b4dbfc8) gives the records back without the row, and the log says so ('styleRow' 'left'). A copy whose hair is the
+  row's style (every game-written save's) still comes back byte for byte.
 
 A LOOK WRITTEN WITHOUT ITS RENDER-CACHE ENTRIES (1.59.0; GitHub #328)
   1.58.0's looksfix writes the look without its cache entries where the cache can't be changed safely (CACHE_SKIP),
@@ -210,6 +216,97 @@ LOOKS FROM COMMUNITY SAVES (1.59.1, nikonicole; COMMUNITY below)
     generated `hitman` (Niko's own head, eyes, hair and brows kits, players reported it buggy) is replaced. The save
     also wears and caches Jason's own eye caps, teeth and a hair colour (SG-style entries): left out, as his own.
   No player has confirmed the save in the game (Discord, 11 Dec 2026 21:44-21:52Z: reposts and requests only).
+  1.60.0 (testedflips): players have since seen our Nicole in the game on a PS5 (PLAYER_CONFIRMED, 12 Dec 2026), with
+  scars and smudged make-up some of them noticed: the look stays "From a community save", now "Confirmed by players".
+  1.60.0 (nikolook): Niko Bellic is now the confirmed recipe below; the 1.59.1 write stays known (LEGACY) so a save
+  written with it still reads as Niko Bellic and every other look and 'own' still take its pieces out.
+
+NIKO BELLIC CONFIRMED ON PS5 (1.60.0, nikolook; a community-confirmed recipe (PS5), engine/nikolookdata.py,
+  tools/gen_nikolook.py)
+  Seen on a PS5 after loading the edited slot by hand from Load Game (a normal start showed Jason): Niko's face,
+  glasses, trousers and shoes with Jason's own T-shirt. Jason stays player_jason; the donor cs_hitman (model 7d9325cc,
+  outfit 253513d2) is only where the kits come from. Written exactly as the recipe holds it (RECIPE, 'whole': the parts
+  can't be picked apart, the page says so):
+  * the outfit records 3db5f65a and its copy 2750d0b2 get the same 34 kits, the worn record 9d26590d 20 kits (Niko's
+    head 170f2941 third, Jason's T-shirt afec22c6 last; the donor jacket 8b73b08d and undershirt e56230f8 left out: a
+    test with the jacket showed the face with no top), 13cbed55 the 34 and four story extras (Niko's clothes and the
+    T-shirt), each kit in state 44e21c90; the lists already replace seven of Jason's kits by slot (REPLACED). Every
+    other kit of his in those records goes (his own unknown kits the lists hold stay), the other records stay;
+  * both outfit pointers on 9d26590d, bCachedArmourValues true where present, and the sweat and dirt of RPGData
+    ($0x86a96822: 0a320cad, 7f35453e, 00621e80) cleared;
+  * the render cache $0xcabbe057 becomes the recipe's array, text for text (12 entries, then 15 empty ones; repeated
+    keys and 64-bit references kept: it is spliced in, never parsed and written again; sha256 889563087a0f...);
+  * the director rows (ScriptSaveBlock 20c37cf5 / 45a134ec / b77ca06f, AppearanceDirectorSlotSaveData) of Jason
+    (CharacterHash 120274932) become the recipe's two rows at the place of his first one (at the start without one);
+    the other owners' rows stay. A save without the section gets the rest, and the log says so;
+  * his barber hairstyle row (68146fbf) goes, with cut_style (items.py's Remove: every column, Items renumbered,
+    (row << 4) | 1 kept, the parent list checked). Where the recipe would also take several rows or a row with others
+    under it, ours leaves them (the log says why), as for every look.
+  Where 2750d0b2 or 13cbed55 is missing it is left out; 3db5f65a and the worn record must be there (looks_layout).
+  The way back: read()'s 'own' keeps, for Jason, 'whole': the recipe's records that hold no head (an empty 13cbed55),
+  the cache as its text, the four field values and his director rows with their places. "Put back" writes each back
+  where the save still holds what the recipe wrote, so the file comes back byte for byte; without that copy ('own',
+  or a copy kept before 1.60.0) the records, the worn record and the pointers go back as for every look, the recipe's
+  cache entries become empty ones, and the director rows and fields stay. The same edit again changes nothing.
+  Offered as "Confirmed on PS5 (community)" (PLAYER_CONFIRMED) with the note to load the edited slot.
+
+KODAK'S CHAIN (1.60.0, kodakchain; Discord: players use the Kodak look on Jason, it works, but he keeps his own clothes
+  and Kodak's chain doesn't show; threads 1581155119725289502 and earlier)
+  A generated look (Kodak among them) writes the face, hair and body only: its outfit was never written into the worn
+  record ('outfit' was a CW look's part), and its "Add the outfit to a free slot" is off since npcslot (every piece of
+  Kodak's outfit is his own ped data). So Jason keeps the clothes the worn record holds: the game overrides nothing.
+  Kodak's chain is the kit 958612ae (drawable necklacependant_mr1_069_large_ws03_full, state base, kit layer 4a2f7f1d,
+  the neck layer of two of Jason's own catalogue chains): a garment, not a prop, in all four of cs_tal_kb's listed
+  outfits, and drawn by no other ped. No item database catalogue holds it (catalog_sp, catalog_shop_sp, the awards and
+  unlocks catalogues; not items.ITEMS), so it is NPC-only: no wardrobe item, no saved-outfit slot (slot_wearable). The
+  three Kodak community saves (research/swapsaves-159: Kodak + Mandy, Kodak dreads + Andy twice) wear it in Jason's
+  worn record 9d26590d with a render-cache entry, and that entry is the one tools/gen_charlookscache.py builds from the
+  game's data, byte for byte (the other pieces of his outfit aren't: two carry a runtime field, four differ from the
+  rule). So a look may name pieces of its own outfit (LOOK_PIECES) that its 'outfit' part wears the working saves' way:
+  in the worn record after the look's drawn pieces, each with its built cache entry (past entry 22), and both outfit
+  pointers. A catalogue piece of the player's on the same slot (Jason's necklaces, a94cdcc3) comes out of the worn
+  record with it; his other clothes stay. Any other look, the look without 'outfit', 'own' and a restore take the
+  piece back out (WORN_KITS); the kept copy puts his necklace back. Not tested on a console: the page says so.
+
+THE SKIN OF A LOOK NOBODY HAS CONFIRMED (1.60.0, npcskin; Discord thread 1581189988060762162: Bailey, Cellerica
+  Cassie and Kat on Lucia show a darker or wrong skin, the four confirmed looks don't)
+  A look's skin is four kinds of kit (SKIN_ROLES): the hands and feet (the arms and legs skin, layers b4d9d470 and
+  e0622b84, one drawable for every fr1 or mr1 character, retextured), the complexion (tag 0d6de047, whose value is a
+  skin tone of the game's table: ped_decorations' 'skin_tones', an RGB each), the skin overlays (tag 37192355 at an
+  opacity, ae947435) and a skin set kit (SAVE_ROLES). Compared on the game's data (tests/test_npcskin_160.py reads it
+  when it is on the machine):
+  * Kat and Cellerica Cassie write the same complexion as the confirmed Mandy look (14e0819e, tone c9575610), Kat and
+    Bailey the very hands and feet of the working Mandy save (806b7d17, 2d338191) with its cache entries, Cassie the
+    same textures in another kit (098bb855, cd13a1a6). Bailey's complexion is 55a08b23 (tone 93a4f0ef, Jason's own
+    kit). All five heads are fr1 'cau' textures (head_skins' library), Mandy's, Valentina's and Vicki's too. So no skin
+    piece of these looks is missing from the write, and none is the player's own in place of theirs.
+  * What can't be written: most of a character's skin detail is a list of overlays on its grooming set itself (the
+    variation's own tags: Mandy 9, Bailey 6, Kat 3, Cassie 9, each at its opacity), not a kit, so no look record can
+    hold it. Every look keeps the player's own overlay kits (Lucia's 11, made for her face) and her upper-body skin
+    c4a50ff5 (her own texture cb95198f8a74cb70), as the working saves do; the generated looks add their own overlay
+    kits at 100% on top. The complexion goes into the look records with no cache entry, as in the working Mandy and
+    Sexyy Red saves (the Vicki and Valentina saves hold one for theirs; the rule builds both byte for byte, but no
+    save shows that the entry changes what the game draws).
+  So the data can't give a generated look the skin the character has in the game. Such a look (skin_unsure: one of
+  another character with skin kits of its own, not a confirmed or community save's, not PROVEN) says so on the page
+  (SKIN_NOTE), and can keep the player's own skin ('ownSkin': True with the preset, own_skin()): the look's kits of
+  SKIN_ROLES stay out of the look records and the worn record (so no cache entry), and the player's own skin kits stay
+  where they are (keeps_own); where a record holds none of a role (another look took them out), the ones of the look
+  the game gives the player (OWN_LOOK) go in after the group (reskin). The head, eyes, make-up, hair, build and body
+  shape are the look's. Not tested on a console.
+  1.60.0 (piercings; vitherenegade, Discord thread 1581357668646256793: "burnt sunburn skin on various NPC swap
+  characters") checked again, nothing changed: no skin value of a look is out of range or stronger than the game's own.
+  The save holds kit ids only (no opacity, no blend, no tone index); every complexion a look writes is the NPC's own,
+  a row of skin_tones; every overlay kit is the NPC's at the 100 its grooming set gives it (as about 34,100 of the
+  game's 34,500 overlay kits are). What differs from the NPC in the game: its set-level overlays are missing (no save
+  can hold them), Lucia's 11 overlay kits stay under the look's (12 to 21 in all; the most a working save shows is 15:
+  monalisa 18, yolanda 21, cecilia_richardson 16, cellerica_lauren 16 pass it), and 24 of the 45 complexions lie outside
+  the working saves' range (redder: bianca_celestino 9e6f2398, andrea cd7a3a1d, camila_fuentes 31cf8880,
+  party_exassist 3cfc11e5, jess b0f71b86; darker: zaria_luckett eee0e7c8, yolanda 2f315a46, 1fa4f56f). Of the ~45
+  overlay ids the generated looks write, only four were ever seen in a working save. The suspects are those overlays
+  and the redder tones; neither is proven. All 82 such looks are skin_unsure, so the note shows and "Keep Lucia's own
+  skin" takes every one of those kits out (complexion, overlays, hands and feet). A PS5 test that would tell: Kat
+  (Mandy's complexion, hands and feet, plus overlays 27bedf25 and 1d8aeb5c) with and without those two overlays.
 
 WHERE IT WRITES (PlayerAppearance 9653b39d, the character's entry, like storyhair and lookrepair)
   Every record of the character that holds a head (a kit with the role 'head' or 'eyes' in OWN or ROLES): her base look
@@ -224,7 +321,9 @@ WHERE IT WRITES (PlayerAppearance 9653b39d, the character's entry, like storyhai
   replaces a colour too). Everything else in the record stays where it was, byte for
   byte (garments, piercings, tattoos and make-up she bought, nails, first-person hands, body hair). The outfit part is
   not written here: the page puts the character's outfit into a free saved-outfit slot through the Outfit editor (with
-  "Allow pieces the game hasn't written", as the costume looks), so all its checks apply.
+  "Allow pieces the game hasn't written", as the costume looks), so all its checks apply. 1.60.0 (npcslot, GitHub
+  #312): only an outfit whose every piece is slot_wearable() (a catalogue item for the character); one with a piece
+  only NPCs can wear ('npcOnly' in read()) is not offered, as the game left such a slot empty on a PS5.
   RESTORE: read() gives the character's look records as they are when no preset kit is in them ('own': the records and
   the file's size); the page keeps that copy (this browser) before the first look is written, and {'restore':
   {'records': {slot: [[kit, state]]}, 'size': n}} writes it back, kit for kit, and gives the file the copy's length
@@ -234,13 +333,17 @@ WHERE IT WRITES (PlayerAppearance 9653b39d, the character's entry, like storyhai
   since), and every kit in the copy is either such a kept kit or one of the groups'. The result is the copy, byte for
   byte (the whole file, when nothing else in the edit changed it). Without a copy, the preset 'own' puts back the look the game gives the character (OWN_LOOK).
 
-WHAT IT CHANGES ({'experimental': True, 'lucia': {'preset': id, 'parts': ['face', 'hair', 'body', 'outfit']} |
+WHAT IT CHANGES ({'experimental': True, 'lucia': {'preset': id, 'parts': ['face', 'hair', 'body', 'outfit'],
+                  'ownSkin': True (skin_unsure looks only, 1.60.0)} |
                   {'restore': {'records': {...}, 'size': n, 'worn': {'active', 'last'}}}, 'jason': {...}})
   The kit lists of the records above and, for every look but a story disguise (and to take one off), the worn record
-  9d26590d, the render cache and the two outfit pointers; nothing else. 'outfit' is a confirmed look's part only;
-  without 'parts' a confirmed look writes all four. Checked before writing: the section parses to the old one with
-  exactly the planned kit lists, every other section is byte for byte the same, and the same edit again changes
-  nothing. A save whose records already hold the chosen look is left as it is.
+  9d26590d, the render cache and the two outfit pointers; nothing else. 1.60.0 (nikolook): Niko Bellic's recipe also
+  sets bCachedArmourValues and RPGData's sweat and dirt, Jason's director rows and his barber hairstyle row (NIKO
+  BELLIC CONFIRMED ON PS5), and "Put back" with the kept copy's 'whole' puts each back. 'outfit' is a confirmed look's part, or a
+  look's with LOOK_PIECES (1.60.0: Kodak's chain); without 'parts' a confirmed look writes all four. Checked before
+  writing: the section parses to the old one with exactly the planned kit lists, every other section is byte for
+  byte the same, and the same edit again changes nothing. A save whose records already hold the chosen look is left
+  as it is.
 
 REFUSED (FeatureError, nothing written)
   experimental_off (the edit doesn't carry 'experimental': true), bad_request, not_offered (an unknown preset, or one
@@ -268,6 +371,7 @@ import guns
 import hairdata
 import items
 import money
+import nikolookdata as NK
 import outfitdata as D
 import player as P
 import storyhair as SH
@@ -346,7 +450,26 @@ def proven(p):
 # page's NPC swap tags the look "Confirmed by players" and lists it under the filter of that name, and the change log
 # says 'players'. A look on PROVEN stays "Proven on PS5/Xbox". Empty until the reports are checked; what a look writes
 # doesn't depend on it.
-PLAYER_CONFIRMED = {}
+# 1.60.0 (nikolook): 'label', when given, is the page's tag in place of "Confirmed by players".
+# 1.60.0 (testedflips): the Discord scan of 5 to 12 Dec 2026 (dev_scratch/research/tested-matrix.md, NPC looks): a look
+# joins only with at least two players who saw it in the game on a PS5 after the 1.59.0 Jason fix, and no report of
+# that look failing since. Andrea on Lucia: sayfifty ("RAUL AND ANDREA DOES WORK", PS5, screenshot) and profentleaner
+# ("my lucia is still andrea", PS5). Dre'Quan on Jason: im.fam ("dre'quan works", PS5, screenshot), profentleaner ("i
+# can turn jason into de quan") and doixmegatron (thread 1581122899807313971, after a second load; platform not said).
+# Nicole on Lucia (the community look): sayfifty, nametape ("nicole works on ps5", screenshot) and raylynx; raylynx and
+# sixsen7 see scars and smudged make-up on her, which the note says. Left out, mixed or one player only: Kodak (face and
+# wicks show for most, several "loaded as Jason"), Raul (no beard, a deep tan), Cal and Niko on 1.59.x (body only),
+# Roxy and the Final Chapter guard and boss (one player each).
+PLAYER_CONFIRMED = {
+    'hitman': {'who': 'jason', 'platform': 'PS5', 'label': 'Confirmed on PS5 (community)',
+               'note': 'Load the edited slot from Load Game to see it', 'source': 'a community-confirmed recipe (PS5)'},
+    'andrea': {'who': 'lucia', 'platform': 'PS5', 'note': '',
+               'source': 'Discord #general, 12 Dec 2026: sayfifty, profentleaner (PS5, 1.59.x)'},
+    'drequan': {'who': 'jason', 'platform': 'PS5', 'note': '',
+                'source': 'Discord, 12 Dec 2026: im.fam, profentleaner (PS5), doixmegatron (1.59.x)'},
+    'nicole': {'who': 'lucia', 'platform': 'PS5', 'note': 'Some players see scars and smudged make-up on her',
+               'source': 'Discord, 12 Dec 2026: sayfifty, nametape, raylynx, sixsen7 (PS5, 1.59.x)'},
+}
 
 
 def player_confirmed(p):
@@ -354,7 +477,8 @@ def player_confirmed(p):
     e = PLAYER_CONFIRMED.get(p.get('id'))
     if not isinstance(e, dict) or p.get('id') == 'own' or (e.get('who') and e['who'] != p.get('who')):
         return None
-    return {k: str(e.get(k) or '') for k in ('platform', 'note', 'source')}
+    out = {k: str(e.get(k) or '') for k in ('platform', 'note', 'source')}
+    return {**out, 'label': str(e['label'])} if e.get('label') else out
 
 
 def _players(entry, p):
@@ -406,6 +530,33 @@ SAVE_LOOKS = {
     ('jason', 'kyle_monster'): {'face': ['f859b0c3', '01cf8d8c', '647fada3', 'bf43d9dd', '36b6a071', 'e7a02faa'],
                                 'hair': ['44c7c716'], 'body': ['fb235731', '47c590ab', '17438c7f', '3ad03430']},
 }
+# 1.60.0 (kodakchain): pieces of a look's own outfit that its 'outfit' part wears in the worn record, with the cache
+# entry built from the game's data (module docstring, KODAK'S CHAIN): {(who, id): {'kits': [(kit, state)], 'slots':
+# the player's catalogue slots the pieces take the place of, 'label': the part's name on the page, 'note': the look's
+# row, 'rest': why the rest of the look's outfit doesn't go on, said under the part (1.60.0, kodakoutfit)}}. Only
+# pieces whose built entry matches a save that wears them; NPC-only, so never a wardrobe item or a slot.
+# KODAK'S OTHER CLOTHES (1.60.0, kodakoutfit; Discord, 1.59.5 PS5: "the only thing greyed out you can't choose is the
+# outfit", threads 1581342451942166562 and 1581155119725289502): cs_tal_kb's outfit is six pieces, every one in no
+# item catalogue (NPC-only): the chain, the T-shirt 475ae5b8 (tshirtcrewneck_mr1_041), the cargo shorts bce094ab
+# (shortscargo_mr1_003), the sneakers ab7d33b3 (shoessneakers_mr1_021, state 1e2f0834), the watch d75a6e61
+# (watchcrowex_mr1_000) and the rings 460be6f4 (ringsmulti_mr1_000, state 13627dc6). The Kodak + Mandy community save
+# wears all six with a render-cache entry each, but that save is SG-style (made with a tool, not written by the game;
+# the sneakers' entry is 0xff1d1d1d in it and 0xFF1D1D1D in the two other Kodak saves), and the rule that builds the
+# entries from the game's data gives the chain's byte for byte and none of the five others (kodakchain). So they stay
+# out, the part says so ('rest'), and Wear it now (npcdress.py) dresses Jason over the look in clothes he can buy,
+# with the chain kept on.
+LOOK_PIECES = {
+    ('jason', 'tal_kb'): {'kits': [('958612ae', BASE)], 'slots': ('a94cdcc3',),
+                          'label': 'Kodak’s chain, in the outfit he wears',
+                          'note': 'Kodak’s chain can go on with this look: tick it under What to change. It goes '
+                                  'into the outfit Jason has on, in place of a necklace he wears there. His other '
+                                  'clothes stay. Not tested on a PS5 yet.',
+                          'rest': 'Only the chain: Kodak’s T-shirt, shorts, sneakers, watch and rings are pieces only '
+                                  'he wears, and Save Garage can’t check the game’s drawing data for them, so Jason '
+                                  'keeps his own clothes. To change those with this look, use Wear it now with this '
+                                  'look in the Outfit editor.'},
+}
+PIECE_KITS = frozenset(k for d in LOOK_PIECES.values() for k, _ in d['kits'])
 GEN_CACHE = {k: v.encode() for k, v in CC.entries().items()}
 # 1.59.0 (jasonlook): the game's own entries of a SAVE_LOOKS look's worn pieces, from its working save (charlooksworn
 # JASON, tools/gen_charlooksworn.py --jason): no rule of the built ones gives the Hulk save's head, brows or body decal
@@ -415,9 +566,41 @@ SAVE_CACHE = {k: v.encode() for d in getattr(CW, 'JASON', {}).values() for k, v 
 # the generated look of that id. 'about' credits the save's creator.
 COMMUNITY = {
     ('lucia', 'nicole'): {'name': 'Nicole', 'about': 'From a community save by 1djj'},
-    ('jason', 'hitman'): {'name': 'Niko Bellic', 'about': 'From a community save by 1djj'},
 }
 _CM = {(d['who'], k.partition('/')[2]): d for k, d in getattr(CW, 'COMMUNITY', {}).items()}
+# 1.60.0 (nikolook): a community save's look an earlier version wrote that a confirmed recipe replaces (1.59.1's Niko
+# Bellic, Kodak's face kits drawing Niko): {(who, id): its look kits of another character}. Still known, so a save
+# written with it reads as that look (now()) and every look and 'own' take its pieces out (WORN_KITS); its cache
+# entries stay in COMMUNITY_CACHE for the same reason.
+LEGACY = {key: {k for g in GROUPS for k, _ in d[g] if k not in C.OWN[key[0]]} for key, d in _CM.items()
+          if key not in COMMUNITY}
+# 1.60.0 (nikolook): looks written exactly as a recipe confirmed on a console holds them (module docstring, NIKO
+# BELLIC CONFIRMED ON PS5): {(who, id): the recipe's data module}. Its look kits by group, for the rest of Save Garage
+# (which look the save holds, what other looks take out, npcdress's look pieces and clothes): every kit of its lists
+# that isn't Jason's own, Niko's outfit as the outfit: cargo trousers 0e88fd75, sneakers c13e6c56, glasses 38c22bfa and
+# the body hair d770593c (bodyhairfull_mr1_000, an outfit piece in the game's data, as for the 29 other looks that
+# wear it). Four kits the lists hold that are in Jason's own game-written records (6f26d753, 76978833, b2024167,
+# c8c73da0) are in no group.
+RECIPE = {('jason', 'hitman'): NK}
+RECIPE_GROUPS = {('jason', 'hitman'): {
+    'face': ['170f2941', '8ef98587', '934d0ddf', '8989f992', '29cc4614'],
+    'hair': ['053530ba', '567b2746', 'a0230adc'],
+    'body': ['8c352341', '6326fdcb', 'c03ab001', '75d96b01'],
+    'outfit': ['0e88fd75', 'c13e6c56', '38c22bfa', 'd770593c']}}
+RECIPE_KEEP = {('jason', 'hitman'): ('6f26d753', '76978833', 'b2024167', 'c8c73da0')}
+
+
+def _recipe_check():
+    for key, nk in RECIPE.items():
+        own = C.OWN[key[0]]
+        mine = [k for g in RECIPE_GROUPS[key].values() for k in g]
+        lists = {k for ks in nk.RECORDS.values() for k in ks}
+        if (len(mine) != len(set(mine)) or set(mine) | set(RECIPE_KEEP[key]) | {nk.TEE} != {k for k in lists if k not in own}
+                or nk.RECORDS[nk.ACTIVE][2] != nk.HEAD or nk.RECORDS[nk.ACTIVE][-1] != nk.TEE):
+            raise ValueError('recipe groups')
+
+
+_recipe_check()
 # their entries no built one has, for every look (a look's own entries of kits other looks wear stay its own: Niko's
 # head, eyes, hair and brows entries are Kodak's kit ids drawing Niko)
 COMMUNITY_CACHE = {k: v.encode() for (who, _), d in _CM.items() for k, v in d['cache'].items()
@@ -463,6 +646,47 @@ def worn_of(p):
     return [x for x in worn_candidates(p) if x[0] in ALL_CACHE]
 
 
+# 1.60.0 (npcskin): a look's skin (module docstring, THE SKIN OF A LOOK NOBODY HAS CONFIRMED)
+SKIN_ROLES = frozenset({'hands', 'feet', 'complexion', 'overlay', 'skinset'})
+SKIN_NOTE = 'Skin may not match this character in game (not confirmed on a PS5).'
+
+
+def _role(who, kit):
+    return C.OWN[who].get(kit) or ROLES.get(kit)
+
+
+def skin_unsure(p):
+    """Whether a look's skin may not match its character in the game: a look of another character with skin kits of
+    its own (SKIN_ROLES), made from the game's data (not a working or community save's look, not 'own' or a story
+    disguise, not PROVEN). The page says SKIN_NOTE and offers 'ownSkin'."""
+    if p.get('cw') or p.get('id') == 'own' or p.get('src') in ('own', 'story', 'save', 'community') or proven(p):
+        return False
+    own = C.OWN[p['who']]
+    return any(ROLES.get(k) in SKIN_ROLES and k not in own for g in GROUPS for k, _ in p.get(g) or [])
+
+
+def own_skin(p):
+    """The look with the player's own skin ('ownSkin'): its kits of SKIN_ROLES out of every group and of the worn
+    pieces. The player's own skin kits stay where the records hold them (keeps_own), and reskin() puts the game's own
+    ones (skin_fill) where a record holds none."""
+    who = p['who']
+    keep = lambda x: _role(who, x[0]) not in SKIN_ROLES                       # noqa: E731
+    return {**p, **{g: [list(x) for x in p.get(g) or [] if keep(x)] for g in GROUPS},
+            'worn': [list(x) for x in p.get('worn') or [] if keep(x)], 'ownSkin': True}
+
+
+def skin_fill(who, group):
+    """{role: [kits]} of the player's own skin in the look the game gives them (OWN_LOOK), for that group: what an
+    'ownSkin' look puts back into a record that holds no kit of the player's of that role. The kits every look keeps
+    anyway (KEEP_ROLES, OWN_KEEP: the overlays, Lucia's upper-body skin) aren't among them."""
+    out = {}
+    for k in OWN_LOOK[who].get(group, ()):
+        r = C.OWN[who].get(k)
+        if r in SKIN_ROLES and r not in KEEP_ROLES and k not in OWN_KEEP[who]:
+            out.setdefault(r, []).append(k)
+    return out
+
+
 def _presets():
     out = {}
     for p in C.PRESETS:
@@ -474,6 +698,15 @@ def _presets():
             p = {**p, 'worn': worn_of(p), 'faceOnly': face_only(p)}
         out[(p['who'], p['id'])] = p
     gen = {(p['who'], p['id']): p for p in _npc()}
+    for key, nk in RECIPE.items():                         # a confirmed recipe's look over the generated one (1.60.0)
+        g, rg = gen.get(key), RECIPE_GROUPS[key]
+        if not g or key in out:
+            continue
+        out[key] = {**g, 'name': 'Niko Bellic', 'about': '', 'src': 'community', 'gen': False, 'cw': True,
+                    'community': True, 'recipe': True, 'whole': True, 'faceOnly': False,
+                    **{x: [[k, nk.STATE] for k in rg[x]] for x in GROUPS + ('outfit',)},
+                    'worn': [[k, nk.STATE] for k in nk.RECORDS[nk.ACTIVE] if k not in C.OWN[key[0]]],
+                    'zone': [], 'after': [], 'looked': [], 'cache': {}}
     for key, w in _CM.items():                             # a community save's look over the generated one (1.59.1)
         g, c = gen.get(key), COMMUNITY.get(key)
         if not g or not c or key in out:
@@ -487,6 +720,9 @@ def _presets():
         if fix:                                            # as a working community save holds it (1.59.0)
             p.update({g: [[k, BASE] for k in fix[g]] for g in GROUPS}, save=True)
         p['worn'], p['faceOnly'] = worn_of(p), face_only(p)
+        pc = LOOK_PIECES.get((p['who'], p['id']))
+        if pc:                                             # pieces of its outfit its 'outfit' part wears (1.60.0)
+            p['pieces'] = [list(x) for x in pc['kits']]
         out.setdefault((p['who'], p['id']), p)
     for who in WHO:
         out[(who, 'own')] = {'id': 'own', 'who': who, 'name': P.NAME[who], 'model': ('player_story000_00' if who == 'lucia'
@@ -504,7 +740,8 @@ for _p in PRESETS.values():
 # every kit a look puts into the worn record that isn't the character's own: what a restore without the kept copy
 # takes back out of it, and what tells the page the worn record isn't her own any more
 WORN_KITS = CW_LOOK | {k for p in PRESETS.values() if not p.get('cw') for k, _ in p.get('worn') or []} | {
-    k for p in PRESETS.values() if p.get('community') for g in GROUPS for k, _ in p[g] if k not in C.OWN[p['who']]}
+    k for p in PRESETS.values() if p.get('community') for g in GROUPS for k, _ in p[g] if k not in C.OWN[p['who']]} | (
+    PIECE_KITS) | {k for ks in LEGACY.values() for k in ks}   # 1.60.0: Kodak's chain; the 1.59.1 Niko Bellic's kits
 _ZRANK, _ARANK = {}, {}                                   # a CW kit's place in the cache: zone 12-21 or past 22
 for _d in CW.LOOKS.values():
     for _i, _k in enumerate(_d['zone']):
@@ -566,7 +803,7 @@ _BRINGS = {}
 
 def _brings(who, p):
     """(kits, roles, barber kinds) a look puts into the look records, for look_group."""
-    key = (who, p.get('id'))
+    key = (who, p.get('id'), bool(p.get('ownSkin')))
     if key not in _BRINGS:
         kits = {k for g in GROUPS for k, _ in p.get(g) or []}
         kinds = {_bkind(who, k) for k in kits} - {None}
@@ -580,11 +817,14 @@ def keeps_own(who, kit, preset):
     """Whether a look keeps this kit of the player's own in the look records (1.59.0, jasonlook; module docstring, THE
     PLAYER'S OWN SKIN STAYS): the skin overlays, make-up, body decals and tattoos (KEEP_ROLES), the eye caps and teeth
     unless the look brings its own, the colours of OWN_KEEP, and Jason's barber hair and beard colour unless the look
-    brings one. A kit the look itself holds goes in at the look's place, once."""
+    brings one. A kit the look itself holds goes in at the look's place, once. With 'ownSkin' (1.60.0, npcskin) every
+    skin kit of the player's own too (SKIN_ROLES: hands, feet, complexion)."""
     kits, roles, kinds = _brings(who, preset)
     if kit in kits:
         return False
     r = C.OWN[who].get(kit)
+    if r in SKIN_ROLES and preset.get('ownSkin'):        # 1.60.0 (npcskin): the player's own skin stays (own_skin)
+        return True
     if r in OWN_ONE:
         return r not in roles
     if r in KEEP_ROLES or kit in OWN_KEEP[who]:
@@ -668,16 +908,28 @@ def kept(who, kits):
 def reskin(who, kits, preset, parts):
     """The record's kits with the preset's groups in `parts` put in (module docstring). A hairstyle or hair colour the
     preset puts in replaces the record's own (1.58.0, barber.DOUBLED): every look ends with at most the one, whatever
-    group a preset lists it in, so the Barber never finds two in a look written here."""
+    group a preset lists it in, so the Barber never finds two in a look written here. An 'ownSkin' look (1.60.0,
+    npcskin) puts the player's own skin of the game's look (skin_fill) after its group where the record holds no skin
+    kit of the player's of that role, so a look written before without it (that took hers out) gives her skin back."""
     out, done, put = [], set(), set()
+    mine = preset.get('ownSkin')
+    has = {C.OWN[who].get(k) for k, _ in kits if k not in OWN_KEEP[who]} if mine else set()
     for k, s in kits:
         g = look_group(who, k, preset)
-        if g in parts:
-            if g not in done:
-                done.add(g)
-                put.update(range(len(out), len(out) + len(preset[g])))
-                out += [(x, y) for x, y in preset[g]]
-            continue
+        # with 'ownSkin', a skin kit of the player's that another look replaces (hands, feet, complexion) stays, and
+        # still marks the place of its group, as it does for every other look
+        mark = (g is None and mine and C.OWN[who].get(k) in SKIN_ROLES - KEEP_ROLES and k not in OWN_KEEP[who]
+                and group_of(who, k) in parts)
+        if g in parts or mark:
+            gg = group_of(who, k) if mark else g
+            if gg not in done:
+                done.add(gg)
+                put.update(range(len(out), len(out) + len(preset[gg])))
+                out += [(x, y) for x, y in preset[gg]]
+                if mine:
+                    out += [(x, BASE) for r, xs in skin_fill(who, gg).items() if r not in has for x in xs]
+            if not mark:
+                continue
         out.append((k, s))
     brought = {kind for kind in BB.DOUBLED if any(_bkind(who, out[i][0]) == kind for i in put)}
     if brought:                                    # (a kit no group holds is never taken out: a restore keeps it)
@@ -685,11 +937,13 @@ def reskin(who, kits, preset, parts):
     return out
 
 
-# BODY SLIDERS (from expcodes' fork, PR #332, experimental, not tested on a console yet): the game's body-shape table gives every body control (chest volume,
+# BODY SLIDERS (from expcodes' fork, PR #332, experimental; tested on PS5 by Hasta187, GitHub #312, and MartinXJason,
+# GitHub #202, not on an Xbox yet): the game's body-shape table gives every body control (chest volume,
 # weight of the butt, muscle of the biceps ...) one kit per amount, on a control layer of its own (bodysliders.json:
 # 'sliders' [{id: the layer, name, opts: [[amount, kit]]}], 'layers' {kit: layer} for every body-shape kit of the kit
 # catalogue). A slider pick is {layer: kit, or '' to take that control's kit out}: in every look record the kits of
-# the picked layers go and the picked kits go in after the record's last body-shape kit, in layer order. The rest of
+# the picked layers go and the picked kits go in after the record's last body-shape kit, in layer order (1.60.0: but
+# never after the hair and beard the barber wrote, GROOM_FIRST below). The rest of
 # the body stays (the build, the other controls, skin, hands and feet), so the amounts add to the build's own.
 # A pick can come with a look (written onto that look's body) or alone. Putting the own look back takes them out with
 # the rest of the body. A pick alone may carry 'size' (the length of the file the own look's copy was kept from): taking
@@ -718,8 +972,23 @@ def _sliders(who, c):
     return dict(c)
 
 
+# 1.60.0 (slidebeard, GitHub #202, MartinXJason, PS5, 1.59.5): after a sliders edit Jason's long beard was gone in the
+# game while the barber still showed it, and picking another beard and then his again brought it back. The edit kept
+# every kit (the beard's too, byte for byte) but put the slider kits after the record's last body-shape kit, and in
+# many game-written saves the game's own build kit (layer 1e047664) sits after the hair and beard the barber appended
+# (saves/SARC0002, SARC0005 ...), so the sliders went in after the beard. The game's barber appends what it writes at
+# the end, after the sliders: that is the order the workaround leaves, and the one the community saves with body kits
+# have (body first, then hair). So the slider kits never go after the first of the record's barber kits
+# (GROOM_FIRST: hairstyle, hair colour, beard, beard colour and its shades), and a slider kit an earlier version put
+# after them moves ahead of them with the next sliders edit. Nothing else moves; taking the sliders out still gives the
+# record back as it was.
+GROOM_FIRST = frozenset(('style', 'colour', 'beard', 'beardColour', 'shade'))
+SLIDER_LAYERS = frozenset(s['id'] for s in SLIDERS)
+
+
 def body_shape(who, kits, pick):
-    """A record's kits with a slider pick put in (BODY SLIDERS)."""
+    """A record's kits with a slider pick put in (BODY SLIDERS): after the last body-shape kit, but before the first
+    hair or facial hair kit the barber writes (GROOM_FIRST)."""
     if not pick:
         return kits
     new = [(k, BASE) for _layer, k in sorted(pick.items()) if k]
@@ -732,7 +1001,12 @@ def body_shape(who, kits, pick):
         if not body:
             return kits
         at = body[-1] + 1
-    return [x for i, x in rest if i < at] + new + [x for i, x in rest if i >= at]
+    groom = next((i for i, (k, _) in enumerate(kits) if _bkind(who, k) in GROOM_FIRST), None)
+    if groom is not None and groom < at:           # never after the hair and beard (slidebeard, GitHub #202)
+        at = groom
+    late = {i for i, (k, _) in rest if i >= at and SHAPE_LAYER.get(k) in SLIDER_LAYERS}   # an earlier version's, after them
+    return ([x for i, x in rest if i < at] + [x for i, x in rest if i in late] + new
+            + [x for i, x in rest if i >= at and i not in late])
 
 
 def shape_now(who, recs):
@@ -753,16 +1027,20 @@ def now(who, recs):
     heads = {k for _, _, kits in recs if kits for k, _ in kits if is_head(who, k)}
     if not heads:
         return None
-    found = set()
+    head = lambda k: (C.OWN[who].get(k) or ROLES.get(k)) == 'head'          # noqa: E731
+    cands = {}                                             # look id -> [its look kits], one list per way it was written
     for (w, pid), p in PRESETS.items():
-        if w == who and any(k in heads for k, _ in p['face'] if (C.OWN[who].get(k) or ROLES.get(k)) == 'head'):
-            found.add(pid)
+        if w == who and any(k in heads for k, _ in p['face'] if head(k)):
+            cands.setdefault(pid, []).append({k for g in GROUPS for k, _ in p[g] if k not in C.OWN[who]})
+    for (w, pid), ks in LEGACY.items():                    # 1.60.0: as an earlier version wrote it (1.59.1's Niko)
+        if w == who and any(head(k) for k in ks & heads):
+            cands.setdefault(pid, []).append(ks)
+    found = set(cands)
     if len(found) > 1:      # looks with the same head (1.59.1: Niko Bellic's save keeps Kodak's head kit): the one of
         have = {k for _, _, kits in recs if kits for k, _ in kits}       # which the records hold the largest share
         share = {}
         for pid in found:
-            ks = {k for g in GROUPS for k, _ in PRESETS[(who, pid)][g] if k not in C.OWN[who]}
-            share[pid] = len(ks & have) / len(ks) if ks else 0
+            share[pid] = max(len(ks & have) / len(ks) if ks else 0 for ks in cands[pid])
         top = max(share.values())
         best = [pid for pid in found if share[pid] == top]
         if len(best) == 1:
@@ -778,7 +1056,9 @@ def _text(kits):
 
 
 def _choice(who, c):
-    if not isinstance(c, dict) or set(c) - {'preset', 'parts', 'restore', 'shape', 'size'} or ('preset' in c and 'restore' in c):
+    if not isinstance(c, dict) or set(c) - {'preset', 'parts', 'restore', 'shape', 'size', 'ownSkin'} or ('preset' in c and 'restore' in c):
+        raise fl.FeatureError('bad_request', who)
+    if 'ownSkin' in c and (not isinstance(c['ownSkin'], bool) or 'preset' not in c):     # 1.60.0 (npcskin)
         raise fl.FeatureError('bad_request', who)
     shape = _sliders(who, c['shape']) if 'shape' in c else None          # BODY SLIDERS: with a look, or alone
     if 'preset' not in c and 'restore' not in c:
@@ -794,8 +1074,9 @@ def _choice(who, c):
         raise fl.FeatureError('bad_request', who)
     if 'restore' in c:
         r = c['restore']
-        if not isinstance(r, dict) or set(r) - {'records', 'size', 'worn', 'barber'} or not isinstance(r.get('records'), dict) or not r['records']:
+        if not isinstance(r, dict) or set(r) - {'records', 'size', 'worn', 'barber', 'whole'} or not isinstance(r.get('records'), dict) or not r['records']:
             raise fl.FeatureError('bad_request', who)
+        whole = _whole_copy(who, r['whole']) if r.get('whole') is not None else None     # 1.60.0 (nikolook)
         row = r.get('barber')
         if row is not None and not _row_copy_ok(who, row):
             raise fl.FeatureError('bad_request', who)
@@ -815,7 +1096,7 @@ def _choice(who, c):
             if not all(isinstance(x, list) and len(x) == 2 and all(isinstance(y, str) and HEX.match(y) for y in x) for x in kits):
                 raise fl.FeatureError('bad_request', who)
             recs[int(slot, 16)] = [tuple(x) for x in kits]
-        return ('restore', recs, size, ptr, row)
+        return ('restore', recs, size, ptr, row, whole)
     pid = c['preset']
     p = PRESETS.get((who, pid)) if isinstance(pid, str) else None
     parts = c.get('parts', list(PARTS if p and p.get('cw') else GROUPS))
@@ -825,10 +1106,85 @@ def _choice(who, c):
         other = next((w for w in WHO if (w, pid) in PRESETS), None)
         raise fl.FeatureError('not_offered', other)
     p = PRESETS[(who, pid)]
-    parts = [g for g in PARTS if g in parts and p.get(g) and (g != 'outfit' or p.get('cw'))]
-    if not parts:                     # a story face has no body: her own stays; the outfit part is a CW look's only
+    if p.get('whole'):                # 1.60.0 (nikolook): a confirmed recipe goes in whole, whatever parts are ticked
+        parts = list(PARTS)
+    parts = [g for g in PARTS if g in parts and p.get(g) and (g != 'outfit' or p.get('cw') or p.get('pieces'))]
+    if not parts:                     # a story face has no body: her own stays; the outfit part is a CW look's (or
+        # a look's with LOOK_PIECES, 1.60.0) only
         raise fl.FeatureError('bad_request', who)
+    if c.get('ownSkin'):              # 1.60.0 (npcskin): the player's own skin, for a look whose skin is unsure only
+        if not skin_unsure(p):
+            raise fl.FeatureError('bad_request', who)
+        p = own_skin(p)               # (the parts stay the look's: a body of hands and feet only still gives hers back)
     return ('preset', (p, parts), None, None, shape)
+
+
+FIELD_TOKEN = re.compile(r'^(-?\d{1,64}(\.\d{1,12})?|true|false)$')
+
+
+def _whole_copy(who, w):
+    """A kept 'whole' (read()'s 'own', 1.60.0 nikolook) as the page sends it back, checked: {'records': {slot: [(kit,
+    state)]}, 'cache': the array's text (sent as its entries, None for an empty one), 'fields': {key: token},
+    'director': {'rows': [(index, row bytes)], 'n'}}. bad_request otherwise. The cache is the save's own as recipe_copy()
+    kept it: an empty one, or entries the game wrote otherwise (their kit not first: CACHE_SKIP), go back as they were
+    (1.60.0 fixtests2: Put back refused those, while the look writes over them)."""
+    bad = fl.FeatureError('bad_request', who)
+    if not any(w_ == who for w_, _ in RECIPE) or not isinstance(w, dict) or set(w) - {'records', 'cache', 'fields', 'director'}:
+        raise bad
+    out = {}
+    recs = w.get('records', {})
+    if not isinstance(recs, dict) or len(recs) > 8:
+        raise bad
+    out['records'] = {}
+    for slot, kits in recs.items():
+        if (not isinstance(slot, str) or not HEX.match(slot) or not isinstance(kits, list) or len(kits) > 512
+                or not all(isinstance(x, list) and len(x) == 2 and all(isinstance(y, str) and HEX.match(y) for y in x) for x in kits)):
+            raise bad
+        out['records'][int(slot, 16)] = [tuple(x) for x in kits]
+    if 'cache' in w:
+        c = w['cache']
+        if (not isinstance(c, list) or not len(c) <= 4096
+                or not all(x is None or (isinstance(x, str) and len(x) <= 1 << 20 and x.isascii()) for x in c)):
+            raise bad
+        cb = b'[' + b','.join(EMPTY_ENTRY if x is None else x.encode('ascii') for x in c) + b']'
+        try:
+            v = json.loads(cb)
+            els = fl.elements(cb, 0)
+            # one object each, as kept (the game's way or not: the save's own entries, given back as they were)
+            if len(els) != len(c) or any(cb[a] != ord('{') for a, _ in els) or not all(isinstance(x, dict) for x in v):
+                raise ValueError
+        except (ValueError, IndexError, fl.FeatureError) as e:
+            raise bad from e
+        out['cache'] = cb
+    if 'fields' in w:
+        f = w['fields']
+        keys = {NK.ARMOUR[0]} | set(NK.FIELDS)
+        if not isinstance(f, dict) or set(f) - keys or not all(isinstance(v, str) and FIELD_TOKEN.match(v) for v in f.values()):
+            raise bad
+        out['fields'] = dict(f)
+    if 'director' in w:
+        d = w['director']
+        if (not isinstance(d, dict) or set(d) != {'rows', 'n'} or not isinstance(d['n'], int) or isinstance(d['n'], bool)
+                or not 0 <= d['n'] < 1 << 16 or not isinstance(d['rows'], list) or len(d['rows']) > 64):
+            raise bad
+        rows = []
+        for x in d['rows']:
+            if (not isinstance(x, list) or len(x) != 2 or not isinstance(x[0], int) or isinstance(x[0], bool)
+                    or not 0 <= x[0] < d['n'] or not isinstance(x[1], str) or len(x[1]) > 4096):
+                raise bad
+            try:
+                v = json.loads(x[1])
+            except ValueError as e:
+                raise bad from e
+            # a row as the game writes it (compact, its own key order) of this character
+            if (not isinstance(v, dict) or json.dumps(v, separators=(',', ':')) != x[1]
+                    or v.get(K_OWNER) != P.OUTFIT_KEY[who]):
+                raise bad
+            rows.append((x[0], x[1].encode('ascii')))
+        if len({i for i, _ in rows}) != len(rows):
+            raise bad
+        out['director'] = {'rows': sorted(rows), 'n': d['n']}
+    return out
 
 
 def _row_copy_ok(who, c):
@@ -878,6 +1234,207 @@ def worn_state(t, who):
     return out
 
 
+# ---------------------------------------------------------------- 1.60.0 (nikolook): a confirmed recipe, written whole
+NK_CACHE = NK.CACHE.encode('ascii')                        # the recipe's render cache, as its exact text
+NK_SPLIT = [NK_CACHE[a:z] for a, z in fl.elements(NK_CACHE, 0)]
+NK_ENTRIES = frozenset(e for e in NK_SPLIT if _kitid(e) != '00000000')    # its 12 entries (no other look has these bytes)
+NK_ROWS = [r.encode('ascii') for r in NK.DIRECTOR_ROWS]
+if ([_kitid(e) for e in NK_SPLIT] != NK.CACHE_KITS + ['00000000'] * NK.CACHE_EMPTY
+        or any(e in ALL_CACHE.values() for e in NK_ENTRIES)):
+    raise ValueError('recipe cache')
+K_RPG = '$0x86a96822'                                      # RPGData: the sweat and dirt the recipe clears
+DIRECTOR = 0x20c37cf5                                      # ScriptSaveBlock: AppearanceDirectorSlotSaveData rows
+K_DIRECTOR = ('$0x24d043f2', fl.key(DIRECTOR), '$0x45a134ec', '$0xb77ca06f')
+K_OWNER = '$0x6930c493'                                    # CharacterHash: whose row it is
+
+
+def recipe_of(p):
+    """The recipe data module of a look written whole (RECIPE), or None."""
+    return RECIPE.get((p.get('who'), p.get('id'))) if p.get('recipe') else None
+
+
+def _slots(t, who):
+    """{slot: ((start, end) of its kits list, [(kit, state)] or None when a kit isn't in the game's form)} of every
+    record of the character's entry (records() gives those that hold a head)."""
+    m = _entry(t, who)
+    out = {}
+    for ra, _ in fl.elements(t, m[K_SAVED][0]):
+        if t[ra] != ord('{'):
+            continue
+        rm = {k: (vs, ve) for k, vs, ve in fl.members(t, ra)}
+        key = re.fullmatch(rb'"0x([0-9a-f]{8})"', t[slice(*rm.get('$key', (0, 0)))])
+        if not key or K_KITS not in rm or t[rm[K_KITS][0]] != ord('['):
+            continue
+        kits = []
+        for ka, kz in fl.elements(t, rm[K_KITS][0]):
+            k = KIT.fullmatch(t[ka:kz])
+            if not k:
+                kits = None
+                break
+            kits.append((k.group(1).decode(), k.group(2).decode()))
+        out[int(key.group(1), 16)] = (rm[K_KITS], kits)
+    return out
+
+
+def recipe_list(nk, slot):
+    """The recipe's kits of a record [(kit, state)], or None for a record it doesn't write."""
+    ks = nk.RECORDS.get('%08x' % slot)
+    return None if ks is None else [(k, nk.STATE) for k in ks]
+
+
+def recipe_holds(who, slot, kits):
+    """Whether a record holds what a recipe of this character wrote there (body sliders aside)."""
+    if kits is None:
+        return False
+    plain = lambda ks: [x for x in ks if x[0] not in SLIDER_KITS]      # noqa: E731
+    return any(w == who and recipe_list(nk, slot) is not None and plain(kits) == plain(recipe_list(nk, slot))
+               for (w, _), nk in RECIPE.items())
+
+
+def recipe_plan(t, who, p, pick=None):
+    """[(slot, span, old kits, new kits)] of the recipe's look records (BASE, COPY, STORY; the worn record is extras()):
+    BASE must be there, a missing COPY or STORY is left out (module docstring, NIKO BELLIC CONFIRMED ON PS5)."""
+    nk = recipe_of(p)
+    allr = _slots(t, who)
+    if int(nk.BASE, 16) not in allr:
+        raise fl.FeatureError('looks_layout', nk.BASE)
+    out = []
+    for name in (nk.BASE, nk.COPY, nk.STORY):
+        slot = int(name, 16)
+        if slot not in allr:
+            continue
+        span, kits = allr[slot]
+        if kits is None:
+            raise fl.FeatureError('looks_layout', name)
+        new = body_shape(who, recipe_list(nk, slot), pick)
+        if new != kits:
+            out.append((slot, span, kits, new))
+    return out
+
+
+def field_spans(t, who):
+    """{key: ((start, end), token)} of the values the recipe sets: bCachedArmourValues on the entry, and RPGData's sweat
+    and dirt (NK.FIELDS); a key the entry doesn't hold isn't there."""
+    m = _entry(t, who)
+    out = {}
+    if NK.ARMOUR[0] in m:
+        out[NK.ARMOUR[0]] = (m[NK.ARMOUR[0]], bytes(t[slice(*m[NK.ARMOUR[0]])]))
+    if K_RPG in m and t[m[K_RPG][0]] == ord('{'):
+        for k, vs, ve in fl.members(t, m[K_RPG][0]):
+            if k in NK.FIELDS:
+                out[k] = ((vs, ve), bytes(t[vs:ve]))
+    for k, (_, tok) in out.items():
+        if not FIELD_TOKEN.match(tok.decode('ascii', 'replace')):
+            raise fl.FeatureError('looks_layout', k)
+    return out
+
+
+RECIPE_FIELDS = {NK.ARMOUR[0]: NK.ARMOUR[1], **NK.FIELDS}
+
+
+def director_rows(t):
+    """((start, end) of the director rows array, [(row bytes, CharacterHash or None)]); looks_layout 'director' when it
+    can't be read or isn't written compact, as the game writes it (the way back must give it back byte for byte)."""
+    try:
+        s, e = fl.walk(t, *K_DIRECTOR)
+        if t[s] != ord('['):
+            raise ValueError
+        rows = []
+        for a, z in fl.elements(t, s):
+            if t[a] != ord('{'):
+                raise ValueError
+            m = {k: (vs, ve) for k, vs, ve in fl.members(t, a)}
+            rows.append((bytes(t[a:z]), int(t[slice(*m[K_OWNER])]) if K_OWNER in m else None))
+    except (fl.FeatureError, KeyError, IndexError, ValueError) as ex:
+        raise fl.FeatureError('looks_layout', 'director') from ex
+    if t[s:e] != b'[' + b','.join(r for r, _ in rows) + b']':
+        raise fl.FeatureError('looks_layout', 'director')
+    return (s, e), rows
+
+
+def _director_text(t, span, rows):
+    return t[:span[0]] + b'[' + b','.join(rows) + b']' + t[span[1]:]
+
+
+def director_put(t, owner, new_rows):
+    """The section with every row of owner replaced by new_rows at the place of the first one (at the start without
+    one); the other owners' rows stay, in their order, byte for byte."""
+    span, rows = director_rows(t)
+    keep, at = [], None
+    for r, o in rows:
+        if o == owner:
+            at = len(keep) if at is None else at
+        else:
+            keep.append(r)
+    at = 0 if at is None else at
+    return _director_text(t, span, keep[:at] + list(new_rows) + keep[at:])
+
+
+def director_back(t, owner, copy, nk):
+    """(the section with the kept rows of owner back in their places, None) where the save holds the recipe's rows,
+    or (t, why): 'same' (the kept rows are there), 'changed' (the rows aren't the recipe's, or the other owners' rows
+    changed in number since the copy was kept)."""
+    span, rows = director_rows(t)
+    mine = [r for r, o in rows if o == owner]
+    if mine == [r for _, r in copy['rows']]:
+        return t, 'same'
+    others = [r for r, o in rows if o != owner]
+    if mine != [r.encode('ascii') for r in nk.DIRECTOR_ROWS] or len(others) + len(copy['rows']) != copy['n']:
+        return t, 'changed'
+    new = list(others)
+    for i, r in copy['rows']:
+        new.insert(i, r)
+    return _director_text(t, span, new), None
+
+
+def director_check(t0, t1, owner, rows):
+    """The section parses to the old one with exactly these rows of owner, the other owners' as they were."""
+    try:
+        a, z = json.loads(t0), json.loads(t1)
+    except ValueError:
+        return False
+    node, got = a, z
+    for k in K_DIRECTOR[:-1]:
+        node, got = node[k], got[k]
+    old = node[K_DIRECTOR[-1]]
+    new = got[K_DIRECTOR[-1]]
+    if [r for r in old if r.get(K_OWNER) != owner] != [r for r in new if r.get(K_OWNER) != owner]:
+        return False
+    if [r for r in new if r.get(K_OWNER) == owner] != [json.loads(r) for r in rows]:
+        return False
+    node[K_DIRECTOR[-1]] = new
+    return a == z
+
+
+def recipe_copy(t, who, b, recs):
+    """read()'s 'own' 'whole' for a character with a recipe look (1.60.0, nikolook): what the recipe changes that the
+    rest of the copy doesn't hold, as the save has it ({} when nothing can be read)."""
+    nk = next((nk for (w, _), nk in RECIPE.items() if w == who), None)
+    if nk is None:
+        return None
+    out = {}
+    allr = _slots(t, who)
+    have = {s for s, _, _ in recs}
+    out['records'] = {'%08x' % s: [list(x) for x in allr[s][1]] for s in (int(x, 16) for x in nk.RECORDS)
+                      if s in allr and s not in have and s != WORN and allr[s][1] is not None}
+    st = worn_state(t, who)
+    if st['cache'] is not None:                # its entries, an empty one as None (most of a game cache: 308 bytes each)
+        raw, entries = bytes(t[slice(*st['cache'][0])]), st['cache'][1]
+        if raw.isascii() and raw == b'[' + b','.join(entries) + b']':
+            out['cache'] = [None if e == EMPTY_ENTRY else e.decode('ascii') for e in entries]
+    try:
+        out['fields'] = {k: tok.decode('ascii') for k, (_, tok) in field_spans(t, who).items()}
+    except fl.FeatureError:
+        pass
+    try:
+        _, rows = director_rows(fl.Save(b).text(DIRECTOR))
+        owner = P.OUTFIT_KEY[who]
+        out['director'] = {'rows': [[i, r.decode('ascii')] for i, (r, o) in enumerate(rows) if o == owner], 'n': len(rows)}
+    except (fl.FeatureError, money.SaveError, KeyError, ValueError, IndexError, UnicodeDecodeError):
+        pass
+    return out
+
+
 def cache_for(entries, worn, who='lucia', look=None):
     """The cache with the entries of the worn record's look kits in it (CW: a working save's bytes; the rest built
     from the game's data, charlookscache.py), as the working saves hold them: the second zone (entries 12-21) takes them
@@ -922,6 +1479,23 @@ def _cache_seq(entries, zone, after, src):
     return entries[:CACHE_A] + zb + [entries[CACHE_A + CACHE_B]] + seq[CACHE_B:]
 
 
+def look_pieces(p, parts):
+    """The pieces of a look's own outfit (LOOK_PIECES, 1.60.0 kodakchain) this write wears: with its 'outfit' part."""
+    return [tuple(x) for x in p.get('pieces') or []] if 'outfit' in parts else []
+
+
+def pieces_out(who, kits, p, on):
+    """The worn record's kits less every look's pieces (PIECE_KITS: a look puts its own back in at the end) and, when
+    this look wears its pieces (on), the player's own catalogue pieces on the slots they take (Jason's necklaces)."""
+    slots = set(LOOK_PIECES.get((who, p.get('id')), {}).get('slots', ())) if on else set()
+    code = items.WHO_CODE[who]
+
+    def theirs(k):
+        e = items.ITEMS.get(int(k, 16)) if slots and HEX.match(k or '') else None
+        return bool(e and e.get('s') in slots and code in e.get('c', ''))
+    return [(k, s) for k, s in kits if k not in PIECE_KITS and not theirs(k)]
+
+
 def worn_for(who, kits, choice):
     """The worn record's new kits for a choice (module docstring), or None when it doesn't change."""
     kind, arg, _size = choice[:3]
@@ -934,12 +1508,14 @@ def worn_for(who, kits, choice):
     if not p.get('cw'):
         mine = {k: g for g in GROUPS for k, _ in p[g]}
         worn = [tuple(x) for x in p.get('worn') or [] if mine.get(x[0]) in groups]
+        pieces = look_pieces(p, parts)                  # 1.60.0 (kodakchain): after the drawn pieces, as they are
         if any(is_head(who, k) and k not in WORN_KITS for k, _ in kits):
             # her own face worn there (6 of the 137 game-written saves on hand): as a look record, with the drawn pieces
             # moved to the end in the worn order, so that the same edit again (the path below) changes nothing
             # (1.58.0, looksfix: playaswrite left them in place and the read-back refused it, verify_failed)
             ks = {k for k, _ in worn}
-            return [x for x in reskin(who, kits, p, groups) if x[0] not in ks] + worn
+            rest = pieces_out(who, reskin(who, kits, p, groups), p, bool(pieces))
+            return [x for x in rest if x[0] not in ks] + worn + pieces
         # another look's pieces of these groups come out (its drawn pieces, and what a look record held of it there);
         # this look's own pieces held that way stay where they are, its drawn pieces go to the end in the worn order
         ks = {k for k, _ in worn}
@@ -948,8 +1524,8 @@ def worn_for(who, kits, choice):
         if 'face' in groups and p['id'] != 'own':   # the player's own facial hair goes with the face (GitHub #312)
             new = own_grooming_out(who, new, p)
         have = {k for k, _ in new}
-        return new + [x for x in worn if x[0] not in have]
-    drop = {k for k, _ in kits if look_group(who, k, p) in groups}
+        return pieces_out(who, new, p, bool(pieces)) + [x for x in worn if x[0] not in have] + pieces
+    drop = {k for k, _ in kits if look_group(who, k, p) in groups} | (PIECE_KITS & {k for k, _ in kits})
     if 'outfit' in parts:
         drop |= {k for k, _ in kits if look_group(who, k, p) is None}    # her clothes there: the look's outfit instead
     new = [(k, s) for k, s in kits if k not in drop]
@@ -979,10 +1555,27 @@ def cuts_style(who, p, parts):
     (1.60.0, hairfix: no look's hairstyle is one the barber sells, and the game keeps no row beside such hair)."""
     if 'hair' not in parts or p.get('id') == 'own':
         return False
+    if recipe_of(p):                  # 1.60.0 (nikolook): the confirmed recipe takes the hairstyle row out
+        return True
     if who == 'lucia':
         return bool(look_styles(who, p))
     return (who == 'jason' and not p.get('cw') and p.get('src') not in ('own', 'story')
             and any(ROLES.get(k) == 'hair' and k not in C.OWN[who] for k, _ in p.get('hair') or []))
+
+
+def wears_row(who, recs, item):
+    """(1.60.0, piercings) Whether the kept copy's records ({slot: [(kit, state)]}) can have the kept hairstyle row back
+    beside them: they wear its style, or no hairstyle at all. A copy kept from a save that already held the row beside
+    hair the barber doesn't sell (a story style or another character's hair, written before 1.60.0) gets its records
+    back without the row (module docstring, THE BARBER'S HAIRSTYLE ROW)."""
+    styles = {k for kits in recs.values() for k, _ in kits
+              if (ROLES.get(k) or C.OWN[who].get(k)) == 'hair' or SH.is_style(int(k, 16))}
+    return not styles or item in styles
+
+
+ROW_LEFT = ('%s: the barber hairstyle row (%s) was left out, because the hair in the kept copy of %s\'s look is one the '
+            'barber doesn\'t sell, and the game keeps no row beside it (players saw a ponytail and piercings come back '
+            'with one there).')
 
 
 # the row functions live in barber.py since 1.60.0 (hairfix: the Barber's and Story hairstyles' story styles take the
@@ -1006,6 +1599,9 @@ def extras(t, who, choice):
     if kind == 'shape':                            # BODY SLIDERS alone: the look records only (no drawn piece changes)
         return [], {}
     st = worn_state(t, who)
+    if kind == 'preset' and recipe_of(arg[0]):     # 1.60.0 (nikolook): a confirmed recipe, written whole
+        return recipe_extras(t, who, arg[0], st)
+    whole = choice[5] if kind == 'restore' and len(choice) > 5 else None
     out, info = [], {}
     if st['kits'] is None:
         if kind == 'preset' and (arg[0].get('cw') or arg[0].get('worn')):     # the worn record is part of it
@@ -1030,8 +1626,17 @@ def extras(t, who, choice):
     # looks_layout 'cache': scooter50kubov, PS5, Mandy and Valentina, on a fresh download too). The look, the worn
     # record and the pointers are written, the cache is left exactly as the game wrote it, and why goes into the log
     # ('cacheSkipped', the job's Show details): CACHE_SKIP.
-    if st['cache'] is not None:
+    # 1.60.0 (nikolook): a recipe's cache taken off with the kept copy goes back as the copy holds it, text for text;
+    # any other write over it (another look, 'own', a restore without that copy) makes its entries empty ones first
+    nk_on = st['cache'] is not None and any(e in NK_ENTRIES for e in st['cache'][1])
+    if nk_on and whole and whole.get('cache') is not None:
+        cspan, _ = st['cache']
+        if bytes(t[cspan[0]:cspan[1]]) != whole['cache']:
+            out.append((cspan[0], cspan[1], whole['cache']))
+            info['cache'] = [whole['cache'][a:z] for a, z in fl.elements(whole['cache'], 0)]
+    elif st['cache'] is not None:
         cspan, entries = st['cache']
+        blank = [EMPTY_ENTRY if e in NK_ENTRIES else e for e in entries]
         try:
             ours = [_kitid(e) for e in entries]
         except fl.FeatureError:
@@ -1039,12 +1644,12 @@ def extras(t, who, choice):
         if ours is None:
             if any(k in ALL_CACHE for k, _ in drawn):
                 info['cacheSkipped'] = 'entry'
-        elif any(k in ALL_CACHE for k, _ in drawn) or any(k in ALL_CACHE for k in ours):
+        elif any(k in ALL_CACHE for k, _ in drawn) or any(k in ALL_CACHE for k in ours) or blank != entries:
             why = None
             if len(entries) < CACHE_N:
                 why = 'short'
             else:
-                got = cache_for(entries, drawn + looked, who, arg[0] if kind == 'preset' else None)
+                got = cache_for(blank, drawn + looked, who, arg[0] if kind == 'preset' else None)
                 if not any(k in ALL_CACHE for k in ours):                # first write: the way back must be exact
                     if cache_for(got, [x for x in new if x[0] not in ALL_CACHE], who) != entries:
                         why = 'layout'
@@ -1066,6 +1671,44 @@ def extras(t, who, choice):
             sp = st['ptr'][k][0]
             out.append((sp[0], sp[1], b'{"$data":"0x%s"}' % v.encode()))
             info.setdefault('ptr', {})[k] = v
+    if whole and whole.get('fields'):              # 1.60.0 (nikolook): the values the recipe set, where it still holds them
+        for k, (sp, tok) in field_spans(t, who).items():
+            v = whole['fields'].get(k)
+            if v is not None and tok == RECIPE_FIELDS[k].encode() and tok != v.encode():
+                out.append((sp[0], sp[1], v.encode()))
+                info.setdefault('fields', {})[k] = v
+    return out, info
+
+
+def recipe_extras(t, who, p, st):
+    """extras() of a recipe look (module docstring, NIKO BELLIC CONFIRMED ON PS5): the worn record exactly the recipe's,
+    the cache its text (left as it is, 'cacheSkipped' 'missing', when the entry has none), both outfit pointers, and the
+    fields it sets where the entry holds them."""
+    nk = recipe_of(p)
+    out, info = [], {}
+    if st['kits'] is None or st['kits'][1] is None:
+        raise fl.FeatureError('looks_layout', '%08x' % WORN)
+    span, kits = st['kits']
+    new = recipe_list(nk, WORN)
+    if new != kits:
+        out.append((span[0], span[1], _text(new)))
+        info['worn'] = new
+    if st['cache'] is None:
+        info['cacheSkipped'] = 'missing'
+    elif bytes(t[st['cache'][0][0]:st['cache'][0][1]]) != NK_CACHE:
+        out.append((st['cache'][0][0], st['cache'][0][1], NK_CACHE))
+        info['cache'] = list(NK_SPLIT)
+    if K_ACTIVE not in st['ptr']:
+        raise fl.FeatureError('looks_layout', K_ACTIVE)
+    for k in (K_ACTIVE, K_LAST):
+        if k in st['ptr'] and st['ptr'][k][1] != '%08x' % WORN:
+            sp = st['ptr'][k][0]
+            out.append((sp[0], sp[1], b'{"$data":"0x%08x"}' % WORN))
+            info.setdefault('ptr', {})[k] = '%08x' % WORN
+    for k, (sp, tok) in field_spans(t, who).items():
+        if tok != RECIPE_FIELDS[k].encode():
+            out.append((sp[0], sp[1], RECIPE_FIELDS[k].encode()))
+            info.setdefault('fields', {})[k] = RECIPE_FIELDS[k]
     return out, info
 
 
@@ -1084,16 +1727,29 @@ def plan(t, who, choice):
             span, kits = by[slot]
             if kits is None:
                 raise fl.FeatureError('looks_layout', '%08x' % slot)
-            if kept(who, kits) != kept(who, back):
+            # 1.60.0 (nikolook): a record a recipe wrote whole holds none of her own kits outside the groups; it is
+            # still this save when it holds exactly the recipe's list
+            if kept(who, kits) != kept(who, back) and not recipe_holds(who, slot, kits):
                 raise fl.FeatureError('restore_mismatch', '%08x' % slot)
             if not any(is_head(who, k) for k, _ in back):
                 raise fl.FeatureError('restore_mismatch', '%08x' % slot)
             if back != kits:
                 out.append((slot, span, kits, list(back)))
+        whole = choice[5] if len(choice) > 5 else None
+        if whole and whole.get('records'):                     # 1.60.0: the recipe's records that held no head
+            allr = _slots(t, who)
+            for slot, back in whole['records'].items():
+                if slot in arg or slot == WORN or slot not in allr:
+                    continue
+                span, kits = allr[slot]
+                if recipe_holds(who, slot, kits) and back != kits:
+                    out.append((slot, span, kits, list(back)))
         return out
+    pick = choice[4] if len(choice) > 4 else None  # BODY SLIDERS
+    if kind == 'preset' and recipe_of(arg[0]):     # 1.60.0 (nikolook): the recipe's lists, whole
+        return recipe_plan(t, who, arg[0], pick)
     if not recs:
         raise fl.FeatureError('no_look')
-    pick = choice[4] if len(choice) > 4 else None  # BODY SLIDERS
     if kind == 'preset':
         preset, parts = arg
         parts = [g for g in parts if g in GROUPS]
@@ -1107,16 +1763,51 @@ def plan(t, who, choice):
     return out
 
 
+def slot_wearable(who, kit):
+    """Whether a piece of a look's outfit is one a saved-outfit slot of the player keeps (1.60.0, npcslot, GitHub #312):
+    a catalogue wardrobe item for this character (items.ITEMS layer 4 with its code: the clothes the player buys and
+    owns), one Save Garage can give (not items.OWNER_ONLY). Any other piece is the other character's own (its ped data
+    only: research/npcreskin/01-decode.md "none (NPC-only)"); in a saved outfit such pieces haven't stayed on a player,
+    and a PS5 player found the slot empty in the game (1.59.3, Jason's Finalchapter boss and guard outfits). The look
+    itself (the swap, and a confirmed look's clothes in the outfit she wears) is a different write and does work."""
+    try:
+        g = int(kit, 16)
+    except (TypeError, ValueError):
+        return False
+    e = items.ITEMS.get(g)
+    return bool(e and e.get('l') == 4 and items.WHO_CODE[who] in e.get('c', '') and g not in items.OWNER_ONLY)
+
+
+def npc_only(who, kits):
+    """The pieces of an outfit ([[kit, state]]) that aren't slot_wearable(): the page doesn't offer such an outfit for a
+    free saved-outfit slot and says why (1.60.0, npcslot)."""
+    return [list(k) for k in kits if not slot_wearable(who, k[0])]
+
+
 def _short(p):
     """read()'s entry for a generated look (1.58.0), short (a thousand of them): its outfit's kits as one string ('item'
-    or 'item.state', space-separated: the page expands it), the outfit pieces left out as a count."""
+    or 'item.state', space-separated: the page expands it), the outfit pieces left out as a count, and (1.60.0,
+    npcslot) how many of its pieces only NPCs can wear (npc_only) as 'npcOnly'."""
     kits = [k for k in p['outfit'] if k[1] in OUTFIT_STATES]
     return {'id': p['id'], 'name': p['name'], 'model': p['model'], 'src': 'gen', 'gen': True, 'kind': p['kind'],
-            'faceOnly': bool(p.get('faceOnly')), 'tested': proven(p),
+            'faceOnly': bool(p.get('faceOnly')), 'tested': proven(p), **({'skinUnsure': True} if skin_unsure(p) else {}),
             'kits': {g: len(p[g]) for g in GROUPS}, 'parts': [g for g in GROUPS if p.get(g)],
             'outfit': {'kits': ' '.join(k if s == BASE else '%s.%s' % (k, s) for k, s in kits), 'label': 'cbe62f7c',
                        'flag': 0, 'allowUnwritten': True} if kits else None,
-            'left': sum(1 for k in p['outfit'] if k[1] not in OUTFIT_STATES)}
+            'left': sum(1 for k in p['outfit'] if k[1] not in OUTFIT_STATES),
+            'npcOnly': len(npc_only(p['who'], kits)), **pieces_entry(p)}
+
+
+def pieces_entry(p):
+    """read()'s 'pieces' of a look with LOOK_PIECES (1.60.0, kodakchain): {'kits': 'item item.state', 'label', 'note',
+    'rest' (kodakoutfit: why the rest of its outfit stays out)},
+    and 'outfit' among its 'parts'; {} for every other look."""
+    d = LOOK_PIECES.get((p['who'], p['id'])) if p.get('pieces') else None
+    if not d:
+        return {}
+    return {'parts': [g for g in PARTS if p.get(g)],
+            'pieces': {'kits': ' '.join(k if st == BASE else '%s.%s' % (k, st) for k, st in d['kits']),
+                       'label': d['label'], 'note': d['note'], **({'rest': d['rest']} if d.get('rest') else {})}}
 
 
 _GEN = None
@@ -1152,12 +1843,14 @@ def cache_missing(t, who):
 
 def read(b, lazy=False):
     """{'presets': {who: [{'id', 'name', 'about', 'model', 'src', 'outfits', 'kits': {group: n}, 'outfit': {'kits',
-    'label', 'flag', 'allowUnwritten'} | None, 'left': [[kit, state]] (outfit pieces left out), 'gen': generated (1.58.0),
-    'kind': 'cast' | 'people', 'tested': proven on a console (PROVEN, 1.59.0), 'playerConfirmed': {'platform', 'note',
+    'label', 'flag', 'allowUnwritten'} | None, 'left': [[kit, state]] (outfit pieces left out), 'npcOnly': [[kit, state]]
+    (the outfit's pieces only NPCs can wear, npc_only(): 1.60.0, npcslot), 'gen': generated (1.58.0),
+    'kind': 'cast' | 'people', 'tested': proven on a console (PROVEN, 1.59.0), 'skinUnsure': True when the look's skin
+    may not match its character and 'ownSkin' is offered (skin_unsure, 1.60.0; absent otherwise), 'playerConfirmed': {'platform', 'note',
     'source'} when players reported it working (PLAYER_CONFIRMED, 1.59.0; absent otherwise), 'fromSave': True for a
     community save's look (COMMUNITY, 1.59.1; absent otherwise)}]}, 'characters': {who:
     {'problem', 'detail', 'records': [slot], 'now': preset id | 'own' | 'mixed' | None, 'own': {slot: [[kit, state]]}
-    (the records as they are, when 'own': the copy the page keeps for a restore)}}}
+    (the records as they are, when 'own': the copy the page keeps for a restore), 'lookTattoos': [kit] (look_tattoos)}}}
     A generated look ('gen') is shorter (_short()). lazy (GET /api/items): the generated looks are left out and 'more':
     {who: how many} says to ask generated() for them (they are the same for every save)."""
     out = {'presets': {w: [] for w in WHO}, 'characters': {}, 'sliders': SLIDERS}
@@ -1174,11 +1867,13 @@ def read(b, lazy=False):
                                     'kits': {g: len(p[g]) for g in GROUPS},
                                     'outfit': {'kits': kits, 'label': 'cbe62f7c', 'flag': 0, 'allowUnwritten': True} if kits else None,
                                     'left': [k for k in p['outfit'] if k[1] not in OUTFIT_STATES],
+                                    'npcOnly': npc_only(who, kits),
                                     'confirmed': bool(p.get('confirmed')), 'tested': proven(p), 'note': p.get('note'),
                                     'parts': [g for g in PARTS if p.get(g)],
                                     'gen': bool(p.get('gen')), 'kind': p.get('kind') or 'cast',
                                     'faceOnly': bool(p.get('faceOnly')),
-                                    **({'fromSave': True} if p.get('community') else {})}, p))
+                                    **({'skinUnsure': True} if skin_unsure(p) else {}),
+                                    **({'fromSave': True} if p.get('community') else {}), **pieces_entry(p)}, p))
     try:
         t = fl.Save(b).text(LOOKS)
     except Exception:
@@ -1197,6 +1892,7 @@ def read(b, lazy=False):
                 c['problem'] = 'no_look'
             else:
                 c['shape'] = shape_now(who, recs)
+                c['lookTattoos'] = look_tattoos(who, recs)
                 c['now'] = now(who, recs) or ('own' if not any(_PRESET_KITS.get(k) and k not in C.OWN[who]
                                                                for _, _, kits in recs for k, _ in kits) else 'mixed')
                 if c['now'] not in (None, 'own'):
@@ -1218,10 +1914,42 @@ def read(b, lazy=False):
                         row = None
                     if row:
                         c['own']['barber'] = row
+                    # 1.60.0 (nikolook): what a recipe look changes that the rest of the copy doesn't hold
+                    whole = recipe_copy(t, who, b, recs)
+                    if whole:
+                        c['own']['whole'] = whole
         except fl.FeatureError as e:
             c['problem'], c['detail'] = str(e), getattr(e, 'detail', None)
+        n = shop_piercings(b, who)                    # 1.60.0 (piercings): the page warns past PIERCINGS_MAX
+        if n:
+            c['piercingRows'] = n
         out['characters'][who] = c
     return out
+
+
+def look_tattoos(who, recs):
+    """The tattoos a look of another character put on the player (1.60.x, tattooclear; mzoe8466 on Discord, 12 Dec 2026:
+    after an NPC swap Lucia had the look's tattoo and nothing in Save Garage took it off): the kits of the 'tattoo' role
+    (ROLES: the looks' own tattoos, none of them a parlour or catalogue tattoo) in the character's look records that
+    aren't the character's own (C.OWN), sorted. The Tattoos list and the Remove button never see them (tattoos.read
+    lists the parlours' and the catalogue's tattoos and the rows at the tattoo slot); putting the own look back takes
+    them out with the rest of the look (the group 'body'), so the page points there. Read only."""
+    return sorted({k for _, _, kits in recs for k, _ in kits or ()
+                   if ROLES.get(k) == 'tattoo' and k not in C.OWN[who]})
+
+
+# 1.60.0 (piercings): the shop's face piercings the character owns (barber.py PIERCINGS_MAX has why the page counts them)
+PIERCINGS_MAX = BB.PIERCINGS_MAX
+
+
+def shop_piercings(b, who):
+    """How many of the catalogue's face piercings (main-list rows, items.py's Remove takes them) the character owns; 0
+    where the inventory can't be read."""
+    try:
+        _, invs = guns._inventories(fl.Save(b).text(money.SEC_INV))
+        return BB.piercing_rows(BB._state(invs, who))
+    except (fl.FeatureError, money.SaveError, KeyError, ValueError, IndexError, TypeError):
+        return 0
 
 
 def apply(b, choice):
@@ -1237,6 +1965,7 @@ def apply(b, choice):
         raise fl.FeatureError('looks_layout', 'section') from e
     t2, log, size = t, [], None
     inv0 = inv2 = None                               # the inventory, when Jason's hairstyle row goes out or back (1.59.0)
+    dir0 = dir2 = None                               # the director rows, when a recipe look goes in or back (1.60.0)
     for who in WHO:
         if who not in choice:
             continue
@@ -1260,6 +1989,8 @@ def apply(b, choice):
                     row_done = 'out'
                     if cut_style(new_inv, who, keep)[1] is not None:      # the same edit again changes nothing
                         raise fl.FeatureError('verify_failed')
+            elif not wears_row(who, ch[1], ch[4]['item']):
+                new_inv, row_why = inv2, 'mismatch'     # 1.60.0 (piercings): not beside hair the barber doesn't sell
             else:
                 new_inv = put_style(inv2, who, ch[4])
                 if new_inv != inv2:
@@ -1268,7 +1999,32 @@ def apply(b, choice):
                         raise fl.FeatureError('verify_failed')
             if inv0 is not None:
                 inv2 = new_inv
-        if not found and not more and not row_done:
+        # 1.60.0 (nikolook): the director rows of a recipe look, in (its rows) or back (the kept copy's)
+        dir_done = dir_why = None
+        whole = ch[5] if ch[0] == 'restore' and len(ch) > 5 else None
+        nk = recipe_of(ch[1][0]) if ch[0] == 'preset' else None
+        if nk or (whole and whole.get('director')):
+            if dir0 is None:
+                try:
+                    dir0 = dir2 = s.text(DIRECTOR)
+                except Exception:                        # no director section: the rest of the look is still written
+                    dir_why = 'missing'
+            if dir0 is not None:
+                owner = P.OUTFIT_KEY[who]
+                try:
+                    if nk:
+                        new_dir, rows = director_put(dir2, owner, NK_ROWS), NK_ROWS
+                    else:
+                        rk = next(r for (w, _), r in RECIPE.items() if w == who)
+                        new_dir, dir_why = director_back(dir2, owner, whole['director'], rk)
+                        rows = [r for _, r in whole['director']['rows']]
+                except fl.FeatureError:
+                    new_dir, dir_why = dir2, 'layout'
+                if new_dir != dir2:
+                    if not director_check(dir2, new_dir, owner, rows) or (nk and director_put(new_dir, owner, NK_ROWS) != new_dir):
+                        raise fl.FeatureError('verify_failed')
+                    dir_done, dir2 = ('written' if nk else 'back'), new_dir
+        if not found and not more and not row_done and not dir_done:
             continue
         cuts = [(x, y, _text(new)) for _slot, (x, y), _old, new in found] + more
         for x, y, new in sorted(cuts, key=lambda c: -c[0]):
@@ -1290,8 +2046,12 @@ def apply(b, choice):
             e[K_CACHE] = [json.loads(x) for x in info['cache']]
         for k, v in info.get('ptr', {}).items():
             e[k] = {'$data': '0x' + v}
+        for k, v in info.get('fields', {}).items():      # 1.60.0 (nikolook): bCachedArmourValues, RPGData's sweat and dirt
+            (e if k == NK.ARMOUR[0] else e[K_RPG])[k] = json.loads(v)
         if exp != got or plan(t2, who, ch) or extras(t2, who, ch)[0]:
             raise fl.FeatureError('verify_failed')
+        if nk and 'cache' in info and bytes(t2[slice(*worn_state(t2, who)['cache'][0])]) != NK_CACHE:
+            raise fl.FeatureError('verify_failed')      # the recipe's cache text, byte for byte (repeated keys and all)
         t = t2
         kind, arg, sz = ch[:3]
         size = sz or size
@@ -1309,9 +2069,19 @@ def apply(b, choice):
                     'confirmed': bool(kind == 'preset' and arg[0].get('confirmed')),
                     'tested': bool(kind == 'preset' and proven(arg[0])),
                     'players': bool(kind == 'preset' and player_confirmed(arg[0])), 'experimental': True})
+        if kind == 'preset' and arg[0].get('ownSkin'):     # 1.60.0 (npcskin): the player's own skin kept
+            log[-1]['ownSkin'] = True
+        if kind == 'preset' and look_pieces(arg[0], arg[1]):   # 1.60.0 (kodakchain): a look's own pieces worn too
+            log[-1]['pieces'] = [k for k, _ in look_pieces(arg[0], arg[1])]
         if row_done:                                  # the barber hairstyle row (Jason 1.59.0, Lucia 1.60.0)
             log[-1]['styleRow'] = row_done
             log[-1]['styleItem'] = (row_kept or ch[4])['item']
+            if row_kept and row_kept.get('several'):  # 1.60.0 (piercings): several rows, all of them out
+                log[-1]['styleItems'] = row_kept['items']
+                log[-1]['note'] = BB.several_note(label, who, row_kept)
+        elif row_why == 'mismatch':                    # 1.60.0 (piercings): Put back leaves the row out
+            log[-1]['styleRow'], log[-1]['styleItem'] = 'left', ch[4]['item']
+            log[-1]['note'] = ROW_LEFT % (label, BB.name(ch[4]['item']) or ch[4]['item'], P.NAME[who])
         elif row_why in ('several', 'kids', 'layout'):
             log[-1]['styleRow'] = 'kept'
             log[-1]['note'] = ('%s: the barber hairstyle row was left as it is, because %s.' % (label, {
@@ -1321,11 +2091,23 @@ def apply(b, choice):
             log[-1]['cacheSkipped'] = info['cacheSkipped']
             log[-1]['note'] = ('%s: the look was written without its render-cache entries, because %s. The game may not '
                                'draw it until it adds them itself.' % (label, CACHE_SKIP[info['cacheSkipped']]))
+        if 'fields' in info:                          # 1.60.0 (nikolook)
+            log[-1]['fields'] = sorted(info['fields'])
+        if dir_done:
+            log[-1]['director'] = dir_done
+        elif dir_why in ('missing', 'layout', 'changed'):
+            log[-1]['director'] = 'kept'
+            note = '%s: the director rows were left as they are, because %s.' % (label, {
+                'missing': 'this save has none', 'layout': 'they are laid out differently from the game\'s rows',
+                'changed': 'they changed since the look was written'}[dir_why])
+            log[-1]['note'] = (log[-1]['note'] + ' ' + note) if log[-1].get('note') else note
     if not log:
         return b, []
     s.set_text(LOOKS, t2)
     if inv2 is not None and inv2 != inv0:
         s.set_text(money.SEC_INV, inv2)
+    if dir2 is not None and dir2 != dir0:
+        s.set_text(DIRECTOR, dir2)
     out = s.build()
     if size:                                       # a restore: the file as long as the one the copy was kept from (the
         bare = money.repad(out)                    # build never makes it shorter than this one; only zero padding moves)
@@ -1337,9 +2119,11 @@ def apply(b, choice):
             if end < size and not out[end:].strip(b'\0'):
                 out = out[:end] + b'\0' * (size - end)
     s2, s0 = fl.Save(out), fl.Save(b)
-    edited = {s0.index(LOOKS)} | ({s0.index(money.SEC_INV)} if inv2 is not None and inv2 != inv0 else set())
+    edited = {s0.index(LOOKS)} | ({s0.index(money.SEC_INV)} if inv2 is not None and inv2 != inv0 else set()) | (
+        {s0.index(DIRECTOR)} if dir2 is not None and dir2 != dir0 else set())
     if len(s0.secs) != len(s2.secs) or any(x != y for i, (x, y) in enumerate(zip(s0.secs, s2.secs)) if i not in edited):
         raise fl.FeatureError('verify_failed')
-    if s2.text(LOOKS) != t2 or (inv2 is not None and s2.text(money.SEC_INV) != inv2):
+    if (s2.text(LOOKS) != t2 or (inv2 is not None and s2.text(money.SEC_INV) != inv2)
+            or (dir2 is not None and s2.text(DIRECTOR) != dir2)):
         raise fl.FeatureError('verify_failed')
     return out, log

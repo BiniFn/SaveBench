@@ -1,7 +1,7 @@
 """1.51.0, Discord: "Xbox cloud operation failed" on an ARM laptop ("Powershell pops up for a second"), and "Where is the
 error 'show details' here?". The broker runs the machine's own Windows PowerShell (Sysnative from a 32-bit process), a
 broker that doesn't start on Windows on ARM gets its own message (xbox_windows_arm), the generic failure says to reopen
-Save Garage and restart the PC, the Xbox page shows the failed job's detail and log behind Show details, and Show
+SaveBench and restart the PC, the Xbox page shows the failed job's detail and log behind Show details, and Show
 details is drawn as a button everywhere. Synthetic only: never starts PowerShell or contacts Xbox."""
 import json
 from pathlib import Path
@@ -24,6 +24,7 @@ def launch_fails(machine, returncode=1):
         (scripts / 'launch_xbox_app_broker.ps1').write_text('')
         with patch.object(native_bridge, 'os', SimpleNamespace(name='nt', environ={})), \
              patch.object(native_bridge, 'native_machine', lambda: machine), \
+             patch.object(native_bridge, 'xbox_app_installed', lambda: False), \
              patch.object(native_bridge, 'broker_command', lambda *a: ['x']), \
              patch.object(native_bridge.subprocess, 'run', lambda *a, **k: SimpleNamespace(returncode=returncode)):
             try:
@@ -67,7 +68,7 @@ class Arm(unittest.TestCase):
             with patch.dict('os.environ', {'SystemRoot': root}):
                 with patch.object(native_bridge.sys, 'maxsize', 2 ** 63 - 1):
                     self.assertIn('System32', native_bridge.powershell())
-                with patch.object(native_bridge.sys, 'maxsize', 2 ** 31 - 1):        # a 32-bit Save Garage
+                with patch.object(native_bridge.sys, 'maxsize', 2 ** 31 - 1):        # a 32-bit SaveBench
                     self.assertIn('Sysnative', native_bridge.powershell())
 
 
@@ -86,7 +87,7 @@ class Page(unittest.TestCase):
                 self.assertNotIn('—', d[text])
         failed = self.JS[self.JS.index("xbox_cloud_failed:'"):]
         failed = failed[:failed.index("',")]
-        for words in ('close and reopen Save Garage', 'restart the PC', 'Show details'):
+        for words in ('close and reopen SaveBench', 'restart the PC', 'Show details'):
             self.assertIn(words, failed)
 
     def test_xbox_errors_have_show_details(self):

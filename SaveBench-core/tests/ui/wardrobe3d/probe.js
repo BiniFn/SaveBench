@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The new Wardrobe's QA probe (lane I; ui/wardrobe/CONTRACT.md section 11). tests/ui/wardrobe3d/run.py adds this to
 // every page as a Playwright init script (it runs before the page's own scripts, outside the page's CSP), so it
 // measures any lane's code from the outside, through the browser's own APIs only:

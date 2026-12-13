@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Teleport map, owner round 5 (1.57.0): the Map and Night looks are drawn from the game's own pause-map shapes
 (ui/map/minimap.bin.gz, tools/gen_minimap.py, from levels.rpf levels/americas/map/minimap.rpf), not from the game's
 occlusion boxes (visibility volumes that span streets) and the AI road graph's lane lines. The game draws its own map from

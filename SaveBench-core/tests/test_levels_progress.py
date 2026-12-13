@@ -55,7 +55,7 @@ class StrengthProgress(unittest.TestCase):
         self.assertEqual((out, log), (b, []))
 
     def test_an_older_edit_is_repaired(self):
-        b = save(strength=(4, 0), progress=(0, 0))         # strength 4 with 0, as Save Garage 1.36 left it
+        b = save(strength=(4, 0), progress=(0, 0))         # strength 4 with 0, as SaveBench 1.36 left it
         self.assertFalse(L.read(b)['characters'][0]['levels']['muscle']['progressConsistent'])
         out, log = L.apply(b, {'lucia': {'muscle': 4}})
         self.assertEqual(strength(out, 'lucia'), (4, 16))

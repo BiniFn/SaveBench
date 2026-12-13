@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.58.0 (GitHub #305, userr377, Linux, 1.57.0): the "PS5 connected, but the transfer hasn't started" checklist
 (renderStall) always ended with "turn on Send over IPv4", also when Send over IPv4 was on and the PS5, which asked for the
 newer kind of answer (its data over IPv6), turned the IPv4 answer down. The checklist now takes its advice from what the
@@ -183,8 +183,8 @@ class ThePage(unittest.TestCase):
         script = r'''
 let S = {}; const esc = s => String(s); const ic = n => '';
 const helpLink = (g, e, t) => `<a data-help="${g}" data-entry="${e}">${t}</a>`; const guideLink = t => `<a data-guide="${t}"></a>`;
-const AGAIN = 'Keep this page open. Search again on the PS5 and select Save Garage.';
-const NW_CHECKS = [['Update Save Garage.'], ['Turn IPv6 on for the network adapter this computer uses.'],
+const AGAIN = 'Keep this page open. Search again on the PS5 and select SaveBench.';
+const NW_CHECKS = [['Update SaveBench.'], ['Turn IPv6 on for the network adapter this computer uses.'],
   ['If it still fails, turn on Send over IPv4 on the Send back step and try again.']];
 const box = {dataset: {}, innerHTML: ''}; const $$ = () => [box]; const keepLogs = () => () => {};   // its logs kept: test_logscroll_158
 ''' + block('  const STALL_MS = 60000;', '  // a job\'s error, or one a request ended with') + r'''
@@ -223,14 +223,14 @@ console.log(JSON.stringify(out));
         # IPv4 off, nothing says the PS5 turns it down: as before
         for k in ('off', 'offNone', 'offNewer', 'rememberedV6'):
             self.assertIn(TURN_ON, o[k], k)
-            self.assertIn('Update Save Garage.', o[k], k)
+            self.assertIn('Update SaveBench.', o[k], k)
             self.assertNotIn(REFUSED, o[k], k)
             self.assertNotIn(RESTART, o[k], k)
         # IPv4 on, the PS5 didn't turn it down (or opened a data connection): no "turn on", the list stays
         for k in ('onLegacy', 'onData'):
             self.assertNotIn(TURN_ON, o[k], k)
             self.assertIn('Send over IPv4 is already on for this send-back.', o[k], k)
-            self.assertIn('Update Save Garage.', o[k], k)
+            self.assertIn('Update SaveBench.', o[k], k)
             self.assertNotIn(REFUSED, o[k], k)
         # IPv4 on and turned down: the wrong switch, never "turn on Send over IPv4"
         for k in ('refusedNoV6', 'refusedUnknown', 'refusedHasV6', 'refusedBoth', 'refusedRemembered'):

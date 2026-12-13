@@ -164,6 +164,11 @@ class Stats:
             return failed()
         return dict(self.data, ok=True, age=max(0, int(now - self.at)), stale=bool(self.fails))
 
+    def peek(self):
+        """The stats as get() would give them from what is kept, never asking GarlicSaves (1.59.4: for a job log line)."""
+        with self.lock:
+            return self._answer(self.clock())
+
     def get(self):
         """The stats as the page gets them, including age and whether a still-fresh answer is being shown during a retry.
         Returns ok False with every data field None when no answer is available. Never raises."""

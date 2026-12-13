@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """GitHub #195 (bruhmometum, Xbox, 1.56.0): the first player confirmation that the Armed vehicle weapons (Armed
 Valkyrie, Armed Buzzard) and a called P-996 LAZER's weapons work on an Xbox, the weapon swap picked on the weapon
 wheel but only holding while on the ground. This pins the reworded in-app notes (ui/app.js GA_ARMED_NOTE and

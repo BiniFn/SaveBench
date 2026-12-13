@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.59.3, priokeep-1593 (GitHub #348): a Priority account whose GarlicSaves requests hang.
 
   * the last thing GarlicSaves said of the account's Priority (the account check's answer, or the sign-in's) is kept
@@ -41,7 +41,7 @@ LANGS = {f.stem: json.loads(f.read_text('utf-8')) for f in sorted((ROOT / 'ui' /
 KEY = ga.KEY
 DAY = 86400
 NEW_TEXTS = (
-    'GarlicSaves is up, but very busy right now, so this request didn’t go through. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.',
+    'GarlicSaves is up, but very busy right now, so this request didn’t go through. That is on its side: your PS5, your network and SaveBench are fine. Your saves are safe on this computer.',
     'Priority status: from this check',
     'Priority status: remembered from {0}',
     'Priority status: unknown',
@@ -236,7 +236,7 @@ class Route(Base):
 
     def test_the_line_and_the_race_use_it(self):
         self.restart(entry(True))
-        self.assertIs(app.G.priority(), True)                                       # the Save Garage line's skip
+        self.assertIs(app.G.priority(), True)                                       # the SaveBench line's skip
         self.assertTrue(app.G._has_priority())
 
 
@@ -320,7 +320,7 @@ class Page(unittest.TestCase):
                 self.assertNotIn(chr(0x2013), d[k])
                 self.assertEqual(re.findall(r'\{\d+\}', k), re.findall(r'\{\d+\}', d[k]), (code, k))
                 self.assertNotRegex(d[k], re.compile(r'donate|buy|purchase|upgrade|https?:', re.I))
-            self.assertNotIn(d['GarlicSaves is up, but very busy right now, so this request didn’t go through. Your account’s Priority still applies. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.'],
+            self.assertNotIn(d['GarlicSaves is up, but very busy right now, so this request didn’t go through. Your account’s Priority still applies. That is on its side: your PS5, your network and SaveBench are fine. Your saves are safe on this computer.'],
                              d[NEW_TEXTS[0]], code)
         for k in NEW_TEXTS:
             self.assertIn(k.replace('{0}', '${when(g.priorityAt)}'), JS)

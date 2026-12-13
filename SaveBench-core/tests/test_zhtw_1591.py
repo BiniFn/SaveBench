@@ -4,7 +4,7 @@ Traditional Chinese of 1.53.1 to 1.55.0 plus the strings added since).
 Checks that the language is registered the way zh-CN is (ui/i18n.js's picker, left to right, sentences joined without
 a space, its own font stack), that ui/i18n/zh-TW.json has exactly the keys every other language file has (the parity
 check: zh-CN alone keeps three Windows network strings of its own), each with the same {n} placeholders and markup as
-the English, the names the page keeps (Save Garage, PS5, GarlicSaves, Xbox) kept, Traditional characters only (no
+the English, the names the page keeps (SaveBench, PS5, GarlicSaves, Xbox) kept, Traditional characters only (no
 character outside Big5, which holds no Simplified-only form) and no em dash; that the wardrobe's garment names come
 from the game's own Traditional Chinese text tables; and that the translator is credited."""
 import collections
@@ -91,7 +91,7 @@ class Translation(unittest.TestCase):
             self.assertNotIn('—', v, k)
 
     def test_kept_names(self):
-        for name in ('Save Garage', 'GarlicSaves', 'PS5', 'Xbox'):
+        for name in ('SaveBench', 'GarlicSaves', 'PS5', 'Xbox'):
             missing = [k for k, v in TW.items() if name in k and name not in v]
             self.assertEqual(missing, [], name)
 

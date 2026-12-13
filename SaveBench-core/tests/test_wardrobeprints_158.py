@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.58.0 wardrobe colours and prints.
 
 Colours: the new Wardrobe's default mood (Neutral, the studio) drew every garment too light and too warm: exposure

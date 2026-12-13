@@ -1,4 +1,4 @@
-"""Save Garage's backup service for the save crypto (1.49.0): relayworker.RelayCrypto, used by garlic.FailoverGarlic as
+"""SaveBench's backup service for the save crypto (1.49.0): relayworker.RelayCrypto, used by garlic.FailoverGarlic as
 the fallback when GarlicSaves can't decrypt, encrypt or re-sign (busy, down or unreachable), in official builds only and
 only while the user lets it. A fake relay on 127.0.0.1 stands in for savegarage.dev and checks the signature as the real
 one does; GarlicSaves is stubbed. Nothing goes to a network."""
@@ -115,7 +115,7 @@ class RelayCryptoClient(Base):
         self.assertEqual(sorted(p.name for p in out.iterdir()), [NAME])        # nothing else left behind
         self.assertEqual(FakeCrypt.seen[0], {'op': 'decrypt', 'name': NAME, 'account': '', 'size': len(IMAGE),
                                              'ctype': 'application/octet-stream'})
-        self.assertIn("done by Save Garage's backup service", steps)
+        self.assertIn("done by SaveBench's backup service", steps)
 
     def test_encrypt_and_resign_write_the_image(self):
         c = self.crypto()
@@ -466,7 +466,7 @@ class AppSetting(unittest.TestCase):
 
     def test_a_backup_step_is_logged_and_marked_on_the_job(self):
         app = self.app
-        fake = type('B', (), {'SERVICE': "Save Garage's backup service"})()
+        fake = type('B', (), {'SERVICE': "SaveBench's backup service"})()
         w = garlic.FailoverGarlic(Stub('G'), fake)
         with patch.object(app, 'W', w), patch.object(app, 'BACKUP', fake), \
                 patch.dict(app.JOB, {'status': 'running', 'log': [], 'backup': []}):
@@ -481,14 +481,14 @@ class AppSetting(unittest.TestCase):
             text = '\n'.join(l['m'] for l in app.JOB['log'])
             self.assertIn("GarlicSaves couldn't decrypt this save (it is down or overloaded (HTTP 503)), so Save "
                           "Garage's backup service is doing it", text)
-            self.assertIn("Save Garage's backup service: decrypt finished", text)
-            self.assertIn("Save Garage's backup service couldn't encrypt it either: Save Garage's backup service is busy "
+            self.assertIn("SaveBench's backup service: decrypt finished", text)
+            self.assertIn("SaveBench's backup service couldn't encrypt it either: SaveBench's backup service is busy "
                           "(HTTP 503)", text)
             self.assertTrue(app.public_state()['backupService'] == app.backup_state())
 
     def test_an_early_try_is_logged_and_so_is_garlicsaves_going_on(self):
         app = self.app
-        fake = type('B', (), {'SERVICE': "Save Garage's backup service"})()
+        fake = type('B', (), {'SERVICE': "SaveBench's backup service"})()
         w = garlic.FailoverGarlic(Stub('G'), fake)
         with patch.object(app, 'W', w), patch.object(app, 'BACKUP', fake), \
                 patch.dict(app.JOB, {'status': 'running', 'log': [], 'backup': []}):
@@ -498,10 +498,10 @@ class AppSetting(unittest.TestCase):
             app.crypto_failover('resign', 'start', garlic.QueueBusy('still queued after 181 s'))
             app.crypto_failover('resign', 'done', None)
             text = '\n'.join(l['m'] for l in app.JOB['log'])
-            self.assertIn("GarlicSaves hasn't finished this encrypt yet (still queued after 180 s), so Save Garage's backup "
+            self.assertIn("GarlicSaves hasn't finished this encrypt yet (still queued after 180 s), so SaveBench's backup "
                           "service is trying it too; the first good result is used, and only that one", text)
             self.assertIn('Waiting for GarlicSaves to encrypt it instead', text)
-            self.assertIn("Save Garage's backup service: resign finished", text)
+            self.assertIn("SaveBench's backup service: resign finished", text)
             self.assertEqual(app.JOB['backup'], ['resign'])
 
 

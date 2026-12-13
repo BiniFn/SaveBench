@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Issue #172 (1.54.0): on the 1.53.1 Windows app the Mod shop loaded the high-detail car by itself, its Detail menu was
 disabled while it loaded, and the page ran out of memory and was reloaded, losing the edits not kept yet. Now:
 - one remembered 3D quality, Simple / Normal / High (ui/quality3d.js), never High unless picked, Simple on a device with
@@ -317,7 +317,7 @@ class ThePage(unittest.TestCase):
         self.assertEqual(out['order'], [['flush', False], ['marked', True], ['drawn', False]])
         again, now, floor = out['lost']
         self.assertTrue(again['again'])
-        self.assertIn('ran out of memory, so Save Garage switched it to Simple', again['msg'])
+        self.assertIn('ran out of memory, so SaveBench switched it to Simple', again['msg'])
         self.assertEqual(now, 'simple')
         self.assertEqual(floor, {'again': False, 'msg': 'The 3D view ran out of memory. Close other programs or browser tabs, then load it again.'})
 
@@ -342,7 +342,7 @@ class ThePage(unittest.TestCase):
         auto = cut(APP, '  const gpAuto = ', '\n  // what the editor shows')
         self.assertIn("m3dQuality() !== 'hd'", auto)
         # every 3D load is guarded (edits kept, load marked) and each view handles a lost context
-        for fn, guard, lost in (('async function geLoad(', "m3dGuard('mod-shop'", "addEventListener('sg-3d-lost', e => geLost("),
+        for fn, guard, lost in (('async function geLoad(', "m3dGuard(tier === 'hd' && !src.hq ? 'studio-hd' : 'mod-shop'", "addEventListener('sg-3d-lost', e => geLost("),
                                 ('async function gpLoad(', "m3dGuard('police'", "addEventListener('sg-3d-lost', e => gpLost(")):
             body = cut(APP, fn, '\n  }\n')
             self.assertIn(guard, body)
@@ -362,11 +362,11 @@ class ThePage(unittest.TestCase):
 
     def test_every_language(self):
         new = ['3D quality', 'Simple', 'Normal', 'High',
-               'The 3D view didn’t finish loading last time, so Save Garage switched it to Simple. You can pick another 3D quality here.',
-               'The 3D view ran out of memory, so Save Garage switched it to Simple. You can pick another 3D quality here.',
+               'The 3D view didn’t finish loading last time, so SaveBench switched it to Simple. You can pick another 3D quality here.',
+               'The 3D view ran out of memory, so SaveBench switched it to Simple. You can pick another 3D quality here.',
                'The 3D view ran out of memory. Close other programs or browser tabs, then load it again.',
                'The 3D view is slow, or the page reloads when a 3D view opens',
-               'They weren’t saved before Save Garage closed or the page reloaded. Keep them to carry on where you left off.']
+               'They weren’t saved before SaveBench closed or the page reloaded. Keep them to carry on where you left off.']
         for s in new:
             self.assertIn(s, APP)
             self.assertNotIn('—', s)
@@ -374,10 +374,10 @@ class ThePage(unittest.TestCase):
         self.assertEqual(len(files), 14)
         for f in files:
             d = json.loads(f.read_text(encoding='utf-8'))
-            for s in new + [k for k in d if k.startswith('Pick a lighter 3D quality.') or k.startswith('Save Garage keeps your choice in this browser')]:
+            for s in new + [k for k in d if k.startswith('Pick a lighter 3D quality.') or k.startswith('SaveBench keeps your choice in this browser')]:
                 self.assertTrue(d.get(s), (f.name, s))
                 self.assertNotIn('—', d[s])
-            self.assertEqual(sum(1 for k in d if k.startswith('Pick a lighter 3D quality.') or k.startswith('Save Garage keeps your choice in this browser, and switches')), 2, f.name)
+            self.assertEqual(sum(1 for k in d if k.startswith('Pick a lighter 3D quality.') or k.startswith('SaveBench keeps your choice in this browser, and switches')), 2, f.name)
 
 
 if __name__ == '__main__':

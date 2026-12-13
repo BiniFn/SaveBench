@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The new Wardrobe's materials (lane A, private to viewer.js): what the models need on top of what their files say.
 // - Normal maps: files made before 1.57 carry the game's DirectX maps (green down), so their Y is turned over here; the
 //   fixed files (<stem>.n1.glb, the hd bases, HD+) are glTF maps already (04-hdplus-contract.md 1).

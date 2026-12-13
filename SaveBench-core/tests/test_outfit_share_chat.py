@@ -1,6 +1,6 @@
 """Shared outfit codes from a chat (1.54.0, Discord, 7 Dec 2026): Pxrp posts outfits in #pxrps-creations as
 "<name>\\nCode: SG1-L-...", and players reported the codes "don't work". What was wrong, and what this covers (1.57.0:
-the same for the shorter SG2 codes Save Garage now writes):
+the same for the shorter SG2 codes SaveBench now writes):
 
   * a code pasted with the chat's formatting (the whole message with its name and "Code:", bold, underline, spoiler,
     strike-through and quote markdown, a full stop after it, a line break inside it, a phone's dashes and invisible
@@ -90,7 +90,7 @@ class PastedFromAChat(unittest.TestCase):
                 self.assertEqual(S.decode('%s\nCode: %s' % (name, c)), o)     # the whole message, copied
 
     def test_every_pxrp_outfit_as_an_sg2_code(self):
-        # 1.57.0: the same outfits as the shorter SG2 codes Save Garage now writes, pasted the same ways
+        # 1.57.0: the same outfits as the shorter SG2 codes SaveBench now writes, pasted the same ways
         for name, c in PXRP:
             with self.subTest(name):
                 o = S.decode(c)
@@ -217,7 +217,7 @@ class PageAndCatalogue(unittest.TestCase):
            'Allowed for this outfit. Press Save edits to this save again.',
            'The game has no wardrobe item for this piece, so it can’t be added to the wardrobe or given by the story. It only comes with {0}. Wear it in an outfit: try it on in the Outfit editor, or wear the whole look from Saved outfits.',
            'The game has no wardrobe item for this piece, so it can’t be added to the wardrobe or given by the story. Wear it in an outfit: try it on in the Outfit editor.',
-           'Save Garage doesn’t add this piece to the wardrobe. Wear it in an outfit: try it on in the Outfit editor.']
+           'SaveBench doesn’t add this piece to the wardrobe. Wear it in an outfit: try it on in the Outfit editor.']
 
     def test_import_turns_the_outfits_switch_on(self):
         self.assertIn("oeSet(s.file, who, OSH.slot, oshTarget(o, c, OSH.slot))", APP)

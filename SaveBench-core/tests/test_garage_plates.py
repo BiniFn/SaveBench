@@ -1,7 +1,7 @@
 """Plates in the Garage (engine/garage.py; built on NexusRisen's pull request #38 and HelloMoon-1's pull request #41):
 the record layout every game-written record has, the plate TLV and its two forms, the placeholder the game writes when
 it holds no plate, the plates a player may write and how they are laid out (two halves of up to 3 either side of the
-state emblem, a short half padded at its end, as the game writes its plates), the refusals, Save Garage's own plate
+state emblem, a short half padded at its end, as the game writes its plates), the refusals, SaveBench's own plate
 SAV  GAR on a donor record and another plate instead, and the in-place change of a record's plate and CRC-32.
 Synthetic records only: the real saves are checked by the dev test."""
 import json
@@ -165,7 +165,7 @@ class Plates(unittest.TestCase):
                 self.assertEqual(str(e.exception), 'plate_characters', c)
 
     def test_the_default_plate(self):
-        # Save Garage's own: 3 + 3 in the game's layout, letters only (so never one of the game's registrations, which
+        # SaveBench's own: 3 + 3 in the game's layout, letters only (so never one of the game's registrations, which
         # are letter, letter, digit, digit, digit, letter), and not the donors' old SGARAGE
         self.assertEqual(garage.DONOR_PLATE, 'SAV  GAR')
         self.assertEqual(garage.DONOR_BYTES, b'SAV  GAR')

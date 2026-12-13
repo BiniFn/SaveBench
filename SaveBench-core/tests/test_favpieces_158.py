@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Favourite pieces (1.58.0, branch favpieces-158; Discord feature thread 1580873289234911302: "a Favourites tab, the
 ability to favourite single clothing pieces"). A heart on each garment, in the classic Outfit editor's picker (ui/app.js
 w3ePicker) and in the new Wardrobe (Browse's tiles, the Wearing strip's chips and selected piece, the Looks rail's
@@ -31,9 +31,9 @@ EM = '—'
 WORDS = ('No favourites here yet. Press the heart on a piece to keep it here.', 'Show only your favourites',
          'Back up or move favourites', 'Favourites stay in this browser. Keep a copy, or move them to another computer or browser.',
          'Download favourites', 'Copy favourites', 'Open a favourites file', 'Paste favourites here', 'Import favourites',
-         'Favourites file saved to your downloads.', 'Favourites copied. Paste them into Save Garage on another computer or browser.',
+         'Favourites file saved to your downloads.', 'Favourites copied. Paste them into SaveBench on another computer or browser.',
          'Couldn’t copy the favourites. Use Download favourites instead.', 'Imported 1 favourite.', 'Imported {0} favourites.',
-         'Nothing new to import: you have these favourites already.', 'That isn’t a Save Garage favourites file.',
+         'Nothing new to import: you have these favourites already.', 'That isn’t a SaveBench favourites file.',
          'This browser has no room left for more favourites.')
 REUSED = ('Favourites', 'Favourite', 'Add to favourites', 'Remove from favourites', 'Show everything', 'Added to favourites.',
           'Removed from favourites.')
@@ -204,15 +204,16 @@ out.plainFirst = Br.localQuery(all, {who: 'lucia', cat: 'tops', sub: 'all', q: '
 // two colours of one top favoured: one tile, the newest's colour
 ctx.looks.favourite('item', top[2], true);
 out.twoColours = fq({cat: 'tops'}).ids;
-// the Wearing strip: the heart on the chip and on the selected piece
+// the Wearing strip: since 1.60.0 (wdxnext) the heart is in the selected piece's details, not on the chip
 bus.emit('item:try', {id: top[1], who: 'lucia'}); await settle();
-out.chip = new RegExp(`data-wdx-b="fav" data-wdx-id="${top[1]}" aria-pressed="true"`).test(html);
+store.set({selected: null}); await settle();
+out.chipHeart = [html.includes(`data-wdx-piece="${top[1]}"`), /data-wdx-b="fav"[ >]/.test(html)];
 store.set({selected: top[1]}); await settle();
 out.detail = new RegExp(`data-wdx-b="fav-sel" data-wdx-id="${top[1]}" aria-pressed="true"`).test(html);
 press('fav-sel', top[1]); await settle();
-out.afterPress = [ctx.looks.isFavourite('item', top[1]), favEv.at(-1), new RegExp(`data-wdx-b="fav" data-wdx-id="${top[1]}" aria-pressed="false"`).test(html)];
-press('fav', top[1]); await settle();
-out.afterPress2 = ctx.looks.isFavourite('item', top[1]);
+out.afterPress = [ctx.looks.isFavourite('item', top[1]), favEv.at(-1), new RegExp(`data-wdx-b="fav-sel" data-wdx-id="${top[1]}" aria-pressed="false"`).test(html)];
+press('fav-sel', top[1]); await settle();
+out.afterPress2 = [ctx.looks.isFavourite('item', top[1]), favEv.at(-1)?.on, new RegExp(`data-wdx-b="fav-sel" data-wdx-id="${top[1]}" aria-pressed="true"`).test(html)];
 // Jason's favourites are his own
 store.set({who: 'jason'});
 out.jasonSees = ctx.looks.isFavourite('item', shoes[1]);
@@ -259,13 +260,19 @@ class Wardrobe(unittest.TestCase):
 
     def test_wearing_strip_hearts(self):
         o = self.o
-        self.assertTrue(o['chip'], 'the heart on a Wearing chip, pressed')
-        self.assertTrue(o['detail'], 'and on the selected piece')
-        on, ev, chip_off = o['afterPress']
+        # 1.60.0 (wdxnext-160): the low Wearing strip has no buttons on its chips; the heart is in the selected piece's details
+        drawn, heart = o['chipHeart']
+        self.assertTrue(drawn, 'the piece is a chip in the Wearing strip')
+        self.assertFalse(heart, 'no heart on a Wearing chip any more')
+        self.assertTrue(o['detail'], "the heart in the selected piece's details, pressed")
+        on, ev, off_drawn = o['afterPress']
         self.assertFalse(on)
         self.assertEqual((ev['on'], ev['who'], ev['from']), (False, 'lucia', 'builder'))
-        self.assertTrue(chip_off, 'the strip draws it again')
-        self.assertTrue(o['afterPress2'])
+        self.assertTrue(off_drawn, 'the details draw it again, not pressed')
+        on2, ev_on2, on_drawn = o['afterPress2']
+        self.assertTrue(on2, 'pressed again: a favourite again')
+        self.assertTrue(ev_on2)
+        self.assertTrue(on_drawn, 'and drawn pressed')
 
     def test_rail_import(self):
         o = self.o

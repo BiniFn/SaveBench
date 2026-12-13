@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.57.0 (autosavebig-157; rkebk23 on Discord, Windows 1.56.0, PS5): save_autosave_too_big "2382144 bytes, at most
 2080000 (save 2 of 2: sdimg_sce_sdmemory)". The log said "The Autosave would get too big, so its edits were not saved;
 the other saves go on", then the job went to ready_to_upload and ended FAIL: Save edits to all saves had saved the manual
@@ -169,7 +169,7 @@ for (const s of slots) {
   assert.ok(fix.indexOf('class="btn small primary" data-act="go" data-view="send">') >= 0, fix);   // the default
   assert.ok(fix.indexOf('Send without the Autosave') < fix.indexOf('Undo some Autosave edits'), fix);
   assert.ok(fix.includes('data-act="auto-undo-some"'), fix);
-  assert.match(card.err.raw, /^Saved: Manual save 4 \(sdimg_SAVEDATASARC0003\)\nNot saved: Autosave \(sdimg_sce_sdmemory\), save_autosave_too_big: 2382144 bytes, at most 2080000 \(save 2 of 2: sdimg_sce_sdmemory\)\. Its edits stay unsaved in Save Garage; it is sent back without them\.\n/);
+  assert.match(card.err.raw, /^Saved: Manual save 4 \(sdimg_SAVEDATASARC0003\)\nNot saved: Autosave \(sdimg_sce_sdmemory\), save_autosave_too_big: 2382144 bytes, at most 2080000 \(save 2 of 2: sdimg_sce_sdmemory\)\. Its edits stay unsaved in SaveBench; it is sent back without them\.\n/);
   out.push(card.opts.title);
 }
 dirty = [];                                                  // the Autosave's edits dropped or discarded: the card goes

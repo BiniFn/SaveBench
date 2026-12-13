@@ -80,7 +80,7 @@ def new_car(before, after):
 
 
 class TheData(unittest.TestCase):
-    """What the generated module holds, checked again against Save Garage's own tables."""
+    """What the generated module holds, checked again against SaveBench's own tables."""
     def test_the_three_land_cars_of_the_law_set(self):
         self.assertEqual({v['label']: v['preset'] for v in STANDOUTS},
                          {'Enforcer Coquette': ENFORCER, 'Valiant Tempesta': VALIANT, 'Alpha Bison': ALPHA})
@@ -147,7 +147,7 @@ class TheData(unittest.TestCase):
                                     'Alpha Bison': ['integrated_tracker', 'marker']})
 
     def test_ps5_evidence_is_said_as_it_is(self):
-        # 'savegarage': added by Save Garage and tested on the owner's PS5 (5 Dec 2026), delivered and working
+        # 'savegarage': added by SaveBench and tested on the owner's PS5 (5 Dec 2026), delivered and working
         self.assertEqual({v['label']: v['ps5'] for v in STANDOUTS},
                          {'Enforcer Coquette': 'savegarage', 'Valiant Tempesta': 'savegarage', 'Alpha Bison': None})
         self.assertEqual({v['label']: v['ps5'] for v in CONFIGS if v['ps5']}, {"Police '19 Buffalo slicktop (config 7)": 'savegarage'})
@@ -361,9 +361,9 @@ console.log(JSON.stringify({rows, inList: X.models.filter(m => m.policeRow).leng
     def test_every_language_has_the_sentences(self):
         app = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
         en = ['Experimental', 'Tested on PS5', 'Not tested on a PS5 yet',
-              'Added by Save Garage and tested on a PS5: delivered and working.',
+              'Added by SaveBench and tested on a PS5: delivered and working.',
               'One of the game’s own police cars (its Law & Order set), from research by someasshole. Added the police look’s way, without the tracker the game gives it. Only with Experimental on.',
-              'That police car isn’t one Save Garage can add for this model.']
+              'That police car isn’t one SaveBench can add for this model.']
         for s in en:
             self.assertIn(s, app)
             self.assertNotIn('—', s)

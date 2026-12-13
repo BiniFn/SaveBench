@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """The owner's rule for 1.59.0 (11 Dec 2026): "just straight up remove all mention of mymods text". Builds on
 test_nomymods_158 for what came after it (the high-quality studio, its Workshop look, NPC swap):
 - no "My Mods" in any page file, in its code or its comments (the comments say "expcodes' fork"), in the engine, the
@@ -65,7 +65,7 @@ class NoMyModsName(unittest.TestCase):
 
     def test_visible_labels(self):
         app = (ROOT / 'ui' / 'app.js').read_text('utf-8')
-        self.assertIn("const ST_LOOKS = [['sg', 'Save Garage'], ['mymods', 'Workshop']];", app)   # the value stays, the name is Workshop
+        self.assertIn("const ST_LOOKS = [['sg', 'SaveBench'], ['mymods', 'Workshop']];", app)   # the value stays, the name is Workshop
         self.assertIn('label: `Car Editor Studio: ${v ? name(v.model) : k}`', app)
         self.assertIn('<span>(Character glitches)</span>', app)
         self.assertIn("merge: ['Merge Cars: put parts from any GTA VI vehicle on your car, in 3D.',", app)

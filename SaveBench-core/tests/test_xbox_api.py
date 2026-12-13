@@ -1,5 +1,5 @@
 """The /api/xbox/ endpoints (EXPERIMENTAL Xbox-format saves): a real server on this computer, a data folder of its
-own and made-up key values (the game's are never part of Save Garage)."""
+own and made-up key values (the game's are never part of SaveBench)."""
 import pathlib
 import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # synth.py and test_xboxsave.py
@@ -160,7 +160,7 @@ class XboxApi(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertEqual(self.zipped(z)['SARC0003/Save Game Data'], self.xbox)      # the game's own bytes, 1 to 1
 
-        edited = sample_jsav(extra=3)                                                  # Save Garage edited the slot
+        edited = sample_jsav(extra=3)                                                  # SaveBench edited the slot
         mod = sess / 'mod' / 'sdimg_SAVEDATASARC0003'
         mod.mkdir(parents=True)
         (mod / 'SARC0003').write_bytes(edited)
@@ -200,7 +200,7 @@ class XboxApi(unittest.TestCase):
         self.assertEqual(self.call('POST', '/api/xbox/keys', b'{}', ctype='application/json')[1]['error'], 'bad_request')
 
     def test_key_download_user_agent_retries_and_surfaces_the_error(self):
-        """GitHub #209: the key-file download sends Save Garage's own User-Agent (so GitHub does not turn curl away),
+        """GitHub #209: the key-file download sends SaveBench's own User-Agent (so GitHub does not turn curl away),
         retries a transient network failure, and surfaces the exact underlying error for Show details."""
         text = tool_text(KEYS).encode()
         Err = app.updater.UpdateError

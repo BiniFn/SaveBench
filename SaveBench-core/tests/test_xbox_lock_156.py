@@ -1,4 +1,4 @@
-"""Xbox cloud send errors, 1.56.0 (Discord, 8 Dec 2026, Save Garage 1.55.0 on Windows).
+"""Xbox cloud send errors, 1.56.0 (Discord, 8 Dec 2026, SaveBench 1.55.0 on Windows).
 
 - jayeng12: "xbox_cloud_changed: AcquireLock: HTTP 409, service code=2019; The requested context is locked by another
   client and the requestor didn't specify breakLock=true". AcquireLock is a send's first request: the cloud keeps the
@@ -6,8 +6,8 @@
   downloaded it", Go to Download), so people downloaded and redid their edits, and met it again while the game was
   still open (denis_2_: "it keeps popping up"). It is xbox_cloud_locked now: another device is using the save, close
   GTA VI, wait a minute, send again (Try again), and the edits stay. A real change (a newer save, the version or the
-  index moved) is still xbox_cloud_changed. Save Garage never sends breakLock=true.
-- qo30: "Save Garage got no answer from Xbox cloud storage" said neither what happened nor what to do. A request with
+  index moved) is still xbox_cloud_changed. SaveBench never sends breakLock=true.
+- qo30: "SaveBench got no answer from Xbox cloud storage" said neither what happened nor what to do. A request with
   no answer in time is xbox_cloud_timeout, one that couldn't connect is xbox_network, each with its own card.
 
 Fakes only: never contacts Xbox, starts PowerShell or uses player data."""

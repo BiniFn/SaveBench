@@ -267,7 +267,7 @@ class StockCatalog(unittest.TestCase):
     def test_every_stock_entry_is_valid_and_clean(self):
         self.assertGreaterEqual(len(gs.STOCK), 200)
         for mh, entry in gs.STOCK.items():
-            entry = garage._tracker_free(entry)                 # the build as Save Garage writes it (TRACKERS)
+            entry = garage._tracker_free(entry)                 # the build as SaveBench writes it (TRACKERS)
             self.assertIn(mh, garage.MODELS, '%08x' % mh)
             m = garage.MODELS[mh]
             self.assertTrue(m['name'], '%08x' % mh)

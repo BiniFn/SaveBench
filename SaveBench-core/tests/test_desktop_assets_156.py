@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.56.0 (skattygb, Discord, 1.55.0): in the Windows app the Wardrobe's pictures and 3D list didn't load ("The 3D view
 isn't available here. The list shows what is worn.") while a browser on the same PC showed them.
 
@@ -38,7 +38,7 @@ def cut(js, start, end):
     return js[i:js.index(end, i)]
 
 
-CODE = cut(APP, '  const M3D_WAITS = ', "  // the Save Garage assets' manifest.json")
+CODE = cut(APP, '  const M3D_WAITS = ', "  // the SaveBench assets' manifest.json")
 
 HARNESS = r"""
 const S = {state: {}, models3d: null};
@@ -153,7 +153,7 @@ console.log(JSON.stringify({
         out = self.notes()
         self.assertIn('savegarage.dev/assets3d/manifest.json · network · 3×', out['win'])
         self.assertIn('savegarage.dev/assets3d/manifest.json · HTTP 503 · 3×', out['http'])
-        self.assertIn('Save Garage couldn’t connect to savegarage.dev', out['win'])
+        self.assertIn('SaveBench couldn’t connect to savegarage.dev', out['win'])
         self.assertIn('savegarage.dev answered, but something between this PC and the site changed the answer', out['cors'])
         self.assertIn('savegarage.dev answered with an error', out['http'])
         self.assertIn('didn’t load', out['odd'])
@@ -172,7 +172,7 @@ console.log(JSON.stringify({
 
 class Wiring(unittest.TestCase):
     def test_load_keeps_the_failure_and_the_views_show_it(self):
-        load = cut(APP, '  async function m3dLoad(', '  // ---- fetching the Save Garage assets')
+        load = cut(APP, '  async function m3dLoad(', '  // ---- fetching the SaveBench assets')
         self.assertIn('S.models3d.error = {...m3dErrInfo(e, base), at: Date.now()}', load)   # 1.58.0: when, for the re-ask
         man = cut(APP, '  async function m3dManifest(base)', '  // the 3D quality (ui/quality3d.js')
         self.assertIn("await m3dFetchJson(new URL('manifest.json', base).href)", man)
@@ -181,13 +181,13 @@ class Wiring(unittest.TestCase):
         self.assertIn('${m3dFailNote()}</div>', APP)                   # the Outfit editor's flat stage
         self.assertEqual(APP.count("`<p class=\"note m3d-fail\">${m3dFailNote('m3d-fail-line')}</p>`"), 2)   # Story hairstyles, Help
         self.assertIn("if (a === 'm3d-retry') { b.disabled = true; m3dLoad(true); return; }", APP)
-        self.assertNotIn('Set a Save Garage 3D assets address under Help', APP)   # there is no such setting
+        self.assertNotIn('Set a SaveBench 3D assets address under Help', APP)   # there is no such setting
         subprocess.run([NODE, '--check', str(UI / 'app.js')], check=True) if NODE else None
 
     def test_every_language(self):
         why = dict(re.findall(r"^    (\w+): '([^']+)',?$", cut(APP, '  const M3D_WHY_LOAD = {', '};'), re.M))
         self.assertEqual(set(why), {'network', 'cors', 'stalled', 'slow', 'http', 'json', 'format', 'other', 'offline'})
-        new = sorted(set(why.values())) + ['Try again', 'If savegarage.dev opens in your browser, allow Save Garage and msedgewebview2.exe (the Windows app’s web view) in your firewall or antivirus.']
+        new = sorted(set(why.values())) + ['Try again', 'If savegarage.dev opens in your browser, allow SaveBench and msedgewebview2.exe (the Windows app’s web view) in your firewall or antivirus.']
         files = sorted((UI / 'i18n').glob('*.json'))
         self.assertEqual(len(files), 14)
         for s in new:

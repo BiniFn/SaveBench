@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """An aircraft called with ScooterBrothers from a road car's inventory slot (garage.py AIRCRAFT CALLED WITH
 SCOOTERBROTHERS; PS5-tested by a community tester, 6 Dec 2026: a P-996 LAZER in a Banshee's slot showed as "Banshee" and
 came as a flyable LAZER). Only the row's ItemId is the road car's; the record keeps the aircraft's model and build.

@@ -1,7 +1,7 @@
 """Xbox-format saves (engine/xboxsave.py, EXPERIMENTAL, not tested on an Xbox yet).
 
 Every save here is made up and every key value is made up: the values that decrypt the game's saves are never part of
-Save Garage. RealSaves runs the same checks on real decrypted PS5 saves and the real values when both are given:
+SaveBench. RealSaves runs the same checks on real decrypted PS5 saves and the real values when both are given:
 
   SAVEGARAGE_XBOX_KEYS=<the key file>  SAVEGARAGE_XBOX_TESTDATA=<a folder of decrypted slot folders>  [SAVEGARAGE_XBOX_LIMIT=n]
 """

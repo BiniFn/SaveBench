@@ -64,7 +64,7 @@ class ProfileForce(unittest.TestCase):
         self.assertIn('data-what="profileForce"', js)
         self.assertIn('Override the hold', js)
         en = ['Override the hold', 'Its level is {0}.', 'The level will be set to {0}.',
-              'Save Garage can override that: it sets the level back to {0}, as in every save that never broke, and the score '
+              'SaveBench can override that: it sets the level back to {0}, as in every save that never broke, and the score '
               'to the profile picked here, or Professional ({1}) if none is picked.',
               'Experimental and not tested on a PS5: the game may still keep the profile irredeemable, or count the breaking '
               'points again.']

@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.56.0: a download decrypts one more save in the background (app.request_decrypt). A test that ends while one still
 runs would have it finish during the next test, so each test waits for it to end."""
 import os

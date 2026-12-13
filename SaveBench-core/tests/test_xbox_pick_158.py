@@ -219,12 +219,12 @@ class Page(unittest.TestCase):
 
     KEYS = (
         'This save isn’t in your Xbox cloud any more',
-        'Just before sending, Save Garage reads your Xbox cloud saves again, and the save you edited wasn’t there under its name. It may have been deleted on the Xbox, or the download you edited is older than the saves there now. Nothing was sent, and no save was changed.',
+        'Just before sending, SaveBench reads your Xbox cloud saves again, and the save you edited wasn’t there under its name. It may have been deleted on the Xbox, or the download you edited is older than the saves there now. Nothing was sent, and no save was changed.',
         'Or open your save file again and put it in a slot of the new download.',
         'Your Xbox cloud lists this save more than once',
-        'Xbox cloud storage lists more than one save under this save’s name, so Save Garage can’t tell which one your Xbox uses. It sends nothing rather than risk writing the wrong one. Nothing was sent, and no save was changed.',
+        'Xbox cloud storage lists more than one save under this save’s name, so SaveBench can’t tell which one your Xbox uses. It sends nothing rather than risk writing the wrong one. Nothing was sent, and no save was changed.',
         'This save isn’t in your Xbox cloud any more: it may have been deleted on the Xbox, or this download is older than your saves there. Nothing was sent, and no save was changed. Download your Xbox saves again, make your edits on the new download, then send.',
-        'Xbox cloud storage lists this save more than once, so Save Garage can’t tell which one your Xbox uses. Nothing was sent, and no save was changed. Close GTA VI on your Xbox, wait a few minutes, download your Xbox saves again, then send.',
+        'Xbox cloud storage lists this save more than once, so SaveBench can’t tell which one your Xbox uses. Nothing was sent, and no save was changed. Close GTA VI on your Xbox, wait a few minutes, download your Xbox saves again, then send.',
     )
 
     def test_every_language(self):

@@ -114,7 +114,7 @@ class HoodieState(unittest.TestCase):
         self.assertEqual(chk(HOODUP), [])
 
     def test_a_base_hoodie_already_in_the_save_can_go_hood_down(self):
-        # round 1's save held the hoodie in BASE (Save Garage wrote it); putting it hood down needs no acknowledgement
+        # round 1's save held the hoodie in BASE (SaveBench wrote it); putting it hood down needs no acknowledgement
         b = T.save()
         e = {'jason': {'slots': {FREE: {'kits': [['%08x' % HOODIE, '%08x' % BASE]], 'label': 'cbe62f7c'}}, 'acknowledgeUnverified': True}}
         b, _ = X.apply(b, e)

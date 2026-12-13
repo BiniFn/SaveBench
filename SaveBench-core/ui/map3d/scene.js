@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // Leonida 3D map: the three.js scene (loaded by map3d.js only where WebGL works). One scene for both styles and both
 // cameras (2D is the same scene from straight above, north up, the buildings laid flat).
 //
@@ -925,7 +925,10 @@ export async function createScene(stage, B, opts = {}) {
     return out;
   }
   let active = true;
-  const redraw = () => { if (!frame && !disposed && active) frame = requestAnimationFrame(render); };
+  // 1.60.0 (uilag-160): not drawn while the map is out of the page (another tab of the app is open; the app keeps the map
+  // to put back): its satellite tiles still came in and each one drew the whole 3D view again, a few times a second, on
+  // every other tab after Teleport had been opened once. Putting it back resizes it, which draws it again.
+  const redraw = () => { if (!frame && !disposed && active && renderer.domElement.isConnected) frame = requestAnimationFrame(render); };
   const request = () => { moving = true; redraw(); };
 
   function resize() {

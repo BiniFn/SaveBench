@@ -267,16 +267,20 @@ class Api(unittest.TestCase):
         n = collections.Counter(p['who'] for p in GEN)
         self.assertEqual(lazy['more'], {'lucia': n['lucia'], 'jason': n['jason']})
         self.assertFalse(any(p.get('gen') for w in L.WHO for p in lazy['presets'][w]))
-        self.assertLess(len(json.dumps(lazy)), 40_000)
+        # 1.60.0 (nikolook): + Jason's kept copy's 'whole' (what Niko Bellic's recipe changes, for Put back byte for
+        # byte: about 1 KB here, an empty cache entry as null; a game-written save's own cache entries, 15 to 30 KB)
+        self.assertLess(len(json.dumps(lazy)), 42_000)
         g = L.generated()
         for w in L.WHO:
             self.assertEqual([p for p in full['presets'][w] if p.get('gen')], g[w])
         x = next(p for p in g['lucia'] if p['id'] == 'ali')     # (Nicole until 1.59.1, now a community save's look)
-        self.assertEqual(set(x), {'id', 'name', 'model', 'src', 'gen', 'kind', 'faceOnly', 'tested', 'kits', 'parts', 'outfit', 'left'})
+        self.assertEqual(set(x), {'id', 'name', 'model', 'src', 'gen', 'kind', 'faceOnly', 'tested', 'kits', 'parts', 'outfit', 'left',
+                                  'npcOnly',                     # 1.60.0 (npcslot): pieces only NPCs can wear, a count
+                                  'skinUnsure'})                 # 1.60.0 (npcskin): its skin may not match (Ali's has skin kits)
         ali = L.PRESETS[('lucia', 'ali')]
         kits = [k if s == L.BASE else '%s.%s' % (k, s) for k, s in ali['outfit'] if s in L.OUTFIT_STATES]
         self.assertEqual(x['outfit']['kits'], ' '.join(kits))
-        self.assertLess(len(json.dumps(g)), 500_000)
+        self.assertLess(len(json.dumps(g)), 520_000)              # 1.60.0 (npcskin): 'skinUnsure' on 281 looks, 5 KB
         app = (ROOT / 'engine' / 'app.py').read_text(encoding='utf-8')
         self.assertIn("charlooks.read(b, lazy=True)", app)
         self.assertIn("path == '/api/charlooks/presets'", app)
@@ -291,7 +295,7 @@ const src = js.slice(js.indexOf('  // ---- Character looks'), js.indexOf('  // -
 const store = {};
 const ctx = {
   S: {items: {f: {charLooks: R}}, wd: {}, slot: 'f'}, esc: v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])),
-  ic: n => `<i:${n}>`, T: s => s, nf: new Intl.NumberFormat('en-US'), riskTag: r => `<risk:${r}>`, EXP: true,
+  ic: n => `<i:${n}>`, T: s => s, nf: new Intl.NumberFormat('en-US'), riskTag: r => `<risk:${r}>`, testedBadge: k => `<tested:${k}>`, sign: r => `<sign:${r}>`, EXP: true,
   WD_EXP_GO: 'Turn on Experimental options', wd3Fold: (k, s, b) => `<fold ${s}>${b}</fold>`, wd3Problem: x => `<problem ${x.title}>`,
   ERR: {}, D: {}, draftOf: f => ctx.D, mdFreeSlot: () => '9dc7a0b3', ofLeft: () => 3, slotOf: () => ({file: 'f'}), toast: m => { ctx.last = m; },
   wdRender() {}, $: () => null, CSS: {escape: s => s}, localStorage: {getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; }},
@@ -329,6 +333,9 @@ const ids = h => [...h.matchAll(/data-act="cl-use" data-who="(?:lucia|jason)" da
   out.lastId = last.id;
   // the outfit of a generated look, as the Outfit editor takes it
   const nic = R.presets.lucia.find(p => p.id === 'nicole');
+  await A.onCharLooks('cl-outfit', {dataset: {who: 'lucia', id: 'nicole'}});
+  out.npcRefused = ctx.oe === undefined ? ctx.last : null;   // 1.60.0 (npcslot, GitHub #312): her pieces are NPC-only
+  nic.npcOnly = [];                                          // as if the player could wear them: added as before
   await A.onCharLooks('cl-outfit', {dataset: {who: 'lucia', id: 'nicole'}});
   out.outfit = ctx.oe;
   out.nicoleOutfit = nic.outfit;
@@ -392,6 +399,8 @@ class Picker(unittest.TestCase):
         self.assertEqual(json.loads(r['picked']), {'lucia': {'preset': r['lastId'], 'parts': ['face', 'hair', 'body']}})
         self.assertTrue(r['pickedShown'])
         nicole = L.PRESETS[('lucia', 'nicole')]
+        # 1.60.0 (npcslot, GitHub #312): her outfit is all pieces only NPCs can wear, so the free slot isn't offered
+        self.assertEqual(r['npcRefused'], 'This outfit uses pieces only NPCs can wear, so the game leaves a saved outfit slot empty. Use the NPC look instead.')
         self.assertEqual(r['outfit']['kits'], [list(k) for k in nicole['outfit'] if k[1] in L.OUTFIT_STATES])
         self.assertEqual((r['outfit']['label'], r['outfit']['flag'], r['outfit']['allowUnwritten']), ('cbe62f7c', 0, True))
         self.assertEqual(json.loads(r['own']), {'lucia': {'preset': 'own', 'parts': ['face', 'hair', 'body']}})
@@ -417,7 +426,13 @@ class Picker(unittest.TestCase):
         self.assertIn('data-wdx-chars-more', INDEX)
         self.assertIn("root.addEventListener('input', onInput)", INDEX)
         self.assertIn('presets: clSort(list).map(p => ({', APP)
-        self.assertIn("gen: !!p.gen, kind: p.kind || 'cast', faceOnly: !!p.faceOnly, model: p.model || ''", APP)
+        # each field the sheet reads, in the presets map's object (later fields, playersLabel and whole in 1.60.0, may
+        # sit between them: their order is not what this protects)
+        a = APP.index('presets: clSort(list).map(p => ({')
+        m = APP[a:APP.index('}))', a)]
+        for f in ("gen: !!p.gen", "kind: p.kind || 'cast'", "faceOnly: !!p.faceOnly", "skinUnsure: clSkinU(p)",
+                  "model: p.model || ''"):
+            self.assertIn(f, m)
 
 
 class Words(unittest.TestCase):

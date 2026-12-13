@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The new Wardrobe's shared state (lane E; ui/wardrobe/CONTRACT.md, "Store"). One store per mounted editor. The state is
 // replaced, never changed in place: read it with get(), change it with set() (no history) or commit() (one undo step for
 // a character's outfit). Each character has its own outfit draft and its own undo and redo. The drafts and their history

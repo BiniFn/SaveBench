@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The new Wardrobe's camera (lane A, private to viewer.js): where each preset looks from, worked out from the body's
 // own bones and size (so it fits Lucia and Jason and any body shape), and eased moves between views that orbit around
 // the character instead of cutting through it. three.js comes in as an argument; no DOM, so Node can test it.

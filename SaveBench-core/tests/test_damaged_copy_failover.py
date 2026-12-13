@@ -1,5 +1,5 @@
 """1.52.0: a damaged decrypted copy from GarlicSaves (its save file not starting with JSAV, GitHub issue #11) goes to
-Save Garage's backup service at once, through garlic.FailoverGarlic's check, instead of only asking GarlicSaves again.
+SaveBench's backup service at once, through garlic.FailoverGarlic's check, instead of only asking GarlicSaves again.
 The backup's good copy is used and the job says the backup helped; with the backup off the old three decrypts stay; when
 the backup's copy is damaged too the download ends with decrypt_bad_backup. The re-sign check's decrypt does the same.
 GarlicSaves and the backup are faked; nothing goes to the network."""
@@ -21,7 +21,7 @@ from test_retry_decrypt import CONSOLE, make_download_session, make_jsav, make_s
 
 AUTO = 'sdimg_sce_sdmemory'
 DAMAGED = b'ASAV' + bytes(4092)          # issue #11: the game's container back instead of its JSAV (1.53.0: zeros are an empty slot)
-SERVICE = "Save Garage's backup service"
+SERVICE = "SaveBench's backup service"
 
 
 def write_copy(dest, name, good, account_hex='0102030405060708'):
@@ -142,8 +142,8 @@ class DownloadDecrypt(Base):
         self.assertEqual(g.calls, [('decrypt', AUTO)])
         self.assertEqual(b.calls, [('decrypt', AUTO)])
         self.assertEqual(self.job['backup'], [])
-        self.assertIn("Save Garage's backup service sent back a damaged copy too", self.text())
-        self.assertIn("GarlicSaves and Save Garage's backup service both sent back a damaged copy", self.text())
+        self.assertIn("SaveBench's backup service sent back a damaged copy too", self.text())
+        self.assertIn("GarlicSaves and SaveBench's backup service both sent back a damaged copy", self.text())
 
     def test_a_backup_that_fails_leaves_garlicsaves_asked_again(self):
         g = FakeGarlic(good=False)

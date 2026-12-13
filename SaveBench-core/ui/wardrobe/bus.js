@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The new Wardrobe's event bus (lane H; ui/wardrobe/CONTRACT.md, "Event bus"). One bus per mounted editor: modules talk
 // through it and through the store, never by reaching into each other. A handler that throws is reported on the
 // console and the other handlers still run, so one part's bug can't stop the rest. No DOM, so Node can import it.

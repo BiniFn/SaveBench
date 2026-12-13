@@ -1,7 +1,7 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Merge Cars' Workbench, 1.57.0: Stickers, stacked liveries, aircraft and boat liveries, "every car" and the Glitch lab
 (wheel and window glitches, glitch roulette). From expcodes' fork (github.com/expcodes/save-garage, my-mods
-branch, 1.56.0 updates 1 to 3), ported with credit; every list is built from Save Garage's own 3D data and the save's
+branch, 1.56.0 updates 1 to 3), ported with credit; every list is built from SaveBench's own 3D data and the save's
 catalogue. Checked in Node.js on the page's own code with the rest of the page stubbed:
 
 - EXPERIMENTAL: with the Garage's switch off nothing goes on (a glitch preset, a sticker, stacking, every car, the
@@ -91,7 +91,7 @@ eval(take("  // EXPCODES' FORK 1.57.0: the wheel and window glitch presets (PM_P
   assert.equal(draft.mm['00000001'].l1.part, 'b856fb34'); assert.ok(draft.mm['00000001'].l1.x);
   // taking off works with the switch off too
   EXP = false; pmPreset(s, car, 'invtyres'); pmPreset(s, car, 'gl_b856fb34'); assert.deepEqual(draft.mm, {}); EXP = true;
-  // a wheel glitch whose word Save Garage's data lacks is not offered
+  // a wheel glitch whose word SaveBench's data lacks is not offered
   assert.ok(mmPresetOk(pmPresetById('invtyres'))); assert.ok(!mmPresetOk(pmPresetById('widetyres')));
   assert.doesNotMatch(mmWheelCard(s, car), /Wide balloon tyres/); assert.match(mmWheelCard(s, car), /Invisible tyres/);
   // STICKERS: trailers left out, the livery slot too; one goes on next to everything, marked x

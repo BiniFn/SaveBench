@@ -1,5 +1,5 @@
 """Shooting range rewards (engine/rangerewards.py, 1.57.0, experimental; Discord "Firing Range", sviviid: "They show
-on the map as all gold but I don't have any of the rewards"). Save Garage's shooting ranges line writes the medals,
+on the map as all gold but I don't have any of the rewards"). SaveBench's shooting ranges line writes the medals,
 counters and records, not the twelve rewards the game gives for gold on every course. A game-written save holds each
 reward as its award id in the playing character's AwardIds (count 1, once per save) and the ids it unlocks at 15 in
 the unlock lists, placed by the id's low 16 bits. Checked here:
@@ -38,7 +38,7 @@ OTHER_AWARDS = [0xbc4dc457, 0xc3366103]
 TATTOOS = (0x0b405a7c, 0x1d4dfe97, 0x0274b368, 0xf80a9e94)       # listed at 0 before, as in every save without them
 BASE = (0x3b209582, 0x6c7d23b8, 0x0d05319f, 0x5dd5e66d)          # the exclusive guns' base guns and ammo, listed at 14
 DEV = '/home/helm/projects/gta-6-save/'
-SG_GOLD = DEV + 'research_scratch/discord_saves/outfit_issue/SARC0000'      # 42 golds Save Garage wrote, no rewards
+SG_GOLD = DEV + 'research_scratch/discord_saves/outfit_issue/SARC0000'      # 42 golds SaveBench wrote, no rewards
 VIC = DEV + 'research_scratch/megasave/vic100/dec/sdimg_SAVEDATASARC0000/sdimg_SAVEDATASARC0000/SARC0000'
 SARC0001 = DEV + 'saves/SARC0001'                                              # 85%, every course won in play
 AWARDS_ZMT = '/home/helm/sandbox/gamefiles/work/itemdb/catalog_awards_sp.zmt'
@@ -107,7 +107,7 @@ class Table(unittest.TestCase):
         self.assertTrue(all(RR.block_of(u) is not None for u in ALL_UNLOCKS))   # none falls in the blocks' gap
         kinds = [k for _, _, k, _ in RR.REWARDS]
         self.assertEqual((kinds.count('gun'), kinds.count('finish'), kinds.count('wrap'), kinds.count('tattoo')), (2, 3, 5, 2))
-        # the exclusive guns' purchase awards and the Hillinger M306 TMR's story award are not range rewards
+        # the exclusive guns' purchase awards and the Hillinger M306 TMR (the game's own, #378) are not written
         for a in (0xe15eae81, 0x14994e3a, 0x7ca7119e):
             self.assertNotIn(a, RR.AWARDS)
 
@@ -294,14 +294,14 @@ class Page(unittest.TestCase):
           'Give the {0} missing range rewards', 'Exclusive gun', 'Gun wrap', 'Tattoo with no name in the game’s text',
           'Given', 'Not given yet',
           'Gold at the shooting ranges comes with rewards: the exclusive Pocketblast DSG and Nightmare KZ-59, the Stainless Steel, Gold Plating and Bronze Plating finishes, five gun wraps and two tattoos, to buy or apply at the range stores and the tattoo parlour.',
-          'The game gives them when a challenge ends at a range, so gold that Save Garage wrote has none of them until you start a challenge at each range.',
+          'The game gives them when a challenge ends at a range, so gold that SaveBench wrote has none of them until you start a challenge at each range.',
           'This gives them the way the game records them: on the character this save was made as, once each, only with gold on every course.',
           'Range rewards in this save: {0} of {1}', 'Shooting range rewards given (experimental)',
           '{0} of {1} range rewards in this save.',
           'To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.',
           'The shooting range rewards go with gold on all {0} courses. Pick the shooting ranges under Activities too, or win the rest in the game first.',
           'This save doesn’t say which character it was made as, so the shooting range rewards can’t be given. Try a save the game wrote itself.',
-          'This save’s inventory or unlock lists don’t look the way Save Garage expects, so the shooting range rewards are left out.',
+          'This save’s inventory or unlock lists don’t look the way SaveBench expects, so the shooting range rewards are left out.',
           'Will be given. Save edits to apply it.']
     KEPT = ('Finish', 'Tattoo')                     # the page's own words already (German keeps "Finish" and "Tattoo")
 

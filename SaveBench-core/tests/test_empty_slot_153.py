@@ -3,7 +3,7 @@
 The Autosave's memory.dat is a fixed 2 MiB file that starts as zeros, and the game writes its save container (ASAV) from
 byte 0 (40 decrypted Autosaves from three title IDs, and the test PS5's own of 6 Dec 2026: one ASAV, at 0 only, zeros
 after it). A PS5 that holds only a new Autosave (an account that opened GTA VI but hasn't saved) gives a decrypted copy
-whose memory.dat starts with zeros; GarlicSaves and Save Garage's backup service both hand it back as it is. Before
+whose memory.dat starts with zeros; GarlicSaves and SaveBench's backup service both hand it back as it is. Before
 1.53.0 that was a damaged copy, asked for three times or from the backup, and the download ended with decrypt_bad_backup.
 Now: no second decrypt, the slot is left out with why 'empty', the other saves load, and a download with nothing but
 empty slots ends with story_slots_empty. A damaged copy (issue #11, the game's container back instead of its JSAV) is
@@ -117,7 +117,7 @@ class FakeGarlic(garlic.Garlic):
 
 
 class Backup(FakeBackup):
-    """Save Garage's backup service: copies as FakeGarlic."""
+    """SaveBench's backup service: copies as FakeGarlic."""
 
     def __init__(self, copies):
         super().__init__()
@@ -141,7 +141,7 @@ class Download(unittest.TestCase):
         return '\n'.join(l['m'] if isinstance(l, dict) else str(l) for l in self.job['log'])
 
     def download(self, files, g, b, again=False):
-        """job_retry_decrypt of a download of files, decrypted by GarlicSaves g with Save Garage's backup b."""
+        """job_retry_decrypt of a download of files, decrypted by GarlicSaves g with SaveBench's backup b."""
         if not again:
             make_download_session(self.root, time.strftime('%Y%m%d-%H%M%S'),
                                   accounts=[(44, '22222222', 'PlayerOne', 'PPSA01547', files)], chosen_entry=44)

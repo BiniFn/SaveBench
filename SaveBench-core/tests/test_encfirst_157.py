@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.57.0 (branch encfirst-157): the save is ready to send before the Send back step says to delete the PS5 save.
 
 10 Dec 2026, about ten PS5 players on 1.56.0 deleted the GTA VI save on their PS5 at the Send back step, then the
@@ -240,13 +240,13 @@ def prep_block():
 
 
 class Page(unittest.TestCase):
-    WORDS = ('Your save is ready to send', 'Save Garage packed it on this computer before you change anything on your PS5.',
+    WORDS = ('Your save is ready to send', 'SaveBench packed it on this computer before you change anything on your PS5.',
              'Getting your save ready to send',
-             'Save Garage packs your edited save first, before you change anything on your PS5. Keep the save on your PS5 for now.',
+             'SaveBench packs your edited save first, before you change anything on your PS5. Keep the save on your PS5 for now.',
              'Don’t delete the save on your PS5 yet.',
              'GarlicSaves (and the backup) couldn’t prepare your save right now; nothing is lost. Try again later.',
-             'Save Garage couldn’t get your save ready to send; nothing is lost. The card below says why.',
-             'First, Save Garage gets your save ready to send.',
+             'SaveBench couldn’t get your save ready to send; nothing is lost. The card below says why.',
+             'First, SaveBench gets your save ready to send.',
              'Keep the save on your PS5 for now. The step to delete it comes once your save is ready.', 'Get it ready')
 
     def view_send(self):
@@ -261,7 +261,8 @@ class Page(unittest.TestCase):
         self.assertIn("!prepReady(st) ? '' : sendSafeNotice()", view)
         self.assertIn("!prepReady(st) || !S.sendSafe) ? '' : `<div class=\"st3-steps\">", view)
         self.assertIn('const sendReady = st => (S.deleted || S.overwrite) && prepReady(st) && S.sendSafe', UI)
-        self.assertIn("if (keyBlock(S.state) || !prepReady(S.state)) { S.mainKey = ''; renderMain(); return; }", UI)
+        # 1.60.0 (sendkeys-160): after a failed send, a keys card the engine waits out (keyGateable) doesn't stop Send again
+        self.assertIn("if ((keyBlock(S.state) && !again) || !prepReady(S.state)) { S.mainKey = ''; renderMain(); return; }", UI)
         self.assertIn("if (view === 'send' && prepAuto(st, job)) sendPrep();", UI)
         self.assertIn("'send-prep': 'send'}[job.kind]", UI)                     # a running prep shows on Send back
         self.assertIn("'send-prep': ['encrypting', 'preparing', 'send_ready']", UI)
@@ -343,7 +344,7 @@ console.log(JSON.stringify(out));
                   'data-act="send-prep"', 'Try again', 'role="alert"'):
             self.assertIn(w, o['failedCard'])
         self.assertNotIn('Delete the GTA VI save', o['failedCard'])
-        self.assertIn('Save Garage couldn’t get your save ready to send; nothing is lost.', o['otherCard'])
+        self.assertIn('SaveBench couldn’t get your save ready to send; nothing is lost.', o['otherCard'])
         self.assertNotIn('GarlicSaves', o['otherCard'])
         self.assertEqual((o['afterNewEdits'], o['autoAfterNewEdits']), ('needed', True))
         self.assertEqual((o['ready'], o['sendWhenReady']), ('ready', True))

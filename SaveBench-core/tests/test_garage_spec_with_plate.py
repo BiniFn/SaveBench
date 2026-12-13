@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """"That part of the save is read-only." (Discord #issues, 7 Dec 2026, 1.54.0, a manual save): a parked car switched
 onto its police spec (garage.py POLICE SPEC, #155) and given a new plate or an upgrade in the same edit was refused
 read_only, though read() offered all three on that car.

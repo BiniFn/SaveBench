@@ -1,6 +1,6 @@
 """Vehicle share codes and vehicle files (engine/vehicleshare.py, docs/vehicle-share.md; EXPERIMENTAL): the code's
 round trip, every way a code or a file is refused, the checksum catching a typo anywhere, the frozen tables, the
-shortening against every build Save Garage has, and a shared car going from one synthetic save into another (a free
+shortening against every build SaveBench has, and a shared car going from one synthetic save into another (a free
 spot, a replaced car, the same save) and reading back exactly, with nothing else changed. Synthetic saves only
 (test_garage_upgrades' fixture): nothing from a real save."""
 import pathlib
@@ -242,7 +242,7 @@ class Code(unittest.TestCase):
         self.assertEqual(err(vs.decode, bits_code(head + [(0, 2)] + garage_slot)), 'share_bad_code')   # a garage slot
         self.assertEqual(err(vs.decode, bits_code([(0x01020304, 32), (0, 1), (0, 1), (0, 2)] + one_word)),
                          'share_unknown_model')
-        # words written against a build this Save Garage has differently
+        # words written against a build this SaveBench has differently
         with_base = [(mh, 32), (0, 1), (0, 1), (0, 2), (2, 2), (vs._fingerprint(DONOR) ^ 1, 16), (0, 1), (len(DONOR), 8)]
         self.assertEqual(err(vs.decode, bits_code(with_base)), 'share_base_changed')
         missing = [(mh, 32), (0, 1), (0, 1), (0, 2), (1, 2), (0, 16), (1, 1), (1, 1), (1, 1), (1, 1)]
@@ -579,8 +579,10 @@ class ExportImport(unittest.TestCase):
         self.assertEqual(go(car(words=x['car']['words'] + ['%08x' % vs.MARKER])), 'share_tracker')
         self.assertEqual(go(car(rows=x['car']['rows'] + [['24532939', '00000077', False, 1]])), 'share_tracker')
         self.assertEqual(go(car(rows=x['car']['rows'] + [['00000077', '%08x' % TRACKER_ROW[0], False, 1]])), 'share_tracker')
+        # another model's body part is no refusal since truckcode-160 (vehicleshare PARTS FROM OTHER CARS IN A CODE:
+        # kept in a slot this model has, left out otherwise; tests/test_truckcode_160.py); another model's row still is
         foreign = self.foreign_body_part(H['chavosxs'])
-        self.assertEqual(go(car(words=x['car']['words'] + ['%08x' % foreign])), 'share_wrong_part')
+        self.assertEqual(go(car(words=x['car']['words'] + ['%08x' % foreign])), None)
         other_slot = '%08x' % (g.J('slotid_vmod_comet7_base_bumper_f') & M32)
         self.assertEqual(go(car(rows=x['car']['rows'] + [['00000077', other_slot, False, 1]])), 'share_wrong_part')
         # ROWS UNDER A CAR: a row that is no car's (a gun or garment, another vehicle, a count other than 1, a trunk or

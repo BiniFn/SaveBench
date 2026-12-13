@@ -225,7 +225,7 @@ class GangClear(unittest.TestCase):
 
 
 class TrapHouse116(unittest.TestCase):
-    """lulu1125088's Southside Trap House (#116, 7 Dec 2026, Save Garage 1.54.0), reproduced: the game dropped the hit
+    """lulu1125088's Southside Trap House (#116, 7 Dec 2026, SaveBench 1.54.0), reproduced: the game dropped the hit
     bit while the robbed hideout recovers (Status 0x23e, successfulhits 1), which kept it out of the clear as out of
     step, and once she removed the watches the repair listed neither the garment nor the brand rule could offer it; its
     watch key is marked found by a bulk edit (gangs.py ROBBED AND RECOVERING, KEY MARKED)."""

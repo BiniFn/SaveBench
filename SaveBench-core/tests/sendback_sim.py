@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """An end-to-end simulation of a save's crypto job with its failover (1.51.0): a fake GarlicSaves and a fake backup
 service (savegarage.dev's relay) as HTTP servers on 127.0.0.1, and the engine's own garlic.Garlic, relayworker.RelayCrypto
 and garlic.FailoverGarlic talking to them through curl, as they do for real. Nothing goes to a network.
@@ -224,6 +224,9 @@ class Sim:
         if 'STALL_TIME' in vars(garlic.Garlic):
             g.STALL_TIME = 1                     # curl's --speed-time is whole seconds
             g.SEND_TIMEOUT = 20
+        if 'RESULT_STALL_TIME' in vars(garlic.Garlic):  # garlicdl-160: a result's download has a stall rule of its own
+            g.RESULT_STALL_TIME = 1
+            g.RESULT_TIMEOUT = 20
             g.DOWN_WAITS = tuple(w / K for w in garlic.Garlic.DOWN_WAITS)
         self.stop = g.stop = threading.Event()
         crypto = relayworker.RelayCrypto(url=relay_url, token=TOKEN, version='sim', sleep=lambda s: time.sleep(s / K))
@@ -344,15 +347,15 @@ SCENARIOS = {
 # '127.0.0.1' for its IPv4 address on the PS5's network. What the PS5 does is a policy:
 #   v6     'ok' it opens the data connection to the IPv6 address it was given; 'blocked' it never does (a network or a
 #          firewall that drops IPv6, the Mac report on 1.56.0): it waits on the control connection, as a PS5 does
-#   retry  after Save Garage closes the control connection, it connects again (the PS5's own retry, or the player
-#          picking Save Garage again); otherwise it gives up there
+#   retry  after SaveBench closes the control connection, it connects again (the PS5's own retry, or the player
+#          picking SaveBench again); otherwise it gives up there
 #   ctl    'ipv4' its control connection is IPv4 (every PS5 seen); 'ipv6' it is IPv6, so there is no IPv4 path to fall
 #          back to
 #   wait   how long the PS5 waits for a data address it can't reach before it gives up by itself (its own ~30 s)
 # Time is scaled as above: the fallback's 20 s and the PS5's wait are divided by the scale.
 PS5_FILES = {'sdimg_SAVEDATA00': 0x50000, 'sdimg_SAVEDATA01': 0x30000}
 PS5_ENTRY, PS5_OWNER, PS5_TITLE = 137, '138c0dbf', 'PPSA01289'
-PS5_KEYS = (b'c' * 16, b's' * 16, b'cnon', b'snon')       # the PS5 sends with c, Save Garage with s
+PS5_KEYS = (b'c' * 16, b's' * 16, b'cnon', b'snon')       # the PS5 sends with c, SaveBench with s
 
 
 class SimPS5:
@@ -425,7 +428,7 @@ class SimPS5:
 
     def data(self, ctl, addr):
         """The data connection to addr, or None when this PS5 can't reach it: it then waits on the control connection
-        until Save Garage closes it (None) or its own wait runs out (TimeoutError)."""
+        until SaveBench closes it (None) or its own wait runs out (TimeoutError)."""
         import socket
         if addr.version == 6 and self.policy.get('v6') == 'blocked':
             ctl.sock.settimeout(self.policy.get('wait', 30) / self.scale)
@@ -438,13 +441,13 @@ class SimPS5:
                 ctl.sock.close()
                 self.closed_by_save_garage += 1
                 return None
-            raise AssertionError('Save Garage sent something unexpected while the PS5 waited')
+            raise AssertionError('SaveBench sent something unexpected while the PS5 waited')
         sock = socket.create_connection((str(addr), self.data_port), timeout=10)
         self.data_targets.append('IPv%d' % addr.version)
         return self.Channel(self, sock, data=True)
 
     def try_once(self):
-        """One go at the transfer, from the first control connection. True: done; None: Save Garage ended it."""
+        """One go at the transfer, from the first control connection. True: done; None: SaveBench ended it."""
         import ipaddress
         ctl = self.control()
         data = self.data(ctl, self.answer(ctl, 0x91, 0))
@@ -508,7 +511,7 @@ PS5_SCENARIOS = {
               {'v6': 'ok'}, {}, 'done'),
     'v6_stall': ('The PS5 never opens the IPv6 data connection, no fallback (1.56.0): it gives up, nothing arrives',
                  {'v6': 'blocked', 'retry': True}, {'DT_NO_V4_FALLBACK': '1'}, 'stalled'),
-    'v6_stall_fallback': ('The PS5 never opens the IPv6 data connection: 20 s later Save Garage ends the try, the PS5 '
+    'v6_stall_fallback': ('The PS5 never opens the IPv6 data connection: 20 s later SaveBench ends the try, the PS5 '
                           'connects again and gets the IPv4 address, the files come over IPv4',
                           {'v6': 'blocked', 'retry': True}, {}, 'done'),
     'v6_stall_no_ipv4': ('The same, with the PS5 on IPv6 only: no IPv4 path, so no switch; the PS5 gives up',
@@ -652,7 +655,7 @@ def main():
         for name in a.only or PS5_SCENARIOS:
             r = ps5_run(name, a.scale)
             ok = r['outcome'] == PS5_SCENARIOS[name][3]
-            print('%-18s %-7s %-10s %6.1f s  answers %s; data over %s; tries ended by Save Garage %d; files %s'
+            print('%-18s %-7s %-10s %6.1f s  answers %s; data over %s; tries ended by SaveBench %d; files %s'
                   % (name, 'ok' if ok else 'MISSED', r['outcome'], r['seconds'], [a for a, _ in r['answers']],
                      r['data_targets'] or 'nothing', r['closed_by_save_garage'], len(r['files'])), flush=True)
         return

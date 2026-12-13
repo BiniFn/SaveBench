@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.51.0: "Save edits to all saves" encrypts two saves at a time (app.ENCRYPT_AT_ONCE), so a batch waits for
 GarlicSaves' queue about half as long, and still imports the saves, and decides how the job ends, in order: a save whose
 encrypt fails stops the job at that save, the saves before it stay saved, the ones after it aren't imported and no new
@@ -154,7 +154,7 @@ class Overlap(unittest.TestCase):
 
     def test_the_page_words_are_translated(self):
         js = (ROOT / 'ui' / 'app.js').read_text('utf-8')
-        block = js[js.index('function cryptoLines(job)'):js.index('// a step Save Garage\'s backup service did')]
+        block = js[js.index('function cryptoLines(job)'):js.index('// a step SaveBench\'s backup service did')]
         words = set(re.findall(r"'([A-Z][^'$]*)'", block)) | set(re.findall(r'>([A-Z][^<>$]+)<', block))
         words |= {'Number {0} in the queue', 'About {0} min {1} s to go', 'About {0} s to go', '{0} min {1} s', '{0} s'}
         self.assertIn('Trying the backup service', words)

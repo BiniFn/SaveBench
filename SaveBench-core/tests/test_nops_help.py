@@ -1,12 +1,12 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""GitHub #345: Save Garage never asks a Windows or macOS player to open PowerShell or a terminal and run or paste a
-command. Every release note says "Save Garage will never ask you to paste a command into PowerShell. If a comment tells
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""GitHub #345: SaveBench never asks a Windows or macOS player to open PowerShell or a terminal and run or paste a
+command. Every release note says "SaveBench will never ask you to paste a command into PowerShell. If a comment tells
 you to, it is malware", yet the Help page's sending-back checklist (step 5) said to run a PowerShell command "in the
-folder with Start Save Garage.bat", which installer users don't have (and an administrator PowerShell starts in
+folder with Start SaveBench.bat", which installer users don't have (and an administrator PowerShell starts in
 System32: "Cannot find path '.\\app\\python\\python.exe'"). The Pair step's "by hand" box also showed a PowerShell box,
 and the IPv6 data card sent Windows players to docs/transfer-network.md for one.
 
-Now: the Pair step's Allow Save Garage through Windows Firewall button (it runs the elevated add itself, behind Windows'
+Now: the Pair step's Allow SaveBench through Windows Firewall button (it runs the elevated add itself, behind Windows'
 UAC prompt), Windows Security and Settings in clicks, System Settings on a Mac. Linux keeps its terminal steps (sudo
 sysctl), which are normal there. These tests fail when a Windows or macOS help text or card asks for a command again."""
 import json
@@ -84,15 +84,15 @@ class NoCommandToPaste(unittest.TestCase):
 
     def test_the_patterns_catch_what_345_was_about(self):
         # the texts #345 was about, and the Pair step's old PowerShell box, are caught by the check above
-        for old in ('Or add this rule: open PowerShell as administrator in the Save Garage folder, the one with Start Save Garage.bat, and run:',
+        for old in ('Or add this rule: open PowerShell as administrator in the SaveBench folder, the one with Start SaveBench.bat, and run:',
                     'Or right-click Start, choose Terminal (Admin) or Windows PowerShell (Admin), and run:',
                     'Only adding the firewall rule needs an administrator PowerShell.' + ' Open PowerShell and run it.',
                     'Open Terminal and paste this command:', 'Run this command in Terminal:'):
             self.assertTrue(any(rx.search(old) for rx in ASKS), old)
         # a reason the button couldn't run, or a Mac permission that names the Terminal app, is not a request
         for ok in ('Windows PowerShell couldn’t be started on this computer. It may be missing, or blocked by an administrator.',
-                   'Turn on Save Garage. With the zip version, which starts in Terminal, turn on Terminal. This is on macOS 15 and later.',
-                   'System Settings, then Privacy & Security, then Files and Folders: allow Save Garage (or Terminal, if you start it from the zip).'):
+                   'Turn on SaveBench. With the zip version, which starts in Terminal, turn on Terminal. This is on macOS 15 and later.',
+                   'System Settings, then Privacy & Security, then Files and Folders: allow SaveBench (or Terminal, if you start it from the zip).'):
             self.assertFalse(any(rx.search(ok) for rx in ASKS), ok)
 
     def test_every_code_box_is_linux(self):
@@ -107,10 +107,14 @@ class NoCommandToPaste(unittest.TestCase):
         self.assertEqual(len(uses), 2, uses)
         self.assertIn("os === 'linux'", between(JS, "    else if (os === 'linux') {", '    } else p.steps'))
         self.assertIn('...(linuxPorts ? LINUX_PORT_STEPS : [])', between(JS, "    else if (os === 'linux') {", '    } else p.steps'))
-        self.assertIn("why: 'Linux lets programs use the connection Save Garage needs only when you allow it.'",
+        self.assertIn("why: 'Linux lets programs use the connection SaveBench needs only when you allow it.'",
                       between(JS, "if (!base && code === 'permission')", 'if (!base) fam'))
         self.assertIn('On Linux, ports below 1024 need permission.', between(JS, LINUX_HELP, "      ['ports',"))
-        sudo = [ln.strip()[:60] for ln in code_only(JS).splitlines() if 'sudo ' in ln]
+        # 1.60.1 (signinsave-160): the signin_not_saved card's not_owner reason names sudo in plain words (why the file
+        # belongs to another user); it is prose, not a command, so it is left out here and checked to stay prose.
+        prose = [ln.strip() for ln in code_only(JS).splitlines() if 'sudo ' in ln and ln.strip().startswith('not_owner:')]
+        self.assertTrue(all('`' not in ln and '<code' not in ln for ln in prose), prose)
+        sudo = [ln.strip()[:60] for ln in code_only(JS).splitlines() if 'sudo ' in ln and not ln.strip().startswith('not_owner:')]
         self.assertEqual(len(sudo), 3, sudo)          # the two Linux constants, and the card's check that shows one as code
         self.assertTrue(all(ln.startswith(('const LINUX_PORT', 'const sub = t => p.cmd')) for ln in sudo), sudo)
 
@@ -134,9 +138,9 @@ class TheHelpAndTheCards(unittest.TestCase):
         step = [c for c in checks if c[0].startswith('On Windows')]
         self.assertEqual(len(step), 1)
         lead, more = step[0]
-        self.assertEqual(lead, 'On Windows, set the network to Private and let Save Garage through Windows Firewall.')
+        self.assertEqual(lead, 'On Windows, set the network to Private and let SaveBench through Windows Firewall.')
         # the in-app way first: the Pair step's button, with a way there
-        self.assertIn('Allow Save Garage through Windows Firewall', more)
+        self.assertIn('Allow SaveBench through Windows Firewall', more)
         self.assertIn('data-act="go" data-view="pair"', more)
         # then Windows Security and Settings in clicks
         for words in ('Open Windows Security, then Firewall &amp; network protection, then Allow an app through firewall.',
@@ -144,13 +148,13 @@ class TheHelpAndTheCards(unittest.TestCase):
                       'set Network profile type to Private'):
             self.assertIn(words, more)
         self.assertNotIn('<pre', more)
-        self.assertNotIn('Start Save Garage.bat', more)
+        self.assertNotIn('Start SaveBench.bat', more)
         for lead, more in checks:
             self.assertEqual(self.asks(self.text(lead + '<br>' + more)), [], lead)
 
     def test_the_help_answers_say_no_powershell(self):
         nw = between(JS, "      ['nw', 'Sending back fails with", "      ['ipv6',")
-        self.assertIn('Only Allow Save Garage through Windows Firewall asks for administrator rights, and Windows asks you first.', nw)
+        self.assertIn('Only Allow SaveBench through Windows Firewall asks for administrator rights, and Windows asks you first.', nw)
         # every Help answer, Linux's permission answer left out
         help_src = without_linux(between(JS, '  const HELP = [', '  // the online guide'))
         self.assertEqual(self.asks(help_src), [])
@@ -173,7 +177,7 @@ class TheHelpAndTheCards(unittest.TestCase):
           console.log(JSON.stringify(out));""")
         out = run_node(src)
         self.assertIn('data-act="fw-allow"', out[0])
-        self.assertIn('Allow Save Garage through Windows Firewall', out[0])
+        self.assertIn('Allow SaveBench through Windows Firewall', out[0])
         self.assertIn('To add the rules by hand', out[-1])
         self.assertIn('C:/SG/app/python/python.exe', out[-1])
         for html in out:
@@ -191,13 +195,13 @@ class TheHelpAndTheCards(unittest.TestCase):
           console.log(JSON.stringify(shown));""")
         for text in out:
             self.assertEqual(self.asks(text), [], text)
-        self.assertIn('Allow Save Garage through Windows Firewall', out[0])
+        self.assertIn('Allow SaveBench through Windows Firewall', out[0])
         self.assertIn('System Settings, then Network, then Firewall', out[1])
 
     def test_the_ipv6_data_card(self):
         card = between(JS, "    if (hint?.code === 'ipv6_data_unreached') {", "    if (hint?.code !== 'local_ipv6')")
         self.assertNotIn('transfer-network.md', card)
-        self.assertIn('choose Allow Save Garage through Windows Firewall on the Pair step', card)
+        self.assertIn('choose Allow SaveBench through Windows Firewall on the Pair step', card)
         self.assertEqual(self.asks(card), [])
 
 
@@ -211,14 +215,14 @@ class TheEngine(unittest.TestCase):
 
 
 class EveryLanguage(unittest.TestCase):
-    NEW = ('On Windows, set the network to Private and let Save Garage through Windows Firewall.',
-           'Or go to the Pair step and choose Allow Save Garage through Windows Firewall. Windows asks for your permission, then Save Garage adds its rules for private networks. The button shows when the rules are missing.',
+    NEW = ('On Windows, set the network to Private and let SaveBench through Windows Firewall.',
+           'Or go to the Pair step and choose Allow SaveBench through Windows Firewall. Windows asks for your permission, then SaveBench adds its rules for private networks. The button shows when the rules are missing.',
            'Or allow it by hand in Windows Security:',
-           'Pick Save Garage’s python.exe: in the folder Save Garage is installed in, open app, then python.',
+           'Pick SaveBench’s python.exe: in the folder SaveBench is installed in, open app, then python.',
            'To set the network to Private, open Settings, then Network & internet. Choose Wi-Fi or Ethernet, pick your network, and set Network profile type to Private.',
-           'Running Save Garage as administrator isn’t needed. Only Allow Save Garage through Windows Firewall asks for administrator rights, and Windows asks you first.',
-           'On Windows, set your home network to Private, and choose Allow Save Garage through Windows Firewall on the Pair step.')
-    GONE = ('Or add this rule: open PowerShell as administrator in the Save Garage folder, the one with Start Save Garage.bat, and run:',
+           'Running SaveBench as administrator isn’t needed. Only Allow SaveBench through Windows Firewall asks for administrator rights, and Windows asks you first.',
+           'On Windows, set your home network to Private, and choose Allow SaveBench through Windows Firewall on the Pair step.')
+    GONE = ('Or add this rule: open PowerShell as administrator in the SaveBench folder, the one with Start SaveBench.bat, and run:',
             'To remove the rule later, run:', 'Only adding the firewall rule needs an administrator PowerShell.',
             'Or right-click Start, choose Terminal (Admin) or Windows PowerShell (Admin), and run:',
             'On Windows, see app/docs/transfer-network.md for the private-network firewall repair.')

@@ -1,7 +1,7 @@
-"""Xbox cloud saves, 1.53.0: edits that didn't get sent (Discord, 6 Dec 2026, Save Garage 1.52.0).
+"""Xbox cloud saves, 1.53.0: edits that didn't get sent (Discord, 6 Dec 2026, SaveBench 1.52.0).
 
 - "FAIL xbox_no_changes": edits saved in the Xbox editor stayed in the editor's session until Send to Xbox, so closing or
-  restarting Save Garage in between lost them. They go into the download's editable files as soon as they are saved
+  restarting SaveBench in between lost them. They go into the download's editable files as soon as they are saved
   now (Controller.sync), and an Undo puts back the save the editor opened.
 - "cloud save changed" each time: after a send the download stayed the one from before it, so the next send was always
   refused (the cloud held the send). The cloud read back after the send becomes the download now (Controller.adopt).
@@ -96,7 +96,7 @@ class Base(unittest.TestCase):
         return jsav
 
     def restart(self):
-        """Save Garage closed and opened again: the editor's session is gone, the last download comes back."""
+        """SaveBench closed and opened again: the editor's session is gone, the last download comes back."""
         app.STATE.update(localEdit=False, session=None, slots=[], xboxCloudSession=None)
         app.LOCAL_PREVIOUS.clear()
         storage = self.c.storage
@@ -282,7 +282,7 @@ class Page(unittest.TestCase):
     NEW = ['Nothing to send yet: you haven’t changed anything in this download. Open the editor, make your edits, choose Save edits to this save, then Send to Xbox.',
            'Nothing new to send: your Xbox has these edits already. Start GTA VI on the Xbox to load them, or make more edits first.',
            'Download Xbox saves first (step 3), then edit them.',
-           'Save Garage would normally refuse this piece. It’s saved anyway because you turned on an experimental option for this outfit under Advanced options. The game may hide the whole outfit, or drop the piece when the save loads.']
+           'SaveBench would normally refuse this piece. It’s saved anyway because you turned on an experimental option for this outfit under Advanced options. The game may hide the whole outfit, or drop the piece when the save loads.']
 
     def test_every_language(self):
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))

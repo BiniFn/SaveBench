@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 'use strict';
 // The clothes picker's search (the wardrobe editor, ui/app.js w3ePicker): forgiving, so "fishnets" finds "Fishnet
 // Tights (Black)" and "Fishnet leggings" (1.52.0). A query matches a garment when every word of it matches one of the

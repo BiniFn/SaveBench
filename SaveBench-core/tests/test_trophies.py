@@ -1,4 +1,4 @@
-"""trophydata: the trophy list, and that every settable trophy maps only to edits Save Garage already has (a Completion
+"""trophydata: the trophy list, and that every settable trophy maps only to edits SaveBench already has (a Completion
 checklist line the UI can pick, the stunt edits, or the map reveal) - nothing invents a save write. Also checks the UI
 and the data agree (the line keys the UI can pick, and the "can't set it here" reason kinds)."""
 import os

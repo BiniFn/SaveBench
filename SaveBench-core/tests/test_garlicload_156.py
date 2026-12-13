@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""1.56.0: Save Garage asks GarlicSaves for less.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""1.56.0: SaveBench asks GarlicSaves for less.
 
   * Decrypt on demand. A download decrypted every story save, one GarlicSaves job each: 16 jobs and 140 MiB uploaded for
     a full set (15 manual saves and the Autosave). Now it decrypts the save the page opens first and, in the background,
@@ -8,7 +8,7 @@
   * Encrypt once, at the send-back. Each Save edits encrypted the save there and then; now the send-back encrypts each
     save edited since it was last encrypted, once.
   * GarlicSaves' rate limit, the backup-first span and the key relay's pause are kept in the data folder across a
-    restart, cut to their own longest span so a wrong clock can't lock Save Garage out.
+    restart, cut to their own longest span so a wrong clock can't lock SaveBench out.
   * With a fallback for the transfer keys, one ppr_derive job at GarlicSaves per derivation: the fallback is the hedge.
     Requests GarlicSaves doesn't answer at all are still sent again (PR #173: after 5 s, SILENT 2, at most 4 requests
     without a fallback).
@@ -442,7 +442,7 @@ class Limits(unittest.TestCase):
         return garlic.LimitStore(self.path, wall=lambda: self.wall[0], mono=lambda: self.mono[0])
 
     def restart(self, seconds_later):
-        """A new Save Garage: wall-clock time moves on, the monotonic clock starts somewhere else."""
+        """A new SaveBench: wall-clock time moves on, the monotonic clock starts somewhere else."""
         self.wall[0] += seconds_later
         self.mono[0] = 7.0
 
@@ -481,7 +481,7 @@ class Limits(unittest.TestCase):
         self.assertEqual(self.store().load(), {})
 
     def test_garlicsaves_after_a_restart_during_its_limit_gets_nothing(self):
-        # 30 Nov (issue #49): a 429 with Retry-After 3600, then Save Garage restarted and asked again at once
+        # 30 Nov (issue #49): a 429 with Retry-After 3600, then SaveBench restarted and asked again at once
         g = garlic.Garlic('https://garlic.invalid', 'k' * 32, '')
         g.keep_limits(garlic.LimitStore(self.path))
         with self.assertRaises(garlic.RateLimited):
@@ -650,7 +650,7 @@ class Page(unittest.TestCase):
 
 class KeyService(unittest.TestCase):
     """8 Dec 2026, four players on 1.55.0: a send-back got no keys from a busy GarlicSaves ("no worker free after 30 s"),
-    Save Garage then paused its key requests for 120 s, and the PS5 said "can't transfer data" or NW-102254-4, after they
+    SaveBench then paused its key requests for 120 s, and the PS5 said "can't transfer data" or NW-102254-4, after they
     had deleted their PS5 save as the Send back step says. Now the step checks first, the send-back doesn't start while
     the keys can't come, and the pause is 30 s, one of the PS5's own tries."""
 
@@ -714,8 +714,11 @@ class KeyService(unittest.TestCase):
             self.assertEqual(app.public_state()['keyService']['why'], 'busy')
 
     def test_no_send_back_starts_while_the_keys_cant_come(self):
+        # with waiting in GarlicSaves' queue off; with it on, the send-back waits before its PS5 step instead (1.60.0,
+        # key_gate_wait, tests/test_sendkeys_160.py)
         self.health.keys(30.0, in_time=False)
         with tempfile.TemporaryDirectory() as d, patch.dict(app.STATE, {'console': CONSOLE, 'session': d, 'slots': []}), \
+                patch.object(app.G, 'queue_wait', 0), \
                 patch.dict(app.JOB, {'log': []}), patch.object(app, 'stage') as stage, \
                 patch.object(app, 'encrypt_pending', side_effect=AssertionError('nothing encrypted')), \
                 patch.object(app, 'spawn', side_effect=AssertionError('nothing sent')):
@@ -734,11 +737,11 @@ class KeyService(unittest.TestCase):
 class KeyPage(unittest.TestCase):
     JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
     WORDS = ('GarlicSaves is busy right now', 'Don’t delete your PS5 save yet. Try again in a few minutes.',
-             'Don’t delete your PS5 save yet.', 'Try again in a few minutes.', 'Your edits are safe in Save Garage.',
-             'Save Garage asks GarlicSaves again in {0} s.', 'Save Garage asks GarlicSaves again in {0} min {1} s.',
+             'Don’t delete your PS5 save yet.', 'Try again in a few minutes.', 'Your edits are safe in SaveBench.',
+             'SaveBench asks GarlicSaves again in {0} s.', 'SaveBench asks GarlicSaves again in {0} min {1} s.',
              'Checking GarlicSaves…', 'Wait a few minutes.',
              # 03-smart-line.md: the send-back not started, in the clearer words (busy, not down; nothing was sent)
-             'GarlicSaves is too busy to give transfer keys right now, so Save Garage didn’t start the send-back and nothing was sent. Keep the save on your PS5 for now: your edits are safe in Save Garage.')
+             'GarlicSaves is too busy to give transfer keys right now, so SaveBench didn’t start the send-back and nothing was sent. Keep the save on your PS5 for now: your edits are safe in SaveBench.')
 
     def test_the_send_back_step_checks_before_it_says_to_delete(self):
         view = self.JS[self.JS.index('  function viewSend() {'):]

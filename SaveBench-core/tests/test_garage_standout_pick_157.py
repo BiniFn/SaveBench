@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Discord (ohb2503, 1.56.0, #general and the forum post "Changing garage in standout vehicles"): in Garage > Edition &
 Special > Standout vehicles, choosing a garage other than the first one "bounces back", so a standout can't be put in
 another garage.

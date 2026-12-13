@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """addcar-157 (Discord, 10 Dec 2026): added cars and garage spots, and added road cars that crash when called.
 
 kevin3606_: "when maxed out at 40 using the experimental garages it'll freeze the game or put the added cars in

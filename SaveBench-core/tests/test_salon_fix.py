@@ -1,6 +1,6 @@
 """1.52.0 (TPlatt, Discord: Remove done twice and Lucia's hair and nails still can't be changed): the Remove button now
 also takes out rows at the hair, make-up and nail slots that the catalogue doesn't list (the game's own story hair,
-item-database cosmetics Save Garage never offers, items another tool wrote), and salon_report says what is left and
+item-database cosmetics SaveBench never offers, items another tool wrote), and salon_report says what is left and
 why the salon may be stuck."""
 import pathlib
 import sys

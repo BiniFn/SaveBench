@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.51.0, a player on 1.50.0: "why it say this, I'm legit not editing my autosave". The save bar showed
 save_autosave_too_big under "The End of the Road", the mission title of both the Autosave and a manual save, so nothing
 said which save was open, and a patch job's error stayed in the bar when another save was picked.
@@ -163,7 +163,7 @@ class Page(unittest.TestCase):
         self.assertEqual(bar.count('${st.localEdit ? slotLine(s) : saveToLine(s)}<small>'), 1)
         self.assertNotIn('<small><span data-no-i18n>${esc(missionName(s))}', bar)
         view = JS[JS.index('  function viewEdit() {'):JS.index('reused">')]
-        self.assertIn('<span class="k">${slotTag(x)}</span>', view)
+        self.assertIn('<span class="k">${slotTag(x)}${slotIdTag(x)}</span>', view)      # 1.60.0: with its file id (SARC0003)
         panel = JS[JS.index('function copyPanel(st, s)'):JS.index('// the copied edits join')]
         self.assertIn('${slotTag(x)}', panel)
         css = (ROOT / 'ui' / 'styles.css').read_text('utf-8')

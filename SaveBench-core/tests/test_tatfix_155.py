@@ -1,4 +1,4 @@
-"""Tattoo rows and the Remove button (ririlicious.png, Discord #issues, 7 Dec 2026, Save Garage 1.54.0 on a PS5: "i tried
+"""Tattoo rows and the Remove button (ririlicious.png, Discord #issues, 7 Dec 2026, SaveBench 1.54.0 on a PS5: "i tried
 the remove button in the editor but nothing happens"). Her "Why the salon may be stuck" listed 18 of Lucia's tattoos
 as "unlisted: <id> at tattoos, not in the catalogue (the Remove button takes it out)", and pressing Remove left every
 one. The button never takes out a tattoo the catalogue doesn't list (a character owns many tattoos in a game-written

@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.59.0: "Decrypting this save…" says what the decrypt is at. Players saw a manual save read "Decrypting this save…"
 for many minutes with nothing else; now:
 
@@ -187,15 +187,15 @@ class Note(unittest.TestCase):
         info, out = self.run_news({'try': 1, 'tries': 3}, {'service': 'garlic', 'status': 'sending'},
                                   {'service': 'garlic', 'status': 'queued', 'position': 4},
                                   {'service': 'garlic', 'status': None},
-                                  {'service': 'both', 'status': 'queued', 'position': 4, 'by': "Save Garage's backup service"},
-                                  {'service': 'backup', 'by': "Save Garage's backup service"}, {'stage': 'opening'})
+                                  {'service': 'both', 'status': 'queued', 'position': 4, 'by': "SaveBench's backup service"},
+                                  {'service': 'backup', 'by': "SaveBench's backup service"}, {'stage': 'opening'})
         self.assertEqual(out, [(None, None, False, False), ('sending', None, False, False), ('queue', 4, True, False),
                                ('queue', 4, True, False), ('both', None, True, False), ('fallback', None, True, False),
                                ('opening', None, True, False)])
 
     def test_the_backup_first_never_says_garlicsaves_failed(self):
         _, out = self.run_news({'try': 1, 'tries': 3}, {'service': 'garlic', 'status': 'sending'},
-                               {'service': 'backup', 'by': 'a community console in the Save Garage pool'})
+                               {'service': 'backup', 'by': 'a community console in the SaveBench pool'})
         self.assertEqual(out[-1], ('backup', None, False, True))
 
     def test_limits_workers_and_the_own_ps5(self):
@@ -270,19 +270,19 @@ def dec(stage, **more):
 
 # each stage: the panel's line and the row's short form (with 4 minutes waited)
 STAGES = {
-    'turn': ('Waiting its turn: Save Garage decrypts 2 saves at a time', 'waiting its turn'),
-    'hold': ('Waiting until Save Garage finishes copying the download', 'waiting its turn'),
+    'turn': ('Waiting its turn: SaveBench decrypts 2 saves at a time', 'waiting its turn'),
+    'hold': ('Waiting until SaveBench finishes copying the download', 'waiting its turn'),
     'sending': ('Sending it to GarlicSaves', 'sending to GarlicSaves'),
     'queue': ('Waiting in GarlicSaves’ queue', 'in GarlicSaves’ queue'),
-    'limited': ('Your sign-in reached GarlicSaves’ limit for now, so Save Garage waits, then carries on', 'waiting for GarlicSaves’ limit'),
+    'limited': ('Your sign-in reached GarlicSaves’ limit for now, so SaveBench waits, then carries on', 'waiting for GarlicSaves’ limit'),
     'working': ('A GarlicSaves worker is decrypting it', 'a GarlicSaves worker has it'),
-    'both': ('Save Garage’s backup service is trying too, alongside GarlicSaves', 'backup service trying too'),
-    'fallback': ('GarlicSaves couldn’t do it, so Save Garage’s backup service is trying', 'backup service trying'),
-    'backup': ('Save Garage’s backup service is working on it', 'backup service has it'),
+    'both': ('SaveBench’s backup service is trying too, alongside GarlicSaves', 'backup service trying too'),
+    'fallback': ('GarlicSaves couldn’t do it, so SaveBench’s backup service is trying', 'backup service trying'),
+    'backup': ('SaveBench’s backup service is working on it', 'backup service has it'),
     'worker': ('Your PS5 is working on it', 'your PS5 has it'),
     'bothWorker': ('Your PS5 is trying too, alongside GarlicSaves', 'your PS5 trying too'),
     'opening': ('Downloaded, opening it', 'opening it'),
-    'back': ('The backup service is busy, so Save Garage went back to GarlicSaves, which is taking jobs again',
+    'back': ('The backup service is busy, so SaveBench went back to GarlicSaves, which is taking jobs again',
              'back at GarlicSaves'),
 }
 
@@ -320,10 +320,10 @@ class Page(unittest.TestCase):
         self.assertIn('for under a minute', panel0)
         self.assertNotIn('You can keep editing other saves', panel0)              # no other save is decrypted
         self.assertEqual(text(row1), 'Decrypting · pool console trying · 1 h 2 min')
-        self.assertIn('GarlicSaves couldn’t do it, so a community console in the Save Garage pool is trying', panel1)
+        self.assertIn('GarlicSaves couldn’t do it, so a community console in the SaveBench pool is trying', panel1)
         self.assertIn('for 1 h 2 min', panel1)
         self.assertEqual(text(row2), 'Decrypting · try 2 of 3 · 4 min')
-        self.assertIn('Retrying (try 2 of 3): the copy that came back was damaged, so Save Garage asked again.', panel2)
+        self.assertIn('Retrying (try 2 of 3): the copy that came back was damaged, so SaveBench asked again.', panel2)
 
     def test_without_decryptinfo_as_before(self):
         old = {'file': 'f', 'decrypt': 'running'}
@@ -366,7 +366,7 @@ class Page(unittest.TestCase):
         none = slow(dict(STATS, workers=0))[1]
         self.assertIn('GarlicSaves looks down right now: it has no workers online.', none)
         failed = slow({'ok': False})[1]
-        self.assertIn('GarlicSaves looks down right now: Save Garage couldn’t get its status.', failed)
+        self.assertIn('GarlicSaves looks down right now: SaveBench couldn’t get its status.', failed)
         backup = slow(STATS, 'backup')[1]                                       # not GarlicSaves' wait: none of its words
         self.assertNotIn('GarlicSaves is up', backup)
         self.assertNotIn('looks down', backup)
@@ -377,7 +377,7 @@ class Page(unittest.TestCase):
         out = self.draw([dec('queue'), DONE])
         self.assertIn('<p class="dec-name"><span>Manual save 2</span> · <span>mission name shows once it’s decrypted</span></p>',
                       out['first'][0][1])
-        self.assertIn('Saves Save Garage has decrypted before open at once. Only new or changed saves wait for GarlicSaves.',
+        self.assertIn('Saves SaveBench has decrypted before open at once. Only new or changed saves wait for GarlicSaves.',
                       out['first'][0][1])
         row = JS[JS.index('    const row = `<div class="saves" role="group"'):JS.index("    // 1.56.0: a save not decrypted yet is decrypted when it is opened")]
         self.assertIn('''${decInfo(x) && !missionName(x) ? '<span class="t dec-name">name shows once decrypted</span>' ''', row)
@@ -415,16 +415,16 @@ class Rules(unittest.TestCase):
 TEXTS = [t for pair in STAGES.values() for t in pair] + [
     'Decrypting', 'Decrypting it', 'for under a minute', 'for {0} min', 'for {0} h {1} min', '{0} min', '{0} h {1} min',
     'taking longer than usual', 'try {0} of {1}', 'Number {0} in the queue', 'This is taking much longer than usual.',
-    'Waiting its turn: Save Garage decrypts {0} saves at a time',
-    'Retrying (try {0} of {1}): the copy that came back was damaged, so Save Garage asked again.',
+    'Waiting its turn: SaveBench decrypts {0} saves at a time',
+    'Retrying (try {0} of {1}): the copy that came back was damaged, so SaveBench asked again.',
     'Press Try again below to ask for it again from the start, or leave it waiting.',
     'mission name shows once it’s decrypted', 'name shows once decrypted',
-    'Saves Save Garage has decrypted before open at once. Only new or changed saves wait for GarlicSaves.',
+    'Saves SaveBench has decrypted before open at once. Only new or changed saves wait for GarlicSaves.',
     'You can keep editing other saves meanwhile.', 'Nothing is lost: the download is on this computer.',
     'Keep the save on your PS5 until right before you send it back.', 'Decrypting this save…', 'Try again',
-    'A community console in the Save Garage pool is trying too, alongside GarlicSaves', 'pool console trying too',
-    'GarlicSaves couldn’t do it, so a community console in the Save Garage pool is trying', 'pool console trying',
-    'A community console in the Save Garage pool is working on it', 'pool console has it']
+    'A community console in the SaveBench pool is trying too, alongside GarlicSaves', 'pool console trying too',
+    'GarlicSaves couldn’t do it, so a community console in the SaveBench pool is trying', 'pool console trying',
+    'A community console in the SaveBench pool is working on it', 'pool console has it']
 TEXTS += re.findall(r"^    (?:none|failed|closed|up|unknown): '([^']+)'", DEC_BLOCK, re.M)
 TEXTS = [t for t in dict.fromkeys(TEXTS) if 'decrypts 2 saves' not in t]
 

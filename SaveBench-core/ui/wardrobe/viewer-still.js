@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The new Wardrobe's still picture (lane A, private to viewer.js): once the camera and the outfit have stopped, the view
 // is drawn again a few dozen times and the results averaged, which turns the real-time frame into a much cleaner one:
 // - every pass moves the camera by a fraction of a pixel (Halton jitter): smooth edges, as if drawn far larger;

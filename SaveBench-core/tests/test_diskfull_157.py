@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""1.57.0 (branch diskfull-157; jriftq, Discord, Save Garage 1.56.0 on Windows): opening the editor ended with
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""1.57.0 (branch diskfull-157; jriftq, Discord, SaveBench 1.56.0 on Windows): opening the editor ended with
 "Problem: internal  Error code: internal  OSError(28, 'No space left on device')  Traceback ... app.py, line 1033, in
 run". The drive was full, and the page said "Something went wrong".
 
@@ -340,7 +340,7 @@ class Page(unittest.TestCase):
           console.log(JSON.stringify({full, big, denied, card, away, awayCard}));""")
         full, denied = out['full'], out['denied']
         self.assertEqual(full['title'], 'Your computer’s drive is full')
-        self.assertTrue(full['why'].startswith('Your computer’s drive is full, so Save Garage couldn’t save its working files.'))
+        self.assertTrue(full['why'].startswith('Your computer’s drive is full, so SaveBench couldn’t save its working files.'))
         self.assertIn('a few hundred MB', full['why'])
         self.assertEqual(full['fix'], {'act': 'open-folder', 'label': 'Open the folder', 'data': {'id': 'data'}, 'here': True})
         self.assertEqual((full['folder'], full['free']), ('C:\\Users\\p\\AppData\\Local\\SaveGarage', '150 MB'))
@@ -367,14 +367,14 @@ class Page(unittest.TestCase):
 
 
 class Translations(unittest.TestCase):
-    TEXTS = ['Your computer’s drive is full, so Save Garage couldn’t save its working files. Free up some space on the drive that holds Save Garage’s data folder (it needs at least a few hundred MB for a download and its backup), then try again.',
-             'This computer didn’t let Save Garage write in its data folder. An antivirus, or Windows’ Controlled Folder Access, usually blocks it. Allow Save Garage there, then try again.',
-             'Your computer’s drive is full', 'Free up space on the drive that holds Save Garage’s data folder.',
+    TEXTS = ['Your computer’s drive is full, so SaveBench couldn’t save its working files. Free up some space on the drive that holds SaveBench’s data folder (it needs at least a few hundred MB for a download and its backup), then try again.',
+             'This computer didn’t let SaveBench write in its data folder. An antivirus, or Windows’ Controlled Folder Access, usually blocks it. Allow SaveBench there, then try again.',
+             'Your computer’s drive is full', 'Free up space on the drive that holds SaveBench’s data folder.',
              'Empty the Recycle Bin or Trash, and delete or move big files you don’t need, such as old videos or downloads.',
-             'Leave at least a few hundred MB free.', 'Save Garage couldn’t write in its data folder',
-             'Allow Save Garage in your antivirus, or add its data folder as an exception.', 'If Controlled Folder Access is on, allow Save Garage there.',
+             'Leave at least a few hundred MB free.', 'SaveBench couldn’t write in its data folder',
+             'Allow SaveBench in your antivirus, or add its data folder as an exception.', 'If Controlled Folder Access is on, allow SaveBench there.',
              'Windows Security, then Virus & threat protection, then Manage ransomware protection, then Allow an app through Controlled folder access.',
-             'Close any program or folder window that has Save Garage’s files open.', 'Save Garage’s data folder:',
+             'Close any program or folder window that has SaveBench’s files open.', 'SaveBench’s data folder:',
              'Free space on that drive: {0} MB', 'Free space on that drive: {0} GB']
 
     def test_every_text_in_all_12_languages(self):

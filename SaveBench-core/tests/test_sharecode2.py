@@ -7,7 +7,7 @@ vehicle codes, SGP3- Studio preset codes.
     old index (an old code reads the same) and writing codes with the oldest set that is as short;
   * the text: Crockford's base32 (any case, I and L as 1, O as 0, dashes and spaces anywhere) and base62, the checksum
     over the head, the bits and their number;
-  * a corpus of real configurations from Save Garage's own data (every bundled, story and modded outfit and character
+  * a corpus of real configurations from SaveBench's own data (every bundled, story and modded outfit and character
     look; every stock build, donor, standout recipe and game look as a car, with its rows; every recipe and look as a
     Studio preset of its Mod shop parts): each new code reads back exactly, and the report of lengths old against new
     (printed with -s) shows the new codes shorter;
@@ -64,7 +64,7 @@ def node(script):
     return json.loads(r.stdout.strip().splitlines()[-1])
 
 
-# ---------------------------------------------------------------- the corpus (Save Garage's own data)
+# ---------------------------------------------------------------- the corpus (SaveBench's own data)
 def outfit_corpus():
     """Every bundled and story outfit, modded look and character look as (who, kits, label, flag)."""
     import charlooksdata as cld
@@ -86,7 +86,7 @@ def outfit_corpus():
 
 
 def car_corpus():
-    """Every build Save Garage has as a parked car: the stock builds, donors, standout recipes and game looks (with
+    """Every build SaveBench has as a parked car: the stock builds, donors, standout recipes and game looks (with
     their rows), each as it is and with a name, a plate and a few parts changed (as a player's car would be)."""
     out = []
     for mh in sorted(g.MODELS):
@@ -190,7 +190,7 @@ class Tables(unittest.TestCase):
 
     def test_the_generator_wrote_these_files(self):
         # the two files are the generator's rendering of the tables they hold (the page's copy has the same values). Not
-        # whether Save Garage's data has gained entries since: those go into a code whole until the generator is run
+        # whether SaveBench's data has gained entries since: those go into a code whole until the generator is run
         # again and appends them as a new set (tools/gen_sharecode2_data.py --check says whether it would)
         gen = _gen()
         tables, versions = gen.current()
@@ -219,7 +219,7 @@ class Tables(unittest.TestCase):
         self.assertEqual(vers[:-1], versions)
 
     def test_a_grown_table_reads_old_codes_the_same(self):
-        """A Save Garage with a set 2 (a garment appended) reads every set 1 code as before, writes set 1 when the new
+        """A SaveBench with a set 2 (a garment appended) reads every set 1 code as before, writes set 1 when the new
         entry isn't used, and set 2 (shorter) when it is."""
         o = od.OUTFITS[0]
         old = osh.encode(o['who'], o['kits'], o['label'], o['flag'])
@@ -241,7 +241,7 @@ class Tables(unittest.TestCase):
         finally:
             D.VERSIONS, D.TABLES['garments'], sc2.SETS = saved
             sc2._IDX.clear()
-        # this Save Garage (no set 2) refuses the code that needs it as made by a newer version, not as another outfit
+        # this SaveBench (no set 2) refuses the code that needs it as made by a newer version, not as another outfit
         if len(D.VERSIONS) == 1:
             self.assertEqual(code_of(lambda: osh.decode(newer)), 'share_version')
 
@@ -283,7 +283,7 @@ class Text(unittest.TestCase):
 
 
 class Corpus(unittest.TestCase):
-    """Real configurations from Save Garage's own data: every new code reads back exactly, and is shorter. The lengths
+    """Real configurations from SaveBench's own data: every new code reads back exactly, and is shorter. The lengths
     old against new are printed (python3 -m pytest -s tests/test_sharecode2.py)."""
     report = {}
 

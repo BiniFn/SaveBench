@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The new Wardrobe's outfit builder (lane E; ui/wardrobe/CONTRACT.md, "builder.js"). It keeps one draft outfit per
 // character in the store (every change is one store.commit, so one undo step) and decides, from the engine's own data,
 // what putting a piece on means:
@@ -27,8 +27,11 @@
 //    panel says which pieces each one covers, and says so when the one that is on covers nothing and the other is needed.
 //  - Writing goes through the page: stage() hands the target to host.stageSlot (the Outfit editor's draft, app.js oeSet)
 //    and the page's Save edits writes it with the engine's checks, unchanged.
-// The Wearing strip (mount) is the text alternative of the 3D view: one chip per piece with its picture, name, status,
-// wear style, eye (hide in view), pin and take off, and under it the pieces that need attention with their fixes.
+// The Wearing strip (mount) is the text alternative of the 3D view: one low chip per piece with its picture, name,
+// status and way of wearing, and a take-off cross. The selected piece's details sit under the strip: its whole name,
+// kind and colour, how it's worn, favourite, hide in the 3D view, keep through Randomise and Clear, take off, and what
+// needs doing. The chips are one Tab stop (roving tabindex: arrows, Home and End move, Delete takes off, Esc closes the
+// details). The pieces that need attention and the outfit's switches fold under "Problems and options" (1.60.0).
 // No DOM, window or storage at import time; everything reaches the page through ctx.
 export const NAME = 'builder';
 export const LANE = 'E';
@@ -64,7 +67,8 @@ const L = s => s;
 const STATE_LABEL = {base: L('Standard'), down: L('Pulled down'), raised: L('Pulled up'), open: L('Worn open'), hooddown: L('Hood down'), hoodup: L('Hood up'),
   hatcapbackwards: L('Backwards'), tucked_short_tshirt: L('Tucked in'), tucked_long_tshirt: L('Tucked in'), tucked_mid_tshirt: L('Tucked in'),
   holster_right_alt: L('Holster on the right'), no_belt: L('No belt'), gloves_alt: L('Other style'), up_helmet: L('Visor up'), state_002: L('Second style')};
-const STYLE_N = L('Style {0}');                 // var_001, var_002...: "Style 1", "Style 2"
+const STYLE_N = L('Style {0}');                 // var_001, var_002...: "Style 1", "Style 2"; also a way nobody has named yet
+const NONAME = L('Piece (no name yet)');        // a piece nobody has named (not in the catalogue, the save or the game's lists)
 // the status words as the strip shows them: [icon, English label]
 const BADGE = {safe: ['check', L('OK')], added: ['plus', L('Will be added to your wardrobe')], experimental: ['sign-caution', L('Experimental')],
   refused: ['lock', L('Can’t be saved')], unknown: ['help', L('Not checked yet')]};
@@ -82,9 +86,13 @@ export function create(ctx = {}) {
   // first, then translated whole (the page's keys hold {0} where the text has a number or a name)
   const tt = (s, ...a) => { const f = fill(s, a); try { const x = typeof host.T === 'function' ? host.T(f) : f; return x == null ? f : String(x); } catch { return f; } };
   const offs = [];
-  let moreOpen = null;                            // the problems' fold opened or closed by hand (null: as the screen suits)
+  let moreOpen = false;                           // "Problems and options" opened (1.60.0: folded until opened)
+  let diffOpen = false;                           // the comparison's lists opened
+  let focusId = null;                             // the chip last focused (the strip's one Tab stop)
+  let langWas = null;                             // the page language the strip was drawn in ("Style n" is put in it here)
   let el = null, timer = 0, rules = null, rulesFor = null, rulesRaw = null, loading = null, expWas = null, disposed = false;
   const seq = {lucia: 0, jason: 0};
+  const published = {lucia: 0, jason: 0};          // the newest check whose answer is in the strip
   const retries = {};                              // reads of the save's outfits asked again while they load, by file
   const eq = {lucia: new Map(), jason: new Map()};   // /api/equip answers by garment: {known, compatible, slot, state, owned} | null
   const names = {lucia: new Map(), jason: new Map()};
@@ -96,6 +104,7 @@ export function create(ctx = {}) {
   const engine = () => !host.demo && typeof host.api === 'function' && !!file();
   const experimental = () => { try { return !!host.experimental?.(); } catch { return false; } };
   const ext = () => store?.ext ? store.ext('E') : {};
+  const lang = () => { try { return typeof host.lang === 'function' ? host.lang() || 'en' : 'en'; } catch { return 'en'; } };
 
   // ------------------------------------------------------------------ the engine's data (GET /api/outfit-editor)
   function readRules(d) {
@@ -172,7 +181,9 @@ export function create(ctx = {}) {
     for (const w of ['lucia', 'jason']) {
       const C = char(w);
       if (!C) continue;
-      const cur = (C.raw.current?.kits || []).filter(k => HEX8.test(k?.id || ''));
+      // 1.60.0 (npcdress): an NPC look's face, hair and skin in the outfit worn (lookPieces) aren't clothes to dress with
+      const look = new Set(Array.isArray(C.raw.current?.lookPieces) ? C.raw.current.lookPieces : []);
+      const cur = (C.raw.current?.kits || []).filter(k => HEX8.test(k?.id || '') && !look.has(k.id));
       if (cur.length) store.seed(w, {who: w, slot: null, label: null, flag: 0, allowUnwritten: false,
         pieces: cur.map(k => ({id: k.id, state: HEX8.test(k.state || '') ? k.state : null, hidden: false, pinned: false}))});
     }
@@ -257,7 +268,27 @@ export function create(ctx = {}) {
     const n = /^var_0*(\d+)$/.exec(word);
     return STATE_LABEL[word] || (n ? fill(STYLE_N, [n[1]]) : '');
   }
+  // a piece's ways of wearing in words: [{h, word, named}]. A way nobody has named yet (a StateName hash with no word)
+  // is "Style n", n its place in the list unless another way already shows that number; its code is only a tooltip
+  function ways(p, w) {
+    const opts = wearStates(p, w), words = opts.map(h => stateWord(h, w)), used = new Set(words.filter(Boolean));
+    return opts.map((h, i) => {
+      if (words[i]) return {h, word: words[i], named: true};
+      let n = i + 1;
+      while (used.has(fill(STYLE_N, [n]))) n++;
+      const word = fill(STYLE_N, [n]);
+      used.add(word);
+      return {h, word, named: false, n};
+    });
+  }
+  // a way's words in the page: a named one is translated as it appears; "Style n" with its code as the tooltip is put
+  // in the page's language here (the tooltip's code must not be translated, so the element is data-no-i18n)
+  function wayHtml(x, w) {
+    if (x.named) return esc(x.word);
+    return `<span data-no-i18n title="0x${esc(x.h.toUpperCase())}">${esc(tt(STYLE_N, x.n))}</span>`;
+  }
   // its name: the page's language when the catalogue has it, else the save's readable name, else its hash
+  const named = (id, w) => nameOf(id, w) !== '0x' + id.toUpperCase();
   function nameOf(id, w) {
     const n = names[w].get(id) || item(id, w)?.name;
     if (n) return n;
@@ -404,7 +435,11 @@ export function create(ctx = {}) {
     try { r = await host.api('/api/outfit-editor/check', body); } catch (e) { r = {refused: e?.code || 'request_failed', detail: e?.detail || null}; }
     if (disposed) return null;
     const res = {...(r && typeof r === 'object' ? r : {}), who: w, slot, probe: !o.slot};
-    if (n !== seq[w] || JSON.stringify(edit(w, slot)) !== sent) return res;   // changed again meanwhile: that one is checked
+    // changed again meanwhile: that one is checked. 1.60.0 (outfitsize-160): only a change to the edit drops a result;
+    // another check of the same edit started meanwhile (the one a change schedules, while Write to save's own check was
+    // on its way) answers the same, and dropping it left Write to save refusing from a check the strip never showed
+    if (JSON.stringify(edit(w, slot)) !== sent || (n !== seq[w] && published[w] > n)) return res;
+    published[w] = n;
     publish(w, res);
     render();
     return res;
@@ -425,7 +460,8 @@ export function create(ctx = {}) {
       if (rec) {
         saved = {who: w, slot: sl ? sl.slot : null, label: sl && HEX8.test(sl.label || '') && sl.label !== '00000000' ? sl.label : null,
           flag: sl?.flag || 0, allowUnwritten: false, allowUntested: false, acknowledgeUnverified: false,
-          pieces: (rec.kits || []).filter(k => HEX8.test(k?.id || '')).map(k => ({id: k.id, state: HEX8.test(k.state || '') ? k.state : null, hidden: false, pinned: false}))};
+          pieces: (rec.kits || []).filter(k => HEX8.test(k?.id || '') && (sl || !(rec.lookPieces || []).includes(k.id)))   // not an NPC look's pieces (npcdress)
+            .map(k => ({id: k.id, state: HEX8.test(k.state || '') ? k.state : null, hidden: false, pinned: false}))};
       }
     }
     const st = store.get();
@@ -536,6 +572,29 @@ export function create(ctx = {}) {
     return {kits, label: HEX8.test(o.label || '') ? o.label : rules ? rules.generic : '00000000', flag: kits.length ? o.flag || 0 : 0,
       ...(o.allowUnwritten && kits.length ? {allowUnwritten: true} : {})};
   }
+  // what stops Write to save, from a check of the draft (res: its answer; else the last one): [{code, ids, need}], the
+  // engine's refusal first, then each refused piece's code with the pieces that have it, then the outfit's name. need:
+  // the switch that lets them through (needs(): 'allow', 'untested', 'ack'), '' when none can
+  function blockers(who, res) {
+    const w = who_(who), o = now(w), det = ext().detail?.[w] || {}, out = [];
+    if (res === undefined) res = ext().checks?.[w] || null;
+    const add = (code, id, need) => {
+      let x = out.find(b => b.code === code);
+      if (!x) out.push(x = {code, ids: [], need: need || ''});
+      if (id && !x.ids.includes(id)) x.ids.push(id);
+    };
+    const has = id => o.pieces.some(p => p.id === id);
+    if (res?.refused && res.refused !== 'request_failed') {
+      const code = String(res.refused), g = String(res.detail || '').slice(0, 8);
+      add(code, HEX8.test(g) && has(g) ? g : null, ALLOWABLE.has(code) ? 'allow' : '');
+    }
+    for (const p of o.pieces) {
+      const d = det[p.id];
+      if (d?.s === 'refused' && d.code) add(d.code, p.id, needs(p.id, w, d));
+    }
+    if ((res?.problems?.[w]?.[res?.slot || o.slot] || []).includes('unknown_label') && !o.acknowledgeUnverified) add('unknown_label', null, 'ack');
+    return out;
+  }
   // Write to save: the draft into its outfit slot as an edit of this save (host.stageSlot, the Outfit editor's draft);
   // the page's Save edits writes it with the engine's checks. Answers {ok, code}.
   async function stage(who) {
@@ -547,10 +606,13 @@ export function create(ctx = {}) {
     await ensure();
     if (char(w)?.raw.current?.slot === o.slot) return done({ok: false, code: 'slot_worn'});
     const res = await check(w);
-    const bad = res?.refused && res.refused !== 'request_failed' ? String(res.refused)
-      : Object.values(ext().detail?.[w] || {}).find(d => d.s === 'refused')?.code
-        || ((res?.problems?.[w]?.[o.slot] || []).includes('unknown_label') && !o.acknowledgeUnverified ? 'unknown_label' : null);
-    if (bad) return done({ok: false, code: bad});
+    // 1.60.0 (outfitsize-160): what stops it comes from this check, with the pieces and the switch that lets them
+    // through, so the refusal can name them; "Problems and options" opens on them
+    const bad = blockers(w, res)[0];
+    if (bad) {
+      if (el && !moreOpen) { moreOpen = true; render(); }
+      return done({ok: false, code: bad.code, ids: bad.ids, names: bad.ids.filter(id => named(id, w)).map(id => nameOf(id, w)), need: bad.need});
+    }
     const opts = {allowUntested: !!o.allowUntested, acknowledgeUnverified: !!o.acknowledgeUnverified};
     try { host.stageSlot(w, o.slot, target(w), opts); } catch (e) { return done({ok: false, code: e?.code || 'stage_failed'}); }
     // the character's two options live in the page's draft too (app.js oeDraft): a page that doesn't take them yet says so
@@ -577,26 +639,26 @@ export function create(ctx = {}) {
     }
     return `<span class="wdx-chip-pic wdx-is-icon" aria-hidden="true">${ic(PART_ICON[part(id, w)] || 'hanger')}</span>`;
   }
-  const badge = s => { const [i, t] = BADGE[s] || BADGE.unknown; return `<span class="wdx-badge wdx-is-${s}">${ic(i)}<span class="${s === 'safe' ? 'vh' : 'wdx-badge-t'}">${t}</span></span>`; };
+  const badge = (s, words = false) => { const [i, t] = BADGE[s] || BADGE.unknown; return `<span class="wdx-badge wdx-is-${s}">${ic(i)}<span class="${s === 'safe' && !words ? 'vh' : 'wdx-badge-t'}">${t}</span></span>`; };
   function seg(p, w) {
-    const opts = wearStates(p, w);
-    if (opts.length < 2) return '';
-    const cur = stateOf(p, w), words = opts.map(h => stateWord(h, w));
-    const b = (h, i) => {
-      const word = words[i], twin = word && words.indexOf(word) !== words.lastIndexOf(word);
-      const text = word ? `${esc(word)}${twin ? ` <span class="wdx-seg-raw" data-no-i18n>${esc(char(w)?.stateNames.get(h) || STATE_WORD[h] || h)}</span>` : ''}` : `<span data-no-i18n>0x${h.toUpperCase()}</span>`;
-      return `<button type="button" class="wdx-seg-b" data-wdx-b="state" data-wdx-id="${p.id}" data-wdx-state="${h}" aria-pressed="${h === cur}">${text}</button>`;
+    const list = ways(p, w);
+    if (list.length < 2) return '';
+    const cur = stateOf(p, w), words = list.map(x => x.word);
+    const b = x => {
+      const twin = x.named && words.indexOf(x.word) !== words.lastIndexOf(x.word);
+      const text = `${wayHtml(x, w)}${twin ? ` <span class="wdx-seg-raw" data-no-i18n>${esc(char(w)?.stateNames.get(x.h) || STATE_WORD[x.h] || x.h)}</span>` : ''}`;
+      return `<button type="button" class="wdx-seg-b" data-wdx-b="state" data-wdx-id="${p.id}" data-wdx-state="${x.h}" aria-pressed="${x.h === cur}">${text}</button>`;
     };
-    return `<div class="wdx-seg" role="group" aria-label="How it’s worn">${opts.map(b).join('')}</div>`;
+    return `<div class="wdx-seg-row"><span class="wdx-seg-l" id="wdx-seg-l">How it’s worn</span><div class="wdx-seg" role="group" aria-labelledby="wdx-seg-l">${list.map(b).join('')}</div></div>`;
   }
   // a way of wearing picked that the 3D export has no model of (it has one per piece: the usual way)
   const shownUsual = (p, w) => HEX8.test(p.state || '') && p.state !== gameState(p.id, w) && !(item(p.id, w)?.m3d?.states || []).includes(p.state);
-  // a piece's name for its chip and the selected row: a piece nobody has named yet (not in the catalogue, the save or
-  // the game's lists) says so in words, with its code beside it
+  // a piece's name for its chip and the details: a piece nobody has named yet (not in the catalogue, the save or the
+  // game's lists) says so in words; its code is only in the details (1.60.0: no raw codes on the chips)
   function nameHtml(id, w, cls, title = true) {
     const n = nameOf(id, w);
-    if (n !== '0x' + id.toUpperCase()) return `<span class="${cls}" data-no-i18n${title ? ` title="${esc(n)}"` : ''}>${esc(n)}</span>`;
-    return `<span class="${cls}"><span>Unknown piece</span> <span class="wdx-chip-code" data-no-i18n>${esc(n)}</span></span>`;
+    if (named(id, w)) return `<span class="${cls}" data-no-i18n${title ? ` title="${esc(n)}"` : ''}>${esc(n)}</span>`;
+    return `<span class="${cls} wdx-noname">${NONAME}</span>`;
   }
   // the heart (1.58.0): this colour of the piece kept as a favourite of the character (looks.js keeps it; ui/favpieces.js)
   const canFav = () => typeof ctx.looks?.isFavourite === 'function';
@@ -613,17 +675,38 @@ export function create(ctx = {}) {
     bus?.emit('announce', {text: on ? 'Added to favourites.' : 'Removed from favourites.'});
     render();
   }
-  function chip(p, w, sel) {
-    const d = detailOf(p.id, w), nm = esc(nameOf(p.id, w));
+  // a small mark on a chip (pinned, hidden, the usual way in 3D): an icon with its words for screen readers and a tooltip
+  const flag = (icon, words) => `<span class="wdx-chip-flag" title="${words}">${ic(icon)}<span class="vh">${words}</span></span>`;
+  // one chip (1.60.0: one low row, about 56 px): picture, name on one line, status and way of wearing under it, marks;
+  // the piece's buttons are in the details under the strip. Only one chip is in the Tab order (tab); the cross is for a
+  // pointer (the keyboard has Delete on the chip and "Take it off" in the details)
+  function chip(p, w, sel, tab) {
+    const d = detailOf(p.id, w), nm = esc(nameOf(p.id, w)), list = ways(p, w), cur = stateOf(p, w);
+    const way = list.length > 1 ? list.find(x => x.h === cur) : null;
+    const flags = (p.pinned ? flag('pin', 'Kept when you randomise or clear') : '') + (p.hidden ? flag('eyeoff', 'Hidden in the 3D view') : '')
+      + (shownUsual(p, w) ? flag('info', 'Usual way in 3D') : '');
     return `<li class="wdx-chip wdx-is-${d.s}${sel ? ' wdx-is-sel' : ''}${p.hidden ? ' wdx-is-hidden' : ''}" data-wdx-piece="${p.id}">
-      <button type="button" class="wdx-chip-main" data-wdx-b="select" data-wdx-id="${p.id}" aria-pressed="${sel}">${pic(p.id, w)}<span class="wdx-chip-txt">${nameHtml(p.id, w, 'wdx-chip-name')}${badge(d.s)}</span></button>
-      ${seg(p, w)}${shownUsual(p, w) ? `<p class="wdx-chip-note" title="The 3D view shows the usual way of wearing it.">${ic('info')}<span>Usual way in 3D</span></p>` : ''}
-      <div class="wdx-chip-acts">
-        ${favBtn(p.id, w, 'fav')}
-        <button type="button" class="wdx-ib" data-wdx-b="hide" data-wdx-id="${p.id}" aria-pressed="${!!p.hidden}" title="Hide in the 3D view">${ic(p.hidden ? 'eyeoff' : 'eye')}<span class="vh">Hide in the 3D view</span></button>
-        <button type="button" class="wdx-ib" data-wdx-b="pin" data-wdx-id="${p.id}" aria-pressed="${!!p.pinned}" title="Keep it when you randomise or clear">${ic('pin')}<span class="vh">Keep it when you randomise or clear</span></button>
-        <button type="button" class="wdx-ib wdx-off" data-wdx-b="off" data-wdx-id="${p.id}" title="Take it off">${ic('x')}<span class="vh">Take it off</span> <span class="vh" data-no-i18n>${nm}</span></button>
-      </div></li>`;
+      <button type="button" class="wdx-chip-main" data-wdx-b="select" data-wdx-id="${p.id}" aria-pressed="${sel}" aria-keyshortcuts="Delete" tabindex="${tab ? 0 : -1}">${pic(p.id, w)}<span class="wdx-chip-txt">${nameHtml(p.id, w, 'wdx-chip-name')}<span class="wdx-chip-sub">${badge(d.s)}${way ? `<span class="wdx-chip-way">${wayHtml(way, w)}</span>` : ''}${flags}</span></span></button>
+      <button type="button" class="wdx-chip-x" data-wdx-b="off" data-wdx-id="${p.id}" tabindex="-1" title="Take it off">${ic('x')}<span class="vh">Take it off</span> ${named(p.id, w) ? `<span class="vh" data-no-i18n>${nm}</span>` : `<span class="vh">${NONAME}</span>`}</button></li>`;
+  }
+  // the selected piece's details under the strip: its whole name, kind, colour (and its code when it has no name), how
+  // it's worn, its buttons (favourite, hide in the 3D view, keep through Randomise and Clear, take off) and what needs doing
+  function insp(id, w) {
+    const p = now(w).pieces.find(x => x.id === id);
+    if (!p) return '';
+    const d = detailOf(id, w), x = why(id, w, d), it = item(id, w);
+    const cat = (ctx.exports?.data?.CATEGORIES || []).find(c => c[0] === it?.cat)?.[1] || '', col = it?.colour?.name || '';
+    const code = named(id, w) ? '' : `<span class="wdx-chip-code" data-no-i18n>0x${esc(id.toUpperCase())}</span>`;
+    const meta = cat || col || code ? `<span class="wdx-prob-meta">${cat ? `<span>${esc(cat)}</span>` : ''}${col ? `<span data-no-i18n>${esc(col)}</span>` : ''}${code}</span>` : '';
+    const tog = (k, on, icon, words) => `<button type="button" class="btn small quiet wdx-insp-b" data-wdx-b="${k}" data-wdx-id="${id}" aria-pressed="${on}">${ic(icon)}<span>${words}</span></button>`;
+    const acts = favBtn(id, w, 'fav-sel') + tog('hide', !!p.hidden, p.hidden ? 'eyeoff' : 'eye', 'Hide in the 3D view')
+      + tog('pin', !!p.pinned, 'pin', 'Keep it when you randomise or clear') + (d.s === 'refused' ? '' : btn('off', id, 'minus', 'Take it off'));
+    // one wrapping row on a wide screen (name, how it's worn, buttons), so the strip grows by about one line
+    return `<section class="wdx-insp wdx-is-${d.s}" aria-label="Selected piece">
+      <div class="wdx-insp-h">${nameHtml(id, w, 'wdx-prob-n', false)} ${badge(d.s, true)}${meta}</div>
+      ${seg(p, w)}<div class="wdx-insp-acts">${acts}</div>
+      <button type="button" class="wdx-ib wdx-insp-x" data-wdx-b="unselect" data-wdx-id="${id}" aria-label="Close" title="Close">${ic('x')}</button>
+      ${x.text ? `<p class="wdx-prob-t">${x.text}</p>` : ''}${x.three ? `<p class="wdx-note">${x.three}</p>` : ''}${x.fix ? `<div class="wdx-prob-fix">${x.fix}</div>` : ''}</section>`;
   }
   const btn = (act, id, icon, text, extra = '') => `<button type="button" class="btn small" data-wdx-b="${act}"${id ? ` data-wdx-id="${id}"` : ''}${extra}>${ic(icon)}<span>${text}</span></button>`;
   // the pieces of the smallest whole game outfit a piece comes with that the draft doesn't hold (outfiteditor UNOWNED)
@@ -708,35 +791,44 @@ export function create(ctx = {}) {
       const k = d.s === 'refused' ? needs(p.id, w, d) : d.code === 'unwritten_garment' ? 'allow' : d.code === 'untested_state' ? 'untested' : d.s === 'experimental' && d.code === 'unknown_state' ? 'ack' : '';
       if (k) by[k].push(p.id);
     }
-    const wantAny = by.allow.length || by.untested.length || by.ack.length;
+    // the outfit's name when the game hasn't used it here (the check's unknown_label): the third switch saves it
+    const badName = !o.acknowledgeUnverified && (ext().checks?.[w]?.problems?.[w]?.[ext().checks?.[w]?.slot] || []).includes('unknown_label');
+    const wantAny = by.allow.length || by.untested.length || by.ack.length || badName;
     if (!engine() || !char(w) || !(exp || o.allowUnwritten || o.allowUntested || o.acknowledgeUnverified || wantAny)) return '';
-    const list = ids => ids.length ? `<p class="wdx-sw-for"><span>Needed for:</span> ${ids.map(id => `<span class="wdx-tag" data-no-i18n>${esc(nameOf(id, w))}</span>`).join(' ')}</p>`
-      : '<p class="wdx-sw-for">Nothing in this outfit needs this.</p>';
+    const tags = ids => ids.map(id => named(id, w) ? `<span class="wdx-tag" data-no-i18n>${esc(nameOf(id, w))}</span>` : `<span class="wdx-tag">${NONAME}</span>`).join(' ');
+    const list = (k, wrong) => by[k].length || (k === 'ack' && badName)
+      ? `<p class="wdx-sw-for"><span>Needed for:</span> ${tags(by[k])}${k === 'ack' && badName ? ' <span class="wdx-tag">The outfit’s name</span>' : ''}</p>`
+      : wrong ? '' : '<p class="wdx-sw-for">Nothing in this outfit needs this.</p>';
     const allowName = jason ? 'Allow pieces the game hasn’t given Jason (this outfit only)' : 'Allow pieces the game hasn’t given Lucia (this outfit only)';
-    const refusedBy = k => o.pieces.some(p => { const d = detailOf(p.id, w); return d.s === 'refused' && needs(p.id, w, d) === k; });
-    const sw = (k, on, label, help, enabled, wrong) => `<div class="wdx-sw${on ? ' wdx-is-on' : ''}"><label class="toggle"><input type="checkbox" role="switch" data-wdx-b="sw-${k}" ${on ? 'checked' : ''} ${enabled ? '' : 'disabled'}><span class="wdx-track" aria-hidden="true"></span> <span>${label}</span></label>
-      <p class="wdx-note">${help}</p>${list(by[k])}${wrong ? `<p class="wdx-sw-wrong">${ic('sign-caution')}<span>${wrong}</span></p>` : ''}</div>`;
+    const refusedIds = k => o.pieces.filter(p => { const d = detailOf(p.id, w); return d.s === 'refused' && needs(p.id, w, d) === k; }).map(p => p.id);
+    const refusedBy = k => refusedIds(k).length > 0;
+    // a switch that is on and covers nothing while another one is needed: which one, and for which pieces (GitHub #263;
+    // 1.60.0, outfitsize-160: without "Nothing in this outfit needs this" above it, which read as if nothing were needed)
+    const sw = (k, on, label, help, enabled, wrong, need) => `<div class="wdx-sw${on ? ' wdx-is-on' : ''}"><label class="toggle"><input type="checkbox" role="switch" data-wdx-b="sw-${k}" ${on ? 'checked' : ''} ${enabled ? '' : 'disabled'}><span class="wdx-track" aria-hidden="true"></span> <span>${label}</span></label>
+      <p class="wdx-note">${help}</p>${list(k, wrong)}${wrong ? `<p class="wdx-sw-wrong">${ic('sign-caution')}<span>${wrong}</span> ${tags(refusedIds(need))}</p>` : ''}</div>`;
     const untestedOff = !exp && !o.allowUntested, ackOff = !exp && !o.acknowledgeUnverified;
     return `<section class="wdx-exp" aria-labelledby="wdx-exp-h"><h4 id="wdx-exp-h">${ic('sign-caution')}<span>Experimental options for this outfit</span></h4>
       ${sw('allow', o.allowUnwritten, allowName, jason ? 'For pieces the game hasn’t given Jason, such as other characters’ clothes. This outfit only.' : 'For pieces the game hasn’t given Lucia, such as other characters’ clothes. This outfit only.',
-        o.pieces.length > 0, o.allowUnwritten && !by.allow.length && refusedBy('untested') ? 'The pieces that can’t be saved need “Allow pieces with an untested way of wearing” instead.' : '')}
+        o.pieces.length > 0, o.allowUnwritten && !by.allow.length && refusedBy('untested') ? 'The pieces that can’t be saved need “Allow pieces with an untested way of wearing” instead.' : '', 'untested')}
       ${sw('untested', o.allowUntested, 'Allow pieces with an untested way of wearing', jason ? 'For Jason’s own pieces marked Not tested yet: no outfit the game wrote shows how he wears them.' : 'For Lucia’s own pieces marked Not tested yet: no outfit the game wrote shows how she wears them.',
-        !untestedOff, o.allowUntested && !by.untested.length && refusedBy('allow') ? (jason ? 'The pieces that can’t be saved need “Allow pieces the game hasn’t given Jason (this outfit only)” instead.' : 'The pieces that can’t be saved need “Allow pieces the game hasn’t given Lucia (this outfit only)” instead.') : '')}
+        !untestedOff, o.allowUntested && !by.untested.length && refusedBy('allow') ? (jason ? 'The pieces that can’t be saved need “Allow pieces the game hasn’t given Jason (this outfit only)” instead.' : 'The pieces that can’t be saved need “Allow pieces the game hasn’t given Lucia (this outfit only)” instead.') : '', 'allow')}
       ${sw('ack', o.acknowledgeUnverified, 'Also save untested ways of wearing a piece and untested names', 'For a way of wearing or a name the game hasn’t used here.', !ackOff, '')}
       ${untestedOff || ackOff ? '<p class="wdx-note">Turn on Experimental options at the top of Wardrobe and gear first.</p>' : ''}</section>`;
   }
+  // the comparison with the save: a short line in the strip's head (1.60.0), its lists in a panel it opens
   function diffHtml(w) {
     const st = store.get(), s = st.saved[w];
-    if (!s) return '';
+    if (!s) return {head: '', panel: ''};
     const d = diff(w), o = now(w);
     const C = char(w), i = o.slot ? (C?.raw.slots || []).findIndex(x => x.slot === o.slot) : -1;
     const head = i >= 0 ? fill('Compared with Outfit {0}:', [i + 1]) : w === 'jason' ? 'Compared with what Jason wears now:' : 'Compared with what Lucia wears now:';
-    if (!d.added.length && !d.removed.length && !d.changed.length) return `<p class="wdx-diff"><span>${head}</span> <span>Same as the save.</span></p>`;
-    const nm = ids => ids.map(id => `<li data-no-i18n>${esc(nameOf(id, w))}</li>`).join('');
+    if (!d.added.length && !d.removed.length && !d.changed.length) return {head: `<p class="wdx-diff"><span class="vh">${head}</span> <span>Same as the save.</span></p>`, panel: ''};
+    const nm = ids => ids.map(id => `<li>${nameHtml(id, w, '', false)}</li>`).join('');
     const part_ = (n, key, ids) => (n ? `<div><h5>${fill(key, [n])}</h5><ul>${nm(ids)}</ul></div>` : '');
     const sum = [d.added.length ? fill('{0} added', [d.added.length]) : '', d.removed.length ? fill('{0} taken off', [d.removed.length]) : '',
       d.changed.length ? fill('{0} worn differently', [d.changed.length]) : ''].filter(Boolean).map(x => `<span>${x}</span>`).join(' · ');
-    return `<details class="wdx-diff"><summary><span>${head}</span> ${sum}</summary><div class="wdx-diff-l">${part_(d.added.length, '{0} added', d.added)}${part_(d.removed.length, '{0} taken off', d.removed)}${part_(d.changed.length, '{0} worn differently', d.changed.map(x => x.id))}</div></details>`;
+    return {head: `<button type="button" class="wdx-diff wdx-wear-tog" data-wdx-b="diff" aria-expanded="${diffOpen}" aria-controls="wdx-diff-p"><span class="vh">${head}</span> ${sum}${ic('chevron-down', 'icon wdx-tog-i')}</button>`,
+      panel: `<div class="wdx-diff-l" id="wdx-diff-p" ${diffOpen ? '' : 'hidden'}><p class="wdx-diff-h">${head}</p>${part_(d.added.length, '{0} added', d.added)}${part_(d.removed.length, '{0} taken off', d.removed)}${part_(d.changed.length, '{0} worn differently', d.changed.map(x => x.id))}</div>`};
   }
   function slotPick(w) {
     const C = char(w);
@@ -746,28 +838,29 @@ export function create(ctx = {}) {
       .map(([s, i]) => `<option value="${s.slot}" data-no-i18n ${s.slot === o.slot ? 'selected' : ''}>${esc(tt('Outfit {0}', i + 1) + (s.labelName && String(s.labelName).trim().toLowerCase() !== 'outfit' ? ': ' + s.labelName : '') + (s.empty ? ' ' + tt('(empty)') : ''))}</option>`);
     return `<label class="wdx-slot"><span>Write into</span><select data-wdx-b="slot"><option value="" data-no-i18n>${esc(tt('Pick an outfit slot'))}</option>${opts.join('')}</select></label>`;
   }
+  // the chip in the Tab order: the one last focused, else the selected one, else the first
+  function rovingId(o, sel) {
+    return [focusId, sel].find(id => id && o.pieces.some(p => p.id === id)) || o.pieces[0]?.id || null;
+  }
   function html() {
-    const st = store.get(), w = st.who, o = now(w), sel = st.selected;
-    const chips = o.pieces.length ? o.pieces.map(p => chip(p, w, p.id === sel)).join('') : '<li class="wdx-chips-empty">Nothing on yet. Pick clothes in Browse, or start from a look.</li>';
-    // the selected piece on its own under the strip (its whole name, what needs doing), then every other piece that
-    // needs attention (refused, then experimental, then the rest)
+    const st = store.get(), w = st.who, o = now(w), sel = st.selected, tab = rovingId(o, sel);
+    const chips = o.pieces.length ? o.pieces.map(p => chip(p, w, p.id === sel, p.id === tab)).join('') : '<li class="wdx-chips-empty">Nothing on yet. Pick clothes in Browse, or start from a look.</li>';
+    // the selected piece's details under the strip, then (folded, 1.60.0) every other piece that needs attention
+    // (refused, then experimental) and the outfit's switches
     const rank = {refused: 0, experimental: 1, added: 2, unknown: 3, safe: 4};
-    const insp = sel && o.pieces.some(p => p.id === sel) ? `<ul class="wdx-probs wdx-insp" aria-label="Selected piece">${noteRow(sel, w, true)}</ul>` : '';
+    const det = sel && o.pieces.some(p => p.id === sel) ? insp(sel, w) : '';
     const notes = o.pieces.filter(p => p.id !== sel && ['refused', 'experimental'].includes(detailOf(p.id, w).s))
       .sort((a, b) => rank[detailOf(a.id, w).s] - rank[detailOf(b.id, w).s]).map(p => noteRow(p.id, w, false)).join('');
-    // what needs attention and the switches, folded on a phone (the strip stays one row there, under the stage) and
-    // open elsewhere, until opened or closed by hand
     const sw = switches(w), refused = o.pieces.filter(p => detailOf(p.id, w).s === 'refused').length;
     const exp = o.pieces.filter(p => detailOf(p.id, w).s === 'experimental').length;
-    const narrow = typeof matchMedia === 'function' && matchMedia('(max-width: 640px)').matches;
     const count = (n, s) => (n ? `<span class="wdx-badge wdx-is-${s}">${ic(BADGE[s][0])}<span>${n}</span><span class="vh">${BADGE[s][1]}</span></span>` : '');
-    const more = notes || sw ? `<details class="wdx-more" ${moreOpen ?? !narrow ? 'open' : ''}><summary data-wdx-b="more"><span>Problems and options</span> ${count(refused, 'refused')} ${count(exp, 'experimental')}</summary>
-      ${notes ? `<ul class="wdx-probs">${notes}</ul>` : ''}${sw}</details>` : '';
+    const moreB = notes || sw ? `<button type="button" class="wdx-wear-tog" data-wdx-b="more" aria-expanded="${!!moreOpen}" aria-controls="wdx-more-p"><span>Problems and options</span> ${count(refused, 'refused')} ${count(exp, 'experimental')}${ic('chevron-down', 'icon wdx-tog-i')}</button>` : '';
+    const more = notes || sw ? `<div class="wdx-more" id="wdx-more-p" ${moreOpen ? '' : 'hidden'}>${notes ? `<ul class="wdx-probs">${notes}</ul>` : ''}${sw}</div>` : '';
+    const df = diffHtml(w);
     return `<div class="wdx-wear-head"><h3 class="wdx-wear-h">Wearing</h3><span class="wdx-wear-n">${o.pieces.length === 1 ? '1 piece' : `${o.pieces.length} pieces`}</span>
-        ${slotPick(w)}<button type="button" class="btn small quiet" data-wdx-b="clear" ${o.pieces.length ? '' : 'disabled'}>${ic('trash')}<span>Clear all</span></button></div>
+        ${df.head}${moreB}<span class="wdx-wear-end">${slotPick(w)}<button type="button" class="btn small quiet" data-wdx-b="clear" ${o.pieces.length ? '' : 'disabled'}>${ic('trash')}<span>Clear all</span></button></span></div>
       <ul class="wdx-chips" data-wdx-chips>${chips}</ul>
-      ${insp}${diffHtml(w)}
-      ${more}`;
+      ${det}${df.panel}${more}`;
   }
   function render() {
     if (!el || disposed || !store) return;
@@ -775,9 +868,15 @@ export function create(ctx = {}) {
     if (!box) return;
     const a = typeof document !== 'undefined' ? document.activeElement : null;
     const keep = a && box.contains(a) ? {b: a.dataset?.wdxB, id: a.dataset?.wdxId || '', s: a.dataset?.wdxState || ''} : null;
-    const open = box.querySelector('details.wdx-diff')?.open;
+    langWas = lang();
+    // the chips' pictures are kept across drawings (a new <img> can flash empty for a frame while it decodes)
+    const all = sel => (typeof box.querySelectorAll === 'function' ? [...box.querySelectorAll(sel)] : []);
+    const pics = new Map(all('[data-wdx-piece]').map(li => [li.dataset.wdxPiece, li.querySelector('.wdx-chip-pic')]));
     box.innerHTML = html();
-    if (open) box.querySelector('details.wdx-diff')?.setAttribute('open', '');
+    for (const li of all('[data-wdx-piece]')) {
+      const o = pics.get(li.dataset.wdxPiece), n = li.querySelector('.wdx-chip-pic');
+      if (o && n && typeof n.replaceWith === 'function' && o.outerHTML === n.outerHTML) n.replaceWith(o);
+    }
     if (keep?.b) {
       const q = `[data-wdx-b="${keep.b}"]${keep.id ? `[data-wdx-id="${keep.id}"]` : ''}${keep.s ? `[data-wdx-state="${keep.s}"]` : ''}`;
       (box.querySelector(q) || (keep.id ? box.querySelector(`[data-wdx-b="select"][data-wdx-id="${keep.id}"]`) : null) || (keep.b === 'off' ? box.querySelector('[data-wdx-b="select"]') : null))?.focus({preventScroll: true});
@@ -792,8 +891,10 @@ export function create(ctx = {}) {
     const b = e.target.closest?.('[data-wdx-b]');
     if (!b || !el?.contains(b) || b.tagName === 'SELECT' || b.tagName === 'INPUT') return;
     const k = b.dataset.wdxB, id = b.dataset.wdxId, o = now();
-    if (k === 'more') { moreOpen = !b.closest('details')?.open; return; }
-    if (k === 'select') select(id);
+    if (k === 'more') { moreOpen = !moreOpen; render(); return; }
+    if (k === 'diff') { diffOpen = !diffOpen; render(); return; }
+    if (k === 'unselect') { focusId = id || focusId; select(null); return; }
+    if (k === 'select') { focusId = id; select(id); }
     else if (k === 'fav' || k === 'fav-sel') toggleFav(id);
     else if (k === 'off') apply({type: 'remove', id});
     else if (k === 'hide') apply({type: 'hide', id, hidden: !o.pieces.find(p => p.id === id)?.hidden});
@@ -818,6 +919,14 @@ export function create(ctx = {}) {
   }
   // the chips' keys: arrows go to the next or previous piece (mirrored right to left), Delete takes it off
   function onKey(e) {
+    if (e.key === 'Escape' && store.get().selected && el?.contains(e.target) && !e.target.closest?.('select')) {
+      e.preventDefault();                                   // Esc closes the details, focus back on its chip
+      const id = store.get().selected;
+      focusId = id;
+      select(null);
+      el.querySelector(`[data-wdx-b="select"][data-wdx-id="${id}"]`)?.focus({preventScroll: true});
+      return;
+    }
     const b = e.target.closest?.('[data-wdx-b="select"]');
     if (!b || !el?.contains(b) || e.ctrlKey || e.metaKey || e.altKey) return;
     const all = [...el.querySelectorAll('[data-wdx-b="select"]')], i = all.indexOf(b);
@@ -830,13 +939,27 @@ export function create(ctx = {}) {
     else if (e.key === 'Delete' || e.key === 'Backspace') {
       e.preventDefault();
       const nextId = all[i + 1]?.dataset.wdxId || all[i - 1]?.dataset.wdxId;
+      focusId = nextId || null;
       apply({type: 'remove', id: b.dataset.wdxId});
       el.querySelector(`[data-wdx-b="select"][data-wdx-id="${nextId}"]`)?.focus({preventScroll: true});
       return;
     }
     if (to < 0 || to >= all.length) return;
     e.preventDefault();
-    all[to].focus({preventScroll: true});
+    rove(all[to]);
+  }
+  // the strip's one Tab stop moves with the focus (roving tabindex)
+  function rove(b) {
+    if (!b || !el) return;
+    for (const x of el.querySelectorAll('[data-wdx-b="select"][tabindex="0"]')) if (x !== b) x.tabIndex = -1;
+    b.tabIndex = 0;
+    focusId = b.dataset.wdxId || null;
+    b.focus({preventScroll: true});
+    b.scrollIntoView?.({block: 'nearest', inline: 'nearest'});
+  }
+  function onFocus(e) {
+    const b = e.target.closest?.('[data-wdx-b="select"]');
+    if (b && el?.contains(b) && b.tabIndex !== 0) rove(b);
   }
 
   // the Wearing strip into its region (the shell's 'wearing' element; null in Node: rules and checks only)
@@ -848,10 +971,12 @@ export function create(ctx = {}) {
       el.addEventListener('click', onClick);
       el.addEventListener('change', onChange);
       el.addEventListener('keydown', onKey);
-      offs.push(() => { el?.removeEventListener('click', onClick); el?.removeEventListener('change', onChange); el?.removeEventListener('keydown', onKey); });
+      el.addEventListener('focusin', onFocus);
+      offs.push(() => { el?.removeEventListener('click', onClick); el?.removeEventListener('change', onChange); el?.removeEventListener('keydown', onKey); el?.removeEventListener('focusin', onFocus); });
     }
     if (bus) {
-      offs.push(bus.on('item:try', d => apply({type: 'wear', id: d?.id, who: d?.who, state: d?.state})));
+      // a tile already worn takes it off (Browse's one click either way, 1.60.0: item:try with off)
+      offs.push(bus.on('item:try', d => apply(d?.off ? {type: 'remove', id: d?.id, who: d?.who} : {type: 'wear', id: d?.id, who: d?.who, state: d?.state})));
       offs.push(bus.on('look:wear', d => apply({type: 'load', outfit: d?.look?.outfit, who: d?.look?.who})));
       offs.push(bus.on('write:request', d => { stage(d?.who); }));
       offs.push(bus.on('viewer:pick', d => { if (HEX8.test(d?.id || '') && now().pieces.some(p => p.id === d.id)) { store.set({selected: d.id}); bus.emit('item:select', {id: d.id}); } }));
@@ -865,7 +990,7 @@ export function create(ctx = {}) {
       offs.push(bus.on('host:update', () => {
         const exp = experimental();
         ensure().then(() => { if (exp !== expWas) { expWas = exp; render(); } });
-        if (!engine()) render();
+        if (!engine() || lang() !== langWas) render();
       }));
     }
     if (store?.subscribe) offs.push(store.subscribe(() => render(), ['selected', 'who']));
@@ -881,5 +1006,5 @@ export function create(ctx = {}) {
     el?.querySelector?.('[data-wdx-wear]')?.remove?.();
     el = null;
   }
-  return {mount, apply, undo, redo, diff, target, status, check, stage, dispose};
+  return {mount, apply, undo, redo, diff, target, status, check, stage, blockers, dispose};
 }

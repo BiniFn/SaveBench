@@ -16,7 +16,7 @@ HEAD = ('{0} of {1}. Wins gold on every course, with the medal and unlock counte
         'written. With every course picked, it also writes each course’s own medals the way a completed save holds them, '
         'for the ranges the game has opened in this save. Tested on a PS5 by NexusRisen, sauronshotdogs and .88888: the '
         'game keeps them, and the map shows gold. ' + NOTE)
-KEYS = [HEAD, HEAD + ' Save Garage {2} wrote these medals as gold; the game reads them as silver.']
+KEYS = [HEAD, HEAD + ' SaveBench {2} wrote these medals as gold; the game reads them as silver.']
 
 
 class RangeRewards(unittest.TestCase):

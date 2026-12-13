@@ -1,5 +1,5 @@
 """Save edits always answers, and unsaved edits are kept across a restart (1.53.0, Discord, 6 Dec 2026: "pressing Save
-edits to this save does nothing", Save Garage 1.52.0, PS5 and Xbox).
+edits to this save does nothing", SaveBench 1.52.0, PS5 and Xbox).
 
 The page: every way through Save edits ends in a save job (its progress in the bar) or a message next to the button. A
 job of another kind running, a click while the first is still on its way, an exception building the request (a draft
@@ -160,7 +160,7 @@ class Api(unittest.TestCase):
         draft = {'money': {'1:2': {'inv': 1, 'idx': 2, 'value': 500, 'newValue': 999}}, 'ammo': {}}
         self.assertEqual(self.call('POST', '/api/drafts', {'key': key, 'file': slot['file'], 'count': 1, 'draft': draft})[0], 200)
         self.assertTrue((self.data / 'drafts' / (key + '.json')).is_file())             # in the data folder
-        # Save Garage closed and started again; the same file opened again: a new session, the same save
+        # SaveBench closed and started again; the same file opened again: a new session, the same save
         self.stop(); self.start()
         again = self.open()
         self.assertNotEqual(again['dir'], slot['dir'])
@@ -433,10 +433,10 @@ class Banner(unittest.TestCase):
 # ------------------------------------------------------------------ the page: the wiring
 class Wiring(unittest.TestCase):
     NEW = ['Something went wrong saving. Copy details and send them to us.', 'Something went wrong saving',
-           'Save Garage ran into something it didn’t expect before it could start saving. Your edits are still here.',
+           'SaveBench ran into something it didn’t expect before it could start saving. Your edits are still here.',
            'Try Save edits to this save again.', 'Save edits waits for the task running now. It works again when that ends.',
            'Changes not saved yet', 'Unsaved changes', 'You have 1 unsaved change from {0}.', 'You have {0} unsaved changes from {1}.',
-           'They weren’t saved before Save Garage closed or the page reloaded. Keep them to carry on where you left off.', 'Keep them',
+           'They weren’t saved before SaveBench closed or the page reloaded. Keep them to carry on where you left off.', 'Keep them',
            'Your changes are back. Save them when you’re ready.']
 
     def test_every_language(self):

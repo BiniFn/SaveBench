@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The Teleport tab's map (an ES module, loaded by app.js when the tab first opens).
 //
 // The data (ui/map/, written by tools/gen_teleportmap.py from map data derived from the game's files):

@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """callcar-158 (Discord thread 1580912338524053585, 1.57.0, likely PS5): "some of the cars that I added into the game
 can't be called through ScooterBros. They are normal cars. The car isn't there, another car is, and the registration
 on that car has disappeared. The car that no longer had a registration was a car I already had."
@@ -333,7 +333,7 @@ console.log(JSON.stringify(out));
 NEW_KEYS = [
     'Cars that share a record number',
     'Every vehicle in a save has a record number of its own. These added cars have the same number as another vehicle, '
-    'the way earlier Save Garage versions and other editors added some cars. A player reports that ScooterBrothers then '
+    'the way earlier SaveBench versions and other editors added some cars. A player reports that ScooterBrothers then '
     'delivered the other car instead, and that car lost its plate.',
     'Give each its own number changes only that number in the added car’s record. The other vehicle keeps its number. '
     'Not tested on a PS5 yet: keep a backup, then call one of these cars once to check.',

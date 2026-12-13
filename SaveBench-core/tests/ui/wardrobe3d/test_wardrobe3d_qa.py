@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """The new Wardrobe's QA harness itself (lane I): the budget judge (tools/w3bench.mjs), the static checks, the picture
 diff and the reports of tests/ui/wardrobe3d/run.py. No browser and no engine here: run.py drives those."""
 import importlib.util

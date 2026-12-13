@@ -1,7 +1,7 @@
-"""Pairing keys fall back to Save Garage's backup key service (1.52.0): a pairing failed with "Key service: could not
+"""Pairing keys fall back to SaveBench's backup key service (1.52.0): a pairing failed with "Key service: could not
 reach GarlicSaves (no keys after 4 s, 2 requests)", then EOFError, because the PS5's window is short. With a fallback
 set, OracleRelay asks it in parallel as soon as GarlicSaves' first request fails or is refused, or after
-KEY_HEDGE_AFTER seconds without keys; the first keys are used. The user's backup setting is respected for Save Garage's
+KEY_HEDGE_AFTER seconds without keys; the first keys are used. The user's backup setting is respected for SaveBench's
 relay. GarlicSaves and the relay are stubbed; nothing goes to a network."""
 import socket
 import sys
@@ -20,7 +20,7 @@ REMOTE = b'R' * 40
 
 class FakeRelayKeys:
     """Stands in for relayworker.RelayWorker (POST /relay/keys): answers after `delay` seconds, or raises."""
-    SERVICE = 'the Save Garage relay'
+    SERVICE = 'the SaveBench relay'
 
     def __init__(self, delay=0.0, error=None):
         self.delay, self.error, self.calls, self.at = delay, error, 0, None

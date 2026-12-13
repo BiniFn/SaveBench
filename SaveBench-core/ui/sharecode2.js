@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 'use strict';
 // The short share codes of 1.57.0 in the page (window.SGShareCode; engine/sharecode2.py is the same in the engine, and
 // its docstring, docs/outfit-share.md and docs/vehicle-share.md describe the format): the outfit codes SG2-L-/SG2-J-

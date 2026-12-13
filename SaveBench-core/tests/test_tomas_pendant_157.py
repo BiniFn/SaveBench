@@ -1,6 +1,6 @@
 """Lucia's "Tomás Pendant" (1.57.0; Discord, adamd5712: "Lucia's Tomas necklace", a necklace you only get back in the
 story's motel days, and a search for "Tomas" found nothing). The game's scripts call Lucia's Boxing Glove Pendant
-(c3a087dc) the Tomás Pendant (engine garmentnames.ALSO says how that was found); Save Garage already offers it, so the fix
+(c3a087dc) the Tomás Pendant (engine garmentnames.ALSO says how that was found); SaveBench already offers it, so the fix
 is its search words: garmentnames.ALSO through the catalogue ('also') into ui/app.js gnAlso, which every wardrobe search
 reads (gg3Hay), in English and in the page's language (ui/i18n, all 14)."""
 import pathlib

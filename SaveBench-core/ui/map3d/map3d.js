@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // Leonida 3D map: the whole map, page and all (an ES module; the app's Teleport tab and savegarage.dev/map load this
 // same folder unchanged). Everything it needs is in this folder and in the map data folder it is given.
 //

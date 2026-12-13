@@ -106,7 +106,7 @@ console.log(JSON.stringify({rel: top('relationship'), glow: top('underglow'), vi
         self.assertIn('Relationship', out['rel'])
         self.assertIn('Car Editor Studio', out['glow'])   # 1.57.0: the Mod shop is the Car Editor Studio
         self.assertIn('Open a save on this computer', out['vic'])
-        self.assertIn('Allow Save Garage through Windows Firewall', out['fw'])
+        self.assertIn('Allow SaveBench through Windows Firewall', out['fw'])
         self.assertEqual(out['none'], 0)
         self.assertGreaterEqual(out['start'], 6)
 

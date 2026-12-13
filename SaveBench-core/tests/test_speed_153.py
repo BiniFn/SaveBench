@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.53.0 speed work: every faster path gives what the slower one gave. money.RowBatch writes the bytes _parent_index
 and _add_row write one row at a time; featurelib's scanner finds the spans the byte loop found; TextMemo answers as
 the function does; a section that parsed isn't parsed again but a broken one still fails; a cached read being built is

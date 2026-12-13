@@ -3,7 +3,7 @@ Cartel Heist", added to a save with free outfit slots, never showed in her wardr
 added the same way did, and the page offered no choice of slot for hers as it did for his.
 
 The cause (outfits.py PIECES ONLY AN OWNER CAN WEAR): her record holds aa9decef, the Body Armor vest the gun shop sells
-her (player.VEST), an item of the game's item database that Save Garage can't give; every PS5 test that listed the outfit
+her (player.VEST), an item of the game's item database that SaveBench can't give; every PS5 test that listed the outfit
 ran on a save where she owned it. His holds a costume colour of his armour that is no item. So a piece like that is
 written only for a character who owns it, and the outfit goes in without it otherwise: the rest of the record exactly as
 bundled, into a listed slot, as a working Lucia outfit is. The slot choice: an empty slot under Your outfit slots now

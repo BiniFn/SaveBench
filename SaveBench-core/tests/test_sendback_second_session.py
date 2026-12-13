@@ -1,4 +1,4 @@
-"""Issue #158 (Save Garage 1.53.0, base PS5 on 14.40, wired): the send-back reaches 99 % and the PS5 shows NW-102248-7.
+"""Issue #158 (SaveBench 1.53.0, base PS5 on 14.40, wired): the send-back reaches 99 % and the PS5 shows NW-102248-7.
 On 14.40 the PS5 takes two data sessions: the transfer catalogue and the Echo (0x92) on the first, then a new control
 connection (0x93) and the files on a second data connection. Its control connection is IPv4 and its data IPv6, so the
 "a data connection opened, leave this console alone" check (DATA_SEEN, keyed by the data peer's IPv6 address) never
@@ -34,7 +34,7 @@ import app  # noqa: E402
 from poc import dt_source  # noqa: E402
 from poc.dt_psk_client import recv_exact, recv_record, send_record  # noqa: E402
 
-# the session keys both channels use here (the key service derives them for real): the PS5 sends with C, Save Garage with S
+# the session keys both channels use here (the key service derives them for real): the PS5 sends with C, SaveBench with S
 C_KEY, S_KEY, C_NONCE, S_NONCE = b'c' * 16, b's' * 16, b'cnon', b'snon'
 REACHABLE = ipaddress.IPv6Address('::1').packed              # stands in for the PC's link-local address
 UNREACHABLE_GLOBAL = ipaddress.IPv6Address('2001:db8::abc').packed
@@ -87,7 +87,7 @@ class Channel:
         if data:                                            # data: the PS5 speaks first
             sock.sendall(bytes(64))
             recv_exact(sock, 64)
-        else:                                               # control: Save Garage speaks first
+        else:                                               # control: SaveBench speaks first
             recv_exact(sock, 64)
             sock.sendall(bytes(64))
         self.send(b'')                                      # the completion record

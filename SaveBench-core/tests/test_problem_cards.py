@@ -62,7 +62,7 @@ class Mapping(unittest.TestCase):
           problemOf({code: 'download_failed', detail: 'no files'}, {kind: 'download'}),
           problemOf({code: 'pair_failed', detail: 'PermissionError: [Errno 13] Permission denied'}, {kind: 'pair'})]));""")
         self.assertEqual([p['key'] for p in out], ['ps5_list_denied', 'ps5_user_unknown', 'ps5_hw_mismatch', 'download_no_files', 'permission'])
-        self.assertEqual(out[0]['title'], 'Your PS5 didn’t let Save Garage see your saves')
+        self.assertEqual(out[0]['title'], 'Your PS5 didn’t let SaveBench see your saves')
         self.assertIn('Forget pairing', ' '.join(map(str, out[0]['steps'])))
         self.assertIn('A0 failed: 0x8002000d', out[0]['raw'])           # the PS5's own words stay, under Show details
         self.assertIn('Error code: download_failed', out[0]['raw'])
@@ -107,7 +107,7 @@ class Mapping(unittest.TestCase):
                                                   'request (HTTP 401, the clock is about 7 minutes behind)")'}, {'kind': 'download'}),
                  ({'code': 'resign_failed', 'detail': "sdimg_SAVEDATASARC0000: backup service: this computer's date and time look wrong, "
                                                       "so it refused the request (HTTP 401)"}, {'kind': 'upload'}),
-                 ({'code': 'internal', 'detail': 'BackupRefused("backup service: it doesn\'t take requests from this copy of Save Garage, '
+                 ({'code': 'internal', 'detail': 'BackupRefused("backup service: it doesn\'t take requests from this copy of SaveBench, '
                                                  'which isn\'t an official release or is too old (HTTP 403)")'}, {}),
                  ({'code': 'download_failed', 'detail': 'Selected console identity changed; discover and pair it again'}, {'kind': 'download'}),
                  ({'code': 'internal', 'detail': 'garlic: HTTP 401'}, {}),
@@ -128,7 +128,7 @@ class Mapping(unittest.TestCase):
         self.assertEqual(plain['fix'], {'act': 'upload', 'label': 'Send again'})
         self.assertIn('Error code: internal', clock['raw'])                        # the engine's own words stay, under Show details
         self.assertIn('HTTP 401', clock['raw'])
-        self.assertIn('Update Save Garage', ' '.join(refused['steps']))
+        self.assertIn('Update SaveBench', ' '.join(refused['steps']))
         self.assertEqual(refused['tone'], 'bad')
         self.assertIn('for example after a system update or a reset', changed['why'])
         self.assertEqual(changed['fix'], {'go': {'view': 'connect'}, 'label': 'Go to Connect'})
@@ -201,7 +201,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('patchError(job.error, s, job.slotCount > 1, job.log || [])', JS)
         self.assertIn("problemCard({code: 'signin_'", JS)
         for gone in ('esc(platErr(f.error))', 'esc(platErr(S.keysError))', 'esc(platErr(P.error))', "esc(ERR[E.error] || ERR.internal)",
-                     'toast(ERR[e.code] || ERR.internal)', 'toast(ERR[err.code] || ERR.internal)', 'Windows Firewall blocks Save Garage</strong>'):
+                     'toast(ERR[e.code] || ERR.internal)', 'toast(ERR[err.code] || ERR.internal)', 'Windows Firewall blocks SaveBench</strong>'):
             self.assertNotIn(gone, JS)
         self.assertIn('window.SGProblem = Object.freeze(', JS)
         self.assertIn('window.SGProblem', XB)
@@ -236,16 +236,16 @@ def card_texts():
 
 
 # the cards built in place (firewall, Autosave, rate limit) and the xbox flow's
-EXTRA = ['Windows Firewall blocks Save Garage', 'A rule in Windows Firewall blocks the PS5’s connections to Save Garage, so pairing and sending back can fail with CE-{0}-{1}.',
-         'Open Windows Security, then Firewall & network protection.', 'Choose Allow an app through firewall.', 'Allow Python or Save Garage on private networks.',
-         'Come back and choose Check again.', 'The firewall rules couldn’t be added', 'Windows didn’t let Save Garage add its two rules.',
+EXTRA = ['Windows Firewall blocks SaveBench', 'A rule in Windows Firewall blocks the PS5’s connections to SaveBench, so pairing and sending back can fail with CE-{0}-{1}.',
+         'Open Windows Security, then Firewall & network protection.', 'Choose Allow an app through firewall.', 'Allow Python or SaveBench on private networks.',
+         'Come back and choose Check again.', 'The firewall rules couldn’t be added', 'Windows didn’t let SaveBench add its two rules.',
          'Open Help, Connecting and pairing.', 'Add the rule by hand, as it shows.', 'Start pairing again.',
          'This computer’s network is set to Public', 'Windows Firewall treats a Public network as untrusted, so rules for private networks don’t apply to it.',
          'If this is your home network, open Settings, then Network & internet.', 'Choose Wi-Fi or Ethernet, then pick your network.', 'Set Network profile type to Private.',
          'Another firewall is installed', 'Security suites such as Avast or Norton have their own firewall, which Windows Firewall rules don’t change.',
-         'Open your security suite’s settings.', 'Allow Save Garage on your home network.', 'Or allow these from the PS5:', 'TCP ports {0} and {1}, and UDP port {2}.',
+         'Open your security suite’s settings.', 'Allow SaveBench on your home network.', 'Or allow these from the PS5:', 'TCP ports {0} and {1}, and UDP port {2}.',
          'The Autosave would get too big', 'Save the edits to every save but the Autosave.', 'Save this manual save on its own.', 'Or leave the Autosave out, or pick fewer items for it.',
-         'Wait until then.', 'Copied.', 'Save Garage couldn’t change this setting']
+         'Wait until then.', 'Copied.', 'SaveBench couldn’t change this setting']
 # the backup service's clock hint (problemOf, from relayworker.describe_skew's words)
 EXTRA += ['This computer’s clock is about {0} %s %s.' % (unit, way) for unit in ('minutes', 'hours', 'days') for way in ('ahead', 'behind')]
 

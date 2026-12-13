@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.57.0 (studiomerge): the Mod shop merged into the Car Editor Studio (from expcodes' fork), the Garage's one car
 editor. Every Mod shop feature is reached in the studio and goes through the Mod shop's own code, so it writes the
 same draft edits as before (and so the same save writes: garage.py takes the same request). Checked here, in Node.js
@@ -13,7 +13,7 @@ on the page's own code (stEditor and stAct with the real geAct and geSelect, the
   plate (gaPlateCtl and its Reset), paint and window tint, the turntable and light bar, the game configuration
   look, the lights and siren of a police car being added, Show details, the Experimental switch when it is off;
 - the way in: the Mod shop's tab is gone, its search entry and a car's button open the studio, Done goes back;
-- the studio's look is Save Garage's (its tokens, no colours of its own) and the new strings are in all 14 languages."""
+- the studio's look is SaveBench's (its tokens, no colours of its own) and the new strings are in all 14 languages."""
 import json
 import pathlib
 import re
@@ -254,7 +254,8 @@ class StudioMergeWiring(unittest.TestCase):
         self.assertIn("['ge-force', 'ge-ps-fit', 'ge-ps-off', 'ge-ps-stock'].includes(a)", self._fn_body('geAct'))
         self.assertIn("force: JSON.stringify(g.modsForce || {})", self._fn_body('stSnap'))
         # the studio draws the Mod shop's parts from other cars in 3D too
-        self.assertIn("pmAsm(slotOf(S.slot)?.file, car, src, q === 'hd' ? 'hd' : 'web', view, ST.on ? foreign : null)", self.app)
+        # (1.60.0: at the tier the studio's HD models switch picks, test_hdcars_160)
+        self.assertIn("pmAsm(slotOf(S.slot)?.file, car, src, tier, view, ST.on ? foreign : null)", self.app)
 
     def test_every_rendered_action_is_handled(self):
         handled = set(re.findall(r"'(st-[a-z0-9-]+)'", self._fn_body('stAct'))) | set(re.findall(r"'(ge-[a-z0-9-]+)'", self._fn_body('geAct')))
@@ -265,7 +266,7 @@ class StudioMergeWiring(unittest.TestCase):
         css = (ROOT / 'ui' / 'mm-studio.css').read_text('utf-8')
         head, body = css.split('*/')[0], css[css.index('body.st-open'):]
         self.assertIn('expcodes', head)
-        # no colour of its own: Save Garage's tokens (the night surfaces, the sunset, the focus ring, its fonts and radii)
+        # no colour of its own: SaveBench's tokens (the night surfaces, the sunset, the focus ring, its fonts and radii)
         self.assertEqual(set(re.findall(r'#[0-9a-fA-F]{3,8}\b', body)), {'#e9e7f5'})   # only the 3D view buttons' text, as the app's own
         for tok in ('var(--sg-bg)', 'var(--sg-surface-1)', 'var(--sg-sunset)', 'var(--sg-focus)', 'var(--sg-font-display)',
                     'var(--sg-radius-lg)', 'var(--sg-text-projected)', 'var(--sg-text-accent)'):

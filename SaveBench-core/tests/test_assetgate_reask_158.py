@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.58.0: the page asks again by itself after savegarage.dev's gate refused the 3D models list (ui/app.js m3dLoad,
 M3D_REASK, m3dRefused). Found checking the gate before enforcing it (dev_scratch/research/assetgate-enforce-check.md):
 1.57.0 kept a refusal for the whole session, so after the site switched the gate back (or rotated its key) a player had
@@ -23,7 +23,7 @@ def cut(js, start, end):
     return js[i:js.index(end, i)]
 
 
-CODE = cut(APP, '  const M3D_REASK = ', '  // ---- fetching the Save Garage assets (1.56.0)')
+CODE = cut(APP, '  const M3D_REASK = ', '  // ---- fetching the SaveBench assets (1.56.0)')
 
 # the engine (api) answers from `engine`, a list used in turn (the last one repeats); the site (m3dManifest) answers
 # 200 or the status in `site` for a base; m3dErrInfo is reduced to what m3dLoad keeps

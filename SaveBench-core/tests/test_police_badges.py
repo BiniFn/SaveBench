@@ -1,5 +1,5 @@
 """1.51.0: the Jason police badges and duty belt asked for on Discord. The hashes given (ca4d6caf, fdc89d8e, 6b884fd5,
-4f4f8767) are model names, not item ids; the belt's model is the item 03b49e0f, which Save Garage already has (named,
+4f4f8767) are model names, not item ids; the belt's model is the item 03b49e0f, which SaveBench already has (named,
 PS5-tested, in Jason's bundled Police outfit). The badges have no item id (docs/outfit-notes.md). The game-file part
 runs only where the owner's copy of the game data is."""
 from pathlib import Path

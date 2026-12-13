@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """The standouts and looks added in 1.55.0 (garagevariants.py, tools/gen_garagevariants.py; EXPERIMENTAL, NOT TESTED ON
 A PS5), each round-tripped with read-back on a synthetic garage save and on a real one:
 

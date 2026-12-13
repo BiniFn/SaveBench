@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """GitHub #186 again (PMTEA42, 1.55.0, PS5): Edition & Special still said "No free spot in a standard garage you own"
 while Your garages showed Port Gellhorn Station Garage "1 of 1 free" and the Billionaire penthouse "3 of 6 free".
 

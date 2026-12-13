@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """The new Wardrobe's strand hair pass (branch wdx-hair-157, dev_scratch/research/wardrobe3d/07-hair.md): strands in a
 random order so the level of detail can draw a prefix, fewer and wider strands at a distance with the same coverage,
 every strand at its own width close up, a cap while the view moves but none in the still picture, and the sub-pixel

@@ -1,6 +1,6 @@
 """Saves from other platforms (engine/platforms.py, EXPERIMENTAL: not tested on Xbox, VIctory or Whiplash yet).
 
-Every save and every key value here is made up (the values that decrypt the game's saves are never part of Save Garage).
+Every save and every key value here is made up (the values that decrypt the game's saves are never part of SaveBench).
 RealPlatforms runs the round trips on real decrypted PS5 saves, converted to each platform's form, and on third-party
 saves, when given the key file and one or more folders of decrypted slot folders (separated by the path separator):
 

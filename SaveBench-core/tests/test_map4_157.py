@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Teleport map, owner round 4 (1.57.0): a calm map at first, counts that split up as the camera comes down, labels that
 step off the markers, smooth coastlines in the Map look, footprints that are real buildings on land, nothing of the
 game's models over the water, and the map's own bar shown as soon as the tab opens."""

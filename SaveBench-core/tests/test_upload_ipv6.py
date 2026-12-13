@@ -273,7 +273,7 @@ class LocalIPv6Tests(unittest.TestCase):
         repo = Path(__file__).resolve().parents[1]
         js = (repo / 'ui' / 'app.js').read_text(encoding='utf-8')
         text = re.search(r"\n    upload_unconfirmed: '([^']+)',", js)[1]
-        self.assertIn('Save Garage sent every file', text)
+        self.assertIn('SaveBench sent every file', text)
         self.assertNotIn('—', text)
         files = sorted((repo / 'ui' / 'i18n').glob('*.json'))
         self.assertEqual(len(files), 14)
@@ -283,7 +283,7 @@ class LocalIPv6Tests(unittest.TestCase):
             self.assertNotIn('—', d[text])
 
     def test_quit_waits_for_the_last_receipts(self):
-        # the PS5 is still getting the last files: closing Save Garage now would cut them off
+        # the PS5 is still getting the last files: closing SaveBench now would cut them off
         h = app.H.__new__(app.H)
         h.client_address, h.path, h.command, h.request_version = ('127.0.0.1', 50000), '/api/quit', 'POST', 'HTTP/1.1'
         h.requestline, h.headers = 'POST /api/quit HTTP/1.1', {'Host': 'localhost', 'Content-Length': '0'}

@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Character glitches (1.57.0, engine/mmchar.py). The feature, from expcodes' fork (github.com/expcodes/save-garage),
 was ported in with permission of the GPL-3.0 licence, like Merge Cars and the Car
 Editor Studio before it.
@@ -402,7 +402,7 @@ class Wiring(unittest.TestCase):
         self.assertEqual(credits.count('Character glitches'), 2)
         self.assertEqual(credits.count('`engine/mmchar.py`'), 2)
         head = (ROOT / 'engine' / 'mmchar.py').read_text('utf-8').split('"""')[0]
-        self.assertTrue(head.startswith('# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.\n'))
+        self.assertTrue(head.startswith('# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.\n'))
         self.assertIn('expcodes', head)
         self.assertIn('GPL-3.0', head)
         css = (ROOT / 'ui' / 'styles.css').read_text('utf-8')
@@ -424,7 +424,7 @@ class Wiring(unittest.TestCase):
                'Put any look piece on a character, or swap the player model:', '(Character glitches)',
                'Puts any look piece on Lucia: Jason’s tattoos and clothes, hair other characters wear, two hairstyles at once. It goes into every one of her looks.',
                'Puts any look piece on Jason: Lucia’s tattoos and clothes, hair other characters wear, two hairstyles at once. It goes into every one of his looks.',
-               'A hairstyle or colour picked here takes the place of the one worn now. Pictures are Save Garage’s own 3D shots of the hair where it has one. Colours are close guesses from their names.']
+               'A hairstyle or colour picked here takes the place of the one worn now. Pictures are SaveBench’s own 3D shots of the hair where it has one. Colours are close guesses from their names.']
         templ = ['What Lucia wears now ({0})', 'What Jason wears now ({0})', 'Put on all unique tattoos ({0})', 'Put on all tattoos ({0})',
                  'Remove all added ({0})', 'Unique tattoos ({0}): click one to put it on',
                  'NPC looks: {0} hairstyles, {1} hair colours, {2} tattoos the story doesn’t sell']

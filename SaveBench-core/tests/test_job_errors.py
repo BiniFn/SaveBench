@@ -272,7 +272,7 @@ if __name__ == '__main__':
 
 
 class ClockFirst(unittest.TestCase):
-    """1.55.0: once one of Save Garage's relays refused a request of the job for this computer's clock (HTTP 401, either
+    """1.55.0: once one of SaveBench's relays refused a request of the job for this computer's clock (HTTP 401, either
     the backup key service or the backup service for the save crypto), the job ends with backup_clock whatever failed
     after it, with the refusal's words (and how far off the clock is) as its detail. A Cancel, an ending about the
     player's own steps or the save, and a clock refusal from before the job stay as they are."""

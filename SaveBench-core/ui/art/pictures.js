@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The weapon and vehicle pictures in art/weapons and art/vehicles, and their credits, made from the art manifests.
 // The pictures are not covered by the GPL: they show GTA VI, (c) Rockstar Games. See art/CREDITS.md.
 'use strict';

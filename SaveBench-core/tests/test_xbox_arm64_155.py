@@ -1,7 +1,7 @@
 """1.55.0, GitHub #187: Xbox cloud sign-in on Windows 11 ARM64 (0x800700C1). The broker launcher is started as a native
 ARM64 process through CreateProcessW with PROC_THREAD_ATTRIBUTE_MACHINE_TYPE; an Intel or AMD PC starts it exactly as
 before, and any refusal falls back to that plain start. Every Windows call is a fake kernel32 that checks each argument
-against the argtypes Save Garage declared: never starts a process or contacts Xbox."""
+against the argtypes SaveBench declared: never starts a process or contacts Xbox."""
 import ctypes
 import json
 from pathlib import Path
@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / 'engine'))
 sys.path.insert(0, str(ROOT / 'vendor'))
 from xbox_cloud import errors, native_bridge as nb   # noqa: E402
 
-COMMAND = [r'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe', '-NoProfile', '-File', r'C:\Save Garage\launch.ps1']
+COMMAND = [r'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe', '-NoProfile', '-File', r'C:\SaveBench\launch.ps1']
 
 
 class FakeKernel32:
@@ -125,7 +125,7 @@ class RunAsArm64(unittest.TestCase):
         c = k.create
         self.assertEqual(c.app, COMMAND[0])                         # the full path: CreateProcess never searches
         self.assertEqual(c.line, subprocess.list2cmdline(COMMAND))  # quoted as subprocess.run quotes it
-        self.assertIn('"C:\\Save Garage\\launch.ps1"', c.line)
+        self.assertIn('"C:\\SaveBench\\launch.ps1"', c.line)
         self.assertFalse(c.inherit)
         self.assertEqual(c.flags, nb.CREATE_NO_WINDOW | nb.EXTENDED_STARTUPINFO_PRESENT)
         self.assertTrue(c.attributes)
@@ -225,6 +225,7 @@ def broker(machine, *, arm=None, plain_code=1, connect=None):
         with patch.object(nb, 'os', SimpleNamespace(name='nt', environ={})), \
              patch.object(nb, 'native_machine_info', lambda: (machine, 'registry')), \
              patch.object(nb, 'native_machine', lambda: machine), \
+             patch.object(nb, 'xbox_app_installed', lambda: False), \
              patch.object(nb, 'broker_command', lambda *a: COMMAND), \
              patch.object(nb, 'run_as_arm64', fake_arm), \
              patch.object(nb.subprocess, 'run', fake_plain), \

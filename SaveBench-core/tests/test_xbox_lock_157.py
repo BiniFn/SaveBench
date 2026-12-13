@@ -1,10 +1,10 @@
-"""The Xbox cloud lock, 1.57.0 (roxxiee.5oh, Discord thread 1580420316419719248, Save Garage 1.56.0 on Windows).
+"""The Xbox cloud lock, 1.57.0 (roxxiee.5oh, Discord thread 1580420316419719248, SaveBench 1.56.0 on Windows).
 
 "AcquireLock: HTTP 409, service code=2019" at xbox_uploading, every time, after the Xbox system update of 9 Dec 2026;
 a restart didn't help. Service code 2019 is only known from the service's own words in reports (jayeng12, 1.56.0): "The
 requested context is locked by another client and the requestor didn't specify breakLock=true". What a send changed:
-- the lock id (x-xbl-lock-ext) was new for every send and dropped on any failure, so a lock Save Garage may still hold
-  was never given back: an AcquireLock with no answer (it may have been granted), a ReleaseLock that failed, Save Garage
+- the lock id (x-xbl-lock-ext) was new for every send and dropped on any failure, so a lock SaveBench may still hold
+  was never given back: an AcquireLock with no answer (it may have been granted), a ReleaseLock that failed, SaveBench
   closed part way. The id is now kept on disk until a DELETE is answered; the next send gives it back first and asks
   with the same id.
 - ReleaseLock is asked twice when its first answer never came.
@@ -123,7 +123,7 @@ class TheLockIdIsKeptUntilGivenBack(unittest.TestCase):
         self.assertEqual([x[0] for x in first.sent], ['AcquireLock', 'ReleaseLock', 'ReleaseLock'])   # asked twice
         self.assertEqual(s.remembered_lock()['ext'], ext)
         self.assertTrue(s.remembered_lock()['uploaded'])
-        # Save Garage restarted: a new Storage, the same file
+        # SaveBench restarted: a new Storage, the same file
         second = Cloud()
         s2 = make_storage(self.file, second)
         self.assertEqual(s2.release_leftover(), 'released')
@@ -335,7 +335,7 @@ class Page(unittest.TestCase):
 
     def test_countdown_and_stop_waiting(self):
         self.assertIn("job.stage==='xbox_lock_wait'", self.XB)
-        self.assertIn('Save Garage asks again in ${esc(job.wait ?? 0)} s (try ${esc(t.lockWait.try)} of ${esc(t.lockWait.tries)}).', self.XB)
+        self.assertIn('SaveBench asks again in ${esc(job.wait ?? 0)} s (try ${esc(t.lockWait.try)} of ${esc(t.lockWait.tries)}).', self.XB)
         self.assertIn("button('stop-wait','Stop waiting')", self.XB)
         self.assertIn("if(action==='stop-wait'){await bridge.request('/api/cancel',{})", self.XB)
         self.assertIn("st.job?.stage==='xbox_lock_wait'?st.job?.wait:null", self.XB)   # the countdown re-renders
@@ -351,7 +351,7 @@ class Page(unittest.TestCase):
                      'Or wait 10 minutes, then send again.'):
             self.assertIn(text, steps)
         self.assertNotIn('waited', out['now']['why'])
-        self.assertTrue(out['waited']['why'].endswith(' Save Garage waited 3 minutes for it, and it stayed locked.'))
+        self.assertTrue(out['waited']['why'].endswith(' SaveBench waited 3 minutes for it, and it stayed locked.'))
         self.assertEqual(out['now']['fix'], {'xboxAct': 'upload', 'label': 'Try again'})
 
 
@@ -359,8 +359,8 @@ class Translations(unittest.TestCase):
     KEYS = ('If it stays locked, start GTA VI once on the Xbox, let your story load, then quit it as above.',
             'The game gives the save back when it closes properly.',
             'Or send to another slot: open another story save in the editor, make your edits there, then send.',
-            'Or wait {0} minutes, then send again.', 'Save Garage waited {0} minutes for it, and it stayed locked.',
-            'Another device is using this save.', 'Save Garage asks again in {0} s (try {1} of {2}).',
+            'Or wait {0} minutes, then send again.', 'SaveBench waited {0} minutes for it, and it stayed locked.',
+            'Another device is using this save.', 'SaveBench asks again in {0} s (try {1} of {2}).',
             'Close GTA VI on your Xbox and on any PC now, and the send goes on by itself.', 'Stop waiting',
             'It isn’t a newer save.', 'Xbox cloud storage says another device has this save open.')
 

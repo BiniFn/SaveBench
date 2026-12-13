@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """The 3D assets' cargo section (1.57.0): garage3d.js readCargo reads the truck-bed cargo props (their files, names,
 groups and sizes) and drops anything malformed; the 1.56.0 reader (readGarage) is unaffected by the new section."""
 import json

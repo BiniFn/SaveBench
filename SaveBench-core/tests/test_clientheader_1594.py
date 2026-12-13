@@ -1,4 +1,4 @@
-"""1.59.4: every request to GarlicSaves names Save Garage in an X-Client header (GarlicSaves asked for an identifier)."""
+"""1.59.4: every request to GarlicSaves names SaveBench in an X-Client header (GarlicSaves asked for an identifier)."""
 import os
 import sys
 import unittest

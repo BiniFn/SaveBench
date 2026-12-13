@@ -5,7 +5,7 @@ development machine (skipped where they aren't):
   saves/SARC0005 (1)                Jason owns the Wreath (Colored) among 13, game-written
   saves/20261206-175125.zip slot 0  each character's only tattoo is "Significant Other"; Jason's was the last thing he
                                     got, so taking it out and putting it back must give the game's own bytes
-  saves/SARC0000 (3)                28 tattoo rows and no kit (Save Garage's old "Add everything")
+  saves/SARC0000 (3)                28 tattoo rows and no kit (SaveBench's old "Add everything")
 """
 import pathlib
 import sys
@@ -214,7 +214,7 @@ class GameSaves(unittest.TestCase):
     def test_the_game_own_way_byte_for_byte(self):
         """Jason's "Significant Other" was the last thing he got in this save: taken out of the inventory and the
         looks it follows, then added back, the save is the game's own, byte for byte, but for the row's GUID (which the
-        console draws from its own counter; Save Garage takes the next free one in the console's pattern). The look
+        console draws from its own counter; SaveBench takes the next free one in the console's pattern). The look
         765d2dbe, where the story put it with a few garments, isn't touched by an add, so it stays in the "before"."""
         b = self.z0
         h = int(SO_JASON, 16)

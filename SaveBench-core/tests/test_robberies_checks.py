@@ -140,7 +140,7 @@ class LiquorAndFastFood(unittest.TestCase):
         self.assertEqual(len([x for x in R.LOCATIONS if x[1] == 'convenience']), 71)
 
     def test_miscount_is_moved_back(self):
-        # as an older Save Garage left it: all 14 flagged, Dutch Courage counted on the convenience stores
+        # as an older SaveBench left it: all 14 flagged, Dutch Courage counted on the convenience stores
         b = save({h: 0x80080 for h in self.LIQUOR}, {'liquorstorerobberylocations': 13,
                                                      'conveniencestorerobberylocations': 1, 'holdupsrobbery': 14})
         liq = next(t for t in R.read(b)['types'] if t['type'] == 'liquor')

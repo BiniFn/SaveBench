@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """The new Wardrobe's shell (lane H, ui/wardrobe/index.js and shell.css, CONTRACT.md section 6 "index.js" and 8): the
 layouts by width (desktop, compact, tablet, phone), the footer's status words, the bar and footer controls (Lucia or
 Jason, Undo and Redo, 3D quality with HD+ only when the assets have it, Share, Write to save and its demo wording, the
@@ -32,9 +32,9 @@ WORDS = (
     'Try things on. Nothing changes in your save until you write it.', 'Nothing on yet. Pick clothes in Browse, or start from a look.',
     '1 piece on.', '{0} pieces on.', '{0} safe', '{0} will be added', '{0} experimental', '{0} refused', '{0} not checked yet',
     'Loading {0} of {1}', 'HD {0} of {1}', 'Write to save', 'Write to a save (in the app)', 'Write', 'Highest (HD+)',
-    'Writing needs the Save Garage app',
+    'Writing needs the SaveBench app',
     'The demo can’t change a save. Everything else works here: dress Lucia and Jason, share the look as a code and take photos.',
-    'Download Save Garage', 'Keep exploring', 'Open a save first',
+    'Download SaveBench', 'Keep exploring', 'Open a save first',
     'Pick one of your saves, then come back here to put this outfit into one of its outfit slots.', 'Nothing to write yet',
     'Put something on first. Pick clothes in Browse, or start from a look.', 'Write this outfit to your save', 'Reading the outfit slots…',
     'Comes on', 'Comes off', 'Worn differently', 'This is the outfit as it is in your save.',
@@ -43,7 +43,7 @@ WORDS = (
     'This puts the outfit in your edits, as the Outfit editor does. Nothing is written until you press Save edits to this save.',
     'Add to my edits', 'Saved outfits is changing this slot. Pick another one, or undo it there first.', 'This slot is free.',
     'This replaces the outfit in this slot.', 'It’s in outfit {0} now. Press Save edits to this save to write it.',
-    'Writing needs the Save Garage app.', 'Pick an outfit slot first.', 'The outfit didn’t reach your edits. Try again.',
+    'Writing needs the SaveBench app.', 'Pick an outfit slot first.', 'The outfit didn’t reach your edits. Try again.',
     'The outfit couldn’t go into your edits. The Outfit editor shows why.', 'Anywhere in the editor', 'On the 3D view', 'In Browse',
     'Search the clothes', 'Show the keyboard shortcuts', 'Close a panel, a drawer or Photo mode', 'Turn the character', 'Zoom in or out',
     'Camera presets', 'Reset the camera', 'Move between tiles', 'Put it on', 'Preview it on the model', 'Add to or remove from favourites',
@@ -267,7 +267,7 @@ fire(root, 'click', q('[data-wdx-write]')); await sleep(20);
 out.label = q('[data-wdx-write-t]').textContent; out.h = q('[id="wdx-write-h"]').textContent;
 out.link = q('[data-wdx-write-dlg]').querySelector('a').attrs.href; out.staged = staged; out.writes = calls.filter(p => p.includes('check'));''', demo=True)
         self.assertEqual(demo['label'], 'Write to a save (in the app)')
-        self.assertEqual(demo['h'], 'Writing needs the Save Garage app')
+        self.assertEqual(demo['h'], 'Writing needs the SaveBench app')
         self.assertEqual(demo['link'], '/download')
         self.assertEqual(demo['staged'], [])
         self.assertEqual(demo['writes'], [], 'no engine check in the demo')

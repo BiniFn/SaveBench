@@ -395,7 +395,7 @@ class WayBackText(unittest.TestCase):
     REPO = Path(__file__).resolve().parents[1]
     EN = ['These files can’t go onto an Xbox console by themselves, because Xbox cloud storage refuses uploads from other apps.',
           'To send an edited save back to your Xbox, use the experimental Xbox cloud transfer on this PC: on the Connect step, click Choose your console, then Xbox Series X|S.',
-          'Saves can go back onto an Xbox console only with the experimental Xbox cloud transfer, which works only in Save Garage on Windows, on the PC itself.',
+          'Saves can go back onto an Xbox console only with the experimental Xbox cloud transfer, which works only in SaveBench on Windows, on the PC itself.',
           'Xbox cloud storage refuses uploads from other apps.',
           'So here, from an Xbox to a PS5 is one way.',
           'From an Xbox to a PS5 is one way here, because Xbox cloud storage refuses uploads from other apps.']
@@ -436,7 +436,9 @@ class WayBackText(unittest.TestCase):
         tag = 'Experimental, tested by players, Windows only'
         note = ('Tested on Xbox by players: LotteWS on an Xbox Series X; NeoK182 on Windows x64, whose money edits and '
                 '1010 x Grotti Collab re-offer worked; jays8043, whose 1010 x Grotti Collab event worked through the '
-                'send-back to Xbox; and other players who report that it works.')
+                'send-back to Xbox; ViolenTech, whose heavily edited PS5 save (100% story, body changes, outfits, '
+                'the Vicki look) loaded on a stock Xbox through Open a save from this computer; and other players who '
+                'report that it works.')
         self.assertIn(tag, js)
         self.assertIn(tag, choice)
         self.assertIn(note, js)

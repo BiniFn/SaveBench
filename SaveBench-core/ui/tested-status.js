@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 'use strict';
 // The one curated "tested on a console" status map behind SaveBench's in-app tested badges (1.56.0).
 // Single source of truth: dev_scratch/research/tested-matrix.md and the README's tested/untested wording. Keep the
@@ -42,6 +42,9 @@
     xboxcloud: 'xbox',      // Xbox cloud download and send-back on Windows: LotteWS, NeoK182, jays8043, mezy; also
                             // Windows 11 ARM64 end-to-end (#187, ultrasliver259-ux) and a Series S end-to-end run of
                             // 4,600+ edits (perrytheplatypus7610)
+    xboxPlace: 'xbox',      // Xbox cloud saves > Open a save from this computer (place, 1.52.0): a heavily edited PS5
+                            // save put in an Xbox slot loaded fine on a stock Xbox with its 100% story, body changes,
+                            // outfits and the Vicki look (GitHub #385, a player, 1.59.5). The note stays Experimental
     // feature-level crash flags, curated for specific cards as the owner wires them in. crashwarn-156 writes the
     // detailed warning; this map only holds the short status.
     marshall: 'maycrash',       // '20 Marshall: README Vehicles lists it tested, but 3 spawn-crash reports on 8 Dec
@@ -49,6 +52,10 @@
     policeLambo: 'crashes',     // Police Lamborghini / Sovereign 107 police / police riot: crash on spawn (zpd3, rolm)
     scooterAircraft: 'crashes', // LAZER, Buzzard, jets, heli, APC under ScooterBrothers: crash on call (flag 4)
     pulsebike: 'crashes',       // PR #192, crash on spawn, PR paused (xey1337 8 Dec)
+    // feature-level tested flags, shown on a card of their own
+    bodySliders: 'ps5',         // Body sliders (PR #332, Character looks and NPC swap): Hasta187 (GitHub #312) and
+                                // MartinXJason (GitHub #202, Jason's back and arms much bigger, no problems) on PS5.
+                                // Still Experimental on the card; not tested on an Xbox yet
   };
   function sign(kind) { return '<svg aria-hidden="true"><use href="#i-sign-' + kind + '"/></svg>'; }
   // the badge for a status, in the same markup and styles as ui/app.js riskTag()

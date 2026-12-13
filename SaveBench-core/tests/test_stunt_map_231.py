@@ -1,4 +1,4 @@
-"""Stunt jumps done in Save Garage but not on the game's map (GitHub #231, obossip-pixel, PS5, 1.56.0).
+"""Stunt jumps done in SaveBench but not on the game's map (GitHub #231, obossip-pixel, PS5, 1.56.0).
 
 The map's card for a stunt jump is its challenge with a tick box (then Top Speed and the distance record), for a base
 jump Par Time Beaten. Mark all done wrote completionstate 1, what the game writes for a jump landed without its
@@ -175,10 +175,10 @@ class Page(unittest.TestCase):
           'The game ticks it when you land the jump with its challenge, or beat the par time.',
           'Mark all done counts a stunt as done the way landing it does, so the game’s Stunts progress reads it done while the box on the map stays empty.',
           'This ticks the box the way the game records it, and marks the stunt done too.',
-          'Top speed, distance and best time stay at 0, because Save Garage doesn’t make up a run you didn’t do.',
+          'Top speed, distance and best time stay at 0, because SaveBench doesn’t make up a run you didn’t do.',
           'Under-the-bridge and knife flights are left as they are, because no save shows how the game records their challenges.',
           'Stunt jump challenges done: {0} of {1}', 'Base jump par times beaten: {0} of {1}', 'Tick the {0} left',
-          'Will be ticked. Save edits to apply it.', 'Save Garage marked some of these done without the tick on the map.',
+          'Will be ticked. Save edits to apply it.', 'SaveBench marked some of these done without the tick on the map.',
           'On the game’s map, a stunt jump marked done here keeps its challenge box empty, and a base jump its Par Time Beaten box.',
           'To tick them too, see Stunt challenges on the map under Experiments.']
 

@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Colour maths for the colour-vision tests (tests/test_colourvision.py): WCAG 2.2 contrast, CIEDE2000 colour
 difference, and colour-vision deficiency simulation with the Machado, Oliveira and Fernandes (2009) matrices at full
 severity, applied in linear sRGB. Simulation approximates how dichromats see a colour; it is a check on the palettes,

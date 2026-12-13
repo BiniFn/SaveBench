@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 'use strict';
 // The 3D quality (1.54.0, issue #172): one remembered setting for every 3D view (the Mod shop, the Police section,
 // View in 3D, the Wardrobe's 3D), kept in this browser's localStorage.

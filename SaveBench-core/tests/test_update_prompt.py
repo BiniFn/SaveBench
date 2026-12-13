@@ -20,11 +20,11 @@ import updater
 
 CURRENT, NEXT = '1.48.0', '1.49.0'
 ASSET = updater.ASSETS['linux'].format(v=NEXT)
-NOTES = ('Save Garage 1.49.0 adds a proper update prompt.\r\n\r\n### Updates\r\n- **Update and restart** in one click.\r\n'
+NOTES = ('SaveBench 1.49.0 adds a proper update prompt.\r\n\r\n### Updates\r\n- **Update and restart** in one click.\r\n'
          '- Release notes ‮right here‬.\x07\r\n')
 
 
-def release(version=NEXT, body=NOTES, name='Save Garage 1.49.0', **kw):
+def release(version=NEXT, body=NOTES, name='SaveBench 1.49.0', **kw):
     rel = {'tag_name': 'v' + version, 'draft': False, 'prerelease': False, 'name': name, 'body': body,
            'assets': [{'name': n, 'size': 1000, 'state': 'uploaded'} for n in (ASSET, updater.SUMS, updater.SIG)]}
     rel.update(kw)
@@ -95,7 +95,7 @@ class Notes(unittest.TestCase):
         self.assertEqual(updater.clean_text('a\r\nb\rc', 100), ('a\nb\nc', False))
         # control characters and text-direction overrides go; tabs and line ends stay
         self.assertEqual(updater.clean_text('x\x00y\x1b[31m‮evil⁦‏\tz﻿', 100), ('xy[31mevil\tz', False))
-        self.assertEqual(updater.clean_text('  Save   Garage\n1.49.0 ', 100, one_line=True), ('Save Garage 1.49.0', False))
+        self.assertEqual(updater.clean_text('  Save   Garage\n1.49.0 ', 100, one_line=True), ('SaveBench 1.49.0', False))
 
     def test_long_notes_are_cut_at_a_line_end(self):
         text = '\n'.join('- line %03d with some words in it' % i for i in range(1000))
@@ -110,8 +110,8 @@ class Notes(unittest.TestCase):
     def test_latest_release_carries_the_notes_as_plain_text(self):
         rel = updater.latest_release(Fetch(release()), updater.Source())
         self.assertEqual(rel['version'], NEXT)
-        self.assertEqual(rel['title'], 'Save Garage 1.49.0')
-        self.assertEqual(rel['notes'], 'Save Garage 1.49.0 adds a proper update prompt.\n\n### Updates\n- **Update and '
+        self.assertEqual(rel['title'], 'SaveBench 1.49.0')
+        self.assertEqual(rel['notes'], 'SaveBench 1.49.0 adds a proper update prompt.\n\n### Updates\n- **Update and '
                                        'restart** in one click.\n- Release notes right here.')
         self.assertFalse(rel['cut'])
         for bad in (None, 42, {'x': 1}):                                # anything but text: no notes, the check still works
@@ -126,7 +126,7 @@ class Notes(unittest.TestCase):
             self.assertIsNone(u.notes()['version'])
             u.check(manual=True)
             n = u.notes()
-            self.assertEqual((n['version'], n['title'], n['cut']), (NEXT, 'Save Garage 1.49.0', False))
+            self.assertEqual((n['version'], n['title'], n['cut']), (NEXT, 'SaveBench 1.49.0', False))
             self.assertIn('**Update and restart**', n['notes'])
             self.assertEqual(n['url'], 'https://github.com/NotHGM/save-garage/releases/tag/v1.49.0')
             u.fetch = Fetch(release(version=CURRENT))                   # this version is the latest: nothing to show
@@ -376,7 +376,7 @@ class Endpoints(unittest.TestCase):
         self.assertEqual(self.request('GET', '/api/update/notes')[1]['version'], None)
         self.u.check(manual=True)
         status, n = self.request('GET', '/api/update/notes')
-        self.assertEqual((status, n['version'], n['title']), (200, NEXT, 'Save Garage 1.49.0'))
+        self.assertEqual((status, n['version'], n['title']), (200, NEXT, 'SaveBench 1.49.0'))
         self.assertNotIn('‮', n['notes'])
 
     def test_install(self):

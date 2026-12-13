@@ -1,10 +1,10 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""GitHub #253, "No timeout for queue": while GarlicSaves is overloaded, Save Garage keeps its place in GarlicSaves' queue
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""GitHub #253, "No timeout for queue": while GarlicSaves is overloaded, SaveBench keeps its place in GarlicSaves' queue
 instead of failing after a few seconds.
 
   * A decrypt, encrypt or re-sign job, and a set of transfer keys, is the same job, checked until it is done: never sent
     again, so it never goes to the back of the queue. A 429 is waited out (its Retry-After), a 503 to a status check is
-    GarlicSaves busy, not down. A rate limit longer than the user lets Save Garage wait ends it at once.
+    GarlicSaves busy, not down. A rate limit longer than the user lets SaveBench wait ends it at once.
   * The wait has a limit (config.json "queueWait", 30 minutes by default, or none), with a clear error once it runs out,
     and Cancel stops it.
   * Refusals and a network that is really down still end it at once.
@@ -56,7 +56,7 @@ class FakeGarlicSaves:
         self.made, self.sent, self.checked, self.results = 0, 0, [], 0
         self.lock = threading.Lock()
 
-    def __call__(self, args, timeout=320, key=True, data=None, stall=None):
+    def __call__(self, args, timeout=320, key=True, data=None, stall=None, floor=1, stop=None):
         url = next(a for a in reversed(args) if a.startswith('http'))
         with self.lock:
             if args[:2] == ['-X', 'POST']:
@@ -329,7 +329,7 @@ class Relay(unittest.TestCase):
 
     def test_garlicsaves_is_still_waited_on_when_the_fallback_fails(self):
         class Failing:
-            SERVICE = 'the Save Garage relay'
+            SERVICE = 'the SaveBench relay'
 
             def derive(self, c, s, wanted=None):
                 raise garlic.GarlicError('busy too')
@@ -625,22 +625,22 @@ class PageState(unittest.TestCase):
 # ---------------------------------------------------------------- the page's words, in every language
 UI = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
 STRINGS = ['Waiting in the GarlicSaves queue', 'Select SaveBench Pairing on the PS5 again', 'GarlicSaves didn’t get to you in time',
-           'Try again later, when GarlicSaves is less busy.', 'Or let Save Garage wait longer: Sign in step, Advanced options.',
-           'GarlicSaves asked Save Garage to slow down, so it waits before asking again.',
-           'Save Garage is pausing its requests for a moment, so it doesn’t add to the queue.',
-           'A GarlicSaves console has your request now.', 'The PS5 stopped waiting, so Save Garage asks again by itself.',
+           'Try again later, when GarlicSaves is less busy.', 'Or let SaveBench wait longer: Sign in step, Advanced options.',
+           'GarlicSaves asked SaveBench to slow down, so it waits before asking again.',
+           'SaveBench is pausing its requests for a moment, so it doesn’t add to the queue.',
+           'A GarlicSaves console has your request now.', 'The PS5 stopped waiting, so SaveBench asks again by itself.',
            'On the PS5, select SaveBench Pairing again. SaveBench keeps listening.', 'Asking again in {0} s',
            'Waited {0} min {1} s', 'Waited {0} s', 'GarlicSaves is overloaded right now. This isn’t your PS5 or your network.',
-           'Keep this page open. Save Garage keeps your place and carries on by itself.',
-           'Save Garage stops waiting after {0} minutes.', 'Save Garage keeps waiting until you cancel.',
+           'Keep this page open. SaveBench keeps your place and carries on by itself.',
+           'SaveBench stops waiting after {0} minutes.', 'SaveBench keeps waiting until you cancel.',
            'You can change this on the Sign in step, under Advanced options.',
-           'GarlicSaves asked Save Garage to slow down, so it waits its turn', 'Wait in the GarlicSaves queue when it is busy',
-           'When GarlicSaves is overloaded, Save Garage keeps your place in its queue and carries on by itself, instead of '
+           'GarlicSaves asked SaveBench to slow down, so it waits its turn', 'Wait in the GarlicSaves queue when it is busy',
+           'When GarlicSaves is overloaded, SaveBench keeps your place in its queue and carries on by itself, instead of '
            'stopping after a few seconds. Leave the page open while it waits. Cancel stops it at any time.',
            'Stop waiting after', '{0} minutes', '{0} hour', '{0} hours', 'No limit',
-           'GarlicSaves is overloaded right now. This isn’t your PS5 or your network. Keep this page open. Save Garage keeps your '
+           'GarlicSaves is overloaded right now. This isn’t your PS5 or your network. Keep this page open. SaveBench keeps your '
            'place and carries on by itself.',
-           'Save Garage waited in the GarlicSaves queue for as long as you let it, and GarlicSaves still didn’t get to it. '
+           'SaveBench waited in the GarlicSaves queue for as long as you let it, and GarlicSaves still didn’t get to it. '
            'GarlicSaves is overloaded. Nothing is wrong with your PS5 or your network.']
 LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'zh-TW', 'tr']
 

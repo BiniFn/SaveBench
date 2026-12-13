@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """The new Wardrobe's Looks rail (lane F, ui/wardrobe/looks.js; CONTRACT.md "looks.js"), run in Node with the real bus,
 store and builder and a catalogue made from the engine's own data (engine/garments.py build(), the bundled and story
 outfits of engine/outfitdata.py): story looks and the save's outfit slots (from data.js, else the same engine

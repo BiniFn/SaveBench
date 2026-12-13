@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Mount brackets and late configuration pieces in the 3D Garage (garage3d.js, 1.57.0).
 
 The 1.57 3D gaps export adds mount brackets the way the game's data has them: a part (a bumper, a truck-bed rack) lists

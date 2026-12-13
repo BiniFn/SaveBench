@@ -1,6 +1,6 @@
 """Bret's target decks (GitHub issue #251, reporter-confirmed on a PS5): the game's progress menu reads the unqualified
 Total counter <a49f352b> (no qualifier, story000), not Bret's per-contact row <a49f352b>.cs_bret_vogel. 1.56.0 raised
-the Total only where it equalled the per-contact row, so a save at 4/15 read 15/15 in Save Garage and stayed 4/15 in
+the Total only where it equalled the per-contact row, so a save at 4/15 read 15/15 in SaveBench and stayed 4/15 in
 the game. The write now raises both to 15, never lowering either; the readout (activities2 and the checklist) counts
 the Total; Apply again (reapply.py) offers the line on a save the old write left with the percent at 100 and the Total
 below 15.
@@ -55,7 +55,7 @@ def checklist_bret(b):
     return next(x for x in checklist.read(b, items=False)['lines'] if x['key'] == 'bret')
 
 
-# what Save Garage 1.56.0 left in the reporter's save: the contact page and the percent at 15/15, the Total at 5 (4 when
+# what SaveBench 1.56.0 left in the reporter's save: the contact page and the percent at 15/15, the Total at 5 (4 when
 # it was written, one more deck turned in in the game since)
 OLD_WRITE = dict(total=5, contact=15, pct=100.0)
 

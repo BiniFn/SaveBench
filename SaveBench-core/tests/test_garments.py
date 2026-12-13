@@ -49,7 +49,7 @@ class Names(unittest.TestCase):
             self.assertIn(PATTERN.match(name).group(1), types)
 
     def test_no_links_to_other_sites(self):
-        # 1.51.0: 3D comes from Save Garage's own models only; no GTA VI Explorer page addresses are bundled
+        # 1.51.0: 3D comes from SaveBench's own models only; no GTA VI Explorer page addresses are bundled
         self.assertFalse(hasattr(G, 'LINKS') or hasattr(G, 'OUTFIT_LINKS'))
 
 

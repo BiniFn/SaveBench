@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Weapon parts' View in 3D (1.57.0): the picked gun from the Save Garage 3D assets with the attachments fitted to it in
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Weapon parts' View in 3D (1.57.0): the picked gun from the SaveBench 3D assets with the attachments fitted to it in
 the save and the ones picked on the page, kept in step with every pick.
 
 Checked here: ui/guns3d.js reads the manifest's new "weapons" section (format save-garage-weapons/1; files only under

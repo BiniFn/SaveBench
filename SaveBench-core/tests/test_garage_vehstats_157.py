@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Vehicle stats and condition (1.57.0; engine/vehstats.py, garage.py CONDITION, ui/app.js VEHICLE STATS).
 
 What a save holds about a car is its parts, never a number: the engine stage, transmission level, turbo and boost are

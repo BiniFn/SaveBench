@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """The new Wardrobe's foundation (ui/wardrobe/CONTRACT.md, contract 1): the modules the nine lanes build exist and export
 the API the contract's machine-readable block names (checked by importing them in Node and creating each one), the
 shared bus and store work (undo and redo per character, the session draft), the modules keep to the page's rules (no
@@ -47,7 +47,7 @@ class Files(unittest.TestCase):
         for f in sorted(WD.glob('*.js')):
             src = f.read_text('utf-8')
             with self.subTest(f.name):
-                self.assertTrue(src.startswith('// Save Garage - Copyright (C) 2026 NotHGM'), 'licence line')
+                self.assertTrue(src.startswith('// SaveBench - Copyright (C) 2026 NotHGM'), 'licence line')
                 self.assertNotRegex(src, r'(?m)^\s*import\s', 'no static imports: modules reach each other through ctx')
                 self.assertNotRegex(src, r'\bnew\s+(Shared)?Worker\b|serviceWorker|WebAssembly|\beval\s*\(|new\s+Function\b')
                 self.assertNotIn(EM, src)

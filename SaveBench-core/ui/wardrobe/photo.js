@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The new Wardrobe's Photo mode, the heavy half (lane B; a private file of lighting.js, ui/wardrobe/CONTRACT.md): the
 // Photo panel's markup, the framing guide's maths and the off-screen photo itself.
 //

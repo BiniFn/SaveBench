@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // SaveBench for Android: the page runs in the app's WebView, which can't save a file the page offers (a link with a
 // download attribute, often to a blob: URL). With the app's bridge (window.SaveGarageAndroid) such a link's file goes
 // to the app, which saves it in Downloads. Without the bridge (every computer) this does nothing.

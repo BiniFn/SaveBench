@@ -3,7 +3,7 @@ Turkish of 1.56.0 plus the strings added since).
 
 Checks that the language is registered the way the other twelve are (ui/i18n.js's picker, left to right, words joined
 with a space), that ui/i18n/tr.json has every key the other language files share and nothing else, each with the same
-{n} placeholders as the English, the names the page keeps (Save Garage, PS5, GarlicSaves) kept, and no em dash; that
+{n} placeholders as the English, the names the page keeps (SaveBench, PS5, GarlicSaves) kept, and no em dash; that
 the wardrobe's garment names know Turkish (the game ships no Turkish text, so its own names stay English and Save
 Garage's descriptive ones are translated), and that the translator is credited."""
 import collections
@@ -71,7 +71,7 @@ class Translation(unittest.TestCase):
             self.assertNotIn('—', v, k)
 
     def test_kept_names(self):
-        for name in ('Save Garage', 'GarlicSaves', 'PS5', 'Xbox'):
+        for name in ('SaveBench', 'GarlicSaves', 'PS5', 'Xbox'):
             missing = [k for k, v in TR.items() if name in k and name not in v]
             self.assertEqual(missing, [], name)
 

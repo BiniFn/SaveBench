@@ -244,7 +244,7 @@ class Page(unittest.TestCase):
     def test_panel(self):
         p = self.out['panel']
         self.assertLess(p.index('Weapons, their kits and parts'), p.index('Clothing'))     # the most first
-        self.assertIn('Lucia has 5,891 items, and Save Garage writes at most 5,891.', p)
+        self.assertIn('Lucia has 5,891 items, and SaveBench writes at most 5,891.', p)
         self.assertIn('With the picks: 5,105.', p)
         self.assertIn('Every vehicle, Jason’s too, is kept in Lucia’s inventory in the save', p)
         self.assertIn('BuckMe then shows $1,646,040 instead of $4,146,040: the money the game can spend.', p)
@@ -279,11 +279,11 @@ class Translated(unittest.TestCase):
                 'Unused bank rows', '{0} money rows sit under one of BuckMe’s boxes, left by another editor’s money.',
                 'The game never spends from them.', 'Taking them out frees about {0} slots.',
                 'BuckMe then shows {0} instead of {1}: the money the game can spend.', 'Keep the bank rows',
-                'Take out the unused bank rows ({0})', 'Lucia has {0} items, and Save Garage writes at most {1}.',
-                'Jason has {0} items, and Save Garage writes at most {1}.', 'With the picks: {0}.',
+                'Take out the unused bank rows ({0})', 'Lucia has {0} items, and SaveBench writes at most {1}.',
+                'Jason has {0} items, and SaveBench writes at most {1}.', 'With the picks: {0}.',
                 'To make room, remove owned clothing she doesn’t use (below), or take items out from under her guns (Weapon parts, What this gun has in this save).',
                 'To make room, remove owned clothing he doesn’t use (below), or take items out from under his guns (Weapon parts, What this gun has in this save).',
-                'Save Garage never takes out story items, items being worn or items in a saved outfit.',
+                'SaveBench never takes out story items, items being worn or items in a saved outfit.',
                 'Unused bank rows taken out (Lucia)', 'Unused bank rows taken out (Jason)',
                 'Unused bank rows taken out (Lucia): {0} inventory slots freed', 'Unused bank rows taken out (Jason): {0} inventory slots freed',
                 'Inventory slots', 'Clothing']

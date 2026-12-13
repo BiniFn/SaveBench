@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SaveBench - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // Leonida 3D map: the place icons. Our own glyphs (simple 24 px line drawings), each on a round badge in its
 // category's colour: shape and colour together, so they read without colour too. iconSvg() for the page, atlas() for
 // the 3D map's sprites (one canvas, drawn here at start).

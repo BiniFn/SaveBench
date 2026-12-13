@@ -15,7 +15,7 @@ from 1.55.0 gets its record back in gaTidy, and garage.py refuses a car that has
 as no_record_asked, which says that.
 
 The reporter then said (8 Dec, with a screenshot of that no_parts_record card) that it happens with the add-ons they
-don't own: the Ultimate Edition and the Vintage Vice City Pack. Save Garage sees the save, never the account, and added
+don't own: the Ultimate Edition and the Vintage Vice City Pack. SaveBench sees the save, never the account, and added
 an add-on's car to any save. Now (garage.py EDITION ADD-ON CARS) an add-on's car goes into a save that shows no sign of
 that add-on (none of its edition cars, not its garage) only with Experimental on, as edition_not_owned, whose text says
 the add-on isn't in the save and that adding it anyway is untested; read() marks those rows editionMissing, and the page
@@ -47,10 +47,10 @@ EDITION_ROWS = {'deviant': 'Ultimate Edition', 'riataclassic': 'Ultimate Edition
 KITCAR = garage.J('wymankitcar')
 A0 = '/home/helm/projects/gta-6-save/research_scratch/features/saves/A0'      # the owner's first game-only save
 ED_MISSING = ('This car comes with an add-on that this save shows no sign of: none of its edition cars and not its garage. '
-              'Save Garage can’t see what your account owns, so either the add-on isn’t on this account or the game hasn’t '
-              'given it out in this save yet. Save Garage adds the car anyway only with Experimental on. That isn’t tested: '
+              'SaveBench can’t see what your account owns, so either the add-on isn’t on this account or the game hasn’t '
+              'given it out in this save yet. SaveBench adds the car anyway only with Experimental on. That isn’t tested: '
               'the game may not show a car from an add-on the account doesn’t have.')
-NO_RECORD_ASKED = ('That car was set to go in without a car record, which Save Garage writes only with Experimental on. '
+NO_RECORD_ASKED = ('That car was set to go in without a car record, which SaveBench writes only with Experimental on. '
                    'It has a car record: set its Record to With a car record under Add a car, then save again.')
 
 

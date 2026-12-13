@@ -185,7 +185,7 @@ class Code(unittest.TestCase):
 
     def test_a_newer_table_set_is_share_version(self):
         n = sc2.SETS
-        # set n + 1 (gamma(n)): a Save Garage whose tables grew wrote it; this one can't read it, and says so
+        # set n + 1 (gamma(n)): a SaveBench whose tables grew wrote it; this one can't read it, and says so
         w = sc2.Writer()
         w.gamma(n)
         self.assertEqual(code_of(lambda: S.decode(sg2_code('L', [(w.v, w.n), (0, 2), (0, 1), (0, 6)]))), 'share_version')
@@ -443,7 +443,7 @@ class Page_(unittest.TestCase):
            'This code doesn’t add up: a character is wrong or missing. Copy the whole code again and paste it, or if you typed it, check each character.',
            'That isn’t an outfit code. Outfit codes start with SG2-L- or SG1-L- (Lucia), SG2-J- or SG1-J- (Jason).',
            'From a code (SG2-… or SG1-…) or an outfit file.',
-           'This code or file was made by a newer version of Save Garage. Update Save Garage, then try again.',
+           'This code or file was made by a newer version of SaveBench. Update SaveBench, then try again.',
            'This outfit is Jason’s, so it can’t go on Lucia: their clothes don’t fit each other. Switch to Jason to import it.',
            'This outfit is Lucia’s, so it can’t go on Jason: their clothes don’t fit each other. Switch to Lucia to import it.',
            'Switch to Jason', 'Switch to Lucia', 'This outfit passes the Outfit editor’s check.',
