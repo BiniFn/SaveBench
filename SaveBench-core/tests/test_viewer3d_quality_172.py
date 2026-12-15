@@ -352,7 +352,7 @@ class ThePage(unittest.TestCase):
         self.assertIn("m3dGuard('wardrobe')", APP)
         self.assertIn("host.addEventListener('sg-3d-lost', e => w3dLost(", APP)
         self.assertIn("m.setGuard?.(m3dGuard)", APP)
-        self.assertEqual(APP.count('${m3dQualitySel('), 8)           # Police, two Wardrobe views, View in 3D, Help, Merge Cars, Car Editor Studio (its 3D viewer settings menu in the top bar, both views), Weapon parts' gun
+        self.assertEqual(APP.count('${m3dQualitySel('), 9)           # Police, two Wardrobe views, View in 3D, Help, Merge Cars, Car Editor Studio (its 3D viewer settings menu in the top bar, both views), Weapon parts' gun, Body sliders' approximate preview
         self.assertIn("['3d-quality', 'The 3D view is slow, or the page reloads when a 3D view opens'", APP)
         js = (UI / 'viewer3d.js').read_text('utf-8')
         self.assertIn("addEventListener('webglcontextlost', this.onLost)", js)
@@ -371,7 +371,7 @@ class ThePage(unittest.TestCase):
             self.assertIn(s, APP)
             self.assertNotIn('—', s)
         files = sorted((UI / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 14)
+        self.assertEqual(len(files), 15)
         for f in files:
             d = json.loads(f.read_text(encoding='utf-8'))
             for s in new + [k for k in d if k.startswith('Pick a lighter 3D quality.') or k.startswith('SaveBench keeps your choice in this browser')]:

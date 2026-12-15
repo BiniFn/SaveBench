@@ -22,12 +22,13 @@ WHAT LET THE ITEMS IN (1.57.0)
 THE MECHANISM (likely for Bird in the Hand, as the reports describe it for Gear Up; neither tested on a PS5)
   Bird in the Hand's wardrobe step hands out the mission's own garments (tools/gen_storyitems.py 'bird': Lucia's
   tactical trousers, combat boots and T-shirt, Jason's tactical trousers and hiking boots, the catalogue garments of the
-  mission's outfit 167 / 151, outfit type cb3500b6 in coastguardstealhelis), and the 'ch5start' set comes just before
-  it. In every game-written save on the development machine (the owner's playthroughs A and B, the timestamped
-  backups, 20 distinct saves) all 29 are unowned while the save has no completion record for Bird in the Hand
-  (5f04e6e1, coa_helis) and owned once it has one; the same holds for every group below against its mission's record.
-  A save that owns them first is a shape the game never writes there, and the reports are what it does then. Gear Up
-  is a shop step: with every longarm already owned there is nothing for the step to sell, which is what 93cu saw.
+  mission's outfit 167 / 151, outfit type cb3500b6 in coastguardstealhelis), and the 'ch5start' set comes before it
+  (the end of Starting From Zero: THE SET GIVEN BEFORE). In every game-written save on the development machine (the
+  owner's playthroughs A and B, the timestamped backups, 20 distinct saves) all 29 are unowned while the save has no
+  completion record for Bird in the Hand (5f04e6e1, coa_helis) and owned once it has one; the same holds for every
+  group below against its mission's record (none of those saves falls between a set's grant and its mission). A save
+  that owns them first is a shape the game never writes there, and the reports are what it does then. Gear Up is a
+  shop step: with every longarm already owned there is nothing for the step to sell, which is what 93cu saw.
   The item cap was checked too (money.py): nothing points at a hard limit in the game (5,492 Items entries is a fresh,
   unedited PS5 save), so a full inventory is not shown to be the cause; the bulk adds keep some room anyway (ROOM).
 
@@ -39,7 +40,8 @@ THE MISSIONS (MISSIONS; done = the save has one of the completion records, tasks
   * Hidden Charges (6bf5fc36 or 373641d7, Chapter 3): the 59 garments the story gives after Slam Dunk and before it.
   * Too Much Baggage (c9bb6db9, Chapter 4): the 53 garments the story gives after Hidden Charges and before it.
   * Fresh Evidence (71431e6f, Chapter 4): Jason's blue surgeon gloves (gives).
-  * Bird in the Hand (5f04e6e1, Chapter 5): its 5 garments and the 24 the story gives just before it.
+  * Bird in the Hand (5f04e6e1, Chapter 5): its 5 garments; the 24 the story gives before it are left out of the bulk
+    adds too, but never listed or taken out (THE SET GIVEN BEFORE).
   The garments are the catalogue's 'story' garments by their notes ('sn', tools/gen_storyitems.py). Left out here:
   the Cellerica cap (its side mission is recorded under another id, tasks.py WEAK_IDS) and the story weapon kits (no
   mission record names them); the "Include story items" switch still governs those.
@@ -78,8 +80,9 @@ A GARMENT MARKED GIVEN (1.60.0; Discord, .stype, 12 Dec 2026: the Bird in the Ha
   What the saves show for Bird in the Hand (the 76 distinct saves on the development machine that hold unlock lists, the
   owner's playthroughs, the timestamped backups, the console sessions and players' saves; tools: the scans in
   dev_scratch/research/birdhand-160.md): 16 of its 29 garments are in the lists (Lucia 9, Jason 7; the other 13 in
-  neither). Without the Bird in the Hand record, an unowned one is at 0 every time (263 of 263); with the record, every
-  one is owned, at 15 or 14 (910 of 910). So for this mission the state follows the grant exactly, and an unowned
+  neither; since 1.61.0 only its own 5 count here, all 5 in the lists, see THE SET GIVEN BEFORE). Without the Bird in
+  the Hand record, an unowned one is at 0 every time (263 of 263); with the record, every one is owned, at 15 or 14
+  (910 of 910). So for this mission the state follows the grant exactly, and an unowned
   garment marked 14 or 15 before the mission is a shape no game-written save holds, just like an owned one.
   For the other clothing missions the states don't follow the grant (garments owned at 0 after the mission, one of Too
   Much Baggage's garments unowned at 15 before it in console saves), so this is only for missions with 'marks' (Bird in
@@ -90,6 +93,51 @@ A GARMENT MARKED GIVEN (1.60.0; Discord, .stype, 12 Dec 2026: the Bird in the Ha
   state rather than the row isn't known (not tested on a PS5): the fix now leaves the save as the game has it before the
   mission in both. 'unreadable' names a character whose inventory can't be read, so the page says why nothing is listed
   for them instead of saying nothing is owned.
+
+NOT LISTED YET (1.61.0; Discord: artthebum, a Chapter 2 mission stuck after every garment was added; .baby.boy, a
+  mission that wants a new top and trousers; 65q2; GitHub #358, Watch It)
+  Missions whose clothes shop step sells items with no known ids can't be in MISSIONS (no ids are guessed). The game's
+  text tables name these steps: Watch It (clb_promo, d39f75a7, Chapter 4) "Buy one of the outfits" at the Nola Clothing
+  Store (its sets "Nola Relaxed Attire" / "Nola Refined Attire", labels be9df6b6 / 4c439203, found in no extracted
+  catalogue); Afternoon Delight (mtl_cont, f7fabd00, Chapter 2) "Go to the clothes store", "Change your clothes";
+  Unwanted Attention (com_kbos_colat, Chapter 1) "Buy an outfit at the gun store"; ft_lcloth "Buy an outfit for Jason".
+  Which shop shelves (catalog_shop_sp root 1c51e604) those steps sell from isn't known. The page (ui/app.js
+  sbNotListed) points a player stuck there to Remove owned clothing, which takes out bought garments (not the story's).
+  The bulk adds' toast names the missions the items it left out come from (sbFrom).
+
+SHOP STEPS (1.61.0; Discord, echtluca, 13 Dec 2026: stuck in Chapter 2 at 29.7% at "buy Lucia a top and a pair of
+  pants at a clothing store" after unlocking all clothes; dev_scratch/ch2shop_findings.md)
+  The only main Chapter 2 mission whose text table has a clothes shop step is Afternoon Delight (mtl_cont.json,
+  american_final: 501db4fc "Change your clothes", f8e73950 "Go to the ~o~clothes store~s~"; German "Ziehe dich um.",
+  "Begib dich zum Bekleidungsgeschaeft."). Thrillbillies' merch stall (mtl_mud) is optional and in MISSIONS already; the
+  other Chapter 2 tables (mtl_wake, mtl_ambul, ft_motel_shop, mtl_drive, com_mech_intr, cti_mech_stfc, mtl_pain,
+  mtl_mont, ho_par_frint, bil_motel) have no clothes step. Its completion record f7fabd00 is in every save on the
+  development machine past Coffee Break (22 saves) and in none before it. Which garments the step sells, or whether a
+  garment already owned counts, isn't known (no save between Coffee Break and Afternoon Delight here), so nothing is
+  left out for it. SHOP_STEPS lists the missions with such a step and a known record (Watch It's Nola outfits too), and
+  read()'s 'shopSteps' says which of them the save hasn't finished, so the page warns before and after a bulk clothing
+  add (sbShopNote, sbShopToast) and points to Remove owned clothing; with the progress unreadable it says nothing.
+
+XBOX (1.61.0, GitHub #381: Bird in the Hand still stuck on Xbox after the fix)
+  An Xbox session edits the JSAV inside the ASAV container (platforms.py, xboxsave.decode), the same bytes a PS5 save
+  holds, so read() and apply() see the same completion records, inventories and unlock lists, and nothing here or in
+  app.py gates this feature by console type (only Record optional tasks is PS5-only). tests/test_storyclothes_161.py runs
+  the fix inside an Xbox container. What #381's save holds is still to be seen (its Show details).
+
+THE SET GIVEN BEFORE (1.61.0, GitHub #381: the card flagged a game-written Autosave before Bird in the Hand)
+  Up to 1.60 Bird in the Hand's entry also took in the 24 'ch5start' garments (tools/gen_storyitems.py), which the game
+  hands out at the end of Starting From Zero (34a82283, bil_confr, the last Chapter 4 mission), before Bird in the Hand.
+  So a save the game wrote between the two held them, read() listed the mission as stuck, and the fix took out clothes
+  the game had given and put their unlock states back to 0 (the game doesn't give them again). The development machine
+  has no game-written save between the two missions, so the earlier scans (every save before both, or after both) could
+  not tell them apart. Now a mission's 'notes' name only the garments it gives or sells itself (FIX: what read() lists
+  as owned or marked, apply() takes out and _lower() lowers), and 'before' names garments the story gives earlier that
+  the bulk adds still leave out until the mission is done (ITEMS, 'pending', and read()'s 'items' for the toast), as up
+  to 1.60. Only Bird in the Hand has one. tests/test_storyblock_ch5start_161.py builds the shape from A4 and A5.
+  Hidden Charges and Too Much Baggage ('how': 'before') are the same shape by design: their sets are given somewhere in
+  a window before the mission ("after Slam Dunk and before Hidden Charges", "after Hidden Charges and before Too Much
+  Baggage", and the 8 'mudclub' garments around Thrillbillies or Dubious Provenance under Hidden Charges), and which
+  mission hands them out isn't known, so they stay as they are until a save from inside a window shows it.
 """
 import featurelib as fl
 import garmentnames
@@ -158,19 +206,26 @@ MISSIONS = (
      'kind': 'clothing', 'notes': ('Fresh Evidence gives',)},
     {'id': 'bird', 'title': 'Bird in the Hand', 'chapter': 5, 'done': (0x5f04e6e1,), 'how': 'gives', 'kind': 'clothing',
      'marks': True,                             # its garments' unlock states follow the grant (A GARMENT MARKED GIVEN)
-     'notes': ('Bird in the Hand (Chapter 5, first mission) gives',
-               'Given at the end of Chapter 4 or the start of Chapter 5, just before Bird in the Hand')},
+     'notes': ('Bird in the Hand (Chapter 5, first mission) gives',),
+     # Starting From Zero's set (THE SET GIVEN BEFORE, #381): out of the bulk adds until the mission is done, never fixed
+     'before': ('Given at the end of Chapter 4 or the start of Chapter 5, just before Bird in the Hand',)},
 )
 BY_ID = {m['id']: m for m in MISSIONS}
+# missions with a clothes shop step whose items aren't known (SHOP STEPS): id, the game's title, chapter, records (any one
+# marks it done). Nothing is left out or taken out for these; read() only says which the save hasn't finished.
+SHOP_STEPS = (
+    {'id': 'afternoondelight', 'title': 'Afternoon Delight', 'chapter': 2, 'done': (0xf7fabd00,)},   # mtl_cont
+    {'id': 'watchit', 'title': 'Watch It', 'chapter': 4, 'done': (0xd39f75a7,)},                    # clb_promo, Nola
+)
 ROOM = money.ITEM_RESERVE                       # Items entries the bulk adds keep free below ITEM_MAX while one is pending
 
 
-def _garments(m):
-    """{who: [item hashes]} of a clothing mission: the catalogue's story garments whose note starts with one of its
-    notes, each to the character the catalogue gives it to."""
+def _garments(notes):
+    """{who: [item hashes]}: the catalogue's story garments whose note starts with one of notes, each to the character
+    the catalogue gives it to."""
     out = {w: [] for w in CHARACTERS}
     for e in itemcatalog.ITEMS:
-        if e['k'] != 'clothing' or 'story' not in e['tg'] or not any((e.get('sn') or '').startswith(n) for n in m['notes']):
+        if e['k'] != 'clothing' or 'story' not in e['tg'] or not any((e.get('sn') or '').startswith(n) for n in notes):
             continue
         for w in CHARACTERS:
             if items.WHO_CODE[w] in e['c']:
@@ -178,14 +233,26 @@ def _garments(m):
     return out
 
 
-def mission_items(m):
-    """{who: [item hashes]} a mission gives or sells (its garments, or its guns for the characters it names)."""
+def fix_items(m):
+    """{who: [item hashes]} a mission gives or sells itself (its garments, or its guns for the characters it names): what
+    read() lists as owned or marked and apply() takes out or lowers."""
     if m['kind'] == 'guns':
         return {w: list(m['guns']) if w in m['who'] else [] for w in CHARACTERS}
-    return _garments(m)
+    return _garments(m['notes'])
 
 
-ITEMS = {m['id']: mission_items(m) for m in MISSIONS}
+def mission_items(m):
+    """{who: [item hashes]} the bulk adds leave out while a mission isn't done: fix_items and, for a mission with 'before'
+    notes, the garments the story gives before it (THE SET GIVEN BEFORE), in that order."""
+    out = fix_items(m)
+    if m.get('before'):
+        for w, hs in _garments(m['before']).items():
+            out[w] = out[w] + hs
+    return out
+
+
+ITEMS = {m['id']: mission_items(m) for m in MISSIONS}      # left out of the bulk adds ('pending')
+FIX = {m['id']: fix_items(m) for m in MISSIONS}            # listed, taken out and lowered by the way out
 
 
 def _done(b):
@@ -238,7 +305,7 @@ def _holdings(b):
 def _marked(b, ms, hold):
     """{garment hash: state} of the garments of the missions ms with 'marks' that nobody holds a row of yet whose unlock
     state says handed out (A GARMENT MARKED GIVEN); {} when a character's inventory or the unlock lists can't be read."""
-    ids = {i for m in ms if m.get('marks') for w in CHARACTERS for i in ITEMS[m['id']][w]}
+    ids = {i for m in ms if m.get('marks') for w in CHARACTERS for i in FIX[m['id']][w]}
     if not ids or any(hold[w] is None for w in CHARACTERS):
         return {}
     try:
@@ -249,16 +316,19 @@ def _marked(b, ms, hold):
 
 def read(b):
     """{'feature', 'known': False when the completion records can't be read (then nothing is pending), 'missions': [{'id',
-    'title', 'chapter', 'how', 'kind', 'done', 'items': {who: [hex]}, 'owned': {who: [{'id', 'name', 'worn' or
+    'title', 'chapter', 'how', 'kind', 'done', 'items': {who: [hex]} (ITEMS: what the bulk adds leave out), 'owned': {who: [{'id', 'name', 'worn' or
     'carried'}]} and 'marked': {who: [{'id', 'name', 'state'}]} (A GARMENT MARKED GIVEN; both only for a mission not
     done), 'canFix'}], 'pending': {who: [hex]} (every item of the missions not done), 'unreadable': [who] (an inventory
-    that can't be read, so nothing of that character is listed), 'room': ROOM, 'roomCap': ITEM_MAX less ROOM, 'risk'}.
+    that can't be read, so nothing of that character is listed), 'shopSteps': [{'id', 'title', 'chapter', 'done'}]
+    (SHOP STEPS; empty when the progress can't be read), 'room': ROOM, 'roomCap': ITEM_MAX less ROOM, 'risk'}.
     Read only."""
     done = _done(b)
     out = {'feature': FEATURE, 'known': done is not None, 'missions': [], 'pending': {w: [] for w in CHARACTERS},
-           'unreadable': [], 'room': ROOM, 'roomCap': items.ITEM_MAX - ROOM, 'risk': 'experimental'}
+           'unreadable': [], 'shopSteps': [], 'room': ROOM, 'roomCap': items.ITEM_MAX - ROOM, 'risk': 'experimental'}
     if done is None:
         return out
+    out['shopSteps'] = [{'id': m['id'], 'title': m['title'], 'chapter': m['chapter'], 'done': any(r in done for r in m['done'])}
+                        for m in SHOP_STEPS]
     hold = _holdings(b)
     out['unreadable'] = [w for w in CHARACTERS if hold[w] is None]
     marked = _marked(b, [m for m in MISSIONS if not any(r in done for r in m['done'])], hold)
@@ -276,7 +346,7 @@ def read(b):
                 if h is None:
                     continue
                 have, worn, carried = h
-                for i in its[w]:
+                for i in FIX[m['id']][w]:                # not the set given before it: the game gave those (#381)
                     if m['kind'] == 'guns':
                         if i in carried:
                             x['owned'][w].append({'id': '%08x' % i, 'name': _label(i), 'carried': carried[i]})
@@ -336,11 +406,11 @@ def apply(b, choice):
         for w in CHARACTERS:
             h = hold[w]
             if h is None:
-                if ITEMS[mid][w]:
+                if FIX[mid][w]:
                     raise fl.FeatureError('items_layout')
                 continue
             have, worn, carried = h
-            for i in ITEMS[mid][w]:
+            for i in FIX[mid][w]:
                 if m['kind'] == 'guns':
                     if i in carried:
                         (kept.setdefault((mid, w), []).append(i) if carried[i] else gunsout[w].add(i))
@@ -359,13 +429,13 @@ def apply(b, choice):
         removed_w = {w: r['removed'] for w, r in res.items() if r['removed']}
         for w, r in res.items():
             for i in r['carried']:
-                mid = next(x for x in ids if BY_ID[x]['kind'] == 'guns' and i in ITEMS[x][w])
+                mid = next(x for x in ids if BY_ID[x]['kind'] == 'guns' and i in FIX[x][w])
                 kept.setdefault((mid, w), []).append(i)
     s.set_text(money.SEC_INV, t)
     log = []
     for mid in ids:
         for w in CHARACTERS:
-            mine = set(ITEMS[mid][w])
+            mine = set(FIX[mid][w])
             gone = [h for h in removed_g.get(w, []) + removed_w.get(w, []) if h in mine]
             if gone:
                 log.append({'what': 'completion', 'label': 'Stuck mission fix: %s (%s)' % (BY_ID[mid]['title'], items.NAME[w]),
@@ -382,12 +452,12 @@ def _lower(b, mids, hold):
     what) or the unlock lists aren't laid out as expected."""
     if not mids or any(hold[w] is None for w in CHARACTERS):
         return b, []
-    ids = {i for mid in mids for w in CHARACTERS for i in ITEMS[mid][w]}
+    ids = {i for mid in mids for w in CHARACTERS for i in FIX[mid][w]}
     out, lowered = weaponunlocks.lower_garments(b, ids)
     log = []
     for mid in mids:
         for w in CHARACTERS:
-            mine = [h for h in ITEMS[mid][w] if h in lowered]
+            mine = [h for h in FIX[mid][w] if h in lowered]
             if mine:
                 log.append({'what': 'completion', 'label': 'Stuck mission fix: %s (%s), marked not given yet' % (BY_ID[mid]['title'], items.NAME[w]),
                             'from': '', 'to': len(mine), 'character': w, 'mission': mid, 'marked': True,

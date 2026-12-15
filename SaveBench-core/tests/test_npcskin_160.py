@@ -34,6 +34,12 @@ NOTE = 'Skin may not match this character in game (not confirmed on a PS5).'
 BOX = {'lucia': 'Keep Lucia’s own skin', 'jason': 'Keep Jason’s own skin'}
 HINT = {'lucia': 'For a look not confirmed on a PS5: Lucia keeps her own skin tone, arms and legs. The face, hair and body shape still change.',
         'jason': 'For a look not confirmed on a PS5: Jason keeps his own skin tone, arms and legs. The face, hair and body shape still change.'}
+# 1.61.0 (ownskin; Discord, 1.60.1: "Keep Lucia's own skin" greyed out): with a look picked that the box isn't for, the
+# note under it says why, in place of HINT. 1.63.0 (lucskintoggle): a confirmed look now takes the box (an opt-in); the
+# note under it is the experimental caveat, and the box is NOT greyed
+WHY_SAVE = 'Experimental: this changes a look confirmed on a console and has not been tested that way. The skin tone, arms and legs stay yours; the face, hair and body shape still change.'
+WHY_NONE = {'lucia': 'Not needed for this look: it brings no other character’s skin tone, arms or legs, so Lucia keeps her own.',
+            'jason': 'Not needed for this look: it brings no other character’s skin tone, arms or legs, so Jason keeps his own.'}
 REPORTED = ('bailey', 'kat', 'cellerica_cassie')                 # the three looks of the report, on Lucia
 CONFIRMED = ('mandy', 'tal_sr', 'valentina', 'vicki')
 HER_SKIN = ('492eee75', '07d27af3', '5ba5864b')                  # her own hands and feet (OWN_LOOK)
@@ -296,11 +302,13 @@ class OwnSkin(unittest.TestCase):
         self.assertEqual(go(out, 'jason', preset='tal_kb', ownSkin=True), (out, []))
 
     def test_refused(self):
-        """Only with a look whose skin is unsure, and only true or false."""
+        """Only with a look that brings another character's skin (own_skin_strips), and only true or false. 1.63.0
+        (lucskintoggle): the own look, a look that brings no other skin (Alicia, face and hair), a restore and a
+        non-bool stay refused; a confirmed look is no longer refused (test_confirmed_looks_take_it)."""
         own = L.read(self.b)['characters']['lucia']['own']
-        for c in ({'preset': 'mandy', 'ownSkin': True}, {'preset': 'own', 'ownSkin': True},
-                  {'preset': 'nicole', 'ownSkin': True}, {'preset': 'kat', 'ownSkin': 1},
-                  {'preset': 'kat', 'ownSkin': 'yes'}, {'restore': own, 'ownSkin': True}, {'ownSkin': True}):
+        for c in ({'preset': 'own', 'ownSkin': True}, {'preset': 'alicia', 'ownSkin': True},
+                  {'preset': 'kat', 'ownSkin': 1}, {'preset': 'kat', 'ownSkin': 'yes'},
+                  {'restore': own, 'ownSkin': True}, {'ownSkin': True}):
             with self.assertRaises(fl.FeatureError) as e:
                 L.apply(self.b, {'experimental': True, 'lucia': c})
             self.assertEqual(str(e.exception), 'bad_request', c)
@@ -314,7 +322,7 @@ const src = js.slice(js.indexOf('  // ---- Character looks'), js.indexOf('  // -
 const store = {};
 const ctx = {
   S: {items: {f: {charLooks: R}}, wd: {}, slot: 'f'}, esc: v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])),
-  ic: n => `<i:${n}>`, T: s => s, nf: new Intl.NumberFormat('en-US'), riskTag: r => `<risk:${r}>`, testedBadge: k => `<tested:${k}>`, sign: r => `<sign:${r}>`, EXP: true,
+  ic: n => `<i:${n}>`, T: s => s, nf: new Intl.NumberFormat('en-US'), riskTag: r => `<risk:${r}>`, isAuto: () => false, testedBadge: k => `<tested:${k}>`, sign: r => `<sign:${r}>`, EXP: true,
   WD_EXP_GO: 'Turn on Experimental options', wd3Fold: (k, s, b) => `<fold ${s}>${b}</fold>`, wd3Problem: x => `<problem ${x.title}>`,
   ERR: {}, D: {}, draftOf: f => ctx.D, mdFreeSlot: () => '9dc7a0b3', ofLeft: () => 3, slotOf: () => ({file: 'f'}), toast: (m) => { ctx.last = m; },
   oeChar: () => ({slots: []}), oeLoad: async () => {}, oeErr: {}, OE: {sel: {}}, oeSet: () => {},
@@ -324,7 +332,7 @@ const ctx = {
 ctx.wdExp = () => ctx.EXP;
 vm.runInNewContext(src + '\nthis.api = {wdCharLooksStage, onCharLooks, onCharLooksOwnSkin, clEdit};', ctx);
 const A = ctx.api, out = {};
-const box = html => (html.match(/<label class="check cl-ownskin">[\s\S]*?<\/label>/) || [''])[0];
+const box = html => (html.match(/<label class="check cl-ownskin">[\s\S]*?<\/label>\s*<p class="note cl-ownskin-note[\s\S]*?<\/p>/) || [''])[0];
 const row = (html, id) => { const i = html.indexOf(`data-clid="${id}"`); return i < 0 ? '' : html.slice(i, html.indexOf('</span></li>', i) + 12); };
 (async () => {
   // Kat picked, then the box ticked: the pick carries ownSkin; unticked: it doesn't
@@ -347,6 +355,13 @@ const row = (html, id) => { const i = html.indexOf(`data-clid="${id}"`); return 
   out.mandy = ctx.D.charLooks.lucia;
   html = A.wdCharLooksStage({file: 'f'}, 'lucia');
   out.mandyBox = box(html);
+  // a look that brings no other character's skin (Alicia, face and hair): off, and the note says so
+  await A.onCharLooks('cl-use', {dataset: {who: 'lucia', id: 'alicia'}});
+  out.alicia = ctx.D.charLooks.lucia;
+  out.aliciaBox = box(A.wdCharLooksStage({file: 'f'}, 'lucia'));
+  // nothing picked: the box's own hint, on with Experimental options
+  ctx.D = {}; ctx.S.wd = {};
+  out.noneBox = box(A.wdCharLooksStage({file: 'f'}, 'lucia'));
   // a made-up ownSkin that isn't true never goes out
   out.bad = A.clEdit({lucia: {preset: 'kat', parts: ['face'], ownSkin: 'yes'}}).lucia;
   console.log(JSON.stringify(out));
@@ -359,7 +374,7 @@ class PageRun(unittest.TestCase):
     def test_box_and_pick(self):
         r = L.read(MS.save(), lazy=True)
         g = {e['id']: e for e in L.generated()['lucia']}
-        r['presets']['lucia'] = [g['kat']] + r['presets']['lucia']
+        r['presets']['lucia'] = [g['kat'], g['alicia']] + r['presets']['lucia']
         with tempfile.TemporaryDirectory() as d:
             f = os.path.join(d, 'read.json')
             with open(f, 'w') as fh:
@@ -378,8 +393,24 @@ class PageRun(unittest.TestCase):
         self.assertNotIn(NOTE, o['mandyRow'])
         self.assertNotIn('ownSkin', o['unticked'])
         self.assertTrue(o['bailey']['ownSkin'])
-        self.assertNotIn('ownSkin', o['mandy'])
-        self.assertIn('disabled', o['mandyBox'])
+        # 1.63.0 (lucskintoggle): with the box ticked, picking Mandy (a confirmed look) now keeps the tick; the box
+        # stays on, not greyed, and its note is the experimental caveat (not the plain hint, not a greyed reason)
+        self.assertTrue(o['mandy']['ownSkin'])
+        self.assertNotIn('disabled', o['mandyBox'])
+        self.assertIn('checked', o['mandyBox'])
+        self.assertIn(HINT['lucia'], o['box'])                         # Kat: the box's own hint, no reason
+        self.assertNotIn('cl-ownskin-why', o['box'])
+        self.assertIn(WHY_SAVE, o['mandyBox'])
+        self.assertNotIn('cl-ownskin-why', o['mandyBox'])
+        self.assertNotIn(HINT['lucia'], o['mandyBox'])
+        self.assertNotIn('ownSkin', o['alicia'])
+        self.assertIn('disabled', o['aliciaBox'])
+        self.assertNotIn('checked', o['aliciaBox'])
+        self.assertIn(WHY_NONE['lucia'], o['aliciaBox'])
+        self.assertNotIn(WHY_SAVE, o['aliciaBox'])
+        self.assertNotIn('disabled', o['noneBox'])
+        self.assertIn(HINT['lucia'], o['noneBox'])
+        self.assertNotIn('Not needed', o['noneBox'])
         self.assertNotIn('ownSkin', o['bad'])
 
 
@@ -398,13 +429,15 @@ class Page(unittest.TestCase):
         for w in ('lucia', 'jason'):
             self.assertIn(BOX[w], APP)
             self.assertIn(HINT[w], APP)
+            self.assertIn(WHY_NONE[w], APP)
+        self.assertIn(f"const CL_OWNSKIN_SAVE = '{WHY_SAVE}';", APP)
         self.assertEqual(L.SKIN_NOTE, NOTE)
 
     def test_i18n(self):
         """The note, the two boxes and their hints in all 14 languages, without an em or en dash, PS5 kept."""
         for code in LANGS:
             d = json.loads((ROOT / 'ui' / 'i18n' / f'{code}.json').read_text(encoding='utf-8'))
-            for k in (NOTE, *BOX.values(), *HINT.values()):
+            for k in (NOTE, *BOX.values(), *HINT.values(), WHY_SAVE, *WHY_NONE.values()):
                 v = d.get(k)
                 self.assertTrue(v, (code, k[:30]))
                 self.assertNotEqual(v, k, (code, k[:30]))
@@ -414,7 +447,7 @@ class Page(unittest.TestCase):
                 self.assertIn('PS5', d[k], code)
 
     def test_no_dashes(self):
-        for s in (NOTE, *BOX.values(), *HINT.values(), L.__doc__):
+        for s in (NOTE, *BOX.values(), *HINT.values(), WHY_SAVE, *WHY_NONE.values(), L.__doc__):
             self.assertNotIn(chr(0x2014), s)
 
 

@@ -1021,6 +1021,21 @@ html:has(.wdx-shell[data-wdx-full="true"]) { overflow: hidden; }
 .gn3d-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
 .gn3d-foot .note { margin: 0; flex: 1 1 18rem; }
 @media (max-width: 40rem) { .gn3d .gn3d-view { aspect-ratio: 4 / 3; } }
+
+/* the approximate 3D body preview in the Body sliders section (GitHub #465, ui/body3d.js) */
+.bs-3d { display: grid; gap: var(--sg-space-2); margin: var(--sg-space-3) 0; }
+.bs-3d-head { gap: .5rem; }
+.b3d { display: grid; gap: .6rem; --opv-accent: var(--sg-lagoon); --opv-accent-rgb: 70 222 214; }
+.b3d .b3d-view { aspect-ratio: 3 / 4; max-height: 60vh; }
+.b3d-canvas, .b3d-canvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.b3d-banner { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; }
+.b3d-banner p { margin: 0; }
+.b3d-msg { margin: 0; font-size: var(--sg-text-label); color: var(--sg-text-3); }
+.b3d-msg:empty { display: none; }
+.b3d-msg.is-err { color: var(--sg-text-1); }
+.b3d-note { margin: 0; }
+@media (max-width: 40rem) { .b3d .b3d-view { aspect-ratio: 4 / 5; } }
+
 .wd-part-pills { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-bottom: var(--sg-space-4); }
 
 .wd-wgrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr)); gap: var(--sg-space-3); }
@@ -2222,6 +2237,10 @@ button.w3e-wpic { cursor: pointer; }
   border: 1px solid var(--sg-input-border); background: var(--sg-input-bg); color: var(--sg-text-1); font: 650 var(--sg-text-small)/1.2 var(--sg-font-mono);
   letter-spacing: .14em; text-transform: uppercase; text-align: left; transition: border-color var(--sg-dur-fast) var(--sg-ease-out), box-shadow var(--sg-dur-base) var(--sg-ease-out); }
 .ga-plate input.is-long { width: 4.9rem; }                         /* a block across the emblem: up to 5 in the right box */
+/* 1.61.0 the 8 positions box (spaces kept) on a line of its own, its help under it */
+.ga-plate-x { display: inline-flex; align-items: center; gap: .4rem; flex-basis: 100%; color: var(--sg-text-2); font-size: var(--sg-text-label); }
+.ga-plate input[data-exact] { width: 8.6rem; white-space: pre; }
+.ga-plate-xh { flex-basis: 100%; margin: 0; }
 .ga-plate input::placeholder { color: var(--sg-text-3); letter-spacing: .14em; }
 @media (hover: hover) and (pointer: fine) { .ga-plate input:hover { border-color: var(--sg-input-border-hover); } }
 .ga-plate input:focus-visible { outline: none; border-color: var(--sg-input-border-focus); box-shadow: 0 0 0 3px rgb(255 104 155 / .3); }
@@ -2302,6 +2321,16 @@ button.w3e-wpic { cursor: pointer; }
 .ga-part-pill { display: inline-flex; align-items: center; min-height: 1.4rem; padding: .08rem .52rem; border-radius: var(--sg-radius-pill);
   background: var(--sg-surface-sunken); border: 1px solid var(--sg-line-1); color: var(--sg-text-2); font-size: .75rem; font-weight: 500; }
 .ga-picks .ga-plate-err { grid-column: 1 / -1; }
+.ga-picks .ga-bulletproof { grid-column: 1 / -1; }
+.ga-ed .ga-bulletproof { flex-basis: 100%; }
+.ga-bulletproof .ga-mod-sec-head { justify-content: flex-start; gap: .4rem .8rem; }
+.ga-bp-option { display: inline-flex; align-items: center; gap: .5rem; min-height: 2rem; cursor: pointer; }
+.ga-bp-option:has(:disabled) { cursor: default; }
+.ga-bulletproof .ga-part-pill { gap: .35rem; }
+.ga-bulletproof .icon { width: .9rem; height: .9rem; }
+.ga-bulletproof .is-fitted .icon { color: var(--sg-lagoon); }
+.ga-bp-change { color: var(--sg-text-projected); }
+.ga-bulletproof .note { margin: .3rem 0 0; }
 /* VEHICLE STATS (1.57.0): the estimated bars (stock, and the gain the upgrades add on top), in the Garage and the studio */
 .vs-card { display: grid; gap: .35rem; }
 .vs-r { display: grid; grid-template-columns: minmax(6.5rem, auto) minmax(0, 1fr) 3.2rem; align-items: center; gap: .55rem; font-size: .78rem; }
@@ -2698,10 +2727,42 @@ button.w3e-wpic { cursor: pointer; }
 .ns-card-from { font-size: var(--sg-text-label); color: var(--sg-text-3); }
 .ns-card-pc { font-size: var(--sg-text-label); color: var(--sg-text-2); }
 /* 1.60.0 (npcskin): a look whose skin may not match its character, and Keep the own skin under What to change */
-.ns-card-skin { font-size: var(--sg-text-label); color: var(--sg-text-2); }
+.ns-card-skin, .ns-card-note { font-size: var(--sg-text-label); color: var(--sg-text-2); }
 .cl-parts .cl-ownskin-note { flex-basis: 100%; margin: 0; }
 .ns-card-act { grid-area: act; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sg-space-2); }
 .ns-card-act .pa-tile-s { margin-inline-start: 0; }
+/* 1.61.0 (npcfaces, ui/npcfaces.js): a look's face picture over its round initial (NPC swap's cards, Character looks'
+   rows, the new Wardrobe's sheet), a button that shows it bigger on hover, keyboard focus and tap. The initial stays
+   underneath until the picture is in (is-in), so a slow or missing picture never shows as a broken image */
+.npcf {
+  position: relative; display: grid; flex: none; align-self: start; padding: 0; margin: 0; border: 0; border-radius: 50%;
+  background: none; color: inherit; cursor: zoom-in; min-inline-size: 2.75rem; min-block-size: 2.75rem;   /* 44 px: a finger's size */
+  inline-size: 2.75rem; block-size: 2.75rem; grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.npcf > * { grid-area: 1 / 1; }
+.npcf-img {
+  inline-size: 100%; block-size: 100%; border-radius: 50%; object-fit: cover; object-position: 50% 30%; opacity: 0;
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--pa-c, var(--sg-tube-lucia)) 60%, transparent); background: var(--sg-surface-3);
+  transition: opacity var(--sg-dur-fast, .15s);
+}
+.npcf-img.is-in { opacity: 1; }
+.npcf:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 3px; }
+.npcf-big {
+  position: absolute; inset-block-start: 0; inset-inline-start: calc(100% + .6rem); z-index: 40; display: none; gap: .35rem;
+  inline-size: 10rem; padding: .4rem .4rem .5rem; border-radius: var(--sg-radius-md); border: 1px solid var(--sg-line-2);
+  background: var(--sg-surface-1); box-shadow: var(--sg-elev-2); pointer-events: none; cursor: default;
+}
+.npcf-big img { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 1; border-radius: calc(var(--sg-radius-md) - 4px); object-fit: cover; background: var(--sg-surface-3); }
+.npcf-big-n { font-size: var(--sg-text-label); font-weight: 700; color: var(--sg-text-1); text-align: center; overflow-wrap: anywhere; }
+.npcf:focus-visible .npcf-big, .npcf[aria-expanded="true"] .npcf-big { display: grid; }
+@media (hover: hover) and (pointer: fine) { .npcf:hover .npcf-big { display: grid; } }
+.npcf[data-npcf-hide] .npcf-big { display: none; }
+.npcf-note { margin: 0; }
+.npcf-note b { margin-inline-end: .3rem; color: var(--sg-text-1); }
+.ns-card > .npcf { grid-area: av; }
+.cl-row > .pa-av, .cl-row > .npcf { flex: none; align-self: flex-start; }
+:is(.ns-card, .cl-row) > .npcf .pa-av, .cl-row > .pa-av { grid-area: 1 / 1; inline-size: 2.75rem; block-size: 2.75rem; font-size: 1.15rem; }
+@media (prefers-reduced-motion: reduce) { .npcf-img { transition: none; } }
 .ns-adv { margin-block-start: var(--sg-space-6); padding: var(--sg-space-4) var(--sg-space-5); border-radius: var(--sg-radius-md); border: 1px solid var(--sg-line-2);
   border-inline-start: 3px solid var(--sg-sign-red-text); background: var(--sg-surface-1); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sg-space-2); }
 .ns-adv > *, .ns-pick > * { min-width: 0; }
@@ -2711,6 +2772,34 @@ button.w3e-wpic { cursor: pointer; }
 .ns-adv .mc-find { display: flex; flex-wrap: wrap; gap: var(--sg-space-2); }
 .ns-adv .mc-find select, .ns-adv .mc-find input { flex: 1 1 14rem; min-width: 0; }
 .ns-link { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sg-space-2) var(--sg-space-3); }
+/* 1.62.0 (anyhash-162): Custom hash in NPC swap (app.js nsHashHtml), laid out as the Advanced part below it */
+.ns-hash { margin-block-start: var(--sg-space-6); padding: var(--sg-space-4) var(--sg-space-5); border-radius: var(--sg-radius-md); border: 1px solid var(--sg-line-2);
+  border-inline-start: 3px solid var(--sg-sign-red-text); background: var(--sg-surface-1); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sg-space-2); }
+.ns-hash > * { min-width: 0; }
+.ns-hash .note, .ns-hash .ah-warn p { margin: 0; }
+.ns-hash .ah-warn { display: grid; gap: .35rem; }
+.ah-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sg-space-2) var(--sg-space-3); }
+.ah-f { display: grid; gap: .25rem; flex: 1 1 12rem; min-width: 0; }
+.ah-f-hash { flex: 2 1 16rem; }
+.ah-f input, .ah-f select { min-width: 0; inline-size: 100%; min-block-size: var(--sg-control-h-sm); box-sizing: border-box; }
+.ah-f input { font-family: var(--sg-font-mono, ui-monospace, monospace); }
+.ah-res { display: grid; gap: .35rem; padding: .6rem .8rem; border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-md); }
+.ah-res-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .6rem; margin: 0; }
+.ah-res .is-unknown, .ah-row .is-unknown { color: var(--sg-text-3); font-style: italic; }
+.ah-sub { margin: var(--sg-space-2) 0 0; }
+.ah-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.ah-row { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; padding: .45rem .7rem; border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-md); }
+.ah-row-part { font-weight: 600; }
+.ah-row-hash { font-variant-numeric: tabular-nums; }
+.ah-row .btn { margin-inline-start: auto; }
+/* 1.62.0 (sliders-162): Body sliders, an Edit section of its own (app.js panelBodySliders): Paste a body code at the top,
+   then the Character looks card, always open; the old places keep a link to it (bsLink) */
+.bs-link { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sg-space-2) var(--sg-space-3); margin-block: var(--sg-space-3); }
+.bs-sec { display: grid; gap: var(--sg-space-3); }
+.bs-sec > .cl-sliders { margin: 0; }
+.bs-code { padding: .75rem 1rem; border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-md); background: var(--sg-surface-1); }
+.bs-code .cl-sl-share { margin: 0; }
+.bs-code .note { margin: .5rem 0 0; }
 @media (max-width: 600px) {
   .ns-who { grid-template-columns: minmax(0, 1fr); }
   .ns-who-card { min-block-size: 4.25rem; }
@@ -3693,6 +3782,10 @@ a.mast-pill { text-decoration: none; }
 .ge-sec-h { display: flex; align-items: center; gap: .45rem; margin: 0; font-size: var(--sg-text-body); font-weight: 700; color: var(--sg-text-1); }
 .ge-sec-h .icon { width: 1.05rem; height: 1.05rem; color: var(--sg-text-accent); }
 .ge-only { margin-inline-start: auto; font-size: .72rem; font-weight: 600; color: var(--sg-text-3); }
+/* 1.62.0: the Look list's note (app.js geCfgSel): on a line of its own under the 3D view's options */
+.m3d-opts > .m3d-cfg-note { flex-basis: 100%; }
+.m3d-cfg-note { margin: 0; }
+.m3d-cfg-note .ge-only { margin-inline-end: .35rem; }
 .ge-fine { margin: 0; font-size: var(--sg-text-label); line-height: 1.45; color: var(--sg-text-3); }
 .ge-cars { list-style: none; margin: 0; padding: 2px 2px .5rem; display: grid; grid-auto-flow: column; grid-auto-columns: 12rem; gap: .5rem;
   overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: inline proximity; scrollbar-width: thin; }
@@ -4063,7 +4156,7 @@ details.note-fold > summary:focus-visible { outline: 2px solid var(--sg-focus); 
 .exp-mark svg, .exp-switch > svg { width: .9rem; height: .9rem; flex: none; }
 .exp-switch { flex-wrap: wrap; row-gap: .25rem; }
 .exp-switch > svg { color: var(--sg-sign-yellow); margin-inline-end: -.35rem; }
-.exp-switch input:checked + .track { background: var(--sg-sign-yellow) padding-box, var(--sg-sign-yellow) border-box;
+.exp-switch input:checked + .track { background: var(--sg-sign-yellow);
   box-shadow: 0 0 0 1px rgb(246 215 50 / .9), 0 0 8px rgb(246 215 50 / .45); }
 .exp-switch input:checked + .track::after { background: var(--sg-night-900); }
 
@@ -4729,6 +4822,8 @@ details.cp3-details > summary { display: inline-flex; align-items: center; min-h
 /* a calm link out to the matching savegarage.dev page, under a step's intro (1.56.0) */
 .st3-guide { margin: var(--sg-space-2) 0 0; font-size: var(--sg-text-label); }
 .st3-head > .st3-guide { margin-top: var(--sg-space-2); }
+/* importfind-161: Got a save file someone sent you? under the guide link: apart enough that their 44px hit areas don't meet */
+.st3-head > .st3-guide + .st3-got { margin-top: var(--sg-space-3); }
 .guide-link { color: var(--sg-text-2); }
 .st3-time > .icon, .st3-done > .icon { margin-top: .1rem; }
 .st3-done { font-size: var(--sg-text-lead); font-weight: 600; }
@@ -5433,6 +5528,8 @@ button.gg3-sw.gg3-hit, li.gg3-sw.gg3-hit .gg3-chip { outline: 2px dotted var(--s
 .key-from > .icon { flex: none; width: 1rem; height: 1rem; margin-top: .15rem; }
 .own-err { margin: 0; color: var(--sg-bad); font-size: var(--sg-text-small); max-width: var(--sg-measure); }
 .own-saved { margin: 0; font-size: var(--sg-text-small); color: var(--sg-text-2); }
+/* a field changed after a Save: not in use until Save again (1.62.0, GitHub #435) */
+.own-unsaved { margin: 0; font-size: var(--sg-text-small); font-weight: 600; color: var(--sg-text-1); max-width: var(--sg-measure); }
 .own-ports { margin: .35rem 0 0; padding-inline-start: 1.1rem; display: grid; gap: .2rem; }
 
 /* ==== tb3 (1.53.1): a light studio backdrop behind every garment picture. The pictures are transparent renders; on the
@@ -5821,3 +5918,200 @@ details.sp-fold > summary .cp3-picked { margin-inline-start: auto; }
   :is(.w3e-img, .w3e-limg, .w3e-mimg, .gg3-img, .wd3-mos-img):not(.is-ic), img.wd3-catpic { filter: none; }
 }
 /* ==== end uilag-160 ==== */
+
+/* 1.61.0 (qol_161 item 7): Add guns' Inventory slots tile, one per character, the Wardrobe's tile (ga-stat) on its own */
+.ga-hud.gun-slots { grid-template-columns: minmax(0, 20rem); margin-block-end: var(--sg-space-2); }
+
+/* ==== 1.62.0 Missions (missions-162): the story's chapters and missions, read only ====
+   The hero is the chapter's loading screen shown big under a scrim, the next mission's title set large over it and the
+   load menu's story percentage as a neon ring. The chapters are a road of five stops (the tabs). A drawn dusk sky with
+   the chapter's number in neon stands in for any picture that is missing. */
+.ms-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--sg-space-5);
+  min-height: clamp(15rem, 24vw, 21rem); padding: var(--sg-space-6); margin-block-end: var(--sg-space-5); border-radius: var(--sg-radius-xl);
+  overflow: hidden; isolation: isolate; box-shadow: var(--sg-elev-2), var(--sg-glow-horizon); }
+.ms-hero-art { position: absolute; inset: 0; z-index: -1; }
+.ms-hero-art::after { content: ""; position: absolute; inset: 0; background: var(--sg-scrim-start), linear-gradient(0deg, rgb(16 15 39 / .85) 0%, rgb(16 15 39 / 0) 55%); }
+.ms-hero-art img, .ms-stop-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%;
+  outline: 1px solid var(--sg-image-outline); outline-offset: -1px; opacity: 0; transition: opacity var(--sg-dur-medium) var(--sg-ease-out); }
+.ms-hero-art img.is-in, .ms-stop-art img.is-in { opacity: 1; }
+[dir="rtl"] .ms-hero-art::after { background: var(--sg-scrim-end), linear-gradient(0deg, rgb(16 15 39 / .85) 0%, rgb(16 15 39 / 0) 55%); }
+/* the drawn sky: dusk, a striped sun on the horizon, the chapter's number as an unlit-then-lit neon tube */
+.ms-sky { position: absolute; inset: 0; overflow: hidden; background:
+  radial-gradient(circle at var(--ms-sun-x, 72%) 78%, var(--sg-sun-gold) 0 9%, rgb(255 148 60 / .0) 9.2%),
+  repeating-linear-gradient(180deg, transparent 0 7px, rgb(16 15 39 / .55) 7px 10px) 0 72% / 100% 28% no-repeat,
+  var(--sg-sky-dusk); }
+.ms-sky-n { position: absolute; inset-inline-end: 6%; bottom: -.12em; font-family: var(--sg-font-display); font-weight: var(--sg-display-weight-heavy);
+  font-stretch: var(--sg-display-stretch-tight); font-size: clamp(8rem, 22vw, 16rem); line-height: 1; color: transparent;
+  -webkit-text-stroke: 3px var(--sg-flamingo); filter: var(--sg-glow-filter-sunset); }
+.ms-hero-art .ms-sky { --ms-sun-x: 50%; }
+.ms-hero-art .ms-sky-n { inset-inline-end: 24%; }
+.ms-hero-b { max-width: 40rem; text-shadow: 0 1px 12px rgb(9 8 27 / .7); }
+.ms-hero-k { display: flex; flex-wrap: wrap; gap: .25rem .75rem; margin: 0 0 var(--sg-space-2); font-size: var(--sg-text-small); color: var(--sg-text-2); }
+.ms-hero-ch { color: var(--sg-text-accent); font-weight: var(--sg-text-weight-strong); }
+.ms-hero-t { margin: 0; font-family: var(--sg-font-display); font-weight: var(--sg-display-weight); font-stretch: var(--sg-display-stretch);
+  font-size: clamp(2.25rem, 1.4rem + 3vw, 3.75rem); line-height: var(--sg-leading-display); letter-spacing: var(--sg-tracking-display); color: var(--sg-text-1); text-wrap: balance; }
+.ms-hero-lbl { display: block; font-family: var(--sg-font-text); font-size: var(--sg-text-body); font-weight: var(--sg-text-weight-strong); font-stretch: 100%;
+  color: var(--sg-text-2); letter-spacing: var(--sg-tracking-label); margin-block-end: .35rem; }
+.ms-hero-sub { display: grid; gap: .15rem; margin: var(--sg-space-3) 0 0; color: var(--sg-text-1); }
+.ms-hero-sub span + span { color: var(--sg-text-2); font-size: var(--sg-text-small); }
+.ms-hero-bio { margin: var(--sg-space-3) 0 0; max-width: var(--sg-measure-narrow); color: var(--sg-text-2); font-size: var(--sg-text-small); line-height: var(--sg-leading-body); }
+.ms-dial { position: relative; margin: 0; width: 9.5rem; text-shadow: 0 1px 8px rgb(9 8 27 / .9); display: grid; justify-items: center; gap: .4rem; text-align: center; }
+.ms-ring { width: 8rem; height: 8rem; transform: rotate(-90deg); }
+[dir="rtl"] .ms-ring { transform: rotate(-90deg) scaleY(-1); }
+.ms-ring circle { fill: none; stroke-width: 7; }
+.ms-ring-glass { stroke: var(--sg-tube-off); fill: rgb(9 8 27 / .88); }
+.ms-ring-lit { stroke-linecap: round; stroke-dasharray: var(--ms-c); stroke-dashoffset: var(--ms-off); filter: var(--sg-glow-filter-sunset); }
+@media (prefers-reduced-motion: no-preference) {
+  .ms-ring.is-first .ms-ring-lit { animation: ms-draw var(--sg-dur-scene) var(--sg-ease-emph) both; }
+}
+@keyframes ms-draw { from { stroke-dashoffset: var(--ms-c); } }
+.ms-dial figcaption { position: absolute; top: 0; height: 8rem; inset-inline: 0; display: grid; place-content: center; }
+.ms-dial-v { font-size: 1.75rem; line-height: 1; color: var(--sg-text-1); }
+.ms-dial-v small { font-size: .55em; margin-inline-start: .05em; color: var(--sg-text-2); }
+.ms-dial-l { position: absolute; top: calc(100% + .45rem); inset-inline: -2rem; padding: .15rem .5rem; border-radius: var(--sg-radius-sm); background: rgb(9 8 27 / .74);
+  font-size: var(--sg-text-label); line-height: var(--sg-leading-ui); color: var(--sg-text-1); }
+.ms-dial { padding-block-end: 2.4rem; }
+
+/* the road: five chapter stops */
+.ms-road { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sg-space-3); margin-block-end: var(--sg-space-6); }
+.ms-stop { position: relative; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto auto; align-items: center; gap: .35rem .5rem;
+  padding: 0 0 var(--sg-space-3); border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-lg); background: var(--sg-surface-1);
+  color: var(--sg-text-1); text-align: start; font: inherit; cursor: pointer; overflow: hidden; box-shadow: var(--sg-elev-1);
+  transition: border-color var(--sg-dur-fast), box-shadow var(--sg-dur-fast), transform var(--sg-dur-fast) var(--sg-ease-out); }
+.ms-stop-art { position: relative; grid-column: 1 / -1; display: block; aspect-ratio: 5 / 2; overflow: hidden; }
+.ms-stop-art .ms-sky-n { font-size: 4.5rem; -webkit-text-stroke-width: 2px; }
+.ms-stop-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, var(--sg-surface-1) 0%, rgb(26 23 52 / 0) 70%); }
+.ms-stop-t { padding-inline-start: var(--sg-space-3); font-weight: var(--sg-text-weight-strong); font-size: var(--sg-text-small); }
+.ms-stop-c { padding-inline-end: var(--sg-space-3); font-size: 1.25rem; color: var(--sg-text-2); }
+.ms-stop-c b { color: var(--sg-text-1); font-weight: inherit; }
+.ms-here, .ms-ok { position: absolute; top: .5rem; inset-inline-start: .5rem; display: inline-flex; align-items: center; gap: .25rem; padding: .1rem .55rem;
+  border-radius: var(--sg-radius-pill); font-size: var(--sg-text-label); font-weight: var(--sg-text-weight-strong); line-height: var(--sg-leading-ui); }
+.ms-here { background: var(--sg-sunset); color: var(--sg-text-on-accent); }
+.ms-ok { background: rgb(9 8 27 / .78); color: var(--sg-sign-green-text); }
+.ms-ok .icon { width: .85rem; height: .85rem; }
+.ms-stop-bar { grid-column: 1 / -1; height: 4px; margin-inline: var(--sg-space-3); border-radius: var(--sg-radius-pill); background: var(--sg-tube-off); overflow: hidden; }
+.ms-stop-bar i { display: block; height: 100%; border-radius: inherit; background: var(--sg-sunset); }
+@media (hover: hover) { .ms-stop:hover { border-color: var(--sg-line-control); transform: translateY(var(--sg-lift)); } }
+.ms-stop[aria-selected="true"] { border-color: transparent; box-shadow: var(--sg-glow-sunset), var(--sg-elev-2); }
+.ms-stop:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 3px; }
+
+/* a chapter's missions */
+.ms-ch-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem var(--sg-space-4); margin-block-end: var(--sg-space-4); }
+.ms-ch-t { margin: 0; font-family: var(--sg-font-display); font-weight: var(--sg-display-weight); font-stretch: var(--sg-display-stretch); font-size: var(--sg-text-h2); line-height: var(--sg-leading-heading); }
+.ms-ch-c { display: flex; flex-wrap: wrap; gap: .1rem var(--sg-space-3); margin: 0; color: var(--sg-text-2); }
+.ms-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sg-space-3) var(--sg-space-4); margin-block-end: var(--sg-space-5); }
+.ms-chips, .ms-seg { display: flex; flex-wrap: wrap; gap: var(--sg-space-2); }
+.ms-chip, .ms-seg-b { min-height: var(--sg-control-h-sm); padding: 0 .9rem; border: 1px solid var(--sg-line-control); border-radius: var(--sg-radius-pill);
+  background: transparent; color: var(--sg-text-2); font: inherit; font-size: var(--sg-text-small); font-weight: var(--sg-text-weight-strong); cursor: pointer;
+  transition: background var(--sg-dur-fast), color var(--sg-dur-fast), box-shadow var(--sg-dur-fast); }
+.ms-chip-n { margin-inline-start: .3rem; color: var(--sg-text-3); }
+.ms-chip[aria-pressed="true"], .ms-seg-b[aria-pressed="true"] { background: var(--sg-surface-3); color: var(--sg-text-1); border-color: transparent; box-shadow: var(--sg-glow-sunset); }
+.ms-chip[aria-pressed="true"] .ms-chip-n { color: var(--sg-text-accent); }
+.ms-seg { gap: 0; padding: 3px; border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-pill); }
+.ms-seg-b { border-color: transparent; }
+.ms-chip:focus-visible, .ms-seg-b:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 2px; }
+.ms-find { position: relative; display: flex; align-items: center; flex: 1 1 13rem; max-width: 20rem; }
+.ms-find .icon { position: absolute; inset-inline-start: .75rem; width: 1rem; height: 1rem; color: var(--sg-text-3); pointer-events: none; }
+.ms-find input { width: 100%; min-height: var(--sg-control-h-sm); padding: 0 .9rem 0 2.25rem; border: 1px solid var(--sg-input-border); border-radius: var(--sg-radius-pill);
+  background: var(--sg-input-bg); color: var(--sg-text-1); font: inherit; font-size: var(--sg-text-small); }
+[dir="rtl"] .ms-find input { padding: 0 2.25rem 0 .9rem; }
+.ms-find input:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 1px; border-color: var(--sg-input-border-focus); }
+.ms-spoil { display: inline-flex; align-items: center; gap: .5rem; font-size: var(--sg-text-small); color: var(--sg-text-2); cursor: pointer; }
+.ms-spoil input { width: 1.1rem; height: 1.1rem; accent-color: var(--sg-coral); }
+.ms-grid { list-style: none; margin: 0 0 var(--sg-space-5); padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(16.5rem, 1fr)); gap: var(--sg-space-4); }
+.ms-card { display: grid; grid-template-rows: auto 1fr; border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-lg); background: var(--sg-surface-1); overflow: hidden; box-shadow: var(--sg-elev-1); }
+/* the drawn band: lit dusk for a mission done, unlit night for one to come */
+.ms-band { position: relative; height: 4.25rem; overflow: hidden; background:
+  repeating-linear-gradient(180deg, transparent 0 5px, rgb(9 8 27 / .5) 5px 7px) 0 100% / 100% 45% no-repeat, var(--sg-sky-night); }
+.ms-card.is-done .ms-band, .ms-card.is-next .ms-band { background:
+  repeating-linear-gradient(180deg, transparent 0 5px, rgb(16 15 39 / .5) 5px 7px) 0 100% / 100% 45% no-repeat, var(--sg-sky-dusk) 0 70% / 100% 260%; }
+.ms-band-n { position: absolute; inset-inline-end: .75rem; bottom: -.2em; font-size: 3.75rem; line-height: 1; color: transparent; -webkit-text-stroke: 1.5px var(--sg-tube-off); }
+.ms-card.is-done .ms-band-n { -webkit-text-stroke-color: var(--sg-flamingo); filter: var(--sg-glow-filter-sunset); }
+.ms-card.is-next { border-color: transparent; box-shadow: var(--sg-glow-sunset), var(--sg-elev-2); }
+.ms-card.is-next .ms-band-n { -webkit-text-stroke-color: var(--sg-sun-gold); }
+/* a mission's picture (GTABase.com's): 16:9 over the band, which comes back if it fails; dimmed for a mission not played
+   yet, its number kept small in the corner */
+.ms-band.has-pic { height: auto; aspect-ratio: 16 / 9; }
+.ms-pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; outline: 1px solid var(--sg-image-outline); outline-offset: -1px;
+  opacity: 0; transition: opacity var(--sg-dur-medium) var(--sg-ease-out), filter var(--sg-dur-medium) var(--sg-ease-out); }
+.ms-pic.is-in { opacity: 1; }
+.ms-card.is-left .ms-pic.is-in { opacity: .55; filter: grayscale(.65); }
+.ms-band.has-pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(9 8 27 / .72) 0%, rgb(9 8 27 / 0) 45%); pointer-events: none; }
+.ms-band.has-pic .ms-band-n { z-index: 1; font-size: 2.5rem; bottom: -.12em; }
+.ms-card-b { display: grid; align-content: start; gap: var(--sg-space-2); padding: var(--sg-space-3) var(--sg-space-4) var(--sg-space-4); }
+.ms-card-t { margin: 0; font-family: var(--sg-font-display); font-weight: var(--sg-display-weight); font-stretch: var(--sg-display-stretch); font-size: var(--sg-text-h3); line-height: var(--sg-leading-heading); }
+.ms-card.is-left .ms-card-t { color: var(--sg-text-2); }
+.ms-pill { justify-self: start; display: inline-flex; align-items: center; gap: .3rem; padding: .1rem .6rem; border-radius: var(--sg-radius-pill);
+  border: 1px solid var(--sg-line-2); font-size: var(--sg-text-label); font-weight: var(--sg-text-weight-strong); color: var(--sg-text-3); }
+.ms-pill .icon { width: .85rem; height: .85rem; }
+.ms-pill.is-done { border-color: rgb(53 194 109 / .5); color: var(--sg-sign-green-text); }
+.ms-pill.is-next { border-color: transparent; background: var(--sg-sunset); color: var(--sg-text-on-accent); }
+.ms-meta { display: flex; flex-wrap: wrap; gap: .25rem var(--sg-space-3); margin: 0; font-size: var(--sg-text-small); color: var(--sg-text-2); }
+.ms-time { display: inline-flex; align-items: center; gap: .3rem; }
+.ms-time .icon { width: .9rem; height: .9rem; color: var(--sg-text-3); }
+.ms-time .fig { color: var(--sg-text-1); }
+.ms-side { color: var(--sg-orchid); }
+.ms-bio { margin: 0; font-size: var(--sg-text-small); line-height: var(--sg-leading-body); color: var(--sg-text-2); }
+.ms-bio.is-clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+.ms-more { justify-self: start; padding: .15rem 0; border: 0; background: none; color: var(--sg-text-accent); font: inherit; font-size: var(--sg-text-small); font-weight: var(--sg-text-weight-strong); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.ms-more:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 2px; border-radius: var(--sg-radius-xs); }
+.ms-empty { padding: var(--sg-space-6) var(--sg-space-4); border: 1px dashed var(--sg-line-2); border-radius: var(--sg-radius-lg); text-align: center; color: var(--sg-text-2); margin-block-end: var(--sg-space-5); }
+.ms-empty p { margin: 0 0 var(--sg-space-3); }
+.ms-how { margin-block-start: var(--sg-space-5); max-width: var(--sg-measure); color: var(--sg-text-2); font-size: var(--sg-text-small); }
+.ms-how summary { cursor: pointer; color: var(--sg-text-1); font-weight: var(--sg-text-weight-strong); }
+.ms-how p { line-height: var(--sg-leading-body); }
+.ms-credit { margin: var(--sg-space-4) 0 0; color: var(--sg-text-3); font-size: var(--sg-text-label); }
+.ms-credit a { color: var(--sg-text-2); text-underline-offset: 3px; }
+.ms-credit a:hover { color: var(--sg-text-1); }
+.ms-credit a:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 2px; border-radius: var(--sg-radius-xs); }
+
+@media (max-width: 860px) {
+  .ms-hero { grid-template-columns: 1fr; padding: var(--sg-space-5); padding-block-start: clamp(7rem, 30vw, 11rem); }
+  .ms-hero-art::after { background: linear-gradient(0deg, rgb(16 15 39 / .95) 0%, rgb(16 15 39 / .8) 45%, rgb(16 15 39 / 0) 85%); }
+  .ms-dial { grid-row: 1; justify-self: start; display: flex; align-items: center; width: auto; padding: 0; gap: var(--sg-space-3); text-align: start; }
+  .ms-ring { width: 4.5rem; height: 4.5rem; }
+  .ms-dial figcaption { position: static; height: auto; display: grid; place-content: start; }
+  .ms-dial-l { position: static; background: none; padding: 0; }
+  .ms-road { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 4px var(--sg-space-2); margin-inline: -4px; }
+  .ms-stop { flex: 0 0 9.5rem; scroll-snap-align: start; }
+}
+@media (max-width: 600px) {
+  .ms-find { max-width: none; flex-basis: 100%; }
+  .ms-grid { grid-template-columns: 1fr; }
+}
+@media (forced-colors: active) {
+  .ms-stop[aria-selected="true"], .ms-chip[aria-pressed="true"], .ms-seg-b[aria-pressed="true"], .ms-card.is-next { outline: 2px solid Highlight; }
+  .ms-sky-n, .ms-band-n { color: CanvasText; -webkit-text-stroke: 0; }
+}
+/* ==== end Missions ==== */
+
+/* ==== Join Discord (1.62.0, discordtab-162): its pill in the masthead, beside Help, and its page (app.js viewDiscord).
+   The mark is Discord's blurple, lightened for the dark top bar and darkened for the light theme; the page is quiet,
+   with its one primary the invite. ==== */
+#discord-pill .icon, .dc-head .chip .icon { color: #a5acff; }
+:root[data-theme="light"] :is(#discord-pill, .dc-head .chip) .icon { color: #4752c4; }
+.dc-head .chip .icon { width: 1rem; height: 1rem; }
+.dc-join { margin-top: var(--sg-space-2); }
+.dc-join .note { margin: 0; }
+.dc-places { list-style: none; margin: var(--sg-space-4) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--sg-space-4); }
+.dc-place { display: flex; align-items: flex-start; gap: var(--sg-space-4); min-width: 0; padding: var(--sg-space-5); border-radius: var(--sg-radius-lg);
+  background: var(--sg-surface-1); border: 1px solid var(--sg-line-2); }
+.dc-place .porthole { width: 2.75rem; height: 2.75rem; border-width: 1.5px; color: var(--sg-text-2); }
+.dc-place .porthole .icon { width: 1.25rem; height: 1.25rem; }
+.dc-place-b { min-width: 0; }
+.dc-place h3 { margin: 0; font-size: var(--sg-text-body); }
+.dc-chan { margin: .2rem 0 .45rem; font: 600 var(--sg-text-small)/1.4 var(--sg-font-mono); color: var(--sg-text-accent); direction: ltr; unicode-bidi: isolate; overflow-wrap: anywhere; }
+.dc-place p:last-child { margin: 0; color: var(--sg-text-2); font-size: var(--sg-text-small); line-height: 1.5; }
+.dc-safe { max-width: var(--sg-measure); }
+@media (max-width: 600px) {
+  /* the mark alone (its name stays for screen readers), in the row with the other pills rather than the corner where
+     styles.css pins Help and the heart; relative and above, as the VIP pill, so #find-pill's hit area doesn't take it */
+  #discord-pill { position: relative; z-index: 1; inset: auto; width: 2rem; padding: 0; justify-content: center; }
+  #discord-pill::after { inset: -6px; }
+  #discord-pill .mast-pill-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+  .dc-place { padding: var(--sg-space-4); }
+}
+@media (forced-colors: active) {
+  #discord-pill .icon, .dc-head .chip .icon { color: CanvasText; }
+}
+/* ==== end Join Discord ==== */

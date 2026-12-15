@@ -40,6 +40,11 @@ The whole app state, polled about once a second by the UI.
   "readyToUpload": false,                             // edits are saved and waiting to be sent
   "selectionId": "5f2c0e9a71b84d3c6a0e1f27",          // what is open: see Saves on this computer (absent before anything is)
   "localEdit": false,                                 // a decrypted file is open on its own (absent until one has been)
+  "localFrom": {"host": "C0151B94DE35", "session": "20261125-074227"} | null,
+                                                      // 1.62.0: with localEdit, the download on this computer the file is a
+                                                      // save of (opened from it, or a file edited here that was), session as
+                                                      // POST /api/open-history takes it. Send to PS5 opens it and puts the
+                                                      // file back in its save, with no new download (GitHub #444)
   "draftSession": "a41e09c2d5b7f3e8016c4d9b",         // the open download, the same across restarts (with hasSession)
   "snapshot": {"date": "20261125-074227", "sent": false, "older": false},   // the open download (not with localEdit)
   "keptSend": {"id": "20261125-074227", "date": "20261125-074227", "edited": true, "sent": false} | null,
@@ -74,7 +79,7 @@ The whole app state, polled about once a second by the UI.
   "skipped": [{"file": "sdimg_SAVEDATASARC0003", "subtitle": "Mission name", "why": "damaged", "savedAt": "2026-11-23T16:50:01Z" | null}],   // story saves left out: "damaged", "decrypt", "layout" or "empty" (1.53.0)
   "users": [{"id": "1447854d", "name": "Name"}],   // the users of the PS5 the session came from (its transfer data)
   "fileCount": 11,                                    // saves of the downloaded account, all of which go back to the PS5
-  "version": "1.60.1",
+  "version": "1.63.1",
   "canQuit": false,                                   // true in the desktop builds
   "update": {"auto": true, "mode": "install", "why": null, "flavour": "windows", "status": "ready", "current": "1.30.0",
              "latest": "1.30.1", "error": null, "progress": null, "total": null, "checked": 1795651200, "installed": null,
@@ -91,7 +96,8 @@ The whole app state, polled about once a second by the UI.
   "ownPs5": {"on": true, "host": "192.168.1.50", "keyPort": 9022, "jobPort": 9023, "use": "first", "crypto": true,
              "alone": true, "last": {"ok": true, "jobs": true, "keys": true, "jobsWhy": null, "keysWhy": null, "ago": 12} | null},
   "pool": {"available": true, "keys": false, "crypt": false},
-  "queueWait": {"on": true, "minutes": 30, "default": 30},
+  "queueWait": {"on": true, "minutes": null, "default": null},
+  "awake": true,
   "saveLine": {"on": false, "available": true, "forced": false, "needsQueueWait": false},
   "reachOut": {"available": false, "on": false, "after": 0}
 }
@@ -149,7 +155,14 @@ the backup is asked again 30 s after each busy answer, GarlicSaves again once it
 `garlic-limits.json`), at least 60 s after its last try, when its free queue is open or due to reopen (every 5 minutes
 while it reads closed with no reopen time). The first good result is used; only once the queue-wait setting is used up
 does the job end, with `garlic_queue_cap`. Meanwhile `job.crypto[...]` carries `"wait": {"why": "closed" | "limited",
-"waiting"}`, `waiting` the free queue's count when the stats give it. Priority accounts go to GarlicSaves as before. "Save edits to all saves" encrypts two saves at a time and imports them in order.
+"waiting"}`, `waiting` the free queue's count when the stats give it. Priority accounts go to GarlicSaves as before. 1.61.0:
+an HTTP 500, 502, 504 or 520 to 527 from the backup service with none of its one-word reasons comes from the web server
+in front of it (nginx, Cloudflare), not the service: it is tried again 15, 30 and 60 s later, then counts as the backup
+being busy (in a free wait it is asked again after 30 s, then twice as long each time, at most 5 minutes). A job that
+ends that way (the tries, or the queue-wait setting, used up) ends with `backup_unreachable` and a `detail` such as
+`Save Garage's backup service couldn't be reached (HTTP 500 from the web server) for 34 minutes`, never `internal`; the
+relay's own refusals (401, 403, 422) are as before. The key relay's 5xx from its web server is asked once more 2 s later,
+then the next key service (or GarlicSaves) gives the keys. "Save edits to all saves" encrypts two saves at a time and imports them in order.
 
 `ownPs5` (1.56.0, GitHub #200) is the user's own jailbroken PS5 running GarlicTransfer's save helper
 (engine/localworker.py), the Sign in step's "Use my own jailbroken PS5 (GarlicTransfer helper)". `on`: it is set;
@@ -450,7 +463,7 @@ item by hash refuse it for them (`hides_outfit`).
 
 The wardrobe's garment names in one of the page's languages (engine/garmentnames_i18n.py, read only, the same for every
 save), for display and search only: nothing that checks or writes a save reads them. From 1.52.0. `lang` is one of the
-page's language codes (`de`, `nl`, `fr`, `es`, `pt-BR`, `it`, `pl`, `ru`, `ar`, `ja`, `ko`, `zh-CN`, `zh-TW`, `tr`); English,
+page's language codes (`de`, `nl`, `fr`, `es`, `pt-BR`, `it`, `pl`, `ru`, `ar`, `ja`, `ko`, `zh-CN`, `zh-TW`, `tr`, `vi`); English,
 or a code it doesn't know, answers empty maps.
 
 ```jsonc
@@ -461,8 +474,8 @@ or a code it doesn't know, answers empty maps.
 
 `names` is per item hash the game's own name in that language (its text tables, "Name (Variant)" as in English), or,
 for a piece the game has no text for, Save Garage's own descriptive name translated. `types` translates
-`itemcatalog.TYPES`, the words for pieces with no other name. `gameText` is false for Dutch, Arabic and Turkish, which
-the game doesn't ship: the page keeps the game's English names there, as the game shows them to those players.
+`itemcatalog.TYPES`, the words for pieces with no other name. `gameText` is false for Dutch, Arabic, Turkish and
+Vietnamese, which the game doesn't ship: the page keeps the game's English names there, as the game shows them to those players.
 
 ## GET /api/outfit-art
 
@@ -698,6 +711,15 @@ each `{id, name, model, src: 'gen', gen: true, kind: 'cast' | 'people', kits: {f
 {kits, label, flag, allowUnwritten} | null, left}`: `outfit.kits` is one string of space-separated kits (`item` or
 `item.state`, the state 44e21c90 when left out), `left` the number of outfit pieces left out. A 'people' look is one
 face of a model of many people, face and hair only. Never tried on a console: the page says "Not tested yet".
+
+## POST /api/charlooks/check
+
+`{"file", "who": "lucia" | "jason", "restore": <the kept copy of the own look, as the page sends it with the edit>}`.
+Nothing written (1.61.0, lookback). Whether the kept copy can go back into this save: `{match, anyway, problem}`.
+`match`: "Put back" writes it exactly. When not (`problem`: `restore_mismatch` when the game rewrote the look records
+since the copy was kept), `anyway` says whether the copy's own face, hair and body can be written over the save's
+records as they are now (the edit's `restore` with `"anyway": true`; refused `restore_invalid` otherwise). `{refused}`
+for a request it can't read (`bad_request`).
 
 ## GET /api/wardrobe-check
 
@@ -955,6 +977,20 @@ type all done where some stunts were marked done without the map's tick, `{"part
 ["jumps", "base"], "options": {"challenges": true, "basePar": true}}, "changes": 182}`, the stat edits of
 `POST /api/stunt-edits` with those options. Both are experiments, which the page offers with Experimental on.
 
+## GET /api/missions?file=…
+
+1.62.0, the Missions tab: the story's missions chapter by chapter and which this save has done. Read only
+(`engine/missions.py`); a `file` that isn't open is `404 no_slot`. `{"known": true, "percent": 32.670002, "records": 33,
+"percentFromRecords": 32.67, "chapter": 2, "chapterDone": 1, "upNext": "mtl_mont", "chapters": [{"n": 1, "done": 23,
+"of": 23, "optionalDone": 0, "optionalOf": 0}, ...], "missions": [{"id": "mtl_pain", "title": "Slam Dunk", "chapter": 2,
+"order": 9, "optional": false, "done": true, "source": "record", "parts": 1, "partsDone": 1, "bestTime": 1224878,
+"bio": "..."}, ...], "unknown": []}`. `id` is the game's mission id; `title` and `bio` are the game's English text (bio
+`null` where the game has no replay description). `done` comes from the completion records (`source` `record`) or, where
+the game writes none, the mission's stats (`stats`); `bestTime` is milliseconds, 0 when not known. `percent` is the load
+menu's story percentage as the save holds it, `percentFromRecords` what its story records give. `chapter` is the chapter
+being played (its content tag), `upNext` the first main mission of it not done. `unknown` lists story records (hex) the
+list doesn't name. `known` false: the completion records can't be read, and nothing is marked done.
+
 ## GET /api/progress-export?file=…&format=json|csv
 
 1.60.0, the Completion tab's Export progress (under More you can do): what this save has done and not done, as a file
@@ -1122,12 +1158,12 @@ World tab sets the levels in it).
 | `/api/line/settings` | `{"on": true \| false}` | The Save Garage line (see "The Save Garage line"): on is kept as `"saveLine": true` in `config.json`, off (the default) by leaving it out; returns `saveLine`. `SAVEGARAGE_QUEUE=1`/`0` overrides it (`forced`) |
 | `/api/reachout/settings` | `{"on": true \| false}` | Windows only (GitHub #333, Experimental): "Let Save Garage reach out to the PS5". On, kept as `"reachOut": true` in `config.json`, the pairing and the send-back announce themselves to the PS5 when no search from it has arrived `after` (10) seconds after they start; off (the default) by leaving it out. Returns `reachOut`; turning it on elsewhere is `bad_request` |
 | `/api/line/skip` | `{}` | Leave the Save Garage line now ("Don't wait"): a send-back or download goes ahead at once, a save job goes to the fallback the player allows (`saveline.LineSkipped`). Offered only when `job.line.canSkip` |
-| `/api/queue/settings` | `{"minutes": 0 \| 1-1440 \| null}` | Waiting in GarlicSaves' queue (GitHub #253, see "Waiting in GarlicSaves' queue"): the most minutes to wait (`30`, the default, is kept by leaving `"queueWait"` out of `config.json`), `0` for off (the waits before 1.57.0), `null` for no limit; returns `queueWait` |
+| `/api/queue/settings` | `{"minutes": 0 \| 1-1440 \| null}` | Waiting in GarlicSaves' queue (GitHub #253, see "Waiting in GarlicSaves' queue"): the most minutes to wait, `0` for off (the waits before 1.57.0), `null` for no limit (the default from 1.61.0, when `"queueWait"` isn't in `config.json`; 30 minutes before); every choice is kept in `config.json`, the default too; returns `queueWait` |
 | `/api/backup/settings` | `{"on": true \| false}` | Lets Save Garage's backup service step in when GarlicSaves can't do a decrypt, encrypt or re-sign, or is slow to (`true`, the default; see `backupService` above), or keeps it out (`false`, saved as `"backupService": false` in `config.json`); returns `backupService` |
 | `/api/pool/settings` | `{"keys"?: bool, "crypt"?: bool}` | The two volunteer-pool consents, both off by default and separate from the backup switch (see `pool` above): `keys` routes transfer keys through a community console (no save sent), `crypt` routes the save crypto through one (the save and its PSN account ID). Saved under `"pool"` in `config.json` (only the `true` ones are kept); returns `pool` |
 | `/api/pair/forget` | none | Removes the saved pairing for the selected console and firmware and returns the updated state |
 | `/api/download` | optional `{"reuse": true}` | Downloads and backs up the GTA VI saves, and decrypts the one the page opens first (`reuse`: see [Download reuse](#download-reuse); the others: see decrypt on demand under the state above) |
-| `/api/retry-decrypt` | none | Retries GarlicSaves decryption on the latest restorable download for the selected PS5 that has no story save decrypted yet (matching the account recorded in `download-entry.txt`), without reconnecting to the PS5. Refused with `no_pending_download` when none is waiting |
+| `/api/retry-decrypt` | none, or `{"backup", "name"}` | Retries GarlicSaves decryption on the latest restorable download for the selected PS5 that has no story save decrypted yet (matching the account recorded in `download-entry.txt`), without reconnecting to the PS5. Refused with `no_pending_download` when none is waiting. With `backup` (retrydec-161): a download Open a save on this computer lists, no PS5 needed, as job `redecrypt` (see "Saves on this computer") |
 | `/api/decrypt-slot` | `{"file": "sdimg_…", "selectionId": "…"}` | 1.56.0: decrypts a save of the open download that isn't decrypted yet, in the background (not a job); answers the state. See decrypt on demand under the state above. `bad_slot` for a save not in the download, `selection_changed` for another download |
 | `/api/choose-account` | `{"owner": "<account id>", "title": "<title id>"}` | Answers the download's question when the PS5 has more than one GTA VI save folder (several accounts, or one account with GTA VI from two store regions, issue #159): while the job's stage is `choose_account`, `job.accounts` lists one `{id, name, title, region, savedAt}` per account and title ID (`region` as in `state.titleCopy`, `savedAt` when the PS5 last wrote that folder or `null`) and only those pairs are accepted. `title` may be left out when that account has one. Only that one save folder is downloaded, edited and sent back |
 | `/api/stunt-edits` | `{"file": "…", "groups": ["jumps", "base", "bridges"], "options": {"challenges": true, "basePar": true}}` | The stat edits that mark those stunt types found and completed, for the page to add to `stats`. When every stunt of a kind is done, the county counters of Progress > Stunts too (stunt jumps 55 / 17 / 13 / 16 / 29 and under-the-bridge flights 67 / 35 / 32 / 17 / 51 for Vice-Dale, Mariana, Leonard, Lummox and Kelly). `options`, each off unless `true`, sent by the page's experiment Stunt challenges on the map (1.57.0, #231): `challenges` (stunt jumps done with their challenge: `completionstate` 3, `stuntjumpchallengescompleted.stuntjumps` and, once all 130 are, its county rows; as the game writes them, not tested on a PS5 through this code) and `basePar` (base jumps under par time, `completionstate` 3, `partimecompleted` and `partimescompleted.basejumps`, as a player's game-written save holds 2 base jumps played under par). No best-run times or distances are written. Another key or a value that isn't a boolean is dropped |
@@ -1343,11 +1379,22 @@ before anything more is sent. Each part is written to a folder of its own in the
 curl by its plain ASCII name from that folder on Windows (as the save itself is), and that folder is removed however
 the upload ends. `job.crypto` stays at `sending` until the job has its ID.
 
+### Keeping the computer awake
+
+awake-161 (GitHub #380). While a job runs (`start_job`: a download, a send-back, saved edits, a save job waiting in
+GarlicSaves' queue or for the backup service) or saves are decrypted in the background, the engine keeps the computer
+from sleeping (`engine/keepawake.py`, reference-counted): `SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED)`
+from a thread of its own on Windows, `/usr/bin/caffeinate -i -w <engine pid>` on macOS, `systemd-inhibit --what=sleep`
+on Linux when it is there (nothing otherwise). Only system sleep is held off; the display may sleep. It lets go when the
+last of them ends, fails or is cancelled, and when Save Garage exits. A failing OS call is said once in the job log and
+never fails the job. `state.awake` is `true` while the computer is being kept awake (held, and the OS took it); the
+waiting cards then say "Save Garage keeps this computer awake while it waits."
+
 ### Waiting in GarlicSaves' queue
 
 GitHub #253 (1.57.0). When GarlicSaves is overloaded, Save Garage holds its place in GarlicSaves' queue instead of failing
 after a few seconds. `state.queueWait` is `{"on", "minutes", "default"}`: `minutes` is the most it waits (`config.json`
-`"queueWait"`, 30 unless set; `null` no limit; `0` off, which is exactly the behaviour before 1.57.0), set with
+`"queueWait"`, no limit unless set (1.61.0; it was 30 minutes, and a 30 picked before 1.61.0 wasn't written, so it reads as no limit now); `null` no limit; `0` off, which is exactly the behaviour before 1.57.0), set with
 `/api/queue/settings` and on the Sign in step's Advanced options. While it is on (`garlic.Garlic.queue_wait`):
 
 * A request keeps its place: the same GarlicSaves job is checked until it is done, never sent again. GarlicSaves' job
@@ -1924,22 +1971,24 @@ the game writes one, for each shop the list lacks, after the rows already there 
 No row is removed or changed. Without `"experimental": true` it is refused with `experimental_off`; a list in a shape
 the game doesn't write with `layout_changed`. Experimental, not tested on a PS5.
 
-### Street encounters (Completion tab, experimental, 1.58.0, GitHub #193)
+### Street encounters (Completion tab, experimental, 1.58.0, GitHub #193 and #412)
 
 ```jsonc
-"completion": {"encounters": {"experimental": true, "families": ["3a4319f1"]}}
+"completion": {"encounters": {"experimental": true, "families": ["3a4319f1", "8cb946ac"]}}
 ```
 
 `encounters` in GET /api/completion reads Cooldowns' FamilyCooldowns (FamilyNames, ExpireTimes, VariationIndices,
-Categories): `families`, in 1.58.0 only the Dumpster Lawyer `3a4319f1` (the one tested, listed even with no records
-yet), with `id`, `script`, `name`, `tested` (`"xbox"`), `records`, `never` (ExpireTimes 4294967295, never ends),
+Categories): `families`, the tested ones only (the Dumpster Lawyer `3a4319f1`, `dumpsterped`, since 1.58.0; the VR guy
+at the Key Lento house `8cb946ac`, `vrsexsession`, since 1.61.0; each listed even with no records yet), with `id`,
+`script`, `name`, `tested` (`"xbox"` or `"ps5"`, the console a player tested it on), `records`, `never` (ExpireTimes 4294967295, never ends),
 `timed`, `free`, `canReset`, `rows` (`index`, `variation`, `category`, `expires`, `state`) and `engagement`
 (FamilyEngagement's `attract`, `engage`, `exhaust`, read only); `records`; `others` (`families`, `records`, `never`:
 every other encounter family, counted only, never named or offered) and `problem`. The edit sets ExpireTimes to 0 on
 every record of each family picked that holds 4294967295. No record is added or removed, a running cooldown keeps its
 time, FamilyEngagement and everything else stay as they are. The log lists each record changed. Without
 `"experimental": true` it is refused with `experimental_off`, any other family with `not_offered`. Experimental:
-the Dumpster Lawyer was tested on an Xbox by a player (he came back), nothing on a PS5.
+the Dumpster Lawyer was tested on an Xbox by a player (he came back), the VR guy on a PS5 by a player (he came back on
+the second visit, #412).
 
 ### Robberies (Completion tab)
 
@@ -2051,7 +2100,7 @@ game delivered when asked; nothing else here is confirmed on a PS5 yet.
     {"model": "36f2d2cf", "police": true, "variant": "28a11052"},  // the '19 Buffalo slicktop, the game's configuration 7
     {"model": "c1e908d2", "record": "donor", "mods": {"spoiler": "0ec11c84", "rims": "f94bc986"}}  // a Banshee with mods (experimental)
   ],
-  "properties": {"give": ["3ce76600", "1d285cdb"], "ledger": true},  // or "remove": [...] (experimental, below)
+  "properties": {"give": ["3ce76600", "846ae545"], "ledger": true},  // or "remove": [...] (experimental, below)
   "plates": [{"key": "958e300a", "from": "EN4  76T", "to": "JAS ON2"}],  // a parked car's plate, by its record id: JAS  ON2
   "upgrades": [{"key": "958e300a", "add": ["turbo", "transmission", "nitrous"]}],  // experimental parked-car upgrades
   "mods": [{"key": "958e300a", "set": {"bumper_f": "1d7ea12e", "livery": null}}],  // experimental: visible mods and liveries
@@ -2125,7 +2174,7 @@ false`. The same import into the spot it took changes nothing.
 
 **Standout vehicles** (pull request #92 by DKSus17, 1.51.0). An `add` with `"standout": "<preset hash>"` picks the
 generated recipe for that model and preset (`engine/standoutdata.py`, 54 of them). It requires `"experimental": true`
-and a specific indoor spot in a standard garage the save already owns, such as `"1d285cdb:0"` (`bad_spot` otherwise).
+and a specific indoor spot in a standard garage the save already owns, such as `"846ae545:0"` (`bad_spot` otherwise).
 It always builds a record from the recipe's parts, so it cannot be combined with `"record": "none"`, `edition`,
 `police`, `variant` or a custom trunk (`bad_request`). Like every car Save Garage adds, it goes in without a tracker
 word or tracker row. The same model, saved preset, spec and ordered parts already in the spot make the add a no-op.
@@ -2147,7 +2196,9 @@ without it is refused `model_not_garageable`, as before), always takes the aircr
 none; `"record": "none"` is `bad_request`), and `bad_slot_model` refuses a `slotModel` that isn't a road car, or one on an add that isn't callable
 or is an edition car, police look or standout. Unlike a plain add without a spot, it isn't skipped when the save has the
 model already; the same add into the same spot changes nothing. `read()` shows the car as `modded`, with `slotModel` the
-road car's label; its log line has `slotModel` (8 hex) and `experimental: true`.
+road car's label; its log line has `slotModel` (8 hex) and `experimental: true`. Since 1.62.0 such a vehicle also reads
+`callOnly: true`: its parts, plate and upgrades can't be changed (`modWhy`, `plateWhy` and `upgradeWhy` read `layout`, as
+those editors check the record against the road car's model).
 
 Since 1.53.1 the same works for every plain vehicle the garage refuses as not garageable, not only aircraft: the tester
 reported it working with all the helicopters, military vehicles and tanks. `callable` in `catalogue` is true for an
@@ -2325,7 +2376,11 @@ keeps it. `"ledger": false` leaves the entry out, as the game does for the garag
 the stockyard are the ones the story gives in playthrough A), `edition` 3 (GTA+ `a5e222d4`, Ultimate Edition
 `3a65e599`, Vintage Vice City `6b73f22b`), and, only with `"experimental": true` (`experimental_only` otherwise):
 `safehouse` 5 (the story safehouses, which the story never lets coexist), `story` 1 (`398a64a7`, no garage), `impound` 11
-(every save has them) and `unavailable` 2 (garages no save shows on sale). Properties the save owns are skipped.
+(every save has them) and `unavailable` 2 (garages no save shows on sale). Also only with `"experimental": true`
+since 1.62.0: `1d285cdb` ("Ocean Beach garage", `property_ocean_beach_garage`), which `read()` marks `inGame: false`
+(its spots `notInGame: true`): no game-written save holds it, the game shows no garage for it (Ocean Beach's garages
+are Thompson Court `72254fb4`, Shore Court `82398b06` and Atlantic Court `25797657`) and players report cars added
+there don't appear; a car without a spot of its own never goes there. Properties the save owns are skipped.
 
 **Mods and liveries (1.51.0, experimental, not tested on a PS5 yet).** `mods` changes the visible parts of a car parked
 in a garage spot, by its record id: `[{"key": "<record id>", "set": {"<slot>": "<part hex>" | null}}]`, the slot named
@@ -2731,6 +2786,93 @@ and ends before it, the header or index says more than the file has, or it is a 
 (`sdimg_SAVEDATASARC0001 (1)` is `sdimg_SAVEDATASARC0001`), and the page hands it to Open an encrypted save. Anything
 else stays `xbox_not_a_save`.
 
+## VODKA saves on this computer (experimental, not tested with VODKA by players yet)
+
+1.61.0. VODKA runs the Xbox Series build of GTA VI on a Windows PC (and, experimentally, on Linux through Wine or
+Proton). It keeps the game's saves as plain files, in the same layout as VIctory's (above), with nothing of its own
+around the blobs: the Save Game Data blob is the Xbox ASAV container (version 2) of "Xbox saves", so it needs the key
+file, and the Save Game Header is made from it. engine/vodka.py finds VODKA's folder on this computer, lists its story
+saves without changing anything, opens one in the editor as a file on this computer (`localEdit`, `platform.source`
+`"vodka"`), and writes a save back into a slot the way VODKA commits one. Every answer says `"experimental": true` and
+`"tested": false`. Windows and Linux only (`supported`), and, like `/api/xbox/`, this computer only (403 otherwise).
+
+```
+<data>/7952987A/saves/<user>/<config>/<container>~<hash>/v<N>/{0, 1, ..., blobs, manifest}
+```
+
+`<data>` is where VODKA keeps it, looked for in this order: `LARP_DATA_DIR`; the VODKA launcher's
+`%APPDATA%\app.skuza.vodka\launcher-config.json` (its `paths.dataDir`, then `data` in its `paths.gameDir`);
+`%APPDATA%\app.skuza.vodka\data`; `%LOCALAPPDATA%\larp\data` (the game runtime started without the launcher). On Linux:
+`LARP_LINUX_DATA` or an absolute `LARP_DATA_DIR`, `$XDG_DATA_HOME/vodka/data`, `~/.local/share/vodka/data`. A portable
+VODKA keeps `data` beside it: the player chooses that folder. `<user>` is `0009000000000001`, `<config>` any folder name
+(the game's service configuration as VODKA writes it). In a version, blob `i` is the file `i` (`0` Save Game Data,
+`1` Save Game Header), `blobs` the u32 count of blobs (VODKA's; a version without one still reads), and `manifest` the
+u32-length-prefixed container name, display name and blob names. A version reads when its manifest parses, the count
+(if there) matches, the folder is the one its name hashes to and every blob is there; the container is the highest
+version that reads.
+
+`GET /api/vodka/status`: `{"supported", "system": "windows" | "linux" | "other", "experimental": true, "tested": false,
+"keys", "running": true | false | null, "chosen": <the folder the player chose, or null>, "folders": [{"path", "how":
+"chosen" | "env" | "launcher" | "runtime" | "linux", "saves": [{"slot", "provider": "<user>/<config>", "folder",
+"version", "display", "blobs", "title", "time", "percent", "size", "supported", "why"}], "other": <non-story
+containers>, "legacy": [slots still in VODKA's older one-file-per-blob layout, which VODKA converts at its next
+start], "damaged": [containers whose versions don't read]}]}`. Only folders holding `7952987A/saves` are listed.
+`running` is whether VODKA's game (`vodka.exe`, or `larp.exe`) runs now (`tasklist` on Windows, `/proc` on Linux;
+`null` when that can't be told).
+
+`POST /api/vodka/folder` `{"path": "<a folder>"}` keeps the folder the player chose, in the data folder's
+`vodka/folder.json`: VODKA's data folder, a folder with `data` in it, `7952987A`, `saves` or a folder inside it.
+`{"forget": true}` forgets it. Answers with the status. 409 `vodka_not_a_folder` when there is no `7952987A/saves` there.
+
+`POST /api/vodka/open` `{"root": "<a folders[].path>", "provider", "slot"}` opens that save as a file on this computer
+(answers with the state, as `/api/platform/open` does). `platform.vodka` is `{"root", "provider", "slot", "version"}`,
+and the container is kept, so the save also goes to an Xbox or a PS5 through `/api/platform/export` as any other save
+from another platform does.
+
+`POST /api/vodka/write` `{"root", "slot"?, "provider"?, "selectionId" | "file"}` puts the file open on its own
+(`selectionId`) or a save of the PS5 download (`file`) into a VODKA slot (`slot`, else its own). `root` must be one of
+the status's folders; `provider` defaults to the folder the open VODKA save came from, else the one that has the slot,
+else the one with the most story saves (a folder with no story save at all gives `vodka_no_saves_yet`: the folder names
+are VODKA's, never made up here). The save is packed as an Xbox container like the `xbox` export (an unchanged save that
+goes back to its own slot is the game's bytes as they were; an edited or moved one is dated now, so it is the newest the
+game lists), then:
+
+1. VODKA's game must not be running (`vodka_running`, also when that can't be told).
+2. The folder `v<N>.new/` is made first, so a folder this computer won't let Save Garage write in is refused before
+   anything else is done (see the `vodka_write_*` codes below). Then the version it replaces is copied into the data folder's `vodka/backups/<time>-<slot>-v<N>/` (the newest 60 are kept)
+   and checked byte for byte, with `info.json` saying where it came from.
+3. A new version `v<highest + 1>` is written as VODKA writes one: `v<N>.new/` with every blob (the slot's other blobs and
+   display name as they were), `blobs` and `manifest`, each flushed, then one rename to `v<N>`. A number whose `v<N>` or
+   `v<N>.new` exists is never used. The old version stays (VODKA removes it at its next start); nothing of the player's
+   is deleted or changed in place. A write that fails removes only its own `.new` folder (and the slot's folder when it
+   was made for this save).
+4. The slot is read back the way VODKA reads it and the list shows it: the newest complete version, every file as
+   written, the same container, a story save of this slot. If it isn't, the new version is taken out again
+   (`xbox_verify_failed`), or made incomplete by removing its `manifest` (VODKA and Save Garage skip such a version);
+   `vodka_not_removed` when neither could be done.
+
+Answers `{"slot", "version", "previous", "provider", "folder", "backup", "title", "time", "new", "root", "source",
+"unchanged", "dated", "verified": true, "experimental": true, "tested": false}`. A write is never answered 200 unless step
+4 passed.
+
+1.62.0 (vodkawrite-162): a write this computer refuses in VODKA's folder is one of `vodka_write_denied` (Windows refused
+it, `[WinError 5]`: a folder only an administrator may write, such as one under Program Files, or Controlled Folder
+Access), `vodka_write_denied_linux`, `vodka_write_readonly` (a file marked read-only, a folder of this user it may not
+write, or a read-only drive), `vodka_write_locked` (`[WinError 32]` or `33`: another program has a file open),
+`vodka_disk_full` or `vodka_write_failed`, with `"vodka": {"path": the slot's folder, "programFiles"?: true, "left"?: a
+v<N>.new folder that couldn't be removed}`. VODKA's own files are always as they were.
+
+`POST /api/vodka/open` on a save that doesn't read (its manifest, blobs, header or container) answers 409
+`vodka_unreadable` with `"vodka": {"why": the code of what is wrong, "folder": its newest version folder, "backup"?: the
+version folder of the newest copy Save Garage kept of that slot, "path"}`.
+
+HTTP 409 `{"error", "detail"}`: `vodka_not_a_folder`, `vodka_no_folder` (a root that isn't one of the status's folders),
+`vodka_running`, `vodka_no_saves_yet`, `vodka_no_save` (no such slot or folder), `vodka_damaged` (the slot has versions
+and none reads, or isn't a plain folder; VODKA refuses to write there too), `vodka_legacy` (the slot is still in the
+older layout: start VODKA once), `vodka_backup_failed`, `vodka_too_big`, `platform_bad_slot`, `platform_slot_mismatch`,
+`platform_bad_manifest`, `xbox_keys_missing`, `xbox_verify_failed`, `selection_changed`, `no_slot`, `busy`, and the
+1.62.0 codes above (`vodka_write_*`, `vodka_disk_full`, `vodka_not_removed`, `vodka_unreadable`).
+
 ## Encrypted PS5 saves (experimental: jailbroken PS5, or no Data Transfer)
 
 For a PS5 that can't pair or use Data Transfer (a jailbroken console above all). The player copies a GTA VI save off
@@ -3016,6 +3158,15 @@ while a file is open on its own every other client is refused.
   download or recovery id), its decrypted story saves, `{"slots": {"SARC0001": "<mission title>", "memory.dat": "…"},
   "savedAt": {"SARC0001": "2026-11-20T16:27:05Z", "memory.dat": null}}` (each save's `savedAt`, see the state's `slots`).
   `POST /api/open-backup-slot` with `{"backup", "name"}` opens one of them on its own, with its `savedAt`.
+  retrydec-161 (GitHub #411): for a download id it also returns `"waiting": {"SARC0003": "<savedAt or null>", …}`, its
+  story saves not decrypted yet (`{}` when none, and for a recovered copy). `POST /api/retry-decrypt` with
+  `{"backup": "<console>/<date>"}` (and optionally `"name": "SARC0003"`, one of `waiting`) decrypts that download where it
+  is kept, with no PS5 chosen: the Download step's Retry decrypting (the same decrypt, waits, backup service and
+  `job.crypto`/`job.queue`/`job.line` news), as job kind `redecrypt` with `job.target` `{"backup", "save"}`, ending at
+  stage `decrypted`. Without `name` it decrypts the save the page opens first (as after a download), with `name` that
+  save. The download isn't opened: its saves then open from this list. Needs the GarlicSaves sign-in
+  (`not_signed_in`); refused with `bad_slot` (not a download on this computer, the download open now, a name that isn't
+  one of its story saves) or `no_pending_download` (nothing left to decrypt, or that save is decrypted already).
 - From 1.57.0 a download is listed whenever its original (`orig/`) is on this computer, decrypted or not (a download
   GarlicSaves couldn't decrypt used to be left out of both lists), and from every PS5: the folders of every
   `consoles/<hostId>` are read, whichever pairing made them. Both lists add `notDecrypted` (the ids of downloads with no

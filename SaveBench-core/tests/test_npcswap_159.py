@@ -102,7 +102,7 @@ const src = js.slice(js.indexOf("  // ---- EXPCODES' FORK: CHARACTER GLITCHES"),
 const store = {}, calls = [];
 const ctx = {
   S: {items: {f: {charLooks: R}}, wd: {who: 'lucia', exp: false}, slot: 'f', tab: 'npcswap'}, esc: v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])),
-  ic: n => `<i:${n}>`, T: s => s, nf: new Intl.NumberFormat('en-US'), riskTag: r => `<risk:${r}>`, testedBadge: k => `<tested:${k}>`, expMark: () => '<exp>', sign: k => `<sign:${k}>`,
+  ic: n => `<i:${n}>`, T: s => s, nf: new Intl.NumberFormat('en-US'), riskTag: r => `<risk:${r}>`, isAuto: () => false, testedBadge: k => `<tested:${k}>`, expMark: () => '<exp>', sign: k => `<sign:${k}>`,
   wd3Fold: (k, s, b) => `<fold ${s}>${b}</fold>`, wd3Problem: x => `<problem ${x.title}>`, ERR: {}, D: {}, draftOf: f => ctx.D,
   mdFreeSlot: () => '9dc7a0b3', ofLeft: () => 3, slotOf: () => ({file: 'f', applied: null}), toast: m => { ctx.last = m; },
   wdRender() { calls.push('wdRender'); }, renderPending() {}, renderCounts() {}, $: () => null, $$: () => [], CSS: {escape: s => s},
@@ -294,7 +294,7 @@ class Wiring(unittest.TestCase):
         self.assertIn("['wardrobe', 'Wardrobe and gear', 'shirt'], ['npcswap', 'NPC swap', 'user'],", APP)
         self.assertIn("if (S.tab === 'npcswap') return S.items[s.file]?.failed ? failed(S.items[s.file].failed) : S.items[s.file] ? panelNpcSwap(s) : loading('Reading this save…');", APP)
         after = block('  async function afterEdit() {', "    if (S.tab === 'garage') m3dLoad();")
-        self.assertIn("if (S.tab === 'npcswap' && !S.items[file]) {", after)
+        self.assertIn("if ((S.tab === 'npcswap' || S.tab === 'body') && !S.items[file]) {", after)   # Body sliders too (1.62.0)
         self.assertIn('S.items[file] = await itemsGet(file);', after[after.index("S.tab === 'npcswap'"):])
         self.assertIn('n.npcswap = nsCount(d);', APP)
         self.assertIn("if (a.startsWith('ns-')) { onNpcSwap(a, b); return; }", APP)

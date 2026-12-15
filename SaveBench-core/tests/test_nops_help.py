@@ -115,8 +115,10 @@ class NoCommandToPaste(unittest.TestCase):
         prose = [ln.strip() for ln in code_only(JS).splitlines() if 'sudo ' in ln and ln.strip().startswith('not_owner:')]
         self.assertTrue(all('`' not in ln and '<code' not in ln for ln in prose), prose)
         sudo = [ln.strip()[:60] for ln in code_only(JS).splitlines() if 'sudo ' in ln and not ln.strip().startswith('not_owner:')]
-        self.assertEqual(len(sudo), 3, sudo)          # the two Linux constants, and the card's check that shows one as code
-        self.assertTrue(all(ln.startswith(('const LINUX_PORT', 'const sub = t => p.cmd')) for ln in sudo), sudo)
+        # the two Linux constants, the card's check that shows one as code, and 1.62.0 (vodkawrite-162) the
+        # vodka_write_denied_linux card's chown step (a Linux-only card, title "Linux didn't let Save Garage write...")
+        self.assertEqual(len(sudo), 4, sudo)
+        self.assertTrue(all(ln.startswith(('const LINUX_PORT', 'const sub = t => p.cmd', 'steps:')) for ln in sudo), sudo)
 
 
 @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
@@ -228,7 +230,7 @@ class EveryLanguage(unittest.TestCase):
             'On Windows, see app/docs/transfer-network.md for the private-network firewall repair.')
 
     def test_new_in_all_14_and_the_old_gone(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for code, d in LANGS.items():
             for k in self.NEW:
                 self.assertIn(k, JS.replace('&amp;', '&'), k[:40])

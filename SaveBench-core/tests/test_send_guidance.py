@@ -11,8 +11,11 @@ ROOT = Path(__file__).resolve().parents[1]
 JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 LANGS = [json.loads(f.read_text('utf-8')) for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json'))]
 
-MUSTS = ['Before you send', 'Send User data only.',
-         'When the PS5 asks what to transfer, tick User data and nothing else.', 'Stopped at {0} of {1} files?',
+# consettings-161: the User data line is USER_DATA_ONLY and USER_DATA_WHY (the job box says it too), and names Console Settings
+USER_DATA = ['Send User data only, never Console Settings.',
+             'When the PS5 asks what to transfer, tick User data and nothing else. If Console Settings is ticked, Save Garage '
+             'stops the transfer and sends no settings.']
+MUSTS = ['Before you send', *USER_DATA, 'Stopped at {0} of {1} files?',
          'Your GTA VI saves are still on the PS5. Delete them on the PS5 first, then send again.']
 LOAD = ['Load one of the saves you edited', 'Load the save you edited', 'Pick it from Load Game in the game’s menu.',
         'Continue loads the Autosave, not a manual save.', 'You edited the Autosave.',
@@ -32,7 +35,12 @@ class SendGuidance(unittest.TestCase):
         self.assertLess(view.index('sendMusts(total)'), view.index('<ol class="how">', view.index('sendMusts(total)')))
         musts = body('const sendMusts')
         for text in MUSTS:
+            if text in USER_DATA:
+                continue
             self.assertIn(text.replace('{0} of {1}', '0 of ${total}'), musts)
+        self.assertIn('<li><strong>${USER_DATA_ONLY}</strong> <span class="why">${USER_DATA_WHY}</span></li>', musts)
+        self.assertIn("const USER_DATA_ONLY = '%s';" % USER_DATA[0], JS)
+        self.assertIn("const USER_DATA_WHY = '%s';" % USER_DATA[1], JS)
         self.assertIn('${NO_POWER}', musts)
         self.assertIn('${NO_POWER_WHY}', musts)
 
@@ -43,7 +51,7 @@ class SendGuidance(unittest.TestCase):
         self.assertIn("${uploading || NO_FILES.includes(job.hint) ? '' : sendMusts(total)}", view)
         self.assertIn("const uploading = job.kind === 'upload' && job.status === 'running';", view)
         self.assertNotIn('${NO_POWER}', view)
-        self.assertNotIn('Send User data only.', view)
+        self.assertNotIn('USER_DATA_ONLY', view)
         stall = JS[JS.index('function renderStall()'):JS.index('function renderJob()')]
         self.assertNotIn('NO_POWER', stall)
 
@@ -59,7 +67,7 @@ class SendGuidance(unittest.TestCase):
         self.assertIn('saved(x.editedAt || x.savedAt)', guide)     # its save time, as Load Game lists it: dated now (1.52.0)
 
     def test_every_text_in_every_language(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         units = MUSTS + LOAD + ['Your GTA VI saves are still on the PS5.', 'Delete them on the PS5 first, then send again.',
                                 'Load it with Continue before you load anything else.',
                                 'If you load another save first, the game autosaves over it and your edits are gone.']
@@ -93,7 +101,10 @@ class AutosaveEdits(unittest.TestCase):
         self.assertIn("${edited.some(x => x.file === AUTOSAVE) ? autosaveWarn('send') : ''}", view)
         self.assertLess(view.index("autosaveWarn('send')"), view.index('<ol class="how">', view.index("autosaveWarn('send')")))
         pending = JS[JS.index('function renderPending()'):JS.index('const barHeight')]
-        self.assertIn("s.file === AUTOSAVE && !st.localEdit && !big ? autosaveWarn('save') : ''", pending)
+        # 1.61.0 (qolsaves-161): the warning still shows at save time unless a local edit or a too-big note is shown; a
+        # one-time tip comes first at the very first edit
+        self.assertIn("const auto = st.localEdit || big ? '' : isDirty && isAuto(s) && autoHintOn() ? autoHint(st)", pending)
+        self.assertIn(": s.file === AUTOSAVE ? autosaveWarn('save') : '';", pending)
         self.assertIn('+ auto +', pending)
 
     def test_look_repair_tested(self):
@@ -104,7 +115,7 @@ class AutosaveEdits(unittest.TestCase):
         self.assertNotIn('Not tested on a PS5 yet.', block)
 
     def test_translated(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for d in LANGS:
             for text in self.NEW:
                 self.assertTrue(d.get(text), text)

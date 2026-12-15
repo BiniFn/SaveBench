@@ -101,7 +101,9 @@ class Base(unittest.TestCase):
         self.tmp.cleanup()
 
     def crypto(self, token=TOKEN):
-        return relayworker.RelayCrypto(url=self.url, token=token, version='1.49.0', sleep=self.slept.append)
+        c = relayworker.RelayCrypto(url=self.url, token=token, version='1.49.0', sleep=self.slept.append)
+        c.rand = lambda: 0                      # 1.62.0: the backoff's gaps without their random stretch
+        return c
 
 
 class RelayCryptoClient(Base):
@@ -178,9 +180,11 @@ class RelayCryptoClient(Base):
         self.assertTrue(str(e).endswith('refused the request (HTTP 401)'))
 
     def test_busy_waits_for_retry_after_then_goes_on(self):
+        # 1.62.0: this fake has no /relay/status, so the save is sent each time as before, the waits growing (backoff-162):
+        # its Retry-After, or the backoff's gap (30 s, then 60 s) when that is longer
         FakeCrypt.script = [(503, b'busy', {'Retry-After': '30'}), (429, b'rate_limited', {'Retry-After': '12'})]
         self.crypto().resign(str(self.image), ACCOUNT, str(self.dir / 'res'))
-        self.assertEqual(self.slept, [30, 12])
+        self.assertEqual(self.slept, [30, 60])
         self.assertEqual(len(FakeCrypt.seen), 3)
 
     def test_busy_for_too_long_gives_up_as_unavailable(self):
@@ -263,8 +267,24 @@ class FailoverToTheBackup(Base):
             self.assertEqual(heard, [('decrypt', 'start'), ('decrypt', 'done')])
             self.assertEqual(f.failovers['decrypt'], 1)
 
+    def test_a_refused_key_goes_to_the_backup(self):
+        # keydis-161 (14 Dec 2026): GarlicSaves turned a player's key down for encrypting (HTTP 403) and signing in again
+        # didn't help; the backup service doesn't use that key, so it does the job
+        for err in (garlic.KeyDisabled(403), garlic.KeyDisabled(401)):
+            FakeCrypt.seen = []
+            g, f = self.failover(err)
+            out = self.dir / ('enc-%d' % err.status)
+            self.assertEqual(Path(f.encrypt(str(self.ws), ACCOUNT, str(out))), out)
+            self.assertEqual([s['op'] for s in FakeCrypt.seen], ['encrypt'])
+            self.assertEqual(f.failovers['encrypt'], 1)
+        g, f = self.failover(garlic.KeyDisabled(403), allowed=lambda: False)
+        FakeCrypt.seen = []
+        with self.assertRaises(garlic.KeyDisabled):
+            f.encrypt(str(self.ws), ACCOUNT, str(self.dir / 'off'))
+        self.assertEqual(FakeCrypt.seen, [])
+
     def test_a_refusal_never_goes_to_the_backup(self):
-        for err in (garlic.BadRequest(400), garlic.KeyDisabled(403), garlic.KeyDisabled(401), garlic.JobFailed('failed'),
+        for err in (garlic.BadRequest(400), garlic.JobFailed('failed'),
                     garlic.NotSignedIn(), garlic.GarlicError('unsafe archive')):
             FakeCrypt.seen = []
             g, f = self.failover(err)

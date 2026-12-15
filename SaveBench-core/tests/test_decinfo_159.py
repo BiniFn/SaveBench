@@ -236,6 +236,8 @@ const window = {}, document = {};
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const ic = id => `<svg data-i="${id}"></svg>`, $$ = () => [], problemCard = () => '<div class="pb"></div>';
 const loading = t => `<div class="loading">${t}</div>`;
+const closeOkSlot = () => '';     // 1.61.0's "You can close Save Garage" line: tests/test_qolsaves_161.py
+const noPlaySlot = () => '';      // ps5changed-162's "Don't play GTA VI" line: tests/test_ps5changed_162.py
 const isAuto = s => /sdmemory$/.test(s.file || '');
 """ + JS[JS.index('  const label = s => isAuto(s)'):JS.index('\n', JS.index('  const label = s => isAuto(s)'))] + r"""
 const pendingDec = s => !!s?.decrypt;
@@ -431,7 +433,7 @@ TEXTS = [t for t in dict.fromkeys(TEXTS) if 'decrypts 2 saves' not in t]
 
 class Languages(unittest.TestCase):
     def test_every_text_in_every_language(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         self.assertGreaterEqual(len(TEXTS), 50)
         for code, d in LANGS.items():
             for t in TEXTS:

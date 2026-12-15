@@ -63,6 +63,7 @@ const env = {
   slotLabel: n => n === 'memory.dat' ? 'Autosave' : `Manual save ${Number(n.slice(4)) + 1}`,
   isAuto: s => s.inner === 'memory.dat', label: s => s.inner,
   slotTag: s => `<span class="slot-tag">${env.slotLabel(s.inner)}</span>`, slotIdTag: s => `<span class="slot-id">${s.inner}</span>`,
+  pickTag: s => env.slotTag(s), manualFirst: l => [...l.filter(x => !env.isAuto(x)), ...l.filter(x => env.isAuto(x))],   // 1.61.0's save row
   missionName: s => s.decrypt ? '' : (s.subtitle || ''), esc: s => String(s), T: s => s, saveFilename: () => true,
   draftOf: () => ({}), editCount: () => 0, overallOf: () => null, afterOf: () => null, sectionNav: () => '<nav class="sections"></nav>',
   decryptSlot: f => log.push(['decrypt', f]), renderMain: () => {}, renderPending: () => {},
@@ -253,7 +254,7 @@ class Texts(unittest.TestCase):
         self.assertIn("'Replace the Autosave with your file?'", PANEL)
 
     def test_every_new_text_in_14_languages_without_dashes(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for code, table in LANGS.items():
             for k in NEW:
                 self.assertIn(k, table, (code, k[:40]))

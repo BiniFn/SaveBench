@@ -71,7 +71,7 @@ class Data(unittest.TestCase):
             self.assertNotIn(int(k, 16), items.ITEMS, k)
             self.assertFalse(L.slot_wearable('jason', k), k)
         self.assertEqual([k for k, _ in L.LOOK_PIECES[('jason', KODAK)]['kits']], [CHAIN])
-        self.assertEqual(L.PIECE_KITS, frozenset({CHAIN}))
+        self.assertEqual(L.PIECE_KITS - {k for d in L.RECIPE_PIECES.values() for k, _ in d['kits']}, frozenset({CHAIN}))   # 1.62.0: and Niko's
 
     def test_rest_in_read(self):
         """The Kodak look's pieces say why the rest of his outfit stays out ('rest'), in generated() and read()."""
@@ -136,7 +136,7 @@ const src = js.slice(js.indexOf('  // ---- Character looks'), js.indexOf('  // -
 const store = {};
 const ctx = {
   S: {items: {f: {charLooks: R}}, wd: {}, slot: 'f'}, esc: v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])),
-  ic: n => `<i:${n}>`, T: s => s, nf: new Intl.NumberFormat('en-US'), riskTag: r => `<risk:${r}>`, testedBadge: k => `<tested:${k}>`, sign: r => `<sign:${r}>`, EXP: true,
+  ic: n => `<i:${n}>`, T: s => s, nf: new Intl.NumberFormat('en-US'), riskTag: r => `<risk:${r}>`, isAuto: () => false, testedBadge: k => `<tested:${k}>`, sign: r => `<sign:${r}>`, EXP: true,
   WD_EXP_GO: 'Turn on Experimental options', wd3Fold: (k, s, b) => `<fold ${s}>${b}</fold>`, wd3Problem: x => `<problem ${x.title}>`,
   ERR: {}, D: {}, draftOf: f => ctx.D, mdFreeSlot: () => '9dc7a0b3', ofLeft: () => 3, slotOf: () => ({file: 'f'}), toast: (m) => { ctx.last = m; },
   oeChar: () => ({slots: []}), oeLoad: async () => {}, oeErr: {}, OE: {sel: {}}, oeSet: () => {},

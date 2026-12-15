@@ -384,7 +384,7 @@ const src = js.slice(js.indexOf('  // ---- Character looks'), js.indexOf('  // -
 const store = {};
 const ctx = {
   S: {items: {f: {charLooks: R}}, wd: {}, slot: 'f'}, esc: v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])),
-  ic: n => `<i:${n}>`, T: s => s, nf: new Intl.NumberFormat('en-US'), riskTag: r => `<risk:${r}>`, testedBadge: k => `<tested:${k}>`, sign: r => `<sign:${r}>`, EXP: false,
+  ic: n => `<i:${n}>`, T: s => s, nf: new Intl.NumberFormat('en-US'), riskTag: r => `<risk:${r}>`, isAuto: () => false, testedBadge: k => `<tested:${k}>`, sign: r => `<sign:${r}>`, EXP: false,
   WD_EXP_GO: 'Turn on Experimental options', wd3Fold: (k, s, b) => `<fold ${s}>${b}</fold>`, wd3Problem: x => `<problem ${x.title}>`,
   ERR: {}, D: {}, draftOf: f => ctx.D, mdFreeSlot: () => '9dc7a0b3', ofLeft: () => 3, slotOf: () => ({file: 'f'}), toast: (m) => { ctx.last = m; },
   wdRender() {}, $: () => null, CSS: {escape: s => s}, localStorage: {getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; }},
@@ -456,7 +456,7 @@ class Page(unittest.TestCase):
           'Put Jason’s own look back', 'Put Lucia’s own look back',
           'Put back the look the game gives Jason', 'Put back the look the game gives Lucia',
           'No character looks for this body yet.',
-          'After loading the save, check the face, hair and body, save in the game, load again and check them again. If anything looks wrong, put the own look back.',
+          'To see the new look in the game:', 'If anything still looks wrong, put the own look back.',
           'Pick at least one part to change.', 'Look picked. It is written when you save.',
           'The look from a community outfit file, checked piece by piece against the game’s data for this character.',
           'The game’s own disguise for Jason in a story look, made only of his own pieces.',

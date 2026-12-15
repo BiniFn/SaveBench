@@ -29,6 +29,5 @@ class BrandAndNotices(unittest.TestCase):
             self.assertIn(MODIFIED, source)
             self.assertRegex(source.lower(), r'not the (official )?save garage app')
 
-
 if __name__ == '__main__':
     unittest.main()

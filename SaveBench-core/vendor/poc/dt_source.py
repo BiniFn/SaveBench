@@ -295,7 +295,7 @@ def advertise(sock, console_ip, after=0.0):
             time.sleep(min(1.0, max(0.0, until - time.monotonic())))
             if LAST_SEARCH[0] and LAST_SEARCH[0][0] == console_ip:
                 return
-        print(f"[ddp] no search from the PS5 in {after:g} s: announcing Save Garage to {console_ip} "
+        print(f"[ddp] no search from the PS5 in {after:g} s: announcing SaveBench to {console_ip} "
               f"from {local_ipv4_toward(console_ip) or 'this computer'}", flush=True)
     while True:
         time.sleep(1.0)
@@ -905,6 +905,39 @@ def legacy_data_address(sock):
     return DATA_ADDRESS
 
 
+# 1.61.0 (sendv4-161, 8 players: NW-102265-6 and "can't transfer data" with Send over IPv4 on): the Send over IPv4 switch
+# (DT_V6_FIRST=1 with DT_FORCE_LEGACY=1: the player's switch, not an IPv4 answer remembered for this PS5) gave the legacy
+# console info to every PS5, and the PS5s that ask for the newer one turn the legacy one down (#7, GitHub #286). Such a
+# PS5 now gets the answer it would get with the switch off whenever this computer can give it: the IPv6 address its last
+# data connection reached, or an IPv6 address on the adapter carrying this command connection (link-local, as the
+# default answer gives, or a global one when that answer would want it). The automatic IPv4 fallback (V4_FALLBACK) still
+# follows an IPv6 answer that gets no data connection, as with the switch off. With no IPv6 address there at all the
+# legacy answer stays (nothing else can be given), and the engine shows the IPv6 card before the PS5 turns it down. A
+# PS5 that asks for the legacy console info gets it either way, as before. A pinned data address (DT_ADVERTISE) is the
+# helper's or relay's to choose: the switch keeps its old meaning there.
+def ipv4_switch_holds(sock):
+    """Whether Send over IPv4 still gives the legacy console info to this PS5, which asked for the newer one. Says why."""
+    if ADDRESS_PINNED:
+        return True
+    if DATA_REACHED["ipv6"] is None:
+        try:
+            try:
+                local_link_local(sock)
+            except LocalIPv6Unavailable:
+                routable = adapter_global_ipv6(sock)[1]
+                if not (routable and should_advertise_global(sock.getpeername()[0])[0]):
+                    print("[compat] send over ipv4 is on and the PS5 asked over IPv6, but this computer has no IPv6 "
+                          "address on the adapter facing the PS5: the legacy console info", flush=True)
+                    return True
+        except (ValueError, OSError):
+            print("[compat] send over ipv4 is on and the PS5 asked over IPv6, and this computer's network adapters "
+                  "couldn't be read: the legacy console info", flush=True)
+            return True
+    print("[compat] send over ipv4 is on, but the PS5 asked over IPv6: the newer console info, as with the switch off",
+          flush=True)
+    return False
+
+
 def serve_command(sock, oracle_host, oracle_port, prepare_ipv6=None, address_attempts=None):
     if address_attempts is None:
         address_attempts = {}
@@ -941,6 +974,8 @@ def serve_command(sock, oracle_host, oracle_port, prepare_ipv6=None, address_att
             extended = wants_extended(body)
             # IPv4 send-back (issue #48): the answer 1.30.0 gave every console, so the data comes over IPv4
             forced = extended and os.environ.get("DT_FORCE_LEGACY") == "1"
+            if forced and os.environ.get("DT_V6_FIRST") == "1":
+                forced = ipv4_switch_holds(sock)
             # A pinned IPv4 data address (a helper or relay in front of a phone, nopc/04) can't go in the newer console
             # info, whose data comes over IPv6: such a PS5 gets the legacy one instead, as Send over IPv4 gives it
             pinned_ipv4 = extended and not forced and ADDRESS_PINNED and address_kind(DATA_ADDRESS) == "IPv4"
@@ -1025,7 +1060,12 @@ def serve_command(sock, oracle_host, oracle_port, prepare_ipv6=None, address_att
         elif cmd == 0x94:
             response_body = b""
             result = 0
-        elif cmd in (0xB0, 0xB1, 0xB3, 0xB4):
+        elif cmd in CONSOLE_SETTINGS_REQUESTS:
+            # a console setting asked for on the control connection (Console Settings ticked): no answer at all, and this
+            # transfer ends (refuse_console_settings ends the data connection, the caller closes this one)
+            refuse_console_settings("control", cmd, sub, body)
+            break
+        elif cmd in (0xB0, 0xB1, 0xB3):
             response_body = b""
             result = 0
         else:
@@ -1173,6 +1213,40 @@ def watch_data_connection(address, seconds=None):
     return timer
 
 
+# Console Settings (consettings-161; GitHub #436 "PS5 Bricked", #244, the 1.60.0 "no game sound" reports): a PS5 whose
+# player ticks Console Settings in Data Transfer, not only User data, asks the source for the console's own settings
+# with 0xB4 (a "GRP5" registry read: key, size), one request per setting, after the last save file (#244's 4:31 PM log:
+# 9 files, the final header, then 97 x 0xB4, then 0x94 body 00 and no 0xB3). Until 1.61.0 the source answered every one
+# with zeros (1 for key 0x02020000), values the PS5 then took as its own: a black screen (video output) and no game sound
+# (headset audio) followed. Save Garage has no console settings to give and never makes any up: the first 0xB4, on the
+# data or the control connection, gets no answer at all. The source says so ("[refused] {...}", console_settings_ticked
+# for the page), then ends this transfer the way a failed one ends: the connection it came on is closed, and so is the
+# other one, so the PS5 stops before any setting reaches it. CONNECTIONS: the open data connection's socket (the control
+# connection's is COMMAND_STATE["sock"]).
+CONSOLE_SETTINGS_REQUESTS = (0xB4,)
+CONNECTIONS = {"data": None}
+
+
+def refuse_console_settings(channel, cmd, sub, body, files=0):
+    """The PS5 asked for a console setting (cmd on the `channel` connection, "data" or "control"): say so, with the
+    setting's key when the request carries one, and end the other connection. The caller sends nothing and closes its own.
+    `files`: the save files this data connection had sent before (the page says whether the save went across first)."""
+    key = struct.unpack_from("<I", body)[0] if len(body) >= 4 else None
+    event = {"issue": "console_settings_ticked", "channel": channel, "cmd": f"{cmd:#04x}", "files": int(files)}
+    print("[refused] " + json.dumps(event), flush=True)
+    print(f"[compat] the PS5 asked for a console setting (cmd={cmd:#04x} sub={sub}"
+          f"{'' if key is None else f' key={key:#x}'} on the {channel} connection): Console Settings is ticked in Data "
+          "Transfer. SaveBench never sends console settings, so it sent nothing for it and ends this transfer",
+          flush=True)
+    other = CONNECTIONS.get("data") if channel == "control" else (
+        COMMAND_STATE.get("sock") if COMMAND_STATE.get("active") else None)
+    if other is not None:
+        try:
+            other.shutdown(socket.SHUT_RDWR)
+        except OSError:
+            pass
+
+
 def data_server(listener, oracle_host, oracle_port):
     while True:
         try:
@@ -1192,11 +1266,15 @@ def data_server(listener, oracle_host, oracle_port):
         if reached is not None:
             print(f"[compat] the data connection reached this PC's {address_kind(reached)} IPv6 address", flush=True)
         with client:
+            CONNECTIONS["data"] = client
             try:
                 serve_data(client, oracle_host, oracle_port)
             except Exception as exc:
                 # A rejected handshake must not kill the data accept loop for retries.
                 print(f"[data] connection ended: {type(exc).__name__}: {exc}", flush=True)
+            finally:
+                if CONNECTIONS["data"] is client:
+                    CONNECTIONS["data"] = None
 
 
 def echo_body(client, recv_key, recv_nonce, sequence, send_key, send_nonce, send_sequence, size, flags=0):
@@ -1241,6 +1319,7 @@ def serve_data(client, oracle_host, oracle_port):
     print(f"[data] completion: {completion.hex()}", flush=True)
     sequence = 1
     send_sequence = 0
+    files_sent = 0                  # save files (0xB2 type 2) this data connection sent whole
     while True:
         try:
             header = recv_record(client, recv_key, recv_nonce, sequence)
@@ -1283,6 +1362,8 @@ def serve_data(client, oracle_host, oracle_port):
                 send_sequence = send_save_chunks(
                     client, send_key, send_nonce, send_sequence, file_type, file_id
                 )
+                if file_type == 2:
+                    files_sent += 1
         elif cmd == 0x92:
             response = struct.pack("<BBHIQ", cmd, sub, version, 0, len(body))
             send_record(client, send_key, send_nonce, send_sequence, response)
@@ -1291,19 +1372,11 @@ def serve_data(client, oracle_host, oracle_port):
                 send_record(client, send_key, send_nonce, send_sequence, body[offset:offset + 0x200000])
                 send_sequence += 1
             break
-        elif cmd == 0xB4:
-            key = struct.unpack_from("<I", body)[0]
-            value_size = struct.unpack_from("<Q", body, 8)[0]
-            value = struct.pack("<I", 1) if key == 0x02020000 else bytes(value_size)
-            print(f"[data] GRP5 key={key:#x} size={value_size}", flush=True)
-            response = struct.pack("<BBHIQ", cmd, sub, version, 0, 0)
-            send_record(client, send_key, send_nonce, send_sequence, response)
-            send_sequence += 1
-            descriptor = struct.pack("<I", 0x35505247) + body[:4] + struct.pack("<Q", body[4]) + body[8:16]
-            send_record(client, send_key, send_nonce, send_sequence, descriptor)
-            send_sequence += 1
-            send_record(client, send_key, send_nonce, send_sequence, value)
-            send_sequence += 1
+        elif cmd in CONSOLE_SETTINGS_REQUESTS:
+            # a console setting (Console Settings ticked): no answer, no value, and this transfer ends (see
+            # refuse_console_settings). Never zeros: the PS5 took them as its own video and sound settings (#436)
+            refuse_console_settings("data", cmd, sub, body, files_sent)
+            break
         elif cmd == 0xB5:
             value = user_registry_value(body, sub)
             response = struct.pack("<BBHIQ", cmd, sub, version, 0, 0)

@@ -199,7 +199,7 @@ class ThePage(unittest.TestCase):
         self.assertIn('data-no-i18n', html)                                # the names stay as the game writes them
 
     def test_the_card_and_whats_being_sent_use_it(self):
-        self.assertIn('.join(\'\') + gunFullNote(changes)', JS)            # clSkipNote: the patch card and What's being sent
+        self.assertIn('+ gunFullNote(changes)', JS)            # clSkipNote: the patch card and What's being sent (1.62.0: ahAfterNote sits before it)
 
     def test_a_full_gun_waits_for_a_version_to_replace(self):
         body = JS[JS.index('  const variantItem = (file, who, v) => {'):JS.index('  function variantsSection(s, G) {')]
@@ -219,7 +219,7 @@ class ThePage(unittest.TestCase):
                 'To add a version anyway, pick one to replace under Guns, Character and edition weapons, or remove one under Wardrobe and gear, Weapon parts, What this gun has in this save.',
                 'A gun keeps as many versions as the game itself keeps on it: {0} on most guns, up to {1} on the few where game saves show more. On a gun that already has that many, pick a version to replace, or the new one isn’t added. More than {2} on one gun isn’t tested on a PS5 yet.']
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 14)
+        self.assertEqual(len(files), 15)
         for p in files:
             d = json.loads(p.read_text('utf-8'))
             for k in keys:

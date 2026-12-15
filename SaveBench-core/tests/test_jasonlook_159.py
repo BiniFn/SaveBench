@@ -48,17 +48,20 @@ if not KEYS.exists():
 PICKLE = pathlib.Path('/home/helm/sandbox/gamefiles/work/playaswrite158/records.pkl')
 # game-written saves whose Jason has one barber hairstyle row (and his own look on)
 ROWS = [DEV / 'SARC0001', DEV / 'SARC0005', DEV / 'SARC0002']
-LOAD = 'Load this manual save, not the Autosave. If the look doesn’t show at first, load the same manual save again.'
+# 1.61.0 (npcapply): the load words are now three steps (test_npcapply_161); the second is the "load it again" one
+LOAD = 'Still look like Jason or Lucia, or have the old hair? Load that same save once more. The game sometimes builds the old look on the first load. Nothing in the save changes between loads.'
 SKIP = {w: '%s’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in '
            'a way SaveBench hasn’t seen. The game may not show it. Keep a backup.' % P.NAME[w] for w in L.WHO}
 NOW_WARN = 'Written without the game’s drawing data'
 # 1.58.0's write of the four confirmed looks on test_mandysave_157's synthetic save (sha256, first 16 hex digits),
 # every part: the tag fix and the new rules must leave these byte for byte
+# 1.62.0 (vickihair-162): Vicki's whole look and hair part changed on purpose: the bun's cache entry 49ac91c5 is
+# written with tint 255 instead of the working save's fixed 0 (charlooks HAIR_TINT); every other part is unchanged
 CONFIRMED = {
     ('mandy', None): 'd322b0999ed014bd', ('mandy', 'face'): '0f01492ec04a7007', ('mandy', 'hair'): '89f8a360df0e8842',
     ('mandy', 'body'): '9ac7d20d504baf84', ('mandy', 'outfit'): 'b0b1fdf5a9758f6d',
-    ('vicki', None): '51a13fa4a762e5fe', ('vicki', 'face'): '99cd69239ab7a2b6', ('vicki', 'hair'): '76ee31c3d193036b',
-    ('vicki', 'body'): '3da3652bf71181f3', ('vicki', 'outfit'): '07be4935edeb7de8',
+    ('vicki', None): 'a943e3983d836ea4', ('vicki', 'face'): '99cd69239ab7a2b6', ('vicki', 'hair'): '37fedc72198f2586',
+    ('vicki', 'body'): '9c37e0114c1a5b1f', ('vicki', 'outfit'): '07be4935edeb7de8',   # 1.63.0 vicki1to1 + 1.63.1 vickibody: body + whole
     ('tal_sr', None): '9a4c9eb2bbabf3b6', ('tal_sr', 'face'): '0c8c1e05259d5752', ('tal_sr', 'hair'): 'c5e2f2279c2c8c99',
     ('tal_sr', 'body'): '7651e12722f1d3b3', ('tal_sr', 'outfit'): '3530c040212e9442',
     ('valentina', None): '5aca81280126bc3d', ('valentina', 'face'): 'd3f49538d69511b8',
@@ -128,7 +131,12 @@ class OwnSkin(unittest.TestCase):
             self.assertIsNotNone(L.look_group('lucia', k, L.PRESETS[('lucia', 'own')]), k)
 
     def test_confirmed_looks_unchanged(self):
-        """The four confirmed Lucia looks write exactly what 1.58.0 wrote, every part, and the copy puts them back."""
+        """The four confirmed Lucia looks write exactly what 1.58.0 wrote, every part, and the copy puts them back.
+        One exception since 1.63.0 (vicki1to1): the Vicki look's body (and so its whole-look) now drops Lucia's own
+        upper-body skin c4a50ff5 to match the full-body Vicki save, so those two hashes moved; the others stand.
+        1.63.1 (vickibody) moved the same two hashes again: the Vicki body now also writes the three body kits the
+        confirmed save SARC0007 holds that the generator cannot tag (LOOK_BODY_EXTRA: shape control 4f23a9d1 and the
+        further controls dd500b66, 1da907af). face, hair and outfit are untouched."""
         b = MS.save()
         own = L.read(b)['characters']['lucia']['own']
         for (pid, part), want in sorted(CONFIRMED.items(), key=str):
@@ -424,8 +432,8 @@ class Page(unittest.TestCase):
     def test_words(self):
         """The page says to load the manual save again (How it works, shared by NPC swap and Character looks) and warns
         where a look was written without its render-cache entries; every language has the words."""
-        self.assertIn("const CL_LOAD = '%s';" % LOAD, APP)
-        self.assertIn('<p>${esc(CL_LOAD)}</p>', APP[APP.index('const clHowFold'):APP.index('const clHowFold') + 3000])
+        self.assertIn("const CL_STEP_AGAIN = '%s';" % LOAD, APP)
+        self.assertIn('${clSteps(false)}', APP[APP.index('const clHowFold'):APP.index('const clHowFold') + 3000])
         for w in L.WHO:
             self.assertIn("'%s'" % SKIP[w], APP)
         self.assertIn('clSkipNote((st.slots || []).find(x => x.file === job.slotFile)?.changes)', APP)

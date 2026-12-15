@@ -282,7 +282,7 @@ class TheGate(Base):
             app.key_gate_wait()
         self.assertEqual(ctx.exception.code, 'cancelled')
         self.assertEqual(seen['stage'], 'key_gate')
-        self.assertEqual((seen['gate']['why'], seen['gate']['seconds'], seen['gate']['limit']), ('closed', 297, 30))
+        self.assertEqual((seen['gate']['why'], seen['gate']['seconds'], seen['gate']['limit']), ('closed', 297, None))   # no limit, the default (nolimit-161)
         self.assertIsInstance(seen['gate']['waited'], int)
         self.assertNotIn('since', seen['gate'])
 
@@ -572,7 +572,7 @@ class TheCards(unittest.TestCase):
            'Your PS5 waits only about {0} minutes on its Data Transfer screen. If GarlicSaves can’t send the keys by then, the PS5 stops, and SaveBench then tells you what to do next.')
 
     def test_every_new_text_in_every_language(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for k in self.NEW:
             self.assertIn(k.replace('{0}', '${PS5_KEY_MINUTES}'), JS)
             self.assertNotIn('\u2014', k)
