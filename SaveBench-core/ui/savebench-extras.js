@@ -24,7 +24,8 @@
   volume.value = String(level);
   audio.volume = level / 100;
   audio.muted = readPref('savebench-music-muted') === 'true';
-  byId('sb-shuffle').checked = readPref('savebench-music-shuffle') === 'true';
+  byId('sb-shuffle').checked = readPref('savebench-music-shuffle') !== 'false';
+  if (byId('sb-shuffle').checked) current = Math.floor(Math.random() * tracks.length);
   function syncPlayer() {
     const playing = !audio.paused && !audio.ended;
     play.textContent = playing ? 'Pause' : 'Play';
@@ -37,11 +38,28 @@
       else button.removeAttribute('aria-current');
     });
   }
-  function start() {
+  function clearAutoplayRetry() {
+    document.removeEventListener('pointerdown', retryAutoplay);
+    document.removeEventListener('keydown', retryAutoplay);
+  }
+  function retryAutoplay(event) {
+    if (!event.isTrusted || event.target.closest?.('#sb-player')) return;
+    clearAutoplayRetry();
+    start();
+  }
+  function start(autoplay = false) {
+    if (!autoplay) clearAutoplayRetry();
     message.textContent = '';
     if (!audio.getAttribute('src')) audio.src = tracks[current].file;
     const result = audio.play();
-    if (result && result.catch) result.catch(() => { message.textContent = 'Playback could not start. Check that the local audio file is available.'; syncPlayer(); });
+    if (result && result.catch) result.catch(error => {
+      if (autoplay && error.name === 'NotAllowedError') {
+        message.textContent = 'Playback will start after your next interaction.';
+        document.addEventListener('pointerdown', retryAutoplay);
+        document.addEventListener('keydown', retryAutoplay);
+      } else message.textContent = 'Playback could not start. Check that the local audio file is available.';
+      syncPlayer();
+    });
   }
   function selectTrack(index) {
     current = (index + tracks.length) % tracks.length;
@@ -73,6 +91,7 @@
   audio.addEventListener('pause', syncPlayer);
   audio.addEventListener('error', () => { message.textContent = 'This local track could not be loaded.'; syncPlayer(); });
   syncPlayer();
+  start(true);
 
   const libraryMessage = byId('sb-library-message'), libraryList = byId('sb-library-list');
   const search = byId('sb-library-search'), sort = byId('sb-library-sort'), input = byId('sb-library-import');
