@@ -1,0 +1,24 @@
+# SaveBench local runtime data and Python environment
+SaveBench-core/.venv/
+SaveBench-core/data/
+SaveBench-core/build_out/
+SaveBench-core/dist/
+SaveBench-core/__pycache__/
+SaveBench-core/**/*.pyc
+SaveBench-core/ui/mm-hq/
+
+# GarlicTransfer dependencies, logs, settings, and user saves
+GarlicTransfer-upstream/node_modules/
+GarlicTransfer-upstream/.venv/
+GarlicTransfer-upstream/config.ini
+GarlicTransfer-upstream/dt_downloads/
+GarlicTransfer-upstream/dt-downloads/
+GarlicTransfer-upstream/dt_saves/
+GarlicTransfer-upstream/logs/
+GarlicTransfer-upstream/*.log
+GarlicTransfer-upstream/dist/
+GarlicTransfer-upstream/out/
+GarlicTransfer-upstream/__pycache__/
+GarlicTransfer-upstream/**/*.pyc
+
+.DS_Store

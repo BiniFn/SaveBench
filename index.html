@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#11140e">
+  <title>SaveBench — Local PS5 Save Tools</title>
+  <link rel="icon" href="savebench-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="sb-shell">
+    <header class="sb-topbar">
+      <a class="sb-brand" href="./" aria-label="SaveBench home">
+        <img src="savebench-mark.svg" width="36" height="36" alt="">
+        <span>
+          <strong>SaveBench</strong>
+          <small>Local PS5 save tools</small>
+        </span>
+      </a>
+      <span class="sb-chip">v2.0.0 · Local-first</span>
+    </header>
+
+    <section class="sb-hero">
+      <div class="sb-hero-copy">
+        <span class="sb-eyebrow">Save Garage 1.66.0 · Astra XO 2.1.14 · GarlicTransfer 0.4.30</span>
+        <h1>Edit and transfer PS5 saves from your Mac.</h1>
+        <p>One minimal Material 3 workspace combining Save Garage&rsquo;s story-save editor, Astra XO&rsquo;s workbench tools, and GarlicTransfer&rsquo;s PS5 transfer hub.</p>
+        <div class="sb-actions">
+          <a class="sb-btn sb-btn-filled" href="http://127.0.0.1:7283/">Open SaveBench</a>
+          <a class="sb-btn sb-btn-tonal" href="http://127.0.0.1:7283/#tools">Tools hub</a>
+          <a class="sb-btn sb-btn-outlined" href="http://127.0.0.1:7283/#transfer">PS5 transfer</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="sb-grid" aria-label="Integrated capabilities">
+      <article class="sb-card">
+        <h2>Story-save editor</h2>
+        <p>Save Garage v1.66.0 core: Missions, 3D Wardrobe &amp; Garage, Eye Colour, Safehouse Restore, NPC Clothes, and 16 languages.</p>
+      </article>
+      <article class="sb-card">
+        <h2>Workbench tools</h2>
+        <p>Astra XO v2.1.14 features: Save Doctor, Vehicle Doctor, Time Machine / NG+, Game Modes, Scene Builder, Exploration Pack, Shooting Range medals, Mask Wheel, QR &amp; multi-code scanner.</p>
+      </article>
+      <article class="sb-card">
+        <h2>PS5 transfer hub</h2>
+        <p>GarlicTransfer v0.4.30 companion plus local ZIP preflight, offline PS4/PS5 title lookup, readiness checks, transfer history, error explainer, and redacted diagnostic export.</p>
+      </article>
+    </section>
+
+    <section class="sb-card sb-start">
+      <div class="sb-start-head">
+        <div>
+          <h2>Start locally</h2>
+          <p>Runs on loopback (<code>127.0.0.1:7283</code>) inside a private Python virtual environment.</p>
+        </div>
+        <span class="sb-chip">macOS · Python 3.9+</span>
+      </div>
+      <pre class="sb-code"><code>./run-savebench.sh</code></pre>
+      <p class="sb-muted">Need a different port? Run <code>./run-savebench.sh --port 7284</code>. Keep Terminal open while using SaveBench.</p>
+    </section>
+
+    <footer class="sb-foot">
+      <p><strong>Notice:</strong> SaveBench is an unofficial modified version of Save Garage, not the official Save Garage app, and is not made, checked, or supported by NotHGM or JazzBuzz. Queue limits and remote-worker rules still apply.</p>
+      <p>Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage" rel="noopener noreferrer">https://github.com/NotHGM/save-garage</a>) · Astra XO by JazzBuzz (<a href="https://github.com/jazzbuzz/astraxo-gta6-save-editor" rel="noopener noreferrer">https://github.com/jazzbuzz/astraxo-gta6-save-editor</a>) - Discord: <a href="https://discord.gg/vmpcVMerAN" rel="noopener noreferrer">https://discord.gg/vmpcVMerAN</a> · GarlicTransfer (<a href="https://github.com/earthonion/GarlicTransfer" rel="noopener noreferrer">earthonion/GarlicTransfer</a>) · GPL v3</p>
+    </footer>
+  </main>
+</body>
+</html>

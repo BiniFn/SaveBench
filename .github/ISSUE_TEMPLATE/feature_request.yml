@@ -1,0 +1,24 @@
+name: Feature request
+description: Suggest a practical improvement to setup or save transfer.
+title: "[Feature]: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What task is difficult today?
+      description: Describe the user problem and when it occurs.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would make it easier?
+      description: Focus on the result you need; implementation ideas are optional.
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Important constraints
+      description: Mention platform, privacy, service, or accessibility needs.
