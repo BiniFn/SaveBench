@@ -292,6 +292,23 @@ def parse_account_secret(secret, username=''):
             'kept': kept_priority(raw.get('priority'))}
 
 
+def load_linked_credentials(meta, store):
+    """Load each usable linked account without letting one missing entry hide the others."""
+    records, missing = {}, set()
+    for item in (meta or {}).get('items', []):
+        account_id = item['id']
+        try:
+            secret = store.get(account_id)
+        except securestore.SecureStoreError:
+            secret = None
+        record = parse_account_secret(secret, item.get('username', '')) if secret else None
+        if record:
+            records[account_id] = record
+        else:
+            missing.add(account_id)
+    return records, missing
+
+
 LINKED_META = linked_config(CFG)
 LINKED_CONFIGURED = LINKED_META is not None
 LINKED_REQUESTED = bool(LINKED_META and LINKED_META['enabled'])
@@ -311,21 +328,9 @@ LINKED_MEMBERS = {}
 if not LINKED_AVAILABLE and LINKED_META and LINKED_META['items']:
     LINKED_ERROR = LINKED_ERROR or 'Platform secure storage is unavailable; linked credentials were not loaded.'
 if LINKED_META and LINKED_META['items'] and LINKED_AVAILABLE:
-    _loaded_all = True
-    for item in LINKED_META['items']:
-        try:
-            secret = LINKED_STORE.get(item['id'])
-        except securestore.SecureStoreError:
-            secret = None
-        record = parse_account_secret(secret, item['username']) if secret else None
-        if record:
-            LINKED_RECORDS[item['id']] = record
-        else:
-            LINKED_ERROR = 'A linked account credential is missing or invalid in secure storage.'
-            _loaded_all = False
-    if not _loaded_all:
-        LINKED_RECORDS.clear()
-        LINKED_AVAILABLE = False
+    LINKED_RECORDS, _missing_linked_ids = load_linked_credentials(LINKED_META, LINKED_STORE)
+    if _missing_linked_ids:
+        LINKED_ERROR = 'One or more linked accounts need relinking because their secure credential is missing or unreadable.'
 
 _legacy_signin = None if LINKED_REQUESTED else stored_signin(CFG)
 ACCOUNT = {'signin': _legacy_signin}
@@ -362,7 +367,7 @@ if not _members:
     _members['legacy'] = _legacy_client
 if _active_linked_id not in _members:
     _active_linked_id = next(iter(_members))
-_router_enabled = bool(LINKED_REQUESTED and LINKED_AVAILABLE and not LINKED_ERROR)
+_router_enabled = bool(LINKED_REQUESTED and LINKED_AVAILABLE)
 G = garlicaccounts.GarlicAccountRouter(_members, active_id=_active_linked_id, enabled=_router_enabled,
                                        on_active=linked_active_changed)
 G.user_agent = garlic.user_agent(VERSION)                   # GitHub #190: Save Garage's own, not curl's

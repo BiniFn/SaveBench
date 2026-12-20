@@ -116,6 +116,37 @@ class LinkedAccountApp(unittest.TestCase):
         self.assertEqual(app.G.key, key)
         self.assertEqual(app.G.active_id, account_id)
 
+    def test_partial_load_keeps_valid_account_when_another_keychain_entry_is_missing(self):
+        valid_id, missing_id = 'a' * 32, 'b' * 32
+        record = {'key': 'k' * 40, 'installation': 'install-1234', 'username': 'valid', 'kept': None}
+        self.store.values[valid_id] = app.account_secret(record)
+        meta = {'items': [{'id': valid_id, 'username': 'valid'}, {'id': missing_id, 'username': 'missing'}]}
+
+        records, missing = app.load_linked_credentials(meta, self.store)
+
+        self.assertEqual(records, {valid_id: record})
+        self.assertEqual(missing, {missing_id})
+
+    def test_enabling_with_one_missing_entry_cleans_stale_metadata_and_keeps_valid_account(self):
+        valid_id, missing_id = 'a' * 32, 'b' * 32
+        record = {'key': 'k' * 40, 'installation': 'install-1234', 'username': 'valid', 'kept': None}
+        member = app.garlic.Garlic(key=record['key'], install_id=record['installation'])
+        self.store.values[valid_id] = app.account_secret(record)
+        app.LINKED_RECORDS[valid_id] = record
+        app.LINKED_MEMBERS[valid_id] = member
+        app.G.members[valid_id] = member
+        app.G.active_id = valid_id
+        app.LINKED_META = {'enabled': False, 'activeId': valid_id, 'items': [
+            {'id': valid_id, 'username': 'valid'}, {'id': missing_id, 'username': 'missing'}]}
+
+        app.linked_enable(True)
+
+        saved = json.loads(self.config_path.read_text('utf-8'))
+        self.assertTrue(saved[app.LINKED_SETTING]['enabled'])
+        self.assertEqual([item['id'] for item in saved[app.LINKED_SETTING]['items']], [valid_id])
+        self.assertTrue(app.LINKED_AVAILABLE)
+        self.assertEqual(app.G.key, record['key'])
+
     def test_turning_beta_off_keeps_single_account_and_does_not_touch_secure_store(self):
         account_id = 'a' * 32
         record = {'key': 'k' * 40, 'installation': 'install-1234', 'username': 'linked', 'kept': None}
