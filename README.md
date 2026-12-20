@@ -13,6 +13,17 @@ SaveBench runs locally at `127.0.0.1:7283`. It keeps SaveBench's own branding, c
 >
 > Astra XO by JazzBuzz (https://github.com/jazzbuzz/astraxo-gta6-save-editor) - Discord: https://discord.gg/vmpcVMerAN
 
+## [Releases](https://github.com/BiniFn/SaveBench/releases)
+
+Check the releases page for published downloads. Choose the archive matching your operating system and processor.
+
+- **macOS Apple silicon** uses an ARM64 download for M-series Macs.
+- **macOS Intel** uses an x64 download for Intel Macs. Check Apple menu → About This Mac to identify your processor.
+- **Windows** downloads typically contain an `.exe`. Extract the entire archive before opening it.
+- **Linux** downloads typically contain an executable. Extract the archive and run the executable from a terminal in the extracted folder.
+
+For a macOS app archive, extract it and open the `.app` inside. If your platform has no published download, use the source instructions below. Platform archives have yet to be published.
+
 ## Quick start
 
 Run commands from the SaveBench project folder. The local server requires Python 3.9 or newer. The first launch installs Python dependencies.
