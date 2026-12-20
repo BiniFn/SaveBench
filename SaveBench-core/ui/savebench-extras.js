@@ -9,6 +9,25 @@
   openDialog('sb-library-open', 'sb-library-dialog', 'sb-library-close');
 
   const playerPanel = byId('sb-player');
+  const playerSummary = playerPanel.querySelector('summary');
+  const minimizePlayer = byId('sb-player-minimize');
+  const setPlayerMinimized = minimized => {
+    playerPanel.classList.toggle('is-minimized', minimized);
+    playerSummary.setAttribute('aria-label', minimized ? 'Restore music player' : 'Open music player');
+    try { localStorage.setItem('savebench-music-minimized', String(minimized)); } catch { /* Storage may be disabled. */ }
+  };
+  try {
+    if (localStorage.getItem('savebench-music-minimized') === 'true') setPlayerMinimized(true);
+  } catch { /* Storage may be disabled. */ }
+  minimizePlayer.addEventListener('click', () => {
+    playerPanel.open = false;
+    setPlayerMinimized(true);
+  });
+  playerSummary.addEventListener('click', event => {
+    if (!playerPanel.classList.contains('is-minimized')) return;
+    event.preventDefault();
+    setPlayerMinimized(false);
+  });
   document.addEventListener('pointerdown', event => {
     if (playerPanel.open && !playerPanel.contains(event.target)) playerPanel.open = false;
   });

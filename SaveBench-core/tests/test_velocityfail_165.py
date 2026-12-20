@@ -1,10 +1,10 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """velocityfail-165: the Velocity crypt FAILOVER behind GarlicSaves, offline.
 
-The owner's routing: GarlicSaves (primary) -> Velocity (when Garlic is busy/unavailable) -> Save Garage pool/backup.
-Velocity is the DEFAULT failover, ON by default with no consent toggle, but a Garlic Priority account is never failed
-over to it (it stays on GarlicSaves). These tests cover, with no network at all:
-  * Velocity is a member of the crypt chain by default (engine/app._crypt_fallback), a real velocity.VelocityCrypt;
+The owner's opt-in routing: GarlicSaves (primary) -> Velocity (when Garlic is busy/unavailable) -> Save Garage pool/backup.
+These tests select the ``auto`` provider mode explicitly; normal installs default to Garlic only. A Garlic Priority
+account is never failed over to Velocity (it stays on GarlicSaves). These tests cover, with no network at all:
+  * with auto mode enabled, Velocity is a member of the crypt chain (engine/app._crypt_fallback), a real velocity.VelocityCrypt;
   * a non-priority user whose GarlicSaves try fails over (the chain is asked) routes to Velocity;
   * a Priority account's chain offers no Velocity fallback (any_allowed False), so it stays on GarlicSaves; an unknown
     priority state is treated the same (conservative);
@@ -32,8 +32,8 @@ VSVC = velocity.VelocityCrypt.SERVICE
 
 def _isolated_providers(*, velocity_crypt=True):
     mgr = sb_providers.ProviderManager(Path(tempfile.mkdtemp()))
-    if velocity_crypt:
-        mgr.update_settings(velocity_crypt_enabled=True)
+    # Velocity is beta and Garlic only is the provider default. These tests exercise the explicit auto-mode path.
+    mgr.update_settings(mode='auto', velocity_crypt_enabled=velocity_crypt)
     return mgr
 
 
@@ -65,8 +65,8 @@ class DefaultOn(unittest.TestCase):
         self.assertTrue(velocity.failover_on({'SAVEGARAGE_VELOCITY': ''}))
         self.assertTrue(app.velocity_failover_on())                     # the process default, no env set in the suite
 
-    def test_velocity_is_a_chain_member_by_default(self):
-        # When optional Velocity crypt is enabled, it slots into the chain; when off (Astra XO default), it stays out.
+    def test_velocity_is_a_chain_member_in_auto_mode(self):
+        # When optional Velocity crypt is enabled, it slots into auto mode's chain; when off, it stays out.
         with patch.object(app, 'PROVIDERS', _isolated_providers(velocity_crypt=False)), \
                 patch.object(app, 'POOL_CRYPT', None):
             self.assertFalse(app.velocity_allowed())
