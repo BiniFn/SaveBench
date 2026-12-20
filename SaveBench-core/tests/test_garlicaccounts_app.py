@@ -1,0 +1,139 @@
+"""App integration for secure GarlicSaves account storage and the opt-in toggle."""
+import json
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'engine'))
+import app
+
+
+class MemoryStore:
+    def __init__(self):
+        self.values = {}
+        self.calls = []
+
+    def check(self):
+        self.calls.append(('check', None))
+
+    def get(self, account_id):
+        self.calls.append(('get', account_id))
+        return self.values.get(account_id)
+
+    def set(self, account_id, secret):
+        self.calls.append(('set', account_id))
+        self.values[account_id] = secret
+
+    def delete(self, account_id):
+        self.calls.append(('delete', account_id))
+        return self.values.pop(account_id, None) is not None
+
+
+class LinkedAccountApp(unittest.TestCase):
+    def setUp(self):
+        self.folder = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.folder, True)
+        self.saved = {
+            'store': app.LINKED_STORE, 'available': app.LINKED_AVAILABLE, 'error': app.LINKED_ERROR,
+            'configured': app.LINKED_CONFIGURED, 'requested': app.LINKED_REQUESTED,
+            'meta': app.LINKED_META, 'records': dict(app.LINKED_RECORDS),
+            'linked_members': dict(app.LINKED_MEMBERS), 'members': dict(app.G.members),
+            'active': app.G.active_id, 'enabled': app.G.enabled, 'signin': app.ACCOUNT.get('signin'),
+            'legacy': app._legacy_client.key, 'legacy_install': app._legacy_client.install_id,
+            'data': app.DATA, 'cfg': dict(app.CFG), 'job': dict(app.JOB), 'decrypts': dict(app.DECRYPTS),
+            'account_info': dict(app.ACCOUNT_INFO),
+        }
+        self.addCleanup(self.restore)
+        self.store = MemoryStore()
+        app.LINKED_STORE = self.store
+        app.LINKED_AVAILABLE = True
+        app.LINKED_ERROR = None
+        app.LINKED_CONFIGURED = False
+        app.LINKED_REQUESTED = False
+        app.LINKED_META = None
+        app.LINKED_RECORDS.clear()
+        app.LINKED_MEMBERS.clear()
+        with app.G._lock:
+            app.G.members.clear()
+            app.G.members['legacy'] = app._legacy_client
+        object.__setattr__(app.G, '_active_id', 'legacy')
+        app.G.enabled = False
+        app._legacy_client.set_signin(None, None)
+        app.ACCOUNT['signin'] = None
+        self.cfg = {'queueWait': 30}
+        app.CFG.clear()
+        app.CFG.update(self.cfg)
+        self.config_path = self.folder / 'config.json'
+        self.config_path.write_text(json.dumps(self.cfg), 'utf-8')
+        app.DATA = self.folder
+        app.JOB.update(status='idle')
+        app.DECRYPTS.update(workers=0, queue=[])
+
+    def restore(self):
+        app.LINKED_STORE = self.saved['store']
+        app.LINKED_AVAILABLE = self.saved['available']
+        app.LINKED_ERROR = self.saved['error']
+        app.LINKED_CONFIGURED = self.saved['configured']
+        app.LINKED_REQUESTED = self.saved['requested']
+        app.LINKED_META = self.saved['meta']
+        app.LINKED_RECORDS.clear(); app.LINKED_RECORDS.update(self.saved['records'])
+        app.LINKED_MEMBERS.clear(); app.LINKED_MEMBERS.update(self.saved['linked_members'])
+        with app.G._lock:
+            app.G.members.clear(); app.G.members.update(self.saved['members'])
+        object.__setattr__(app.G, '_active_id', self.saved['active'])
+        app.G.enabled = self.saved['enabled']
+        app.ACCOUNT['signin'] = self.saved['signin']
+        app._legacy_client.set_signin(self.saved['legacy'], self.saved['legacy_install'])
+        app.DATA = self.saved['data']
+        app.CFG.clear(); app.CFG.update(self.saved['cfg'])
+        app.JOB.clear(); app.JOB.update(self.saved['job'])
+        app.DECRYPTS.clear(); app.DECRYPTS.update(self.saved['decrypts'])
+        app.ACCOUNT_INFO.clear(); app.ACCOUNT_INFO.update(self.saved['account_info'])
+
+    def test_enabling_migrates_legacy_key_to_secure_storage_before_config_removal(self):
+        key, install = 'w' * 40, 'install-1234'
+        self.cfg['garlicSaves'] = {'workerKey': key, 'installationId': install, 'username': 'first'}
+        self.config_path.write_text(json.dumps(self.cfg), 'utf-8')
+        app.CFG.update(self.cfg)
+        record = {'key': key, 'installation': install, 'username': 'first', 'kept': None}
+        app.ACCOUNT['signin'] = record
+        app._legacy_client.set_signin(key, install)
+
+        app.linked_enable(True)
+
+        saved = json.loads(self.config_path.read_text('utf-8'))
+        self.assertNotIn('garlicSaves', saved)
+        metadata = saved[app.LINKED_SETTING]
+        self.assertTrue(metadata['enabled'])
+        account_id = metadata['items'][0]['id']
+        stored = json.loads(self.store.values[account_id])
+        self.assertEqual(stored['workerKey'], key)
+        self.assertEqual(stored['installationId'], install)
+        self.assertEqual(app.G.key, key)
+        self.assertEqual(app.G.active_id, account_id)
+
+    def test_turning_beta_off_keeps_single_account_and_does_not_touch_secure_store(self):
+        account_id = 'a' * 32
+        record = {'key': 'k' * 40, 'installation': 'install-1234', 'username': 'linked', 'kept': None}
+        app.LINKED_RECORDS[account_id] = record
+        app.G.members[account_id] = app.garlic.Garlic(key=record['key'], install_id=record['installation'])
+        app.G.active_id = account_id
+        app.G.enabled = True
+        self.store.calls.clear()
+
+        app.linked_enable(False)
+
+        self.assertFalse(app.G.enabled)
+        self.assertEqual(app.G.key, record['key'])
+        self.assertFalse(any(call[0] in ('get', 'set', 'delete', 'check') for call in self.store.calls))
+        saved = json.loads(self.config_path.read_text('utf-8'))
+        self.assertFalse(saved[app.LINKED_SETTING]['enabled'])
+        self.assertEqual(saved[app.LINKED_SETTING]['activeId'], account_id)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -2886,7 +2886,8 @@
     const g = st.garlic || {}, s = g.signin || {};
     return [g.signedIn, g.username, g.stored, g.devKey, g.refused, g.priority, g.prioritySource, g.priorityAt, g.inUse, g.here, S.signoutAfter, !!s.retryIn, s.status, s.code, s.link, s.error, s.http, S.signinFor, st.console?.host, st.paired, st.hasSession,
       st.backupService?.available, st.backupService?.on, ownKey(st),
-      st.pool?.available, st.pool?.keys, st.pool?.crypt, st.queueWait?.on, st.queueWait?.minutes, st.saveLine?.on, st.saveLine?.available].join(',');
+      st.pool?.available, st.pool?.keys, st.pool?.crypt, st.queueWait?.on, st.queueWait?.minutes, st.saveLine?.on, st.saveLine?.available,
+      JSON.stringify(g.linkedAccounts || {})].join(',');
   };
 
   const jobBox = kinds => `<div data-job="${kinds}"></div>`;
@@ -4334,6 +4335,65 @@
       : g.prioritySource === 'kept' && g.priorityAt ? `Priority status: remembered from ${when(g.priorityAt)}`
       : g.prioritySource === 'unknown' ? 'Priority status: unknown' : '';
   }
+  let linkedAccountsBusy = '';
+  function linkedAccountsPanel(g) {
+    const accounts = g.linkedAccounts;
+    if (!accounts) return '';
+    const link = accounts.link || {}, linkStatus = link.status || 'idle';
+    const linking = ['starting', 'waiting', 'cooling'].includes(linkStatus);
+    const blocked = running() || !!g.inUse || !!linkedAccountsBusy;
+    const items = Array.isArray(accounts.items) ? accounts.items : [];
+    const linkAddress = webLink(link.link);
+    const waitLeft = Number(link.waitLeft);
+    const expiresIn = Number(link.expiresIn);
+    const error = typeof accounts.error === 'string' ? accounts.error : accounts.error?.detail || '';
+    const linkError = typeof link.error === 'string' ? link.error : link.error?.detail || '';
+    const rows = accounts.enabled ? (items.length ? `<div class="ga-linked-list">${items.map(item => {
+      const id = String(item.id ?? ''), username = String(item.username || 'GarlicSaves account');
+      const active = !!item.active || id === String(accounts.activeId ?? '');
+      const retry = item.retryIn == null ? null : Number(item.retryIn);
+      const busyId = linkedAccountsBusy === `/api/garlic/accounts/active:${id}`;
+      return `<div class="row ga-linked-account"><span><strong data-no-i18n>${esc(username)}</strong>${active ? ' <span class="chip">Active</span>' : ''}${item.limited ? ` <span class="chip">Rate limited${Number.isFinite(retry) ? ` · ${Math.max(1, Math.ceil(retry))} s` : ''}</span>` : ''}</span>
+        <span class="row">${active ? '' : `<button class="btn small" type="button" data-act="ga-account-active" data-id="${esc(id)}" ${blocked ? 'disabled' : ''}>${busyId ? 'Switching…' : 'Use for this session'}</button>`}
+          <button class="btn small quiet" type="button" data-act="ga-account-remove" data-id="${esc(id)}" data-username="${esc(username)}" ${blocked ? 'disabled' : ''}>${linkedAccountsBusy === `/api/garlic/accounts/remove:${id}` ? 'Removing…' : 'Remove'}</button></span></div>`;
+    }).join('')}</div>` : '<p class="note">No linked accounts yet. Add another GarlicSaves account below.</p>') : '';
+    const linkDetail = linkStatus === 'starting' ? 'Getting a separate link code from GarlicSaves…'
+      : linkStatus === 'waiting' ? 'Waiting for approval on GarlicSaves…'
+      : linkStatus === 'cooling' ? (waitLeft > 0 ? `GarlicSaves asked us to wait ${Math.ceil(waitLeft)} s before requesting another link code.` : 'Waiting to request another link code…')
+      : linkStatus === 'done' ? 'Account linked.' : '';
+    return `<section class="panel ga-linked-panel" aria-labelledby="ga-linked-title">
+      <div class="row"><h2 class="h3" id="ga-linked-title">Linked GarlicSaves accounts</h2><span class="chip">BETA</span></div>
+      <label class="toggle small"><input type="checkbox" role="switch" data-act="ga-accounts-toggle" aria-describedby="ga-linked-help" ${accounts.enabled ? 'checked' : ''} ${accounts.available === false || blocked ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Enable multiple linked accounts</label>
+      <p class="note" id="ga-linked-help">When enabled, SaveBench can switch accounts if one reaches its GarlicSaves rate limit. Account credentials stay in platform secure storage. Turn this off to use the normal single-account flow.</p>
+      ${accounts.available === false ? '<p class="note">Secure storage for linked accounts is not available on this device.</p>' : ''}
+      ${error ? `<p class="callout" role="alert">${esc(error)}</p>` : ''}
+      ${accounts.enabled ? `${rows}
+        ${linkDetail || linkError || link.code ? `<div class="panel ga-link-status" role="status">${linkDetail ? `<p>${esc(linkDetail)}</p>` : ''}
+          ${link.code ? `<div class="lbl">Enter this code on GarlicSaves to link the account</div><div class="code" data-no-i18n>${esc(link.code)}</div>` : ''}
+          ${linkAddress ? `<a class="btn small primary" href="${esc(linkAddress)}" target="_blank" rel="noopener noreferrer">Open GarlicSaves${ic('external', 1)}</a><p class="note">To use another device, open this address there: <span class="addr" data-no-i18n>${esc(linkAddress)}</span></p>` : ''}
+          ${link.expiresIn != null && Number.isFinite(expiresIn) ? `<p class="note">This code expires in ${Math.max(1, Math.ceil(expiresIn / 60))} min.</p>` : ''}
+          ${linkError ? `<p class="note" role="alert">${esc(linkError)}</p>` : ''}</div>` : ''}
+        <div class="row ga-link-actions">${linking ? `<button class="btn small quiet" type="button" data-act="ga-account-link-cancel" ${blocked ? 'disabled' : ''}>Cancel linking</button>`
+          : `<button class="btn small" type="button" data-act="ga-account-link-start" ${blocked || accounts.available === false ? 'disabled' : ''}>${linkedAccountsBusy === '/api/garlic/accounts/link/start' ? 'Starting link…' : 'Link another account'}</button>`}</div>
+      ` : ''}
+    </section>`;
+  }
+
+  async function linkedAccountsRequest(path, body) {
+    if (linkedAccountsBusy || running() || S.state?.garlic?.inUse) return;
+    linkedAccountsBusy = path + (body?.id != null ? ':' + String(body.id) : '');
+    S.mainKey = ''; renderMain();
+    try {
+      const state = await api(path, body ?? {});
+      if (state && typeof state === 'object') onState(state);
+    } catch (e) {
+      const accounts = S.state?.garlic?.linkedAccounts;
+      if (accounts) accounts.error = e.detail || e.message || 'The linked-account request failed.';
+    } finally {
+      linkedAccountsBusy = ''; S.mainKey = ''; renderMain();
+    }
+  }
+
   function viewSignin() {
     const st = S.state, g = st.garlic || {}, s = g.signin || {};
     const chip = `${stepChip('signin', st)}`;
@@ -4354,6 +4414,7 @@
         <div class="row st3-go">${g.refused ? `<button class="btn primary" data-act="signin">${ic('sign-in', 1)}Sign in again</button>` : `<button class="btn primary" data-act="signin-done">Continue${ic('arrow-right', 1)}</button>`}
           ${g.stored ? `<button class="btn" data-act="signout" ${g.here === false || S.signoutAfter ? 'disabled' : ''}>Sign out of GarlicSaves</button>` : ''}</div>
         ${g.stored ? signoutNotes(g) : ''}
+        ${linkedAccountsPanel(g)}
         ${advanced('signinAdvanced', false, queueWaitSetting(st) + lineToggle(st) + backupToggle(st) + poolToggle(st))}
         ${ownFold(st)}
         ${jobBox('signin')}
@@ -4375,6 +4436,7 @@
         ${S.signinFor && !busy && !st.ownPs5?.alone ? `<div class="callout">${esc(ERR.not_signed_in)}</div>` : ''}
         ${st.ownPs5?.alone && !busy ? `<div class="callout own-alone"><div>Your own PS5 does the work, so you can carry on without signing in to GarlicSaves. Sign in too if you want GarlicSaves to step in when your PS5 can’t.</div>
           <div class="row"><button class="btn small primary" type="button" data-act="signin-done">Continue${ic('arrow-right', 1)}</button></div></div>` : ''}
+        ${linkedAccountsPanel(g)}
         ${err}
         ${busy ? '' : st3Ready(['This computer is connected to the internet.', 'You can open a web page on this computer or on your phone.'])}
         ${busy ? `${waiting}
@@ -32747,6 +32809,21 @@
       return;
     }
     if (a === 'pick') { act('/api/console', {host: b.dataset.host}, st => { S.manualView = null; onState(st); autoPackReturn(st); }); return; }
+    if (a === 'ga-accounts-toggle') {
+      linkedAccountsRequest('/api/garlic/accounts/settings', {enabled: !!b.checked});
+      return;
+    }
+    if (a === 'ga-account-link-start') { linkedAccountsRequest('/api/garlic/accounts/link/start', {}); return; }
+    if (a === 'ga-account-link-cancel') { linkedAccountsRequest('/api/garlic/accounts/link/cancel', {}); return; }
+    if (a === 'ga-account-active') {
+      linkedAccountsRequest('/api/garlic/accounts/active', {id: b.dataset.id || ''});
+      return;
+    }
+    if (a === 'ga-account-remove') {
+      if (!confirm(T(`Remove ${b.dataset.username || 'this GarlicSaves account'} from linked accounts?`))) return;
+      linkedAccountsRequest('/api/garlic/accounts/remove', {id: b.dataset.id || ''});
+      return;
+    }
     if (a === 'signin') { goSignIn(b.dataset.back, true); return; }
     if (a === 'signin-cancel') {
       act('/api/signin/cancel', {}, g => { if (S.state) S.state.garlic = g; S.mainKey = ''; renderMain(); renderSigninLeft(); });

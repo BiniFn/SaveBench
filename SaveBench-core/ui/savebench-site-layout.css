@@ -41,6 +41,47 @@ main .title-card p { margin: 0; max-width: 70ch; line-height: 1.55; }
 .mast.sb-appbar .mast-side { flex-wrap: wrap; gap: .35rem; overflow: visible; }
 .mast.sb-appbar .mast-pill { min-height: 2.5rem; }
 
+/* Linked GarlicSaves accounts: keep this optional sign-in panel readable on wide screens. */
+.ga-linked-panel {
+  box-sizing: border-box;
+  width: min(100%, 52rem);
+  justify-self: start;
+  padding: clamp(1rem, 2vw, 1.4rem);
+}
+.ga-linked-panel > .row:first-child { justify-content: flex-start; gap: .6rem; margin: 0 0 .6rem; }
+.ga-linked-panel > .row:first-child h2 { margin: 0; }
+.ga-linked-panel > .toggle { margin-block: .5rem; }
+.ga-linked-panel > .note { max-width: 62ch; margin-block: .5rem .8rem; line-height: 1.5; }
+.ga-linked-list { display: grid; gap: .5rem; margin-block: .8rem; }
+.ga-linked-account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+  margin: 0;
+  padding: .6rem .7rem;
+  border: 1px solid var(--sg-line-2);
+  border-radius: var(--sg-radius-md);
+  background: var(--sg-surface-2);
+}
+.ga-linked-account > span:first-child { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; min-width: 0; }
+.ga-linked-account > .row { flex: 0 0 auto; gap: .4rem; margin: 0; }
+.ga-link-status {
+  display: grid;
+  gap: .35rem;
+  margin: .6rem 0 0;
+  padding: .65rem .8rem;
+  border-radius: var(--sg-radius-md);
+  box-shadow: none;
+}
+.ga-link-status > p { max-width: none; margin: 0; }
+.ga-link-actions { margin-top: .6rem; }
+@media (max-width: 40rem) {
+  .ga-linked-account { align-items: flex-start; }
+  .ga-linked-account > span:first-child { flex: 1 1 100%; }
+  .ga-linked-account > .row { flex-wrap: wrap; width: 100%; }
+}
+
 /* Navigation icons */
 .mast.sb-appbar .steps .step {
   align-items: center;

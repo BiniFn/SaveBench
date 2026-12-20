@@ -60,28 +60,39 @@ def discovery_versions(response):
     raise ValueError("discovery response has no valid system-version")
 
 
+class ChannelConnectRefused(ConnectionRefusedError):
+    """The console refused the TCP channel connect, before local oracle setup."""
+
+
 class DtChannel:
     def __init__(self, host, port, oracle_host, oracle_port, local_psk=False, version=0x130):
-        self.sock = socket.create_connection((host, port), timeout=10)
-        self.sock.settimeout(310)
-        client_value = os.urandom(16)
-        self.sock.sendall(client_value + bytes(48))
-        server_value = recv_exact(self.sock, 64)[:16]
-        if local_psk:
-            if ":" not in host:
-                raise ValueError("local PSK requires an IPv6 channel")
-            self.send_key, self.recv_key, self.send_nonce, self.recv_nonce = derive_keys(
-                client_value, server_value
-            )
-        else:
-            self.send_key, self.recv_key, self.send_nonce, self.recv_nonce = derive_with_oracle(
-                oracle_host, oracle_port, client_value, server_value, peer=self.sock
-            )
-        send_record(self.sock, self.send_key, self.send_nonce, 0, b"")
-        self.send_sequence = 1
-        self.recv_sequence = 0
-        self.sub = 1
-        self.version = version
+        try:
+            self.sock = socket.create_connection((host, port), timeout=10)
+        except ConnectionRefusedError as exc:
+            raise ChannelConnectRefused(*exc.args) from exc
+        try:
+            self.sock.settimeout(310)
+            client_value = os.urandom(16)
+            self.sock.sendall(client_value + bytes(48))
+            server_value = recv_exact(self.sock, 64)[:16]
+            if local_psk:
+                if ":" not in host:
+                    raise ValueError("local PSK requires an IPv6 channel")
+                self.send_key, self.recv_key, self.send_nonce, self.recv_nonce = derive_keys(
+                    client_value, server_value
+                )
+            else:
+                self.send_key, self.recv_key, self.send_nonce, self.recv_nonce = derive_with_oracle(
+                    oracle_host, oracle_port, client_value, server_value, peer=self.sock
+                )
+            send_record(self.sock, self.send_key, self.send_nonce, 0, b"")
+            self.send_sequence = 1
+            self.recv_sequence = 0
+            self.sub = 1
+            self.version = version
+        except BaseException:
+            self.sock.close()
+            raise
 
     def close(self):
         self.sock.close()

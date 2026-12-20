@@ -12,8 +12,8 @@ from pathlib import Path
 
 from poc.dt_layout import (metadata_file, profile_root, manifest_paths, root_manifest, existing_payload,
                            user_registry_file)
-from poc.dt_download import (ACCOUNT_REGISTRY, DtChannel, discovery_versions, download_entry, download_metadata,
-                             launch_console, read_user_registry)
+from poc.dt_download import (ACCOUNT_REGISTRY, ChannelConnectRefused, DtChannel, discovery_versions, download_entry,
+                             download_metadata, launch_console, read_user_registry)
 from poc.dt_metadata import optional_save_identity
 from poc.dt_ppr_power import CAPTURED_BODY
 
@@ -53,6 +53,32 @@ def channel_host(client, interface, response, prefer_ipv6=False):
 DATA_PORT_WAIT_SECONDS = 120
 
 
+def open_command_channel(host, client, oracle_host, oracle_port, protocol_version,
+                        wait_seconds=DATA_PORT_WAIT_SECONDS):
+    """Open the 1004 command channel after discovery.
+
+    A discovery reply can arrive before Data Transfer has opened its command
+    listener. Try the selected address, then the console's IPv4 address, and
+    retry refused connects for the same bounded window as the data channel.
+    """
+    candidates = [host] if host == client else [host, client]
+    deadline = time.monotonic() + wait_seconds
+    while True:
+        for candidate in candidates:
+            try:
+                channel = DtChannel(candidate, 1004, oracle_host, oracle_port, version=protocol_version)
+            except ChannelConnectRefused:
+                continue
+            if candidate != host:
+                emit("log", message="Command channel refused on the selected address; using IPv4.")
+            emit("log", message="Command channel (TCP 1004): open.")
+            return channel
+        if time.monotonic() >= deadline:
+            raise ConnectionRefusedError(f"command port 1004 refused on {', '.join(candidates)}")
+        emit("log", message="Command port not open yet; retrying.")
+        time.sleep(2)
+
+
 def open_data_channel(host, client, oracle_host, oracle_port, protocol_version,
                       wait_seconds=DATA_PORT_WAIT_SECONDS):
     """Open the 1005 data channel after Data Transfer approval.
@@ -68,10 +94,11 @@ def open_data_channel(host, client, oracle_host, oracle_port, protocol_version,
         for candidate in candidates:
             try:
                 channel = DtChannel(candidate, 1005, oracle_host, oracle_port, version=protocol_version)
-            except ConnectionRefusedError:
+            except ChannelConnectRefused:
                 continue
             if candidate != host:
                 emit("log", message="Data channel refused over IPv6; using IPv4.")
+            emit("log", message="Data channel (TCP 1005): open.")
             return channel
         if time.monotonic() >= deadline:
             raise ConnectionRefusedError(f"data port 1005 refused on {', '.join(candidates)}")
@@ -263,7 +290,7 @@ def download(options, reuse_save=None):
         if (not actual_host_id or actual_host_id.lower() != expected_host_id.lower()
                 or f"{firmware_version:08x}" != expected_version.lower()):
             raise RuntimeError("Selected console identity changed; discover and pair it again")
-    emit("log", message=f"Encrypted channel: {host}")
+    emit("log", message="Opening Data Transfer channel.")
     emit("log", message=f"Protocol version: {protocol_version:#x}; body firmware: {firmware_version:#x}")
 
     command = None
@@ -301,7 +328,7 @@ def download(options, reuse_save=None):
             body = build_power_request_body(
                 firmware_version, hardware, host_id_hex, prefix,
             )
-            command = DtChannel(host, 1004, oracle_host, oracle_port, version=protocol_version)
+            command = open_command_channel(host, client, oracle_host, oracle_port, protocol_version)
             sub = command.request(0x91, body)
             result, _ = command.response(0x91, sub)
             if result == 33:

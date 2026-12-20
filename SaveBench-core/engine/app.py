@@ -25,6 +25,8 @@ import assetgrant
 import keepawake
 import sb_api
 import sb_providers
+import garlicaccounts
+import securestore
 
 MAX_RECOVERY = 32 * 1024 * 1024
 # secapp-160: the largest request body taken at all (the biggest upload is encsave.MAX_UPLOAD, 192 MiB), and the largest
@@ -245,9 +247,124 @@ def stored_signin(cfg):
             'username': garlic.clean_username(a.get('username')), 'kept': kept_priority(a.get(PRIORITY_KEPT))}
 
 
-ACCOUNT = {'signin': stored_signin(CFG)}                     # the stored sign-in, or None
-G = garlic.Garlic(CFG.get('serverUrl'), DEV_KEY or (ACCOUNT['signin'] or {}).get('key'), CFG.get('proxy'),
-                  install_id=None if DEV_KEY else (ACCOUNT['signin'] or {}).get('installation'))
+LINKED_SETTING = 'garlicAccountsBeta'
+
+
+def linked_config(cfg):
+    """Checked, non-secret linked-account metadata from config.json."""
+    raw = cfg.get(LINKED_SETTING) if isinstance(cfg, dict) else None
+    if not isinstance(raw, dict):
+        return None
+    items = []
+    seen = set()
+    for item in raw.get('items', [])[:32] if isinstance(raw.get('items'), list) else []:
+        if not isinstance(item, dict):
+            continue
+        account_id = item.get('id')
+        if not isinstance(account_id, str) or not re.fullmatch(r'[0-9a-f]{32}', account_id) or account_id in seen:
+            continue
+        seen.add(account_id)
+        items.append({'id': account_id, 'username': garlic.clean_username(item.get('username'))})
+    active = raw.get('activeId')
+    if active not in seen:
+        active = items[0]['id'] if items else None
+    return {'enabled': raw.get('enabled') is True, 'activeId': active, 'items': items}
+
+
+def account_secret(record):
+    """Encode a linked account's credentials for native secure storage only."""
+    return json.dumps({'workerKey': record['key'], 'installationId': record.get('installation') or '',
+                       'username': record.get('username') or '', 'priority': record.get('kept')}, separators=(',', ':'))
+
+
+def parse_account_secret(secret, username=''):
+    try:
+        raw = json.loads(secret)
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(raw, dict) or not garlic.valid_key(raw.get('workerKey')):
+        return None
+    installation = raw.get('installationId')
+    if not isinstance(installation, str) or not garlic.INSTALL_RE.fullmatch(installation):
+        installation = ''
+    return {'key': raw['workerKey'], 'installation': installation,
+            'username': garlic.clean_username(username or raw.get('username')),
+            'kept': kept_priority(raw.get('priority'))}
+
+
+LINKED_META = linked_config(CFG)
+LINKED_CONFIGURED = LINKED_META is not None
+LINKED_REQUESTED = bool(LINKED_META and LINKED_META['enabled'])
+LINKED_STORE = None
+LINKED_AVAILABLE = not (LINKED_REQUESTED or bool(LINKED_META and LINKED_META['items']))
+LINKED_ERROR = None
+if not LINKED_AVAILABLE:
+    try:
+        LINKED_STORE = securestore.SecureCredentialStore()
+        LINKED_STORE.check()
+        LINKED_AVAILABLE = True
+    except securestore.SecureStoreError:
+        LINKED_ERROR = 'Platform secure storage is unavailable.'
+
+LINKED_RECORDS = {}
+LINKED_MEMBERS = {}
+if not LINKED_AVAILABLE and LINKED_META and LINKED_META['items']:
+    LINKED_ERROR = LINKED_ERROR or 'Platform secure storage is unavailable; linked credentials were not loaded.'
+if LINKED_META and LINKED_META['items'] and LINKED_AVAILABLE:
+    _loaded_all = True
+    for item in LINKED_META['items']:
+        try:
+            secret = LINKED_STORE.get(item['id'])
+        except securestore.SecureStoreError:
+            secret = None
+        record = parse_account_secret(secret, item['username']) if secret else None
+        if record:
+            LINKED_RECORDS[item['id']] = record
+        else:
+            LINKED_ERROR = 'A linked account credential is missing or invalid in secure storage.'
+            _loaded_all = False
+    if not _loaded_all:
+        LINKED_RECORDS.clear()
+        LINKED_AVAILABLE = False
+
+_legacy_signin = None if LINKED_REQUESTED else stored_signin(CFG)
+ACCOUNT = {'signin': _legacy_signin}
+_legacy_client = garlic.Garlic(CFG.get('serverUrl'), DEV_KEY or (_legacy_signin or {}).get('key'), CFG.get('proxy'),
+                              install_id=None if DEV_KEY else (_legacy_signin or {}).get('installation'))
+for _linked_id, _linked_record in LINKED_RECORDS.items():
+    _linked_client = garlic.Garlic(CFG.get('serverUrl'), _linked_record['key'], CFG.get('proxy'),
+                                   install_id=_linked_record.get('installation'))
+    _linked_client.user_agent = garlic.user_agent(VERSION)
+    _linked_client.priority = lambda: account_priority()
+    LINKED_MEMBERS[_linked_id] = _linked_client
+
+_active_linked_id = LINKED_META.get('activeId') if LINKED_META else None
+if _active_linked_id not in LINKED_MEMBERS:
+    _active_linked_id = next(iter(LINKED_MEMBERS), 'legacy')
+if _active_linked_id in LINKED_RECORDS:
+    ACCOUNT['signin'] = LINKED_RECORDS[_active_linked_id]
+
+
+def linked_active_changed(account_id):
+    """Keep account checks and Priority metadata scoped to the selected GarlicSaves identity."""
+    if 'G' in globals() and account_id != G.active_id:
+        return
+    record = LINKED_RECORDS.get(account_id) if account_id != 'legacy' else _legacy_signin
+    with LOCK:
+        ACCOUNT['signin'] = record
+        if 'ACCOUNT_INFO' in globals():
+            ACCOUNT_INFO.update(run=ACCOUNT_INFO['run'] + 1, info=None, at=None, busy=False, ok=False, check=None)
+
+
+_members = ({'legacy': _legacy_client} if not LINKED_MEMBERS else {})
+_members.update(LINKED_MEMBERS)
+if not _members:
+    _members['legacy'] = _legacy_client
+if _active_linked_id not in _members:
+    _active_linked_id = next(iter(_members))
+_router_enabled = bool(LINKED_REQUESTED and LINKED_AVAILABLE and not LINKED_ERROR)
+G = garlicaccounts.GarlicAccountRouter(_members, active_id=_active_linked_id, enabled=_router_enabled,
+                                       on_active=linked_active_changed)
 G.user_agent = garlic.user_agent(VERSION)                   # GitHub #190: Save Garage's own, not curl's
 G.priority = lambda: account_priority()       # 1.59.2: the account's Priority (GitHub #344), for the line and Show details
 # 1.59.0: GarlicSaves' public stats for the page's waiting lines and GarlicSaves problem cards (GET /api/garlic/stats),
@@ -305,7 +422,11 @@ def queue_wait_minutes():
 def apply_queue_wait():
     """Give GarlicSaves' client the queue-wait setting (garlic.Garlic.queue_wait: seconds, 0 off, None no limit)."""
     m = queue_wait_minutes()
-    G.queue_wait = None if m is None else m * 60
+    seconds = None if m is None else m * 60
+    for member in getattr(G, 'members', {}).values():
+        member.queue_wait = seconds
+    if not getattr(G, 'members', None):
+        G.queue_wait = seconds
 
 
 def queue_state():
@@ -1476,7 +1597,7 @@ def load_signin():
         cfg = json.loads(path.read_text('utf-8'))
     except (OSError, ValueError):
         cfg = {}
-    a = stored_signin(cfg)
+    a = LINKED_RECORDS.get(G.active_id) if G.active_id in LINKED_RECORDS else (None if LINKED_REQUESTED else stored_signin(cfg))
     if a and os.name != 'nt':
         try:
             if path.stat().st_mode & 0o077:
@@ -1507,6 +1628,8 @@ JOB = {'id': 0, 'kind': None, 'status': 'idle', 'stage': None, 'needPower': Fals
 CHOICE = {'event': threading.Event(), 'owner': None, 'title': None}   # the PS5 account and GTA VI copy picked on the download page
 CANCEL = threading.Event()                                  # set by /api/cancel, so a job waiting between tries stops
 G.stop = CANCEL                                             # ... and one waiting for a GarlicSaves save job (garlic.Cancelled)
+for _member in getattr(G, 'members', {}).values():
+    _member.stop = CANCEL
 PROC = {'p': None}
 RELAY = {'r': None}
 # 1.65.0 (kerosene-165): "Add a character (Kerosene)" (charlooksadd.py). Custom character looks a player pastes this
@@ -1567,7 +1690,10 @@ def keys_slow():
 LINE = saveline.Line(_line_signer, lambda: TOKEN_PROVIDER.install_id() if TOKEN_PROVIDER is not None else None,
                      data_dir=DATA, enabled=line_on, version=VERSION, per_install=_line_install_signer,
                      healthy=_garlic_fine, key_seconds=_key_seconds)
-G.line = LINE
+for _member in getattr(G, 'members', {}).values():
+    _member.line = LINE
+if not getattr(G, 'members', None):
+    G.line = LINE
 TURN = {'p': None, 'since': None}   # the transfer turn this job holds (line_reserve) and when its wait began
 
 
@@ -1779,6 +1905,10 @@ def keep_limits():
     (garlic.LimitStore, 1.56.0), and take up the ones still on from before a restart, so a restart doesn't ask GarlicSaves
     again during a limit. Called once as Save Garage starts (main), before the key relay is made. Says in the log what
     it took up: times only."""
+    if G.enabled:
+        # Per-account 429 deadlines are held by the router for this session;
+        # the historical single-account file cannot be applied safely to them.
+        return {}
     got = G.keep_limits(garlic.LimitStore(DATA / LIMITS_FILE))
     now = time.monotonic()
     words = {'limited': 'GarlicSaves rate limit', 'queueBusy': 'backup first', 'relayPause': 'key relay pause'}
@@ -3216,6 +3346,8 @@ def run_tool(args, timeout=120):
 # cause: for not_saved, why config.json couldn't be saved (config_write_cause: the card's steps follow it, GitHub #374).
 SIGNIN = {'run': 0, 'status': 'idle', 'code': None, 'link': None, 'until': None, 'error': None, 'http': None, 'detail': None,
           'stop': None, 'retryAt': None, 'cause': None}
+LINK_SIGNIN = {'run': 0, 'status': 'idle', 'code': None, 'link': None, 'until': None, 'error': None, 'http': None,
+               'detail': None, 'stop': None, 'retryAt': None}
 SIGNIN_RATE_GUARD = 60
 # the jobs that go through GarlicSaves (the key relay, decrypt, encrypt): refused with not_signed_in without a key
 NEEDS_SIGNIN = ('/api/pair', '/api/download', '/api/retry-decrypt', '/api/patch', '/api/patch-many', '/api/upload', '/api/cloud-fix',
@@ -3227,6 +3359,8 @@ def signin_start():
     and its wait isn't over (retryAt): then nothing is asked of GarlicSaves, and the page keeps its card and countdown.
     Only the user's own press of Sign in comes here (POST /api/signin): no timer, retry or page load asks for a code."""
     with LOCK:
+        if G.enabled and LINK_SIGNIN['status'] in ('starting', 'waiting', 'cooling'):
+            return
         if SIGNIN['status'] in ('starting', 'waiting', 'cooling'):
             return
         if SIGNIN['status'] == 'error' and SIGNIN['retryAt'] and time.monotonic() < SIGNIN['retryAt']:
@@ -3293,6 +3427,14 @@ def keep_signin(got):
     of the account's Priority, when it said (garlic.account_priority), is what is known of it until the account check
     answers; nothing of an account signed in before is kept. 1.59.3: what it said is kept with the sign-in too
     (PRIORITY_KEPT), and replaces whatever was kept for the sign-in before."""
+    if G.enabled:
+        linked_add(got, activate=True)
+        return
+    if G.active_id in LINKED_RECORDS:
+        # With beta rotation off, Sign In replaces the selected single account
+        # and keeps the credential in platform storage.
+        linked_add(got, activate=True, account_id=G.active_id)
+        return
     with LOCK:
         prio = got.get('priority')
         entry = {'workerKey': got['worker_key'], 'installationId': got['installation_id'], 'username': got['username']}
@@ -3320,6 +3462,300 @@ def key_in_use():
     return JOB['status'] == 'running' or bool(DECRYPTS['workers'] or DECRYPTS['queue'])
 
 
+def linked_config_value(enabled=None, active_id=None, records=None):
+    records = LINKED_RECORDS if records is None else records
+    if enabled is None:
+        enabled = G.enabled
+    if active_id is None and G.active_id in records:
+        active_id = G.active_id
+    return {'enabled': bool(enabled), 'activeId': active_id if active_id in records else (next(iter(records), None)),
+            'items': [{'id': account_id, 'username': record.get('username') or ''}
+                      for account_id, record in records.items()]}
+
+
+def linked_member(record):
+    member = garlic.Garlic(CFG.get('serverUrl'), record.get('key'), CFG.get('proxy'),
+                           install_id=record.get('installation'))
+    member.user_agent = garlic.user_agent(VERSION)
+    member.priority = lambda: account_priority()
+    member.queue_wait = G.queue_wait
+    member.stop = CANCEL
+    if 'LINE' in globals():
+        member.line = LINE
+    return member
+
+
+def linked_add(got, activate=False, account_id=None):
+    """Store sign-in credentials natively, then publish their non-secret roster entry."""
+    if not LINKED_AVAILABLE or LINKED_STORE is None:
+        raise Fail('secure_store_unavailable', 'Platform secure storage is unavailable; the account was not saved.')
+    if not isinstance(got, dict) or not garlic.valid_key(got.get('worker_key')):
+        raise Fail('bad_signin')
+    installation = got.get('installation_id')
+    if not isinstance(installation, str) or not garlic.INSTALL_RE.fullmatch(installation):
+        installation = ''
+    username = garlic.clean_username(got.get('username'))
+    kept = priority_entry(got.get('priority'), got.get('until'), username) if not DEV_KEY else None
+    record = {'key': got['worker_key'], 'installation': installation, 'username': username, 'kept': kept_priority(kept)}
+    account_id = account_id or secrets.token_hex(16)
+    old_record = LINKED_RECORDS.get(account_id)
+    try:
+        old_secret = LINKED_STORE.get(account_id)
+        LINKED_STORE.set(account_id, account_secret(record))
+        records = dict(LINKED_RECORDS)
+        records[account_id] = record
+        active_id = account_id if activate or G.active_id == 'legacy' and not G.key else G.active_id
+        active_id = active_id if active_id in records else account_id
+        save_config(**{LINKED_SETTING: linked_config_value(G.enabled, active_id, records)})
+    except (securestore.SecureStoreError, OSError, Fail) as exc:
+        try:
+            if old_secret:
+                LINKED_STORE.set(account_id, old_secret)
+            else:
+                LINKED_STORE.delete(account_id)
+        except securestore.SecureStoreError:
+            pass
+        if isinstance(exc, Fail):
+            raise
+        raise Fail('not_saved', 'The account could not be saved in platform secure storage.') from None
+    with LOCK:
+        LINKED_RECORDS[account_id] = record
+        member = linked_member(record)
+        LINKED_MEMBERS[account_id] = member
+        with G._lock:
+            if 'legacy' in G.members and not G.members['legacy'].key and not DEV_KEY:
+                G.members.pop('legacy', None)
+            G.members[account_id] = member
+        if activate or (G.active_id == 'legacy' and not G.key):
+            G.active_id = account_id
+        G.enabled = bool(G.enabled)
+        LINKED_META = linked_config_value(G.enabled, G.active_id, LINKED_RECORDS)
+        globals()['LINKED_META'] = LINKED_META
+        globals()['LINKED_CONFIGURED'] = True
+        globals()['LINKED_REQUESTED'] = bool(G.enabled)
+        globals()['LINKED_ERROR'] = None
+        globals()['LINKED_AVAILABLE'] = True
+        ACCOUNT_INFO.update(run=ACCOUNT_INFO['run'] + 1, info=None, at=None, busy=False, ok=False, check=None)
+    return account_id
+
+
+def linked_enable(enabled):
+    """Enable/disable account rotation; migrate a legacy sign-in before enabling."""
+    if not isinstance(enabled, bool):
+        raise Fail('bad_request', 'enabled must be true or false')
+    if key_in_use():
+        raise Fail('busy')
+    if SIGNIN['status'] in ('starting', 'waiting', 'cooling') or LINK_SIGNIN['status'] in ('starting', 'waiting', 'cooling'):
+        raise Fail('busy')
+    if enabled:
+        global LINKED_STORE, LINKED_AVAILABLE, LINKED_ERROR, _legacy_signin
+        if LINKED_STORE is None:
+            try:
+                LINKED_STORE = securestore.SecureCredentialStore()
+            except securestore.SecureStoreError:
+                LINKED_ERROR = 'Platform secure storage is unavailable.'
+        if LINKED_STORE is None:
+            LINKED_AVAILABLE = False
+            raise Fail('secure_store_unavailable', 'Platform secure storage is unavailable.')
+        try:
+            LINKED_STORE.check()
+        except securestore.SecureStoreError:
+            LINKED_AVAILABLE = False
+            LINKED_ERROR = 'Platform secure storage is unavailable.'
+            raise Fail('secure_store_unavailable', 'Platform secure storage is unavailable.') from None
+        LINKED_AVAILABLE, LINKED_ERROR = True, None
+        legacy = ACCOUNT.get('signin') if G.active_id == 'legacy' else None
+        records = dict(LINKED_RECORDS)
+        active_id = G.active_id if G.active_id in records else next(iter(records), None)
+        new_id = None
+        old_secret = None
+        if legacy and not DEV_KEY:
+            new_id = secrets.token_hex(16)
+            record = dict(legacy)
+            try:
+                old_secret = LINKED_STORE.get(new_id)
+                LINKED_STORE.set(new_id, account_secret(record))
+            except securestore.SecureStoreError:
+                raise Fail('secure_store_unavailable', 'The sign-in could not be stored securely.') from None
+            records[new_id] = record
+            active_id = new_id
+        elif not active_id and G.key and DEV_KEY:
+            active_id = None
+        payload = linked_config_value(True, active_id, records)
+        try:
+            save_config(remove=(SIGNED_IN,) if legacy and not DEV_KEY else (), **{LINKED_SETTING: payload})
+        except (OSError, Fail):
+            if new_id:
+                try:
+                    LINKED_STORE.delete(new_id)
+                except securestore.SecureStoreError:
+                    pass
+            raise
+        if new_id:
+            LINKED_RECORDS[new_id] = record
+            LINKED_MEMBERS[new_id] = _legacy_client
+            _legacy_signin = None
+            with G._lock:
+                G.members.pop('legacy', None)
+                G.members[new_id] = _legacy_client
+            G.active_id = new_id
+        elif active_id in records:
+            G.active_id = active_id
+        G.enabled = True
+        globals()['LINKED_META'] = payload
+        globals()['LINKED_CONFIGURED'] = True
+        globals()['LINKED_REQUESTED'] = True
+        globals()['LINKED_ERROR'] = None
+        return
+    payload = linked_config_value(False, G.active_id, LINKED_RECORDS)
+    save_config(**{LINKED_SETTING: payload})
+    G.enabled = False
+    globals()['LINKED_META'] = payload
+    globals()['LINKED_CONFIGURED'] = True
+    globals()['LINKED_REQUESTED'] = False
+
+
+def linked_remove(account_id):
+    if key_in_use():
+        raise Fail('busy')
+    if not isinstance(account_id, str) or account_id not in LINKED_RECORDS:
+        raise Fail('bad_account')
+    record = LINKED_RECORDS[account_id]
+    try:
+        old_secret = LINKED_STORE.get(account_id)
+    except securestore.SecureStoreError:
+        raise Fail('secure_store_unavailable', 'The linked credential could not be read safely.') from None
+    if old_secret is None:
+        raise Fail('secure_store_unavailable', 'The linked credential is missing from platform secure storage.')
+    records = {key: value for key, value in LINKED_RECORDS.items() if key != account_id}
+    active_id = G.active_id
+    if active_id == account_id:
+        active_id = next(iter(records), None)
+    payload = linked_config_value(G.enabled, active_id, records)
+    try:
+        LINKED_STORE.delete(account_id)
+        save_config(**{LINKED_SETTING: payload})
+    except (securestore.SecureStoreError, OSError, Fail):
+        try:
+            LINKED_STORE.set(account_id, old_secret)
+        except securestore.SecureStoreError:
+            pass
+        raise Fail('not_saved', 'The account could not be removed safely.') from None
+    with LOCK:
+        removed_member = LINKED_MEMBERS.get(account_id)
+        LINKED_RECORDS.pop(account_id, None)
+        LINKED_MEMBERS.pop(account_id, None)
+        if removed_member is not None:
+            removed_member.set_signin(None, None)
+        with G._lock:
+            G.members.pop(account_id, None)
+            if not G.members:
+                _legacy_client.set_signin(DEV_KEY, None)
+                G.members['legacy'] = _legacy_client
+        if G.active_id == account_id:
+            G.active_id = active_id if active_id in G.members else 'legacy'
+        globals()['LINKED_META'] = payload
+        ACCOUNT_INFO.update(run=ACCOUNT_INFO['run'] + 1, info=None, at=None, busy=False, ok=False, check=None)
+
+
+def linked_accounts_state():
+    active_id = G.active_id if G.active_id in LINKED_RECORDS else None
+    items = []
+    for account_id, record in LINKED_RECORDS.items():
+        member = LINKED_MEMBERS.get(account_id)
+        left = member.limit_left() if member is not None else 0
+        items.append({'id': account_id, 'username': record.get('username') or '', 'active': account_id == active_id,
+                      'limited': bool(left), 'retryIn': left or None})
+    link = LINK_SIGNIN
+    now = time.monotonic()
+    waiting = link['status'] == 'waiting'
+    cooling = link['status'] == 'cooling'
+    return {'enabled': bool(G.enabled), 'available': bool(LINKED_AVAILABLE), 'error': LINKED_ERROR,
+            'activeId': active_id, 'items': items,
+            'link': {'status': link['status'], 'code': link['code'] if waiting else None,
+                     'link': link['link'] if waiting else None,
+                     'expiresIn': max(0, math.ceil(link['until'] - now)) if waiting and link['until'] else None,
+                     'waitLeft': max(0, math.ceil(link['until'] - now)) if cooling and link['until'] else None,
+                     'error': link['error'], 'detail': link['detail'] if link['status'] == 'error' else None}}
+
+
+def linked_device_start():
+    if not G.enabled:
+        raise Fail('beta_disabled')
+    if not LINKED_AVAILABLE:
+        raise Fail('secure_store_unavailable')
+    with LOCK:
+        if key_in_use():
+            raise Fail('busy')
+        if SIGNIN['status'] in ('starting', 'waiting', 'cooling'):
+            raise Fail('busy')
+        if LINK_SIGNIN['status'] in ('starting', 'waiting', 'cooling'):
+            return
+        if LINK_SIGNIN['status'] == 'error' and LINK_SIGNIN['retryAt'] and time.monotonic() < LINK_SIGNIN['retryAt']:
+            return
+        stop = threading.Event()
+        LINK_SIGNIN.update(run=LINK_SIGNIN['run'] + 1, status='starting', code=None, link=None, until=None,
+                           error=None, http=None, detail=None, stop=stop, retryAt=None)
+        run = LINK_SIGNIN['run']
+    threading.Thread(target=linked_device_run, args=(run, stop), daemon=True).start()
+
+
+def linked_device_run(run, stop):
+    def mine():
+        return LINK_SIGNIN['run'] == run and not stop.is_set()
+
+    def on_code(code, link, seconds):
+        with LOCK:
+            if mine():
+                LINK_SIGNIN.update(status='waiting', code=code, link=link, until=time.monotonic() + seconds)
+
+    def on_wait(seconds):
+        with LOCK:
+            if mine():
+                LINK_SIGNIN.update(status='cooling', code=None, link=None, until=time.monotonic() + seconds)
+
+    client = garlic.Garlic(CFG.get('serverUrl'), None, CFG.get('proxy'))
+    client.user_agent = garlic.user_agent(VERSION)
+    try:
+        got = client.sign_in(on_code, stop, on_wait=on_wait)
+    except garlic.SignInError as error:
+        with LOCK:
+            if not mine():
+                return
+            LINK_SIGNIN.update(status='idle' if error.code == 'cancelled' else 'error', code=None, link=None, until=None,
+                               error=None if error.code == 'cancelled' else error.code, http=error.status,
+                               detail=scrub(error.detail)[:1200] if error.detail else None,
+                               retryAt=(time.monotonic() + (SIGNIN_RATE_GUARD if error.wait is None else error.wait)
+                                        if error.code == 'rate_limited' else None))
+        return
+    except Exception:
+        with LOCK:
+            if mine():
+                LINK_SIGNIN.update(status='error', code=None, link=None, until=None, error='internal')
+        return
+    with LOCK:
+        if not mine():
+            return
+        if key_in_use():
+            LINK_SIGNIN.update(status='error', code=None, link=None, until=None, error='busy')
+            return
+        try:
+            linked_add(got, activate=not bool(G.key))
+        except Fail as error:
+            LINK_SIGNIN.update(status='error', code=None, link=None, until=None, error=error.code, detail=error.detail)
+            return
+        LINK_SIGNIN.update(status='done', code=None, link=None, until=None, error=None, http=None, detail=None)
+    account_check()
+
+
+def linked_device_cancel():
+    with LOCK:
+        if LINK_SIGNIN['status'] in ('starting', 'waiting', 'cooling'):
+            LINK_SIGNIN['stop'].set()
+            LINK_SIGNIN.update(run=LINK_SIGNIN['run'] + 1, status='idle', code=None, link=None, until=None,
+                               error=None, http=None, detail=None, retryAt=None)
+
+
 def sign_out():
     """Sign out of GarlicSaves on this computer (POST /api/signout, this computer only): forget the sign-in's entry in
     config.json (the worker key, the installation ID GarlicSaves gave with it, the username) and what Save Garage knows
@@ -3327,10 +3763,46 @@ def sign_out():
     installation's key from the app (garlicsaves.com/api/docs, 11 Dec 2026), so nothing is sent: the key is only
     forgotten here. Save Garage's own install ID (installtoken.py, install-token.json) is not the account's and stays.
     Refused with busy while a task or a background decrypt runs (key_in_use), which may still need the key."""
+    global _legacy_signin
     with LOCK:
         if key_in_use():
             raise Fail('busy')
         signin_cancel()
+        linked_device_cancel()
+        if LINKED_RECORDS or LINKED_CONFIGURED:
+            saved = {}
+            try:
+                for account_id in LINKED_RECORDS:
+                    secret = LINKED_STORE.get(account_id)
+                    if secret is None:
+                        raise securestore.SecureStoreOperationError('missing credential')
+                    saved[account_id] = secret
+                for account_id in saved:
+                    LINKED_STORE.delete(account_id)
+                save_config(remove=(SIGNED_IN, LINKED_SETTING))
+            except (securestore.SecureStoreError, OSError, Fail):
+                for account_id, secret in saved.items():
+                    try:
+                        LINKED_STORE.set(account_id, secret)
+                    except securestore.SecureStoreError:
+                        pass
+                raise Fail('not_saved', 'Linked accounts could not be signed out safely.') from None
+            LINKED_RECORDS.clear()
+            LINKED_MEMBERS.clear()
+            with G._lock:
+                G.members.clear()
+                G.members['legacy'] = _legacy_client
+            G.enabled = False
+            G.active_id = 'legacy'
+            G.set_signin(DEV_KEY, None)
+            _legacy_signin = None
+            globals()['LINKED_META'] = None
+            globals()['LINKED_CONFIGURED'] = False
+            globals()['LINKED_REQUESTED'] = False
+            ACCOUNT['signin'] = None
+            SIGNIN.update(status='idle', error=None, http=None, detail=None)
+            ACCOUNT_INFO.update(run=ACCOUNT_INFO['run'] + 1, info=None, at=None, busy=False, ok=False, check=None)
+            return
         save_config(remove=(SIGNED_IN,))
         ACCOUNT['signin'] = None
         G.set_signin(DEV_KEY, None)
@@ -3382,6 +3854,19 @@ def remember_priority(prio, until):
     """Keep what GarlicSaves just said of the stored sign-in's Priority with it in config.json (PRIORITY_KEPT), in place
     of what was kept before. Call with LOCK held. A config.json that can't be written keeps nothing (logged)."""
     a = ACCOUNT['signin']
+    if G.active_id in LINKED_RECORDS:
+        kept = priority_entry(prio, until, (a or {}).get('username'))
+        if not a or DEV_KEY or not kept:
+            return
+        record = dict(a, kept=kept_priority(kept))
+        try:
+            LINKED_STORE.set(G.active_id, account_secret(record))
+        except securestore.SecureStoreError:
+            log('GarlicSaves account: Priority could not be kept in platform secure storage')
+            return
+        LINKED_RECORDS[G.active_id] = record
+        ACCOUNT['signin'] = record
+        return
     entry = CFG.get(SIGNED_IN)
     kept = priority_entry(prio, until, (a or {}).get('username'))
     if not a or DEV_KEY or not kept or not isinstance(entry, dict) or entry.get('workerKey') != a['key']:
@@ -3399,6 +3884,15 @@ def forget_priority():
     a, entry = ACCOUNT['signin'], CFG.get(SIGNED_IN)
     if a:
         a['kept'] = None
+    if G.active_id in LINKED_RECORDS and a:
+        record = dict(a, kept=None)
+        try:
+            LINKED_STORE.set(G.active_id, account_secret(record))
+            LINKED_RECORDS[G.active_id] = record
+            ACCOUNT['signin'] = record
+        except securestore.SecureStoreError:
+            pass
+        return
     if isinstance(entry, dict) and PRIORITY_KEPT in entry:
         try:
             save_config(**{SIGNED_IN: {k: v for k, v in entry.items() if k != PRIORITY_KEPT}})
@@ -3483,7 +3977,7 @@ def garlic_state():
         account_check(force=False)              # at most every ACCOUNT_EVERY (ACCOUNT_RETRY after a miss), in the background
     waiting, cooling, now = s['status'] == 'waiting', s['status'] == 'cooling', time.monotonic()
     prio, source, prio_at = priority_status()
-    return {'signedIn': bool(G.key), 'username': (a['username'] or (info or {}).get('username') or None) if a and not DEV_KEY else None,
+    result = {'signedIn': bool(G.key), 'username': (a['username'] or (info or {}).get('username') or None) if a and not DEV_KEY else None,
             'stored': bool(a), 'devKey': bool(DEV_KEY), 'refused': G.refused(),
             # 1.59.0: True only when GarlicSaves says the account has Priority now; None when it hasn't said (never guessed).
             # 1.59.3 (GitHub #348): or what it said before, remembered while it stands (priority_status)
@@ -3504,6 +3998,9 @@ def garlic_state():
                        'cause': s.get('cause') if s['status'] == 'error' else None},
             # 1.60.1 (GitHub #374): an unreadable config.json was set aside (set_aside_config), for Show details
             'configNote': CONFIG_NOTE['line']}
+    if getattr(REQUEST, 'loopback', False):
+        result['linkedAccounts'] = linked_accounts_state()
+    return result
 
 
 def garlic_health():
@@ -6444,7 +6941,16 @@ def job_download(reuse=False):
         # more tries, spaced out, until the queue-wait limit (queue_retry).
         early = r['stage'] == 'connecting' and not (r['files'] or r['entries'])
         again = first and early
-        if G.holds() and early and code in ('key_timeout', 'key_rate_limited'):
+        if G.enabled and early and code == 'key_rate_limited':
+            wait = G.limit_left()
+            if not G.limited():
+                wait = 0
+            if tries > 5 and wait <= 0:
+                raise Fail(code, detail)
+            log('All linked GarlicSaves accounts are rate limited; trying again when the earliest limit ends'
+                + (' in %d s' % math.ceil(wait) if wait > 0 else ' now'))
+            stage('key_rate_wait')
+        elif G.holds() and early and code in ('key_timeout', 'key_rate_limited'):
             held = t0 if held is None else held
             wait = queue_retry(tries, held, code, refused, detail)
         elif again and code == 'key_timeout':
@@ -10903,7 +11409,8 @@ class H(BaseHTTPRequestHandler):
             return False
         REQUEST.loopback = client.is_loopback
         path = urlsplit(self.path).path
-        if not client.is_loopback and (path.startswith(('/api/local-', '/api/xbox-cloud/', '/api/worker/', '/api/mymods/hq')) or path in
+        if not client.is_loopback and (path.startswith(('/api/local-', '/api/xbox-cloud/', '/api/worker/', '/api/mymods/hq',
+                                                        '/api/garlic/accounts/')) or path in
                 ('/api/open-history', '/api/recover-slot', '/api/offline-backups', '/api/open-backup-slot', '/api/signout')
                 or (getattr(self, 'command', '') == 'POST' and path.startswith('/api/outfit-art'))   # writes to the data folder
                 or (STATE.get('localEdit') and path.startswith('/api/'))):
@@ -11862,6 +12369,29 @@ class H(BaseHTTPRequestHandler):
                 self._send(200, {'ok': True})
                 threading.Thread(target=lambda: (time.sleep(0.3), SRV['s'].shutdown()), daemon=True).start()
                 return
+            if path == '/api/garlic/accounts/settings':
+                linked_enable(body.get('enabled') if isinstance(body, dict) else None)
+                return self._send(200, public_state())
+            if path == '/api/garlic/accounts/link/start':
+                linked_device_start()
+                return self._send(200, public_state())
+            if path == '/api/garlic/accounts/link/cancel':
+                linked_device_cancel()
+                return self._send(200, public_state())
+            if path == '/api/garlic/accounts/active':
+                account_id = body.get('id') if isinstance(body, dict) else None
+                if key_in_use():
+                    raise Fail('busy')
+                if not G.enabled or not isinstance(account_id, str) or account_id not in LINKED_RECORDS:
+                    raise Fail('bad_account')
+                payload = linked_config_value(True, account_id, LINKED_RECORDS)
+                save_config(**{LINKED_SETTING: payload})
+                G.active_id = account_id
+                globals()['LINKED_META'] = payload
+                return self._send(200, public_state())
+            if path == '/api/garlic/accounts/remove':
+                linked_remove(body.get('id') if isinstance(body, dict) else None)
+                return self._send(200, public_state())
             if path == '/api/signin':                  # sign in to GarlicSaves (or go on with the sign-in under way)
                 signin_start()
                 return self._send(200, garlic_state())
