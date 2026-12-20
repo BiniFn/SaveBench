@@ -45,12 +45,17 @@ class AppCase(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.data = Path(self.tmp.name)
         saved = snapshot()
+        import sb_providers
+        iso_providers = sb_providers.ProviderManager(self.data, env={})
+        iso_providers.update_settings(mode='auto', velocity_transfer_keys=False, velocity_crypt_enabled=False)
         self.patches = [patch.object(app, 'DATA', self.data), patch.dict(app.CFG, {}, clear=True),
+                        patch.object(app, 'PROVIDERS', iso_providers),
                         patch.dict(app.RELAY, {'r': None}), patch.dict(app.OWN_CHECK, {'result': None, 'at': None, 'setting': None}),
                         patch.dict(app.JOB, {'status': 'idle', 'log': []}), patch.dict(app.OWN_STATS)]
         for p in self.patches:
             p.start()
         self.addCleanup(self.tmp.cleanup)
+        self.addCleanup(iso_providers.close)
         self.addCleanup(lambda: [p.stop() for p in reversed(self.patches)])
         self.addCleanup(app._use_backends, saved)
 
@@ -631,9 +636,9 @@ class Page(unittest.TestCase):
              'Type your PS5’s IP address. The PS5 shows it in Settings, Network, Connection Status.',
              'Type the address only, without http:// or a slash.',
              'That isn’t an IP address or a computer name. Type the address only, without a port.',
-             'That address isn’t on a home network. The helper isn’t encrypted, so Save Garage only uses it on your home network.',
+             'That address isn’t on a home network. The helper isn’t encrypted, so SaveBench only uses it on your home network.',
              'The key port must be a whole number from {0} to {1}.', 'The job port must be a whole number from {0} to {1}.',
-             'In use: Save Garage asks your PS5 first, and GarlicSaves steps in when it fails.',
+             'In use: SaveBench asks your PS5 first, and GarlicSaves steps in when it fails.',
              'In use: your PS5 steps in when GarlicSaves is busy, slow or down.',
              'This copy of Save Garage uses your PS5 for the transfer keys only, so decrypting and encrypting saves stay with GarlicSaves. With an official Save Garage download and the key file (Other platforms), your PS5 does those too.',
              'Saved. It is used from now on, no restart needed.',

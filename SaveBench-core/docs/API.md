@@ -1442,14 +1442,25 @@ code, and a save job's checks (`garlic.Cancelled`). A save job's own wait shows 
 for the page's waiting lines and its GarlicSaves problem cards. The answer is always HTTP 200:
 
 ```json
-{"ok": true, "closed": true, "cooldown": false, "reopenIn": 0, "freeQueued": 12, "workers": 21, "queued": 16,
- "decryptRate": 92, "encryptRate": 93, "age": 4}
+{"ok": true, "closed": true, "cooldown": false, "reopenIn": 0, "freeQueued": 12, "freeRunning": 0, "workers": 21, "queued": 16,
+ "onlineNow": 945, "totalUsers": 105462, "usersPerDay": 7108.7, "weeklyActiveUsers": 49761, "weeklyJobs": 9695,
+ "saveSubmissionsPerMin": null, "pprSubmissionsPerMin": null, "savesPerMin": 9.2, "successRate": 96,
+ "done": 2119261, "failed": 82517, "total": 2206637,
+ "decryptRate": 92, "encryptRate": 93, "resignRate": 95, "pprRate": 99,
+ "operations": [{"operation": "ppr_derive", "done": 1143987, "failed": 6073, "total": 1150118, "rate": 99}],
+ "age": 4, "stale": false}
 ```
 
 `closed` and `cooldown`: GarlicSaves' `free_queue_closed` and `free_queue_cooldown`. `reopenIn`: `free_queue_reopen_in`,
 taken as seconds (GarlicSaves doesn't give its unit; a value over a day is dropped). `freeQueued`: jobs waiting in its
-free queue. `workers`: `workers_online`. `queued`: all jobs waiting. `decryptRate`, `encryptRate`: `op_stats`' success
-rate of each, in whole percent (its `rate`, else `done` / `total`). `age`: seconds since GarlicSaves gave the answer.
+free queue. `freeRunning`: jobs running in its free queue. `workers`: `workers_online`. `queued`: all jobs waiting.
+`onlineNow`: `online_now`. `totalUsers`: `total_users`. `usersPerDay`: `users_per_day`. `weeklyActiveUsers`: `wau`.
+`weeklyJobs`: `weekly_jobs`. `saveSubmissionsPerMin`: `stats.save_submissions_per_min`. `pprSubmissionsPerMin`:
+`stats.ppr_submissions_per_min`. `savesPerMin`: `stats.spm`. `successRate`, `done`, `failed`, `total`: overall counts
+and success percentage from `stats`. `decryptRate`, `encryptRate`, `resignRate`, `pprRate`: `op_stats`' success rate of
+each (`decrypt`, `encrypt`, `resign`, `ppr_derive`), in percent (`rate`, else `done` / `total`). `operations`: up to 32
+sanitized `op_stats` rows (`operation`, `done`, `failed`, `total`, `rate`). `age`: seconds since GarlicSaves gave the
+answer. `stale`: `true` when serving the last good answer (up to 120 s old) while retrying after a failure.
 Every field is `null` when GarlicSaves left it out or sent something that isn't one (its counts come as strings, such
 as `"488356"`, and are read as numbers). With no stats (no answer in 5 s, not HTTP 200, not the JSON expected, or
 neither `free_queue_closed` nor `workers_online` in it) `ok` is `false` and every other field `null`. Nothing about
@@ -3453,7 +3464,7 @@ loopback client address and an exact same-`Host` `http://` `Origin` header (`403
 | `GET /api/sb/info` | Returns SaveBench brand, `coreVersion` (`1.66.0`), `savebenchVersion` (`2.0.0`), `astraxoPort` (`2.1.14`), `garlicTransferVersion` (`0.4.30`), attribution strings, and enabled feature flags (`dualProviders`, `providersDashboard`, `velocityDashboard`). |
 | `GET /api/sb/providers` / `GET /api/sb/providers/status` | Full dual-provider snapshot: active/effective mode, preferred/active provider, provider health/queue/latency/counts, capability matrix, tracked jobs, local queue, recent failures, failover history, and redacted activity log. |
 | `GET /api/sb/providers/capabilities` | Capability matrix for GarlicSaves and Velocity plus sidecar metadata rules (`chives.dat`, `chives.json`, `PS5IMAGE`) and GarlicTransfer companion note. |
-| `GET/POST /api/sb/providers/settings` | Read or persist `mode` (`garlic_only`, `velocity_only`, `auto`), `primary` (`garlic`, `velocity`), `queueWhenUnavailable`, and `respectPriorityGuard`. Rebuilds live backend chain immediately. |
+| `GET/POST /api/sb/providers/settings` | Read or persist `mode` (`garlic_only`, `velocity_only`, `auto`), `primary` (`garlic`, `velocity`), `velocityTransferKeys` (default `true`: use Velocity `pairing-keys` for PS5 pairing, download/refresh, and upload transfer keys; handshake/IP/`host_id` only, never save files), `velocityCryptEnabled` (default `false`: optional save crypt via Velocity in `auto` mode; GarlicSaves handles save encrypt/decrypt/resign by default), `queueWhenUnavailable`, and `respectPriorityGuard`. Rebuilds live backend chain immediately. |
 | `POST /api/sb/providers/probe` | Probe `garlic`, `velocity`, or both (`{}`) and update live connection status, queue depth, and response latency. |
 | `POST /api/sb/providers/compat` | Check whether a `provider` supports `operation` for the supplied `saveMeta` sidecars/format. |
 | `GET/POST /api/sb/providers/jobs` | List tracked jobs or submit a dual-provider job with idempotency deduplication, pre-acceptance failover, and local queueing when all compatible providers are unavailable. |
@@ -3462,7 +3473,7 @@ loopback client address and an exact same-`Host` `http://` `Origin` header (`403
 | `POST /api/sb/providers/jobs/<id>/reconcile` | Reconcile a restart-interrupted accepted job without re-submitting it. |
 | `POST /api/sb/providers/queue/process` | Attempt to dispatch locally queued jobs to newly eligible compatible providers. |
 | `DELETE /api/sb/providers/queue/<id>` | Remove a `queued_local` or terminal job entry (`409 job_locked` for accepted/running jobs). |
-| `POST /api/sb/providers/cooldowns/clear` | Clear transient cooldowns, `rate_limited`, `busy`, and `unavailable` states (leaves `auth_error` / `unconfigured` intact). |
+| `POST /api/sb/providers/cooldowns/clear` | Clear transient cooldowns, `rate_limited`, `busy`, and `unavailable` states across `PROVIDERS`, `FailoverGarlic`, and `OracleRelay` via `on_clear_cooldowns` (leaves `auth_error` / `unconfigured` intact). |
 | `POST /api/sb/providers/metrics/reset` | Reset provider counters, failure list, and failover history. |
 | `GET /api/sb/providers/{activity,failures,failovers}` | Read redacted activity log, recent classified failures, or failover history. |
 | `GET/POST/DELETE /api/sb/velocity/<subpath>` | Dispatches to `engine/sb_velocity.py`: `status`, `diagnostics`, `consoles`, `consoles/discover`, `consoles/refresh`, `consoles/playstation`, `consoles/discover-playstations`, `consoles/<id>/probe`, `DELETE consoles/<id>`, `accounts`, `accounts/sync`, `accounts/lookup`, `DELETE accounts/<hex>`, `pairing`, `pairing/{start,cancel,unpair}`, `saves`, `saves/<id>`, `saves/<id>/archive`, `jobs`, `jobs/<id>/{cancel,reconcile}`, `backups`, `backup`, `backup/settings`, `restore`, `engine`, `engine/shutdown`, `payloads`, `payloads/{fetch,send}`. |

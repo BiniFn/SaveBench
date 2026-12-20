@@ -465,11 +465,21 @@ def _manager_file(console, save_id, remote_path, timeout=LONG_HTTP_TIMEOUT):
     return raw
 
 
-def _api_request(url, method='GET', payload=None, token=None, headers=None, timeout=HTTP_TIMEOUT):
+def _api_request(url, method='GET', payload=None, token=None, headers=None, timeout=HTTP_TIMEOUT, retries=0):
     merged = dict(headers or {})
     if token:
         merged['Authorization'] = 'Bearer ' + token
-    return _request_json(url, method=method, payload=payload, headers=merged, timeout=timeout)
+    return _request_json(url, method=method, payload=payload, headers=merged, timeout=timeout,
+                         retries=retries if method.upper() == 'GET' else 0)
+
+
+def _import_dt_pair():
+    """Import the clean-room Data Transfer pairing helper from ``vendor/poc/dt_pair.py``."""
+    vendor_dir = str(Path(__file__).resolve().parent.parent / 'vendor')
+    if vendor_dir not in sys.path:
+        sys.path.insert(0, vendor_dir)
+    from poc import dt_pair
+    return dt_pair
 
 
 class VelocityApi:
@@ -495,7 +505,7 @@ class VelocityApi:
 
     def result(self, job_id, token):
         return _api_request(self.base_url + '/v1/jobs/%s/result' % _safe_id(job_id, 'job id'),
-                           'GET', token=token, timeout=self.timeout)
+                           'GET', token=token, timeout=self.timeout, retries=GET_RETRIES)
 
     def wait(self, job_id, token, on_state=None, stop=None):
         deadline = time.monotonic() + self.poll_timeout
@@ -1078,19 +1088,19 @@ class Dashboard:
         if generation is None:
             generation = int(self.pairing_state.get('generation') or 0)
         prefix_path = self.pairings_dir / (console['id'] + '.bin')
-        oracle = VelocityPairingOracle(self, PAIRING_ORACLE_PORT, console=console, generation=generation)
+        # Bind an ephemeral loopback port (0) to avoid colliding with port 1007 or another listener.
+        oracle = VelocityPairingOracle(self, 0, console=console, generation=generation)
         try:
             oracle.start()
         except OSError as error:
-            self._finish_pairing(generation, error='Could not open pairing oracle port %d: %s'
-                                 % (PAIRING_ORACLE_PORT, error))
+            self._finish_pairing(generation, error='Could not open local pairing oracle socket: %s' % error)
             return
         options = {
             'ps5Ip': console['address'],
             'hostId': console.get('hostId') or '',
             'systemVersion': (console.get('firmware') or '00000000').upper(),
             'oracleHost': '127.0.0.1',
-            'oraclePort': PAIRING_ORACLE_PORT,
+            'oraclePort': oracle.port,
             'prefixPath': str(prefix_path),
             'duration': PAIRING_WAIT,
         }
@@ -1099,12 +1109,10 @@ class Dashboard:
             oracle.stop()
             return
         try:
-            sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-            import dt_pair  # noqa: E402  (clean-room Data Transfer helper shipped with SaveBench)
+            dt_pair = _import_dt_pair()
             dt_pair.pair(options)
         except Exception as error:
             self._finish_pairing(generation, error=_redact(str(error) or 'Pairing failed.'))
-            oracle.stop()
             return
         finally:
             oracle.stop()
@@ -2050,12 +2058,18 @@ class VelocityPairingOracle:
     session keys never touch disk or a log.
     """
 
-    def __init__(self, dashboard, port, console=None, generation=None):
+    def __init__(self, dashboard, port=0, console=None, generation=None, api_url=None):
         self.dashboard = dashboard
-        self.port = port
+        self.port = int(port)
         self.console = dict(console) if isinstance(console, dict) else None
         self.generation = generation
-        self.api = VelocityApi(dashboard.settings.get('apiUrl') or DEFAULT_API_URL)
+        resolved_url = (
+            api_url
+            or (os.environ.get('SAVEGARAGE_VELOCITY_URL') or '').strip()
+            or dashboard.settings.get('apiUrl')
+            or DEFAULT_API_URL
+        )
+        self.api = VelocityApi(resolved_url)
         self._server = None
         self._thread = None
         self._lock = threading.Lock()
@@ -2069,6 +2083,7 @@ class VelocityPairingOracle:
         server.bind(('127.0.0.1', self.port))
         server.listen(1)
         server.settimeout(0.5)
+        self.port = server.getsockname()[1]
         self._server = server
         self._thread = threading.Thread(target=self._accept_loop, daemon=True,
                                        name='savebench-velocity-pairing-oracle')

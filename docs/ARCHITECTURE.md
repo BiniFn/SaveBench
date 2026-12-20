@@ -19,16 +19,17 @@ Browser (Material Design 3 UI)
 
 | Service | Responsibility |
 |---|---|
-| **Velocity** | PS5 transfer-related information (discovery, pairing state, SaveMgr status/backups, compatible failover) |
-| **GarlicSaves** | Save encryption/decryption (and resigning) |
+| **Velocity** | PS5 transfer keys (`pairing-keys`: pairing, download/refresh, upload handshake only; never save files) and transfer-related diagnostics (discovery, pairing state, SaveMgr status/backups). Optional save crypt is off by default (`velocityCryptEnabled: false`). |
+| **GarlicSaves** | Save encryption, decryption, and resigning by default (plus fallback transfer keys when Velocity transfer keys are disabled or unavailable in `auto` mode). |
 | **Astra XO** | Save editing interface (Save Doctor, Inventory Inspector, Time Machine, Scene Builder, Game Modes) |
 | **GarlicTransfer** | Separate PS5 transfer desktop companion |
 
 ## Isolation guarantees
 
-- `sb_providers.py` persists provider settings, health, queue, failover history, and redacted activity logs in `<DATA>/providers/` (mode `0600`) and never switches providers mid-job after acceptance.
+- `sb_providers.py` defaults match Astra XO's split: `velocityTransferKeys: true` routes PS5 pairing, download/refresh, and upload transfer keys through `VelocityPairingOracle` (ephemeral loopback port, `OracleRelay`, `dt_pair`) without sending save files, while `velocityCryptEnabled: false` keeps save encryption/decryption/resigning on GarlicSaves unless explicitly opted in.
+- `sb_providers.py` persists provider settings, health, queue, failover history, and redacted activity logs in `<DATA>/providers/` (mode `0600`), fires `on_clear_cooldowns` to clear `FailoverGarlic`/`OracleRelay` cooldowns together, prevents `velocity -> garlic -> velocity` fallback loops, and never switches providers mid-job after acceptance.
 - Provider-specific sidecars (`chives.dat` for GarlicSaves, `PS5IMAGE` + `chives.json` + `ZIP_STORED` for Velocity) are checked explicitly before failover; incompatible outputs are never treated as interchangeable.
-- `sb_velocity.py` enforces `_NoRedirect`, response size caps, ELF magic + `SHA256SUMS` verification, `Retry-After` parsing, stale-console tracking, duplicate-job prevention, and explicit `hardwareVerified` flags (never fabricated).
+- `sb_velocity.py` enforces `_NoRedirect`, response size caps, ELF magic + `SHA256SUMS` verification, `Retry-After` parsing, stale-console tracking, duplicate-job prevention, honest `probe()` health (404/405 report `unknown`, not `available`), and explicit `hardwareVerified` flags (never fabricated).
 
 - Astra XO modules live inside `engine/astraxo_compat/` (with `sgx`/`sgx163`/`sgx164` rewired to Save Garage v1.66.0's native modules) so native Save Garage files stay untouched.
 - No Astra XO private Cloudflare Worker API, auto-updater/installer (`sgbridge`/`sginstall`), or non-GPL artwork is included.

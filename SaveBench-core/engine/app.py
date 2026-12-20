@@ -522,12 +522,15 @@ def velocity_failover_on():
 
 
 class _VelocityChainMember:
-    """Adapts a VelocityCrypt for a poolrouting.CryptChain. A Velocity failure (unreachable, rate limited, a worker that
-    failed or stalled, a bad reply) means the save never left Velocity, so it is raised as garlic.Unavailable, which the
-    chain's PASS_ON catches to try the next member (the Save Garage pool, then the maintainer backup) instead of letting
-    the whole chain fail. This mirrors how the pool and backup members (engine/relayworker.py) raise garlic.Unavailable
-    on failure so the chain hands on. Every other attribute (SERVICE, STOPPABLE, BUSY_TRIES, available, status) is
-    delegated to the wrapped VelocityCrypt so the chain treats it exactly as before, only its errors now pass on."""
+    """Adapts a VelocityCrypt for poolrouting.CryptChain and FailoverGarlic.
+
+    Strict invariants:
+    * Only pre-acceptance transient failures (unreachable, 429, 5xx, timeout before POST /v1/jobs returns a job_id)
+      are converted to garlic.Unavailable (preserving retry_after) so the chain can fail over safely.
+    * Post-acceptance failures (after on_accepted fires) set e.accepted = True and e.no_failover = True and are
+      re-raised so SaveBench NEVER switches providers midway through an accepted job.
+    * Permanent / auth / bad-request / job-failed errors set e.no_failover = True and are re-raised.
+    * User cancellation raises garlic.Cancelled without recording a provider failure or cooldown."""
 
     def __init__(self, inner):
         self._inner = inner
@@ -537,16 +540,44 @@ class _VelocityChainMember:
 
     def _call(self, op, args, kw):
         started = time.monotonic()
+        accepted = {'flag': False, 'job_id': None}
+        call_kw = dict(kw)
+        orig_on_accepted = call_kw.pop('on_accepted', None)
+        stop_ev = call_kw.get('stop')
+
+        def on_acc(job_id=None):
+            accepted['flag'] = True
+            accepted['job_id'] = job_id
+            if orig_on_accepted is not None:
+                orig_on_accepted(job_id)
+
+        call_kw['on_accepted'] = on_acc
         try:
-            res = getattr(self._inner, op)(*args, **kw)
+            res = getattr(self._inner, op)(*args, **call_kw)
         except (velocity.VelocityAuthError, velocity.VelocityBadRequest, velocity.VelocityJobFailed) as e:
+            e.no_failover = True
+            if accepted['flag']:
+                e.accepted = True
             if 'PROVIDERS' in globals() and PROVIDERS is not None:
                 PROVIDERS.record_failure('velocity', op, e, latency_ms=(time.monotonic() - started) * 1000.0)
             raise
         except velocity.VelocityError as e:
+            cancelled = (stop_ev is not None and getattr(stop_ev, 'is_set', lambda: False)()) or (
+                'cancelled' in str(e).lower()
+            )
+            if cancelled:
+                c = garlic.Cancelled('Velocity %s cancelled' % op)
+                c.no_failover = True
+                raise c from e
             if 'PROVIDERS' in globals() and PROVIDERS is not None:
                 PROVIDERS.record_failure('velocity', op, e, latency_ms=(time.monotonic() - started) * 1000.0)
-            raise garlic.Unavailable(503) from e
+            if accepted['flag']:
+                e.accepted = True
+                e.no_failover = True
+                raise
+            unavail = garlic.Unavailable(getattr(e, 'status', None) or 503)
+            unavail.retry_after = getattr(e, 'retry_after', None)
+            raise unavail from e
         if 'PROVIDERS' in globals() and PROVIDERS is not None:
             PROVIDERS.record_success('velocity', op, latency_ms=(time.monotonic() - started) * 1000.0)
         return res
@@ -561,6 +592,135 @@ class _VelocityChainMember:
         return self._call('resign', a, k)
 
 
+class _WantedStop:
+    """Adapts OracleRelay's wanted() callable into a stop event compatible with VelocityApi.wait()."""
+
+    def __init__(self, wanted):
+        self._wanted = wanted
+
+    def is_set(self):
+        try:
+            return self._wanted is not None and not self._wanted()
+        except Exception:
+            return False
+
+
+class _VelocityKeyMember:
+    """Astra XO-aligned Velocity transfer-key oracle member for OracleRelay and KeyChain.
+
+    Sends ONLY the PS5 16+16-byte handshake values, local PS5 IPv4 address, and optional 12-hex host_id
+    to Velocity's ``pairing-keys`` operation. Never sends save files or PSN account IDs."""
+
+    SERVICE = 'the Velocity key service'
+
+    def __init__(self, console_fn, *, api_factory=None, url_fn=None):
+        self._console_fn = console_fn
+        self._api_factory = api_factory
+        self._url_fn = url_fn
+
+    def _base_url(self):
+        if self._url_fn is not None:
+            return self._url_fn()
+        return velocity.base_url()
+
+    def _console(self):
+        try:
+            return self._console_fn() if self._console_fn is not None else None
+        except Exception:
+            return None
+
+    def available(self):
+        if not velocity_failover_on():
+            return False
+        c = self._console()
+        host = str((c or {}).get('host') or (c or {}).get('address') or '').strip()
+        if not host:
+            return False
+        try:
+            ip = ipaddress.ip_address(host)
+            return ip.version == 4 and (ip.is_loopback or ip.is_private or ip.is_link_local)
+        except ValueError:
+            return False
+
+    def derive(self, client_hex, server_hex, timeout=None, on_request=None, on_status=None, wanted=None,
+               *, address=None, host_id=None):
+        import sb_velocity
+        c = self._console() or {}
+        addr = address or c.get('host') or c.get('address')
+        hid = host_id or c.get('hostId')
+        if not addr:
+            err = garlic.Unavailable(503)
+            raise err
+        started = time.monotonic()
+        poll_timeout = float(timeout) if isinstance(timeout, (int, float)) and timeout > 0 else sb_velocity.LONG_HTTP_TIMEOUT
+        if self._api_factory is not None:
+            api = self._api_factory(self._base_url(), poll_timeout)
+        else:
+            api = sb_velocity.VelocityApi(self._base_url(), poll_every=0.5, poll_timeout=poll_timeout)
+        if on_request is not None:
+            try:
+                on_request()
+            except Exception:
+                pass
+        stop = _WantedStop(wanted) if wanted is not None else None
+        try:
+            keys = api.pairing_keys(str(addr), client_hex, server_hex, host_id=hid, stop=stop)
+        except sb_velocity.ValidationError as e:
+            if 'PROVIDERS' in globals() and PROVIDERS is not None:
+                PROVIDERS.record_failure('velocity', 'pairing_keys', e, code='invalid_request', status=400,
+                                         latency_ms=(time.monotonic() - started) * 1000.0)
+            gerr = garlic.BadRequest(400)
+            gerr.no_failover = True
+            raise gerr from e
+        except sb_velocity.UpstreamError as e:
+            elapsed = (time.monotonic() - started) * 1000.0
+            if 'PROVIDERS' in globals() and PROVIDERS is not None:
+                PROVIDERS.record_failure('velocity', 'pairing_keys', e, code=e.code, status=e.status,
+                                         retry_after=e.retry_after, latency_ms=elapsed)
+            if e.status == 429:
+                raise garlic.RateLimited(429, retry_after=e.retry_after) from e
+            if e.status in (401, 403):
+                gerr = garlic.KeyDisabled(e.status)
+                gerr.no_failover = True
+                raise gerr from e
+            if e.status == 400:
+                gerr = garlic.BadRequest(400)
+                gerr.no_failover = True
+                raise gerr from e
+            raise garlic.Unavailable(e.status or 503) from e
+        except sb_velocity.VelocityError as e:
+            elapsed = (time.monotonic() - started) * 1000.0
+            if e.code == 'cancelled':
+                c_err = garlic.Cancelled('Velocity pairing-keys cancelled')
+                c_err.no_failover = True
+                raise c_err from e
+            if 'PROVIDERS' in globals() and PROVIDERS is not None:
+                PROVIDERS.record_failure('velocity', 'pairing_keys', e, code=e.code, status=e.status,
+                                         retry_after=e.retry_after, latency_ms=elapsed)
+            if e.code == 'job_failed':
+                gerr = garlic.JobFailed(e.detail)
+                gerr.no_failover = True
+                raise gerr from e
+            raise garlic.Unavailable(e.status or 503) from e
+        if on_status is not None:
+            try:
+                on_status(0, 'velocity', self.SERVICE)
+            except Exception:
+                pass
+        if 'PROVIDERS' in globals() and PROVIDERS is not None:
+            PROVIDERS.record_success('velocity', 'pairing_keys', latency_ms=(time.monotonic() - started) * 1000.0)
+        return keys
+
+
+def _velocity_keys():
+    if not velocity_failover_on():
+        return None
+    try:
+        return _VelocityKeyMember(lambda: STATE.get('console') if 'STATE' in globals() else None)
+    except Exception:
+        return None
+
+
 def _velocity_crypt():
     """The VelocityCrypt that stands behind GarlicSaves as the default crypt failover, or None when it is switched off
     (SAVEGARAGE_VELOCITY=off) or cannot be built. No account, no token: a self-contained client of api.vty.dev. Wrapped
@@ -573,26 +733,33 @@ def _velocity_crypt():
         return None
 
 
+def velocity_keys_allowed():
+    """Whether Velocity should be used for PS5 transfer-key derivation (pairing, download/refresh, upload).
+    Enabled by default in Automatic Mode (Astra XO architecture: handshake/IP/host_id only, no save files)."""
+    try:
+        if VELOCITY_KEYS is None or not VELOCITY_KEYS.available():
+            return False
+        if 'PROVIDERS' in globals() and PROVIDERS is not None:
+            return PROVIDERS.allows_velocity_keys()
+        return velocity_failover_on()
+    except Exception:
+        return False
+
+
 def velocity_allowed():
-    """The Velocity member gate: ON BY DEFAULT, but never for a Garlic Priority account. Yes only when the account is
-    known to have no Priority (account_priority() is False); a Priority account (True), an unknown state (None) or an
-    error all mean no, so a priority or possibly-priority user is never failed over to Velocity and stays on
-    GarlicSaves. Respects the dual-provider mode when PROVIDERS is active."""
+    """The Velocity save-crypt member gate.
+    Off by default in Automatic Mode (Astra XO architecture: GarlicSaves owns save encryption/decryption).
+    When the user opts into Velocity save crypt (or selects Velocity Only), Garlic Priority accounts stay protected."""
     try:
         if 'PROVIDERS' in globals() and PROVIDERS is not None:
-            mode = PROVIDERS.effective_mode()
-            if mode == 'garlic_only':
-                return False
-            if mode == 'velocity_only':
-                return True
-            if not PROVIDERS.is_eligible('velocity'):
-                return False
+            return PROVIDERS.allows_velocity_crypt(priority=account_priority())
         return account_priority() is False
     except Exception:
         return False
 
 
 VELOCITY_CRYPT = _velocity_crypt()
+VELOCITY_KEYS = _velocity_keys()
 
 
 def _provider_garlic_probe():
@@ -645,6 +812,8 @@ def _save_provider_config(settings):
     save_config(providerSettings={
         'mode': settings.get('mode'),
         'primary': settings.get('primary'),
+        'velocityTransferKeys': bool(settings.get('velocityTransferKeys', True)),
+        'velocityCryptEnabled': bool(settings.get('velocityCryptEnabled', False)),
         'queueWhenUnavailable': bool(settings.get('queueWhenUnavailable', True)),
         'respectPriorityGuard': bool(settings.get('respectPriorityGuard', True)),
         'updatedAt': settings.get('updatedAt'),
@@ -656,13 +825,49 @@ def _on_provider_settings_change(_settings):
         _use_backends(build_backends())
 
 
+def _on_provider_clear_cooldowns(provider=None):
+    """Synchronize manual cooldown resets from the Providers dashboard to FailoverGarlic and OracleRelay."""
+    if 'W' in globals() and W is not None:
+        if hasattr(W, 'reset_cooldowns'):
+            W.reset_cooldowns()
+        side = _garlic_side()
+        if side is not None and side is not W and hasattr(side, 'reset_cooldowns'):
+            side.reset_cooldowns()
+    r = RELAY.get('r') if 'RELAY' in globals() else None
+    if r is not None and hasattr(r, 'reset_cooldowns'):
+        r.reset_cooldowns()
+
+
+def _provider_remote_status(provider, remote_id):
+    if provider == 'velocity':
+        import sb_velocity
+        dash = sb_velocity.get_dashboard({'dataDir': DATA, 'startVelocityDiscovery': False})
+        for job in dash.list_jobs():
+            if job.get('managerJobId') == remote_id or job.get('id') == remote_id:
+                return dash.reconcile_job(job['id'])
+    return {}
+
+
+def _provider_remote_cancel(provider, remote_id):
+    if provider == 'velocity':
+        import sb_velocity
+        dash = sb_velocity.get_dashboard({'dataDir': DATA, 'startVelocityDiscovery': False})
+        for job in dash.list_jobs():
+            if job.get('managerJobId') == remote_id or job.get('id') == remote_id:
+                return dash.cancel_job(job['id'])
+    return None
+
+
 def _build_providers():
     mgr = sb_providers.ProviderManager(
         DATA,
         config_sink=_save_provider_config,
         on_settings_change=_on_provider_settings_change,
+        on_clear_cooldowns=_on_provider_clear_cooldowns,
         garlic_probe=_provider_garlic_probe,
         velocity_probe=_provider_velocity_probe,
+        status_fn=_provider_remote_status,
+        cancel_fn=_provider_remote_cancel,
         priority_fn=lambda: account_priority(),
     )
     saved = CFG.get('providerSettings') if isinstance(CFG, dict) else None
@@ -672,6 +877,10 @@ def _build_providers():
                 mgr.settings['mode'] = saved['mode']
             if saved.get('primary') in sb_providers.PROVIDERS:
                 mgr.settings['primary'] = saved['primary']
+            if isinstance(saved.get('velocityTransferKeys'), bool):
+                mgr.settings['velocityTransferKeys'] = saved['velocityTransferKeys']
+            if isinstance(saved.get('velocityCryptEnabled'), bool):
+                mgr.settings['velocityCryptEnabled'] = saved['velocityCryptEnabled']
             if isinstance(saved.get('queueWhenUnavailable'), bool):
                 mgr.settings['queueWhenUnavailable'] = saved['queueWhenUnavailable']
             if isinstance(saved.get('respectPriorityGuard'), bool):
@@ -683,6 +892,18 @@ def _build_providers():
 
 PROVIDERS = _build_providers()
 atexit.register(PROVIDERS.close)
+
+
+def velocity_primary_failover(op, phase, error):
+    """FailoverGarlic notify when Velocity is selected as preferred crypt primary and fails over to GarlicSaves."""
+    if phase == 'start':
+        if 'PROVIDERS' in globals() and PROVIDERS is not None:
+            PROVIDERS.record_failover(op, 'velocity', 'garlic', str(error)[:240], phase='pre_accept')
+        log("Velocity couldn't %s this save before acceptance (%s), so GarlicSaves is doing it" % (op, str(error)[:160]))
+    elif phase == 'done':
+        log('GarlicSaves: %s finished (after Velocity failover)' % op)
+    elif phase == 'failed':
+        log("GarlicSaves couldn't %s it either: %s" % (op, str(error)[:200]))
 
 
 def crypto_failover(op, phase, error):
@@ -702,6 +923,8 @@ def crypto_failover(op, phase, error):
         if not said:
             log(account_line())
     if phase == 'start' and 'PROVIDERS' in globals() and PROVIDERS is not None:
+        if error is not None and not isinstance(error, (garlic.QueueBusy, garlic.FreeWait, garlic.ResultRefused)):
+            PROVIDERS.record_failure('garlic', op, error, record_metric=False)
         to_prov = 'velocity' if service == velocity.VelocityCrypt.SERVICE else None
         if to_prov:
             PROVIDERS.record_failover(op, 'garlic', to_prov, str(garlic_why(error) if not isinstance(error, garlic.QueueBusy) else error), phase='pre_accept')
@@ -894,16 +1117,12 @@ def _key_fallback(local):
     return poolrouting.KeyChain(ms, default_service=ms[0].service.SERVICE)
 
 
-def _crypt_fallback(fallback, backup):
+def _crypt_fallback(fallback, backup, *, include_velocity=True):
     """GarlicSaves' save-crypto fallback (FailoverGarlic.fallback): `fallback` (the user's own console when it is the
-    fallback and not asked first, else the maintainer backup, exactly as #200 built it) with Velocity (the default
-    failover, velocityfail-165) and the pool folded in (poolrouting.CryptChain). Order: the user's own console (most
-    private), then Velocity (default on, off only by env, and never for a Priority account), then the pool (its
-    separate crypt consent), then the maintainer backup (the backup switch). So the effective order behind GarlicSaves
-    is own console -> Velocity -> pool -> backup, which is GarlicSaves -> Velocity -> pool/backup in the common case
-    (no own-console fallback). With Velocity off (SAVEGARAGE_VELOCITY=off) and no pool service this is `fallback`
-    itself, byte-for-byte #200."""
-    velo = VELOCITY_CRYPT
+    fallback and not asked first, else the maintainer backup, exactly as #200 built it) with Velocity (when opted in
+    via PROVIDERS velocityCryptEnabled or velocity_only) and the pool folded in (poolrouting.CryptChain).
+    Pass include_velocity=False when building a secondary chain behind a Velocity primary to prevent loops."""
+    velo = VELOCITY_CRYPT if include_velocity else None
     if POOL_CRYPT is None and velo is None:
         return fallback                                 # byte-for-byte #200: the single bare crypt fallback (or None)
     own_fb = fallback if (fallback is not None and fallback is not backup) else None
@@ -911,7 +1130,7 @@ def _crypt_fallback(fallback, backup):
     if own_fb is not None:
         ms.append(poolrouting.Member(own_fb))           # the user's own console: always allowed
     if velo is not None:
-        ms.append(poolrouting.Member(velo, velocity_allowed))   # Velocity: default on, blocked for a Priority account
+        ms.append(poolrouting.Member(velo, velocity_allowed))   # Velocity: gated by velocity_allowed() (off by default)
     if POOL_CRYPT is not None:
         ms.append(poolrouting.Member(POOL_CRYPT, pool_crypt_allowed))   # the pool: the separate crypt consent
     if backup is not None:
@@ -919,10 +1138,41 @@ def _crypt_fallback(fallback, backup):
     return poolrouting.CryptChain(ms, default_service=ms[0].service.SERVICE)
 
 
+def _key_primary(own):
+    """Build OracleRelay's (first, first_allowed, first_only) tuple following Astra XO architecture:
+    * garlic_only: own worker only (if use == 'first'), never Velocity.
+    * velocity_only: Velocity transfer keys exclusively (first_only=True, never GarlicSaves).
+    * auto: own worker (if use == 'first'), then Velocity transfer keys (if velocityTransferKeys is on),
+            falling back cleanly to GarlicSaves on transient failure."""
+    mode = PROVIDERS.effective_mode() if ('PROVIDERS' in globals() and PROVIDERS is not None) else 'auto'
+    if mode == 'velocity_only':
+        return VELOCITY_KEYS, velocity_keys_allowed, True
+    if mode == 'garlic_only':
+        return own, own_first_now, False
+    vk = VELOCITY_KEYS
+    vk_on = (
+        PROVIDERS.settings.get('velocityTransferKeys', True)
+        if ('PROVIDERS' in globals() and PROVIDERS is not None)
+        else True
+    )
+    if vk is None or not vk_on:
+        return own, own_first_now, False
+    if own is not None and OWN_USE == 'first':
+        chain = poolrouting.KeyChain(
+            [poolrouting.Member(own, own_first_now), poolrouting.Member(vk, velocity_keys_allowed)],
+            default_service=getattr(own, 'SERVICE', 'your PS5'),
+        )
+        return chain, chain.any_allowed, False
+    return vk, velocity_keys_allowed, False
+
+
 def build_backends():
     """The services, from config.json (see above): {'own', 'use', 'local' (the key relay's fallback), 'crypto' (the
     user's worker when it does the save crypto), 'backup', 'fallback' (GarlicSaves' fallback for the save crypto),
-    'W'}. Respects dual-provider modes in PROVIDERS (garlic_only, velocity_only, auto with preferred primary)."""
+    'W'}. Follows Astra XO architecture by default:
+      * Velocity handles PS5 transfer keys (pairing, download/refresh, upload) via OracleRelay.
+      * GarlicSaves stays responsible for save encryption/decryption/resign by default.
+      * Additional Velocity save-crypt functionality is optional (velocityCryptEnabled or velocity_only)."""
     own, use = _own_worker()
     first = own is not None and use == 'first'
     local = _failover_backend(own, use) if own is not None else _failover_backend()
@@ -931,13 +1181,18 @@ def build_backends():
     fallback = crypto if crypto is not None and not first else backup
     prov_mode = PROVIDERS.effective_mode() if ('PROVIDERS' in globals() and PROVIDERS is not None) else 'auto'
     prov_primary = (PROVIDERS.get_settings().get('primary') if ('PROVIDERS' in globals() and PROVIDERS is not None) else 'garlic')
+    velo_crypt_on = bool(PROVIDERS.get_settings().get('velocityCryptEnabled', False)) if (
+        'PROVIDERS' in globals() and PROVIDERS is not None
+    ) else False
     if prov_mode == 'velocity_only' and VELOCITY_CRYPT is not None:
         vc = VELOCITY_CRYPT._inner if isinstance(VELOCITY_CRYPT, _VelocityChainMember) else VELOCITY_CRYPT
         return {'own': own, 'use': use, 'local': local, 'crypto': crypto, 'backup': None, 'fallback': None, 'W': vc}
     if prov_mode == 'garlic_only':
         # Exclusively GarlicSaves: no Velocity and no automatic failover to other providers.
         return {'own': own, 'use': use, 'local': local, 'crypto': crypto, 'backup': None, 'fallback': None, 'W': G}
-    crypt_fb = _crypt_fallback(fallback, backup)
+    use_velo_as_primary = (prov_mode == 'auto' and prov_primary == 'velocity' and velo_crypt_on and VELOCITY_CRYPT is not None)
+    # Exclude Velocity from the secondary chain when Velocity is already the primary (prevents velocity->garlic->velocity loops).
+    crypt_fb = _crypt_fallback(fallback, backup, include_velocity=(not use_velo_as_primary and velo_crypt_on))
     if isinstance(crypt_fb, poolrouting.CryptChain):
         wg = garlic.FailoverGarlic(G, crypt_fb, allowed=crypt_fb.any_allowed, notify=crypto_failover,
                                    garlic_stats=GARLIC_STATS.get,
@@ -948,10 +1203,9 @@ def build_backends():
                                    garlic_up=garlic_route, priority=lambda: account_priority())
     else:
         wg = G
-    if prov_mode == 'auto' and prov_primary == 'velocity' and VELOCITY_CRYPT is not None:
-        # Velocity preferred primary, falling back to GarlicSaves side if Velocity fails before acceptance.
+    if use_velo_as_primary:
         wg = garlic.FailoverGarlic(VELOCITY_CRYPT, wg, allowed=lambda: PROVIDERS.is_eligible('garlic'),
-                                   notify=crypto_failover)
+                                   notify=velocity_primary_failover)
     # the user's worker in front of GarlicSaves' side: asked first with "first", or without a sign-in
     w = garlic.FailoverGarlic(crypto, wg, notify=own_first_notify, first=own_first_now) if crypto is not None else wg
     return {'own': own, 'use': use, 'local': local, 'crypto': crypto, 'backup': backup, 'fallback': fallback, 'W': w}
@@ -959,8 +1213,7 @@ def build_backends():
 
 def _use_backends(b):
     """Make b (build_backends) the services in use, the key relay's too when it is running already. The relay's `local`
-    is the key fallback with the pool folded in (_key_fallback); its gate matches (a bare fallback keeps key_backup_
-    allowed, a chain uses its own any_allowed)."""
+    is the key fallback with the pool folded in (_key_fallback); `first` wires Velocity transfer keys (Astra XO model)."""
     global OWN, OWN_USE, LOCAL_WORKER, _CRYPTO_FALLBACK, BACKUP, _FALLBACK, W
     OWN, OWN_USE, LOCAL_WORKER, _CRYPTO_FALLBACK = b['own'], b['use'], b['local'], b['crypto']
     BACKUP, _FALLBACK, W = b['backup'], b['fallback'], b['W']
@@ -969,7 +1222,8 @@ def _use_backends(b):
         key_fb = _key_fallback(LOCAL_WORKER)
         r.local = key_fb
         r.local_allowed = key_fb.any_allowed if isinstance(key_fb, poolrouting.KeyChain) else key_backup_allowed
-        r.first, r.first_allowed = OWN, own_first_now
+        first_svc, first_allow, first_only = _key_primary(OWN)
+        r.first, r.first_allowed, r.first_only = first_svc, first_allow, first_only
 
 
 def key_fallback_ready():
@@ -1562,22 +1816,25 @@ def _own_answers():
 
 
 def key_service_state():
-    """state.keyService: {'ready', 'why': None, 'paused' (the relay's pause), 'limited' (GarlicSaves' rate limit),
-    'closed' or 'down' (1.60.0, free_queue_block: GarlicSaves' stats say its free queue is closed for an account
-    without Priority, or no worker is online), 'busy' (its newest key request got no keys in time, KEY_BUSY_RECENT, or
-    the free queue is closed and Priority isn't known) or 'worker' (the user's own worker didn't answer and there is no
-    GarlicSaves sign-in), 'seconds': left of the pause or the limit, or until the free queue reopens, or None}.
-    From what Save Garage knows already: nothing is sent to find out. Ready whenever the keys can come from the
-    user's own worker (unless it didn't answer when last asked), or from a fallback the user lets step in
-    (key_fallback_ready: the maintainer relay with the backup switch, or the pool with its keys consent; the relay
-    asks it first while GarlicSaves can't). The pool counts here only with that consent, so it never hides a
-    limited/paused/busy GarlicSaves by default."""
+    """state.keyService: {'ready', 'why': None, 'paused', 'limited', 'closed', 'down', 'busy', 'worker', 'seconds'}.
+    Also reflects Velocity transfer keys when enabled (Astra XO architecture: Velocity handles pairing,
+    download/refresh, and upload transfer keys without sending save files)."""
+    mode = PROVIDERS.effective_mode() if ('PROVIDERS' in globals() and PROVIDERS is not None) else 'auto'
+    if mode == 'velocity_only':
+        if velocity_keys_allowed():
+            return {'ready': True, 'why': None, 'seconds': None, 'source': 'velocity'}
+        st = PROVIDERS.snapshot()['providers']['velocity'] if ('PROVIDERS' in globals() and PROVIDERS is not None) else {}
+        why = st.get('connectionStatus') or 'unavailable'
+        secs = math.ceil(st.get('rateLimitRemainingSeconds') or st.get('cooldownRemainingSeconds') or 0) or None
+        return {'ready': False, 'why': why, 'seconds': secs, 'source': 'velocity'}
     if OWN is not None:
         answers = _own_answers()
         if answers is not False:
             return {'ready': True, 'why': None, 'seconds': None}
-        if not G.key:
+        if not G.key and not velocity_keys_allowed():
             return {'ready': False, 'why': 'worker', 'seconds': None}
+    if velocity_keys_allowed():
+        return {'ready': True, 'why': None, 'seconds': None, 'source': 'velocity'}
     if key_fallback_ready():
         return {'ready': True, 'why': None, 'seconds': None}
     if G.limited():
@@ -1609,7 +1866,7 @@ def key_service_check():
         st = dict(key_service_state(), worker=False)
     else:
         st = key_service_state()
-    if st['ready'] and not key_fallback_ready():
+    if st['ready'] and st.get('source') != 'velocity' and not key_fallback_ready():
         if not G.reachable():
             return dict(st, ready=False, why='unreachable', seconds=None)
         if G.limited():                         # the probe got a 429: GarlicSaves is up but busy, not unreachable
@@ -1753,10 +2010,11 @@ def key_gate_wait():
 def relay():
     if RELAY['r'] is None:
         key_fb = _key_fallback(LOCAL_WORKER)            # the key fallback with the pool folded in when it is on
+        first_svc, first_allow, first_only = _key_primary(OWN)
         RELAY['r'] = garlic.OracleRelay(
             G, key_line, wait=key_wait, local=key_fb,
             local_allowed=(key_fb.any_allowed if isinstance(key_fb, poolrouting.KeyChain) else key_backup_allowed),
-            first=OWN, first_allowed=own_first_now)
+            first=first_svc, first_allowed=first_allow, first_only=first_only)
         RELAY['r'].garlic_up = garlic_usable
     return RELAY['r']
 
@@ -10324,6 +10582,9 @@ def job_enc_open(image, name, upload, backend):
         top = Path(slot['dir'])
         problem = encsave.sce_sys_problem(str(top))
         if problem:
+            if problem == 'enc_no_template' and (top / 'PS5IMAGE').is_file() and not (top / 'chives.dat').is_file():
+                log('Sidecar notice for %s: this tree has Velocity PS5IMAGE sidecars but no chives.dat template; '
+                    'Velocity-only outputs are not interchangeable with GarlicSaves encrypt templates.' % name)
             raise Fail(problem, 'the decrypted copy of %s' % name)
         sfo_raw = (top / 'sce_sys' / 'param.sfo').read_bytes()
         try:
@@ -12182,7 +12443,7 @@ def sb_context():
         'coreVersion': VERSION,
         'savebenchVersion': SAVEBENCH_VERSION,
         'dtPorts': dict(DT_PORTS),
-        'garlicStats': lambda: GARLIC_STATS.get(),
+        'garlicStats': GARLIC_STATS.get,
         'garlicStatsPeek': lambda: GARLIC_STATS.peek(),
         'getState': _sb_state_snapshot,
         'listSlots': _sb_active_slots,

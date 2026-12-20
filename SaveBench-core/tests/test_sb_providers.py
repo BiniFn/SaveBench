@@ -63,7 +63,7 @@ class DualProviderTests(unittest.TestCase):
             return {'remoteJobId': f'{provider}-job-1', 'hardwareVerified': False}
         return fn(operation, payload, stop=stop, on_accepted=on_accepted, on_progress=on_progress)
 
-    def _manager(self, data_dir=None, **kw):
+    def _manager(self, data_dir=None, enable_velocity_crypt=True, **kw):
         mgr = sb_providers.ProviderManager(
             data_dir or self.tmp,
             clock=self.clock,
@@ -74,8 +74,39 @@ class DualProviderTests(unittest.TestCase):
             env=kw.pop('env', {}),
             **kw,
         )
+        if enable_velocity_crypt:
+            mgr.update_settings(velocity_crypt_enabled=True)
         self.managers.append(mgr)
         return mgr
+
+    def test_astra_xo_default_uses_velocity_for_keys_and_garlic_for_crypt(self):
+        mgr = self._manager(self.tmp / 'astra-default', enable_velocity_crypt=False)
+        settings = mgr.get_settings()
+        self.assertTrue(settings['velocityTransferKeys'])
+        self.assertFalse(settings['velocityCryptEnabled'])
+        # Pairing keys route to Velocity first (no save files)
+        k1 = mgr.submit_job({'operation': 'pairing_keys', 'targetId': 'pair-1'}, async_run=False)
+        self.assertEqual((k1['state'], k1['provider']), ('completed', 'velocity'))
+        # Save decrypt/encrypt stay exclusively on GarlicSaves in default Astra XO mode
+        self.handlers['garlic'] = lambda *a, **k: (_ for _ in ()).throw(FakeError('queue closed', code='queue_closed'))
+        d1 = mgr.submit_job({'operation': 'decrypt', 'targetId': 'dec-1'}, async_run=False)
+        self.assertEqual(d1['state'], 'queued_local')
+        self.assertEqual(self.calls, [('velocity', 'pairing_keys'), ('garlic', 'decrypt')])
+        # Transient Velocity key failure falls back to GarlicSaves
+        mgr.clear_cooldowns()
+        self.calls.clear()
+        self.handlers['velocity'] = lambda *a, **k: (_ for _ in ()).throw(FakeError('timeout', code='timeout'))
+        self.handlers['garlic'] = lambda *a, **k: {'remoteJobId': 'g-keys-1', 'hardwareVerified': False}
+        k2 = mgr.submit_job({'operation': 'pairing_keys', 'targetId': 'pair-2'}, async_run=False)
+        self.assertEqual((k2['state'], k2['provider']), ('completed', 'garlic'))
+        self.assertEqual(self.calls, [('velocity', 'pairing_keys'), ('garlic', 'pairing_keys')])
+
+    def test_clear_cooldowns_invokes_sync_callback(self):
+        cleared = []
+        mgr = self._manager(self.tmp / 'sync-cb', on_clear_cooldowns=lambda p: cleared.append(p))
+        mgr.record_failure('velocity', 'pairing_keys', FakeError('limited', status=429, code='rate_limited', retry_after=30))
+        mgr.clear_cooldowns('velocity')
+        self.assertEqual(cleared, ['velocity'])
 
     def test_garlic_only_mode_never_calls_velocity(self):
         mgr = self._manager()
@@ -289,7 +320,7 @@ class DualProviderTests(unittest.TestCase):
     def test_cancellation_queued_and_active(self):
         cancelled_remote = []
         mgr = self._manager(cancel_fn=lambda prov, rid: cancelled_remote.append((prov, rid)))
-        mgr.update_settings(mode='auto', primary='garlic')
+        mgr.update_settings(mode='auto', primary='garlic', velocity_crypt_enabled=True)
         self.handlers['garlic'] = lambda *a, **k: (_ for _ in ()).throw(FakeError('down', code='unreachable'))
         self.handlers['velocity'] = lambda *a, **k: (_ for _ in ()).throw(FakeError('down', code='unreachable'))
         qjob = mgr.submit_job({'operation': 'decrypt', 'targetId': 'q-cancel'}, async_run=False)
@@ -321,7 +352,7 @@ class DualProviderTests(unittest.TestCase):
     def test_restart_recovery_preserves_accepted_and_queued_jobs(self):
         data_dir = self.tmp / 'restart-persist'
         mgr1 = self._manager(data_dir)
-        mgr1.update_settings(mode='velocity_only', primary='velocity')
+        mgr1.update_settings(mode='velocity_only', primary='velocity', velocity_transfer_keys=False, velocity_crypt_enabled=True)
         j_acc = mgr1.submit_job({'operation': 'decrypt', 'targetId': 'r1'}, async_run=False)
         # Manually persist an in-flight accepted job and a queued_local job to simulate crash
         with mgr1._lock:
@@ -348,6 +379,8 @@ class DualProviderTests(unittest.TestCase):
         # Settings persisted across restart!
         self.assertEqual(mgr2.get_settings()['mode'], 'velocity_only')
         self.assertEqual(mgr2.get_settings()['primary'], 'velocity')
+        self.assertFalse(mgr2.get_settings()['velocityTransferKeys'])
+        self.assertTrue(mgr2.get_settings()['velocityCryptEnabled'])
         # Accepted job flagged for reconciliation without duplicating
         acc = mgr2.get_job('sbj-crash-accepted')
         self.assertEqual(acc['state'], 'accepted')

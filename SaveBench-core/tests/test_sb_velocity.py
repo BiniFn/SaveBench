@@ -460,6 +460,49 @@ class VelocityBackendTests(unittest.TestCase):
         self.assertTrue(result['ok'])
         self.assertEqual(len(self.managers[console['id']].calls), 1)
 
+    def test_import_dt_pair_loads_vendor_module(self):
+        dt_pair = sb_velocity._import_dt_pair()
+        self.assertTrue(callable(dt_pair.pair))
+        self.assertEqual(dt_pair.__name__, 'poc.dt_pair')
+
+    def test_pairing_oracle_binds_ephemeral_port_and_honors_env_url(self):
+        dashboard = self._dashboard()
+        with patch.dict(sb_velocity.os.environ, {'SAVEGARAGE_VELOCITY_URL': 'http://127.0.0.1:44123'}):
+            oracle = sb_velocity.VelocityPairingOracle(dashboard, 0)
+        self.assertEqual(oracle.api.base_url, 'http://127.0.0.1:44123')
+        self.assertEqual(oracle.port, 0)
+        try:
+            oracle.start()
+        except OSError:
+            # Sandbox environments may disallow loopback bind; verify fallback handling separately.
+            oracle.stop()
+            return
+        try:
+            self.assertGreater(oracle.port, 0)
+            self.assertNotEqual(oracle.port, sb_velocity.PAIRING_ORACLE_PORT)
+        finally:
+            oracle.stop()
+
+    def test_velocity_crypt_probe_does_not_treat_404_as_available(self):
+        import velocity as vel_mod
+        vc = vel_mod.VelocityCrypt('https://api.vty.dev')
+        cases = [
+            (200, b'{"ok":true}', {}, True, 'available'),
+            (404, b'not found', {}, False, 'unknown'),
+            (405, b'method not allowed', {}, False, 'unknown'),
+            (429, b'slow down', {'Retry-After': '30'}, False, 'rate_limited'),
+            (401, b'denied', {}, False, 'auth_error'),
+            (503, b'down', {}, False, 'unavailable'),
+        ]
+        for code, body, hdrs, want_avail, want_status in cases:
+            with self.subTest(status=code):
+                with patch.object(vc, '_http', return_value=(code, body, hdrs)):
+                    res = vc.probe()
+                self.assertEqual(res['available'], want_avail)
+                self.assertEqual(res['connectionStatus'], want_status)
+                if code == 429:
+                    self.assertEqual(res['retryAfter'], 30.0)
+
 
 if __name__ == '__main__':
     unittest.main()

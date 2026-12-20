@@ -29997,7 +29997,7 @@
     const total = Number(d?.total || 0), done = Number(d?.done || 0), failed = Number(d?.failed || 0);
     const donePct = total > 0 ? Math.max(0, Math.min(100, (done / total) * 100)) : 0;
     const ops = Array.isArray(d?.operations) ? d.operations : [];
-    const opRows = ops.length ? ops.map(op => `<tr><td data-no-i18n>${esc(op.operation || op.name || '—')}</td><td data-no-i18n>${esc(value(op.done))}</td><td data-no-i18n>${esc(value(op.failed))}</td><td data-no-i18n>${esc(value(op.total))}</td><td data-no-i18n>${esc(percent(op.successRate))}</td></tr>`).join('')
+    const opRows = ops.length ? ops.map(op => `<tr><td data-no-i18n>${esc(op.operation || op.name || '—')}</td><td data-no-i18n>${esc(value(op.done))}</td><td data-no-i18n>${esc(value(op.failed))}</td><td data-no-i18n>${esc(value(op.total))}</td><td data-no-i18n>${esc(percent(op.successRate ?? op.rate))}</td></tr>`).join('')
       : '<tr><td colspan="5" class="detail">No operation breakdown reported yet.</td></tr>';
     return `<section class="title-card"><span class="chip">Public service data</span><h1>Service statistics</h1>
       <p>Live GarlicSaves queue and processing figures. Refreshes automatically while open.</p></section>

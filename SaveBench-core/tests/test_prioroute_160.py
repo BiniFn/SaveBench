@@ -41,9 +41,9 @@ KEY = ga.KEY
 NEW_TEXTS = (
     'very busy, your account’s Priority still applies',
     'GarlicSaves is very busy right now',
-    'GarlicSaves is up, but very busy right now, so this request didn’t go through. Your account’s Priority still applies. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.',
-    'The backup service is busy, so Save Garage went back to GarlicSaves, where your account’s Priority still applies',
-    'The backup service is busy, so Save Garage went back to GarlicSaves, whose workers are online',
+    'GarlicSaves is up, but very busy right now, so this request didn’t go through. Your account’s Priority still applies. That is on its side: your PS5, your network and SaveBench are fine. Your saves are safe on this computer.',
+    'The backup service is busy, so SaveBench went back to GarlicSaves, where your account’s Priority still applies',
+    'The backup service is busy, so SaveBench went back to GarlicSaves, whose workers are online',
     'GarlicSaves is very busy right now, so this save is still waiting for it. Your account’s Priority still applies. That is on its side: your PS5 and your network are fine.',
 )
 
@@ -422,7 +422,7 @@ class Page(unittest.TestCase):
             gsParts(ST, true), gsParts(ST, false), gsParts({...ST, closed: false}, true)]));""" % json.dumps(stats))
         mine, free, plain, silent, open_, line, freeline, openline = out
         self.assertEqual(mine['title'], 'GarlicSaves is up, but this request failed')
-        self.assertEqual(mine['why'], 'GarlicSaves answered this request with a server error, but it is up and its workers are online, so this was most likely a short problem on its side. Your PS5, your network and Save Garage are fine. Your saves are safe on this computer.')
+        self.assertEqual(mine['why'], 'GarlicSaves answered this request with a server error, but it is up and its workers are online, so this was most likely a short problem on its side. Your PS5, your network and SaveBench are fine. Your saves are safe on this computer.')
         self.assertEqual(mine['steps'], ['Wait a few minutes.', 'Try again.'])
         self.assertNotIn('free queue', json.dumps(mine))
         self.assertEqual(silent['title'], 'GarlicSaves is up, but this request got no answer')

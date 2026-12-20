@@ -32,27 +32,60 @@ jobs:
           python-version: '3.12'
 
       - name: Install GarlicTransfer dependencies
+        if: hashFiles('GarlicTransfer-upstream/package.json') != ''
         working-directory: GarlicTransfer-upstream
         run: npm ci --no-audit --no-fund
 
       - name: Install SaveBench test dependencies
         run: python -m pip install -r SaveBench-core/requirements.txt
 
-      - name: Check JavaScript syntax
+      - name: Check GarlicTransfer JavaScript syntax
+        if: hashFiles('GarlicTransfer-upstream/package.json') != ''
         working-directory: GarlicTransfer-upstream
         run: npm run check
 
       - name: Run GarlicTransfer tests
+        if: hashFiles('GarlicTransfer-upstream/package.json') != ''
         working-directory: GarlicTransfer-upstream
         run: node --test tests/*.test.cjs
 
-      - name: Compile SaveBench Python modules
-        working-directory: SaveBench-core
-        run: python -m py_compile engine/app.py engine/garlicstats.py vendor/poc/dt_pair.py vendor/poc/dt_source.py
-
-      - name: Test published queue status and ZIP handoff
+      - name: Check SaveBench JavaScript syntax
         working-directory: SaveBench-core
         run: |
+          for f in ui/app.js ui/savebench-hub.js ui/platform-choice.js ui/xbox-download.js; do
+            node --check "$f"
+          done
+
+      - name: Compile SaveBench Python modules
+        working-directory: SaveBench-core
+        run: >
+          python -m py_compile
+          engine/app.py
+          engine/garlic.py
+          engine/garlicstats.py
+          engine/poolrouting.py
+          engine/sb_api.py
+          engine/sb_providers.py
+          engine/sb_velocity.py
+          engine/velocity.py
+          vendor/poc/dt_pair.py
+          vendor/poc/dt_source.py
+
+      - name: Run SaveBench tests
+        working-directory: SaveBench-core
+        env:
+          NO_PROXY: 127.0.0.1,localhost
+          no_proxy: 127.0.0.1,localhost
+        run: |
           python tests/test_garlicstats_159.py
+          python tests/test_prioroute_160.py
+          python tests/test_brand_1601.py
           python tests/test_savebench_transfer.py
+          python tests/test_sb_providers.py
+          python tests/test_sb_velocity.py
+          python tests/test_velocity.py
+          python tests/test_velocity_hardening_166.py
+          python tests/test_velocityfail_165.py
+          python tests/test_sb_transfer.py
+          python tests/test_sb_astraxo.py
           python tests/test_pairing_156.py PairingSearch.test_the_search_arrived_and_was_answered

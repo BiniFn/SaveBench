@@ -353,18 +353,20 @@ class PageAsks(unittest.TestCase):
         self.assertEqual(out['asked'], [])
 
     def test_stats_view_renders_public_fields_without_fake_values(self):
-        block = JS[JS.index('  function viewStats() {'):JS.index('  // GarlicTransfer is the upstream desktop companion')]
+        block = JS[JS.index('  function viewStats() {'):JS.index('  function viewTransfer() {')]
         script = '''
           const nf = new Intl.NumberFormat('en');
           GS.data = {...%s, got: Date.now()}; GS.at = Date.now(); GS.busy = false;
         ''' % json.dumps(STATS)
         out = pc.node(script + block + '\nconsole.log(JSON.stringify(viewStats()));')
         self.assertIn('Service statistics', out)
-        self.assertIn('Users online now', out)
+        self.assertIn('Online now', out)
         self.assertIn('945', out)
-        self.assertIn('Transfer-key derivation', out)
-        self.assertIn('Jobs waiting in free queue', out)
-        self.assertIn('—', out)               # missing rates stay visibly unknown, never guessed
+        self.assertIn('105,462', out)
+        self.assertIn('ppr_derive', out)
+        self.assertIn('99.0%', out)
+        self.assertIn('Free queue', out)
+        self.assertIn('—', out)               # unknown countdown/missing values stay visibly unknown, never guessed
 
     def test_queue_assist_starts_only_after_a_fresh_open_report(self):
         start = JS.index('  function pairAssistTick() {')
@@ -372,13 +374,14 @@ class PageAsks(unittest.TestCase):
         self.assertTrue(start >= 0 and end > start)
         out = pc.node('''
           PAIR_ASSIST.active = true; let started = 0;
-          const S = {manualView: 'pair', mainKey: ''};
+          const S = {manualView: 'pair', mainKey: '', state: {paired: false, console: {ip: '192.0.2.10'}}};
+          const mustSignIn = () => false;
           const running = () => false, renderMain = () => {}, act = () => { started++; };
           GS.data = {...%s, got: Date.now()}; GS.at = Date.now(); GS.busy = false;
           pairAssistTick(); const closed = started;
           GS.data = {...GS.data, closed: false, stale: true, got: Date.now()}; pairAssistTick();
           const stale = started;
-          GS.data = {...GS.data, stale: false, got: Date.now() - 16000}; pairAssistTick();
+          GS.data = {...GS.data, stale: false, got: Date.now() - 121000}; pairAssistTick();
           const old = started;
           GS.data = {...GS.data, got: Date.now()}; pairAssistTick();
           console.log(JSON.stringify({closed, stale, old, started, active: PAIR_ASSIST.active}));
@@ -416,9 +419,19 @@ class Load(unittest.TestCase):
 
     def test_engine_never_asks_from_a_job(self):
         src = (ROOT / 'engine' / 'app.py').read_text('utf-8')
-        # 1.59.1: the page's route, and garlic_usable, asked only in the background while a save job waits on a busy
-        # backup service (FailoverGarlic.garlic_up) or before a busy relay console is asked for keys: no job waits for it
-        self.assertEqual(src.count('GARLIC_STATS.get()'), 2)
+        # 1.59.1: the page's route, garlic_usable, and the Providers dashboard probe (explicit status check, never a job).
+        # No job_* function calls GARLIC_STATS.get().
+        import ast
+        tree = ast.parse(src)
+        callers = []
+        for node in ast.walk(tree):
+            if isinstance(node, ast.FunctionDef):
+                for sub in ast.walk(node):
+                    if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Attribute) and sub.func.attr == 'get' \
+                            and isinstance(sub.func.value, ast.Name) and sub.func.value.id == 'GARLIC_STATS':
+                        callers.append(node.name)
+        self.assertEqual(src.count('GARLIC_STATS.get()'), 3)
+        self.assertEqual(sorted(callers), ['_get', '_provider_garlic_probe', 'garlic_route'])
         # 1.60.0: garlic_route (its definition, garlic_usable's and two FailoverGarlics'); garlic_usable for the relay
         self.assertEqual(src.count('garlic_route()'), 2)
         self.assertEqual(src.count('garlic_up=garlic_route'), 2)
@@ -434,7 +447,7 @@ def but_for_holders(src):
     """src without its comments and the words for an account that has Priority already (1.60.0, test_prioroute_160)."""
     import test_prioroute_160 as pr
     # This fork replaces the product name inside the priority-only copy, so normalize that one phrase too.
-    texts = pr.NEW_TEXTS + tuple(t.replace('SaveBench', 'SaveBench') for t in pr.NEW_TEXTS)
+    texts = pr.NEW_TEXTS + tuple(t.replace('Save Garage', 'SaveBench') for t in pr.NEW_TEXTS)
     for t in sorted(texts + ('S.state?.garlic?.priority', "'priority': 'backPrio'"), key=len, reverse=True):
         # the texts, the flag they hang on, and the engine's stage for them
         src = src.replace(t, '')
@@ -451,7 +464,7 @@ class NoPriority(unittest.TestCase):
         self.assertNotIn("'priority", code)                              # only the docstring says it is left out
         import test_prioroute_160 as pr
         priority_only = set(pr.NEW_TEXTS)
-        priority_only.update(t.replace('SaveBench', 'SaveBench') for t in pr.NEW_TEXTS)
+        priority_only.update(t.replace('Save Garage', 'SaveBench') for t in pr.NEW_TEXTS)
         for d in LANGS.values():
             for k in TEXTS:
                 if k not in priority_only:

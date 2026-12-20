@@ -79,7 +79,8 @@ CAPABILITIES = {
         'velocity': {
             'supported': True,
             'via': 'velocity_api',
-            'notes': 'Requires ZIP_STORED (method 0) workspace, 16-hex account_id, and PS5IMAGE/chives.json.',
+            'optional': True,
+            'notes': 'Optional (off by default to match Astra XO). Requires ZIP_STORED (method 0) workspace, 16-hex account_id, and PS5IMAGE/chives.json.',
         },
     },
     'decrypt': {
@@ -93,7 +94,8 @@ CAPABILITIES = {
         'velocity': {
             'supported': True,
             'via': 'velocity_api',
-            'notes': 'Returns save file, sce_sys/, PS5IMAGE, chives.json, and chives.dat when present.',
+            'optional': True,
+            'notes': 'Optional (off by default to match Astra XO). Returns save file, sce_sys/, PS5IMAGE, chives.json, and chives.dat when present.',
         },
     },
     'resign': {
@@ -107,7 +109,8 @@ CAPABILITIES = {
         'velocity': {
             'supported': True,
             'via': 'velocity_api',
-            'notes': 'Uses resign op with options.account_id and output_image=true.',
+            'optional': True,
+            'notes': 'Optional (off by default to match Astra XO). Uses resign op with options.account_id and output_image=true.',
         },
     },
     'reregion': {
@@ -177,7 +180,8 @@ CAPABILITIES = {
         'velocity': {
             'supported': True,
             'via': 'velocity_api',
-            'notes': 'Uses Velocity pairing-keys job (one-time read token, no account required).',
+            'primaryRole': True,
+            'notes': 'Primary (on by default, Astra XO model). Sends only PS5 handshake, local IP, and host ID; never save files.',
         },
     },
     'backup': {
@@ -659,6 +663,12 @@ def _default_settings():
     return {
         'mode': 'auto',
         'primary': 'garlic',
+        # Astra XO architecture defaults:
+        #   * Velocity handles PS5 transfer keys (pairing, download/refresh, upload) — no save files sent.
+        #   * GarlicSaves remains responsible for save encryption/decryption/resign by default.
+        #   * Additional Velocity save-crypt failover stays optional (opt-in).
+        'velocityTransferKeys': True,
+        'velocityCryptEnabled': False,
         'queueWhenUnavailable': True,
         'respectPriorityGuard': True,
         'updatedAt': _now_iso(),
@@ -679,6 +689,7 @@ class ProviderManager:
     """Thread-safe persistent coordinator for GarlicSaves + Velocity dual-provider operation."""
 
     def __init__(self, data_dir, *, clock=time.time, config_sink=None, on_settings_change=None,
+                 on_clear_cooldowns=None,
                  garlic_probe=None, velocity_probe=None, executor_fn=None, cancel_fn=None,
                  status_fn=None, priority_fn=None, env=None, max_workers=4, jitter=False):
         self.data_dir = Path(data_dir) / 'providers'
@@ -692,6 +703,7 @@ class ProviderManager:
         self._clock = clock
         self._config_sink = config_sink
         self._on_settings_change = on_settings_change
+        self._on_clear_cooldowns = on_clear_cooldowns
         self._garlic_probe = garlic_probe
         self._velocity_probe = velocity_probe
         self._executor_fn = executor_fn
@@ -721,6 +733,10 @@ class ProviderManager:
             settings['queueWhenUnavailable'] = saved_settings['queueWhenUnavailable']
         if isinstance(saved_settings.get('respectPriorityGuard'), bool):
             settings['respectPriorityGuard'] = saved_settings['respectPriorityGuard']
+        if isinstance(saved_settings.get('velocityTransferKeys'), bool):
+            settings['velocityTransferKeys'] = saved_settings['velocityTransferKeys']
+        if isinstance(saved_settings.get('velocityCryptEnabled'), bool):
+            settings['velocityCryptEnabled'] = saved_settings['velocityCryptEnabled']
         if saved_settings.get('updatedAt'):
             settings['updatedAt'] = saved_settings['updatedAt']
         self.settings = settings
@@ -836,7 +852,9 @@ class ProviderManager:
         with self._lock:
             return dict(self.settings)
 
-    def update_settings(self, *, mode=None, primary=None, queue_when_unavailable=None, respect_priority_guard=None):
+    def update_settings(self, *, mode=None, primary=None, queue_when_unavailable=None,
+                        respect_priority_guard=None, velocity_transfer_keys=None,
+                        velocity_crypt_enabled=None):
         with self._lock:
             if mode is not None:
                 mode_val = str(mode).strip().lower()
@@ -881,6 +899,28 @@ class ProviderManager:
                 self.settings['queueWhenUnavailable'] = bool(queue_when_unavailable)
             if respect_priority_guard is not None:
                 self.settings['respectPriorityGuard'] = bool(respect_priority_guard)
+            if velocity_transfer_keys is not None:
+                old_vk = bool(self.settings.get('velocityTransferKeys', True))
+                new_vk = bool(velocity_transfer_keys)
+                self.settings['velocityTransferKeys'] = new_vk
+                if new_vk != old_vk:
+                    self._log_locked(
+                        'info',
+                        'velocity_keys_toggled',
+                        f'Velocity PS5 transfer keys {"enabled" if new_vk else "disabled"}.',
+                        velocityTransferKeys=new_vk,
+                    )
+            if velocity_crypt_enabled is not None:
+                old_vc = bool(self.settings.get('velocityCryptEnabled', False))
+                new_vc = bool(velocity_crypt_enabled)
+                self.settings['velocityCryptEnabled'] = new_vc
+                if new_vc != old_vc:
+                    self._log_locked(
+                        'info',
+                        'velocity_crypt_toggled',
+                        f'Optional Velocity save encrypt/decrypt failover {"enabled" if new_vc else "disabled"}.',
+                        velocityCryptEnabled=new_vc,
+                    )
             self.settings['updatedAt'] = _now_iso(self._clock())
             self._save_state_locked()
             snapshot = dict(self.settings)
@@ -916,25 +956,50 @@ class ProviderManager:
             return 'garlic_only'
         return mode
 
-    def provider_order(self):
-        """Return ordered candidate providers for the current mode and preferred primary."""
+    def provider_order(self, operation=None):
+        """Return ordered candidate providers for the current mode, operation, and Astra XO role split."""
         mode = self.effective_mode()
         if mode == 'garlic_only':
             return ['garlic']
         if mode == 'velocity_only':
             return ['velocity']
+        op = str(operation or '').strip().lower()
+        if op == 'pairing_keys':
+            if self.settings.get('velocityTransferKeys', True) and not self.apply_env_override_view()['velocityEnvOff']:
+                return ['velocity', 'garlic']
+            return ['garlic']
+        if op in ('decrypt', 'encrypt', 'resign'):
+            if not self.settings.get('velocityCryptEnabled', False) or self.apply_env_override_view()['velocityEnvOff']:
+                return ['garlic']
         primary = self.settings.get('primary') or 'garlic'
         secondary = 'velocity' if primary == 'garlic' else 'garlic'
         return [primary, secondary]
 
+    def allows_velocity_keys(self):
+        """Whether Velocity may derive PS5 Data Transfer keys (pairing, download/refresh, upload).
+        Handshake metadata, IP, and host ID only — never save files."""
+        mode = self.effective_mode()
+        if mode == 'garlic_only':
+            return False
+        if mode == 'velocity_only':
+            return self.is_eligible('velocity')
+        if self.apply_env_override_view()['velocityEnvOff']:
+            return False
+        if not self.settings.get('velocityTransferKeys', True):
+            return False
+        return self.is_eligible('velocity')
+
     def allows_velocity_crypt(self, priority=None):
-        """Gate for engine/app.py CryptChain / FailoverGarlic integration."""
+        """Gate for engine/app.py CryptChain / FailoverGarlic save encryption/decryption.
+        Off by default in Automatic Mode (matches Astra XO: GarlicSaves handles save crypto)."""
         mode = self.effective_mode()
         if mode == 'garlic_only':
             return False
         if mode == 'velocity_only':
             return True
         if self.apply_env_override_view()['velocityEnvOff']:
+            return False
+        if not self.settings.get('velocityCryptEnabled', False):
             return False
         if self.settings.get('respectPriorityGuard', True):
             prio = priority
@@ -1154,6 +1219,11 @@ class ProviderManager:
                     st['lastErrorCategory'] = None
             self._log_locked('info', 'cooldowns_cleared', f"Cleared cooldowns for {', '.join(targets)}.")
             self._save_state_locked()
+        if self._on_clear_cooldowns is not None:
+            try:
+                self._on_clear_cooldowns(provider if provider in PROVIDERS else None)
+            except Exception:
+                pass
         return self.snapshot()
 
     def reset_metrics(self):
@@ -1256,7 +1326,7 @@ class ProviderManager:
         with self._lock:
             now = self._clock() if now is None else float(now)
             mode = self.effective_mode()
-            order = self.provider_order()
+            order = self.provider_order(operation)
             reasons = []
             any_compatible = False
             for name in order:
@@ -1408,7 +1478,7 @@ class ProviderManager:
 
     def _earliest_retry_iso_locked(self, operation, save_meta, now):
         soonest = None
-        for name in self.provider_order():
+        for name in self.provider_order(operation):
             ok, _ = check_compatibility(name, operation, save_meta)
             if not ok:
                 continue
@@ -1960,6 +2030,8 @@ def handle_request(method, subpath, query, body, ctx):
                 primary=payload.get('primary'),
                 queue_when_unavailable=payload.get('queueWhenUnavailable'),
                 respect_priority_guard=payload.get('respectPriorityGuard'),
+                velocity_transfer_keys=payload.get('velocityTransferKeys'),
+                velocity_crypt_enabled=payload.get('velocityCryptEnabled'),
             )
             return {'ok': True, 'settings': settings, 'status': mgr.snapshot()}
         if method == 'POST' and clean_path == 'probe':

@@ -288,24 +288,34 @@ class VelocityCrypt:
             except (ValueError, UnicodeDecodeError):
                 raise VelocityError('Velocity sent a reply that is not JSON to %s' % path)
 
-    def probe(self, timeout=5.0):
-        """Non-destructive reachability probe against the Velocity API base URL."""
+    def probe(self, timeout=5.0, path='/v1/health'):
+        """Non-destructive reachability probe against the Velocity API base URL.
+        Only HTTP 2xx confirms availability; 404/405 report unknown honestly (endpoint not exposed/unverified),
+        429 reports rate_limited with Retry-After, 401/403 report auth_error, and 5xx/network report unavailable."""
         started = time.monotonic()
         try:
-            status, body, headers = self._http('GET', '/v1/health', timeout=timeout)
+            status, body, headers = self._http('GET', path, timeout=timeout)
             latency_ms = round((time.monotonic() - started) * 1000.0, 2)
             ra = parse_retry_after(self._header(headers, 'Retry-After'))
             if status == 429:
                 return {'available': False, 'connectionStatus': 'rate_limited',
                         'latencyMs': latency_ms, 'retryAfter': ra,
                         'detail': self._error_text(body)}
-            if 200 <= status < 500 and status != 401 and status != 403:
+            if 200 <= status < 300:
                 return {'available': True, 'connectionStatus': 'available',
                         'latencyMs': latency_ms, 'configured': True,
-                        'detail': 'Velocity API answered HTTP %d.' % status}
+                        'detail': 'Velocity API answered HTTP %d at %s.' % (status, path)}
             if status in (401, 403):
                 return {'available': False, 'connectionStatus': 'auth_error',
                         'latencyMs': latency_ms, 'detail': self._error_text(body)}
+            if status in (404, 405):
+                return {'available': False, 'connectionStatus': 'unknown',
+                        'latencyMs': latency_ms, 'configured': True,
+                        'detail': 'Velocity API returned HTTP %d for %s (health endpoint not exposed or unverified).' % (status, path)}
+            if 400 <= status < 500:
+                return {'available': False, 'connectionStatus': 'unavailable',
+                        'latencyMs': latency_ms, 'configured': True,
+                        'detail': 'Velocity API rejected probe with HTTP %d: %s' % (status, self._error_text(body))}
             return {'available': False, 'connectionStatus': 'unavailable',
                     'latencyMs': latency_ms, 'detail': 'HTTP %d: %s' % (status, self._error_text(body))}
         except VelocityError as exc:

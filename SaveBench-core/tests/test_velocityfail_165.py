@@ -30,8 +30,11 @@ import encsave      # noqa: E402
 VSVC = velocity.VelocityCrypt.SERVICE
 
 
-def _isolated_providers():
-    return sb_providers.ProviderManager(Path(tempfile.mkdtemp()))
+def _isolated_providers(*, velocity_crypt=True):
+    mgr = sb_providers.ProviderManager(Path(tempfile.mkdtemp()))
+    if velocity_crypt:
+        mgr.update_settings(velocity_crypt_enabled=True)
+    return mgr
 
 
 class Recorder:
@@ -63,9 +66,14 @@ class DefaultOn(unittest.TestCase):
         self.assertTrue(app.velocity_failover_on())                     # the process default, no env set in the suite
 
     def test_velocity_is_a_chain_member_by_default(self):
-        # a source build has no pool and no backup; the chain is still built, with Velocity the one member.
-        # POOL_CRYPT is pinned to None so the case does not depend on whether this checkout has a pool configured.
-        with patch.object(app, 'POOL_CRYPT', None):
+        # When optional Velocity crypt is enabled, it slots into the chain; when off (Astra XO default), it stays out.
+        with patch.object(app, 'PROVIDERS', _isolated_providers(velocity_crypt=False)), \
+                patch.object(app, 'POOL_CRYPT', None):
+            self.assertFalse(app.velocity_allowed())
+            b = app.build_backends()
+            self.assertIs(b['W'], app.G)
+        with patch.object(app, 'PROVIDERS', _isolated_providers(velocity_crypt=True)), \
+                patch.object(app, 'POOL_CRYPT', None):
             cf = app._crypt_fallback(None, None)
         self.assertIsInstance(cf, poolrouting.CryptChain)
         svc = [m.service for m in cf.members]
@@ -220,6 +228,177 @@ class ChivesDatAbsent(unittest.TestCase):
         # the common case: a real console save DOES carry chives.dat in the Velocity tree, so the gate passes
         top = self._velocity_folder(with_chives_dat=True)
         self.assertIsNone(encsave.sce_sys_problem(str(top)))
+
+
+class AstraXOIntegrationFixes(unittest.TestCase):
+    """Tests for the Astra XO-aligned transfer-key wiring, FailoverGarlic._run_simple fixes,
+    post-acceptance lock, anti-loop chain construction, and cooldown synchronization."""
+
+    def test_post_acceptance_error_never_wraps_to_unavailable_or_switches(self):
+        import garlic
+        inner = velocity.VelocityCrypt('https://api.vty.dev')
+
+        def fail_after_accept(img, out, on_status=None, *, on_accepted=None, **kw):
+            on_accepted('v-accepted-1')
+            raise velocity.VelocityTimeout('timed out waiting for worker')
+
+        inner.decrypt = fail_after_accept
+        member = app._VelocityChainMember(inner)
+        fallback = Recorder('GarlicSaves')
+        fg = garlic.FailoverGarlic(member, fallback)
+        iso = _isolated_providers(velocity_crypt=True)
+        try:
+            with patch.object(app, 'PROVIDERS', iso):
+                with self.assertRaises(velocity.VelocityTimeout) as cm:
+                    fg.decrypt('img', 'out')
+            self.assertTrue(getattr(cm.exception, 'accepted', False))
+            self.assertTrue(getattr(cm.exception, 'no_failover', False))
+            self.assertEqual(fallback.calls, [])
+        finally:
+            iso.close()
+
+    def test_pre_acceptance_rate_limit_preserves_retry_after_on_unavailable(self):
+        import garlic
+        inner = velocity.VelocityCrypt('https://api.vty.dev')
+
+        def fail_pre_accept(img, out, on_status=None, *, on_accepted=None, **kw):
+            raise velocity.VelocityRateLimited('limited', status=429, retry_after=75.0)
+
+        inner.decrypt = fail_pre_accept
+        member = app._VelocityChainMember(inner)
+        iso = _isolated_providers(velocity_crypt=True)
+        try:
+            with patch.object(app, 'PROVIDERS', iso):
+                with self.assertRaises(garlic.Unavailable) as cm:
+                    member.decrypt('img', 'out')
+            self.assertEqual(cm.exception.retry_after, 75.0)
+            self.assertGreater(iso.snapshot()['providers']['velocity']['rateLimitRemainingSeconds'], 60.0)
+        finally:
+            iso.close()
+
+    def test_run_simple_runs_check_and_progress_and_recovers_on_damaged_copy(self):
+        import garlic
+        events = []
+
+        class FakePrimary:
+            SERVICE = 'the Velocity service'
+
+            def decrypt(self, img, out, on_status=None, *, on_progress=None, on_accepted=None, **kw):
+                if on_progress:
+                    on_progress({'status': 'claimed'})
+                return out
+
+        fallback = Recorder('GarlicSaves')
+        checks = []
+
+        def check_fn(path):
+            checks.append(path)
+            if len(checks) == 1:
+                raise ValueError('corrupt header')
+
+        fg = garlic.FailoverGarlic(FakePrimary(), fallback)
+        got = fg.decrypt('img', 'out', check=check_fn, on_progress=lambda info: events.append(info['service']))
+        self.assertEqual(got, 'out')
+        self.assertEqual(len(checks), 2)
+        self.assertEqual(fallback.calls, ['decrypt'])
+        self.assertIn('velocity', events)
+
+    def test_primary_velocity_build_backends_excludes_velocity_from_secondary_chain(self):
+        import garlic
+        iso = _isolated_providers(velocity_crypt=True)
+        iso.update_settings(mode='auto', primary='velocity', velocity_crypt_enabled=True)
+        try:
+            with patch.object(app, 'PROVIDERS', iso), patch.object(app, 'POOL_CRYPT', None), \
+                    patch.object(app, '_own_worker', return_value=(None, None)), \
+                    patch.object(app, '_backup_service', return_value=None):
+                b = app.build_backends()
+            w = b['W']
+            self.assertIsInstance(w, garlic.FailoverGarlic)
+            self.assertIs(w.primary, app.VELOCITY_CRYPT)
+            # Secondary side must be bare G (no Velocity inside fallback chain => zero velocity->garlic->velocity loop)
+            self.assertIs(w.fallback, app.G)
+        finally:
+            iso.close()
+
+    def test_velocity_key_member_sends_only_handshake_metadata_and_sets_no_failover_on_auth(self):
+        import garlic
+        import sb_velocity
+        seen = {}
+
+        class FakeApi:
+            def pairing_keys(self, address, client_hex, server_hex, host_id=None, stop=None):
+                seen['args'] = (address, client_hex, server_hex, host_id)
+                return b'\xaa' * 40
+
+        member = app._VelocityKeyMember(
+            lambda: {'host': '192.168.1.55', 'hostId': 'a1b2c3d4e5f6'},
+            api_factory=lambda url, timeout: FakeApi(),
+        )
+        iso = _isolated_providers(velocity_crypt=False)
+        try:
+            with patch.object(app, 'PROVIDERS', iso):
+                keys = member.derive('11' * 16, '22' * 16)
+            self.assertEqual(keys, b'\xaa' * 40)
+            self.assertEqual(seen['args'], ('192.168.1.55', '11' * 16, '22' * 16, 'a1b2c3d4e5f6'))
+
+            class AuthFailApi:
+                def pairing_keys(self, *a, **k):
+                    raise sb_velocity.UpstreamError(401, 'http_401', 'denied')
+
+            bad_member = app._VelocityKeyMember(
+                lambda: {'host': '192.168.1.55', 'hostId': 'a1b2c3d4e5f6'},
+                api_factory=lambda url, timeout: AuthFailApi(),
+            )
+            with patch.object(app, 'PROVIDERS', iso):
+                with self.assertRaises(garlic.KeyDisabled) as cm:
+                    bad_member.derive('11' * 16, '22' * 16)
+            self.assertTrue(getattr(cm.exception, 'no_failover', False))
+        finally:
+            iso.close()
+
+    def test_key_service_state_reports_velocity_ready_when_garlic_is_limited(self):
+        iso = _isolated_providers(velocity_crypt=False)
+        fake_vk = app._VelocityKeyMember(lambda: {'host': '192.168.1.55', 'hostId': 'a1b2c3d4e5f6'})
+        try:
+            with patch.object(app, 'PROVIDERS', iso), \
+                    patch.object(app, 'VELOCITY_KEYS', fake_vk), \
+                    patch.object(app.G, 'limited', return_value=True):
+                st = app.key_service_state()
+                chk = app.key_service_check()
+            self.assertTrue(st['ready'])
+            self.assertEqual(st['source'], 'velocity')
+            self.assertTrue(chk['ready'])
+            self.assertEqual(chk['source'], 'velocity')
+        finally:
+            iso.close()
+
+    def test_oracle_relay_first_only_never_falls_back_to_garlic(self):
+        import garlic
+
+        class FakeGarlic:
+            def __init__(self):
+                self.called = 0
+
+            def derive(self, *a, **k):
+                self.called += 1
+                return b'\xbb' * 40
+
+        class FailingFirst:
+            SERVICE = 'the Velocity key service'
+
+            def derive(self, *a, **k):
+                raise garlic.Unavailable(503)
+
+        fg = FakeGarlic()
+        relay = garlic.OracleRelay(fg, first=FailingFirst(), first_allowed=lambda: True, first_only=True)
+        with patch.object(garlic, 'still_waiting', return_value=True):
+            try:
+                rec = relay.derivations.start()
+                with self.assertRaises(garlic.Unavailable):
+                    relay._keys(object(), b'\x11' * 16 + b'\x22' * 16, rec)
+                self.assertEqual(fg.called, 0)
+            finally:
+                relay.sock.close()
 
 
 if __name__ == '__main__':

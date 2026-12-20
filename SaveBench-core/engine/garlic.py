@@ -3078,14 +3078,14 @@ class OracleRelay:
     garlic_up = None                            # engine/app.py sets it (FailoverGarlic's, from GarlicSaves' stats)
 
     def __init__(self, garlic, log=lambda m: None, wait=None, local=None, local_allowed=None, first=None,
-                 first_allowed=None):
+                 first_allowed=None, first_only=False):
         self.g = garlic; self.log = log; self.wait = wait
         self.local = local                      # a localworker.LocalWorker or relayworker.RelayWorker for key failover, or None
         self.local_allowed = local_allowed      # asked before each use of it (the user's backup setting), None: always
-        # 1.56.0: the user's own worker (localworker.LocalWorker) asked before GarlicSaves, or None; first_allowed, when
-        # given, is asked before each request ("Use it first", or no GarlicSaves sign-in). When it gives no keys the
-        # request goes on as without it: GarlicSaves, and `local` as GarlicSaves' fallback.
+        # 1.56.0: the user's own worker (localworker.LocalWorker) or Velocity key oracle asked before GarlicSaves
+        # (first_only=True forbids falling back to GarlicSaves, e.g. Velocity Only mode).
         self.first, self.first_allowed = first, first_allowed
+        self.first_only = first_only
         self.first_keys = 0                     # key requests the user's own worker served when asked first
         self.derivations = Derivations()
         self._lock = threading.Lock(); self._busy = 0; self._paused_until = 0.0
@@ -3250,25 +3250,44 @@ class OracleRelay:
             self.first_keys += 1
         return key
 
+    def _is_first_only(self):
+        try:
+            return bool(self.first_only()) if callable(self.first_only) else bool(self.first_only)
+        except Exception:
+            return False
+
+    def reset_cooldowns(self):
+        """Clear local relay pause and fallback busy cooldown (keeps provider cooldowns synchronized)."""
+        with self._lock:
+            self._busy = 0
+            self._paused_until = 0.0
+            self._local_busy_until = 0.0
+        self._keep_pause(0.0)
+
     def _keys(self, c, d, rec):
-        """Transfer keys for one request. With the user's own worker to be asked first (1.56.0): that worker, and when it
-        gives no keys while the asker still waits, what follows. Without a local worker: GarlicSaves, holding while it
-        is paused (1.37.2). With one: the local worker when GarlicSaves is degraded (rate limited, busy, or the pause is
-        on) or when a GarlicSaves try gives no keys and the asker still waits; otherwise GarlicSaves, as normal. A
-        fallback that is the worker asked first already isn't asked again for the same request."""
+        """Transfer keys for one request. Respects `first` (own PS5 worker and/or Velocity transfer keys) and
+        `first_only` (Velocity Only mode never falls back to GarlicSaves). Permanent / no_failover errors from `first`
+        are never retried through GarlicSaves."""
+        first_only = self._is_first_only()
         if self._first_ok():
             try:
                 return self._derive_first(c, d, rec)
             except Exception as e:
-                self.log('Your PS5 gave no keys (%s), so %s' % (
-                    _first_why(e), 'GarlicSaves is asked' if still_waiting(c) else 'the request ends'))
-                if not still_waiting(c):
+                raw_svc = getattr(self.first, 'SERVICE', None)
+                svc = 'Your PS5' if (not raw_svc or raw_svc == 'the local worker') else raw_svc
+                no_fb = first_only or getattr(e, 'no_failover', False)
+                if no_fb or not still_waiting(c):
+                    self.log('%s gave no keys (%s), so the request ends' % (svc, _first_why(e)))
                     raise
+                self.log('%s gave no keys (%s), so GarlicSaves is asked' % (svc, _first_why(e)))
                 if self.local is self.first:
                     if not self._hold(c, rec):
                         raise GarlicError('held while GarlicSaves was busy')
                     return self.g.derive(d[:16].hex(), d[16:].hex(), on_request=rec.sent, on_status=rec.saw,
                                          wanted=lambda: still_waiting(c), **self._queue_kw(rec))
+        elif first_only:
+            svc = getattr(self.first, 'SERVICE', 'the selected key service')
+            raise Unavailable(503) if self.first is not None else GarlicError('%s is not available' % svc)
         if not self._local_ok():
             if not self._hold(c, rec):
                 raise GarlicError('held while GarlicSaves was busy')
@@ -3287,11 +3306,13 @@ class OracleRelay:
         return self._race(c, d, rec)
 
     def _local_failed(self, error):
-        """The fallback gave no keys. Its failures are left out of the details (their text could quote a server), except
-        a refusal for this computer's clock, which is fixed words and the one the player can fix (ClockRefused)."""
+        """The fallback gave no keys. Respects Retry-After when present instead of always holding LOCAL_BUSY_FOR.
+        A clock refusal is fixed words and logged so the player can fix their clock."""
         if isinstance(error, (Unavailable, RateLimited)):
+            ra = getattr(error, 'retry_after', None)
+            hold = float(ra) if isinstance(ra, (int, float)) and ra > 0 else float(self.LOCAL_BUSY_FOR)
             with self._lock:
-                self._local_busy_until = time.monotonic() + self.LOCAL_BUSY_FOR
+                self._local_busy_until = max(self._local_busy_until, time.monotonic() + min(hold, 3600.0))
         if isinstance(error, ClockRefused):
             self.log('Key service: %s' % error)
 
@@ -3609,9 +3630,15 @@ class FailoverGarlic:
             held = time.monotonic() < self.early_hold_until
         return not held and self._can_failover()
 
-    def _hold_early(self):
+    def _hold_early(self, seconds=None):
+        delay = float(seconds) if isinstance(seconds, (int, float)) and seconds > 0 else float(self.EARLY_HOLD)
         with self._lock:
-            self.early_hold_until = time.monotonic() + self.EARLY_HOLD
+            self.early_hold_until = max(self.early_hold_until, time.monotonic() + min(delay, 3600.0))
+
+    def reset_cooldowns(self):
+        """Clear local early-hold cooldown (keeps provider cooldowns synchronized)."""
+        with self._lock:
+            self.early_hold_until = 0.0
 
     def backup_state(self):
         """The backup's state as last heard: 'idle', 'queued', 'busy', 'down', 'off' or 'unknown' (it can't say), or
@@ -3839,29 +3866,71 @@ class FailoverGarlic:
         return self._can_failover() and not self._garlic_only(e)
 
     # ---- without GarlicSaves' job details (a primary that isn't a Garlic): one try, then the fallback once
-    def _run_simple(self, op, args, kw):
+    def _run_simple(self, op, args, kw, check=None, progress=None):
+        p_svc = 'velocity' if 'velocity' in str(getattr(self.primary, 'SERVICE', '')).lower() else 'worker'
+        pkw = dict(kw)
+        if progress is not None:
+            pkw['on_progress'] = lambda info: self._report(progress, p_svc, info)
+        accepted = {'flag': False}
+        orig_on_accepted = pkw.pop('on_accepted', None)
+
+        def on_acc(job_id=None):
+            accepted['flag'] = True
+            if orig_on_accepted is not None:
+                orig_on_accepted(job_id)
+
+        if p_svc == 'velocity' or orig_on_accepted is not None:
+            pkw['on_accepted'] = on_acc
         try:
-            return getattr(self.primary, op)(*args, **kw)
+            out = getattr(self.primary, op)(*args, **pkw)
+            if check is not None:
+                try:
+                    check(out)
+                except Exception as ce:
+                    if isinstance(ce, GarlicError) and not isinstance(ce, ResultRefused):
+                        raise
+                    raise ResultRefused(p_svc, ce) from ce
+            return out
+        except ResultRefused as e:
+            # Damaged output check failed on read-only decrypt: allow fallback when permitted.
+            if op != 'decrypt' or not self._can_failover() or getattr(e, 'no_failover', False):
+                raise
+            return self._run_fallback(op, args, kw, e, check=check, progress=progress)
         except self.RETRYABLE as e:
+            if accepted['flag'] or getattr(e, 'accepted', False) or getattr(e, 'no_failover', False):
+                raise
+            ra = getattr(e, 'retry_after', None)
+            if ra:
+                self._hold_early(ra)
             if not self._can_failover():
                 raise
-            return self._run_fallback(op, args, kw, e)
+            return self._run_fallback(op, args, kw, e, check=check, progress=progress)
         except (JobFailed, KeyDisabled) as e:
+            if accepted['flag'] or getattr(e, 'accepted', False) or getattr(e, 'no_failover', False):
+                raise
             if not self._can_failover() or not (self._key_refused(e) or any(t in str(e) for t in self.WORKER_FAILED)):
                 raise
             try:
-                return self._run_fallback(op, args, kw, e)
+                return self._run_fallback(op, args, kw, e, check=check, progress=progress)
             except Cancelled:
                 raise
             except Exception:
                 raise e from None
 
-    def _run_fallback(self, op, args, kw, reason):
+    def _run_fallback(self, op, args, kw, reason, check=None, progress=None):
         with self._lock:
             self.failovers[op] += 1
         self._tell(op, 'start', reason)
+        fkw = dict(kw)
+        if check is not None and isinstance(self.fallback, (Garlic, FailoverGarlic)):
+            fkw['check'] = check
+        if progress is not None:
+            fb_svc = 'garlic' if isinstance(self.fallback, (Garlic, FailoverGarlic)) else 'backup'
+            fkw['on_progress'] = lambda info: self._report(progress, fb_svc, info)
         try:
-            out = getattr(self.fallback, op)(*args, **kw)
+            out = getattr(self.fallback, op)(*args, **fkw)
+            if check is not None and not isinstance(self.fallback, (Garlic, FailoverGarlic)):
+                check(out)
         except Exception as e:
             self._tell(op, 'failed', e)
             raise
@@ -3875,7 +3944,7 @@ class FailoverGarlic:
         if self.first:
             return self._run_first(op, list(args), kw, check, progress)
         if not isinstance(self.primary, Garlic):
-            return self._run_simple(op, args, kw)
+            return self._run_simple(op, args, kw, check=check, progress=progress)
         if not self._can_failover():            # GarlicSaves alone, in the paths asked for, as before 1.51.0
             if progress is not None:
                 kw['on_progress'] = lambda info: self._report(progress, 'garlic', info)
@@ -4620,4 +4689,10 @@ class FailoverGarlic:
     def __getattr__(self, name):                               # everything else (sign_in, health, reachable, key, ...)
         if name in ('primary', 'fallback', 'first'):           # not set yet (a copy being made): never a loop
             raise AttributeError(name)
-        return getattr(self.fallback if self.first else self.primary, name)
+        target = self.fallback if self.first else self.primary
+        try:
+            return getattr(target, name)
+        except AttributeError:
+            if not self.first and self.fallback is not None:
+                return getattr(self.fallback, name)
+            raise

@@ -14,14 +14,14 @@ Keep [LICENSE](LICENSE), [NOTICE](NOTICE), [NOTICE-ASTRAXO](NOTICE-ASTRAXO), and
 - **Astra XO port:** `2.1.14` workbench routes via `/api/sb/astraxo/*` and the optional `DT_EXPECT_SHA256` upload integrity guard in `vendor/poc/dt_source.py`.
 - **GarlicTransfer companion:** `0.4.30` desktop launcher and ZIP handoff (`/api/garlictransfer/launch`, `/api/garlictransfer/open-zip` with `SAVEBENCH_MANAGED=1`), plus the `DeadlineReader` full-deadline fix in `vendor/poc/dt_pair.py` (retaining v1.66.0's `_advertisable()` NIC filter).
 - **Static title tables:** `andshrew/PlayStation-Titles` (MIT) in `static_titles/`.
-- **Dual Provider System (`engine/sb_providers.py`):** Unified GarlicSaves + Velocity routing with `garlic_only`, `velocity_only`, and `auto` modes, preferred primary selection, capability/sidecar matrix, `Retry-After` cooldowns, pre-acceptance-only failover, idempotency deduplication, cooperative cancellation, local queueing, restart reconciliation, and a dedicated **Providers** dashboard.
+- **Dual Provider System (`engine/sb_providers.py`):** Unified GarlicSaves + Velocity routing aligned with Astra XO's split: `velocityTransferKeys` defaults to `true` (Velocity handles PS5 pairing, download/refresh, and upload transfer keys via `pairing-keys`, sending only handshake values, local IPv4, and optional `host_id`), while `velocityCryptEnabled` defaults to `false` (GarlicSaves handles save encryption, decryption, and resigning by default; Velocity save crypt stays optional). Supports `garlic_only`, `velocity_only`, and `auto` modes, ephemeral loopback `VelocityPairingOracle` port binding, `OracleRelay` wiring, capability/sidecar matrix, unified `Retry-After` cooldown clearing, pre-acceptance-only failover, idempotency deduplication, cooperative cancellation, local queueing, restart reconciliation, and a dedicated **Providers** dashboard.
 
 ## Service Responsibilities
 
 | Service | Responsibility |
 |---|---|
-| **Velocity** | PS5 transfer-related information (discovery, pairing state, SaveMgr status/backups, and compatible failover) |
-| **GarlicSaves** | Save encryption/decryption (and resigning) |
+| **Velocity** | PS5 transfer keys (`pairing-keys`: pairing, download/refresh, upload handshake only; never save files) and transfer-related diagnostics (discovery, pairing state, SaveMgr status/backups). Optional save crypt is off by default (`velocityCryptEnabled: false`). |
+| **GarlicSaves** | Save encryption, decryption, and resigning by default (plus fallback transfer keys when Velocity transfer keys are disabled or unavailable in `auto` mode). |
 | **Astra XO** | Save editing interface (Save Doctor, Inventory Inspector, Time Machine, Scene Builder, Game Modes, workbench tools) |
 | **GarlicTransfer** | Separate desktop PS5 transfer companion |
 
