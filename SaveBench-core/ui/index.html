@@ -35,6 +35,7 @@
   <link rel="stylesheet" href="mm-studio-mymods.css" disabled>
   <link rel="stylesheet" href="map3d/map3d.css" data-lm3-css>
   <link rel="stylesheet" href="savebench-theme.css">
+  <link rel="stylesheet" href="savebench-extras.css">
   <script defer src="platform-choice.js"></script>
   <script defer src="xbox-download.js"></script>
   <script defer src="garmentsearch.js"></script>
@@ -45,6 +46,7 @@
   <script defer src="quality3d.js"></script>
   <script defer src="npcfaces.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="savebench-extras.js"></script>
 </head>
 <body>
   <!-- sprite:start (icons from icons.svg: Lucide, ISC, see icons-LICENSE.txt; the GitHub and Discord marks from Simple Icons, CC0; gun, ammo, wardrobe/gear icons and the road signs drawn for Save Garage; the D-pad presses are Lucide's arrows with a heavier stroke, never mirrored) -->
@@ -175,8 +177,9 @@
         <button class="mast-pill" type="button" data-act="go" data-view="transfer"><svg class="icon" aria-hidden="true"><use href="#i-console"/></svg>PS5 transfer</button>
         <button class="mast-pill" id="help-pill" type="button" data-act="go" data-view="help"><svg class="icon icon--flip" aria-hidden="true"><use href="#i-help"/></svg>Help</button>
         <button class="mast-pill" id="discord-pill" type="button" data-act="go" data-view="discord" title="Join Discord"><svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg><span class="mast-pill-label">Join Discord</span></button>
-        <button class="mast-pill" id="support-pill" type="button" data-act="support" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><span class="mast-pill-label">Support upstream</span></button>
-        <a class="mast-pill" id="vip-pill" href="https://savegarage.dev/vip" target="_blank" rel="noopener noreferrer" data-act="vip" aria-label="Visit the upstream Save Garage VIP page" title="Visit the upstream Save Garage VIP page"><svg class="icon" aria-hidden="true"><use href="#i-gem"/></svg><span class="mast-pill-label" data-no-i18n>VIP</span></a>
+        <button class="mast-pill" id="sb-library-open" type="button" aria-haspopup="dialog">Local backups</button>
+        <button class="mast-pill" id="sb-guide-open" type="button" aria-haspopup="dialog">Feature guide</button>
+        <a class="mast-pill" href="https://github.com/sponsors/BiniFn" target="_blank" rel="noopener noreferrer">Donate</a>
         <label class="lang" data-no-i18n><svg class="icon" aria-hidden="true"><use href="#i-language"/></svg><select id="lang" aria-label="Language"></select></label>
       </div>
     </div>
@@ -194,5 +197,51 @@
       <div class="update" id="update" role="group" aria-label="Updates" hidden><span class="upd-status" id="update-status" role="status"></span><span class="upd-actions" id="update-actions"></span></div>
     </div>
   </footer>
+<details class="sb-player" id="sb-player">
+  <summary>Music player <span id="sb-player-state">Paused</span></summary>
+  <div class="sb-player-panel">
+    <div class="sb-player-heading"><strong>Playlist</strong><button type="button" id="sb-mute" aria-pressed="false">Mute</button></div>
+    <p id="sb-track-name" aria-live="polite">Flower In A Hurricane</p>
+    <div class="sb-player-controls">
+      <button type="button" id="sb-prev" aria-label="Previous track">Previous</button>
+      <button type="button" id="sb-play">Play</button>
+      <button type="button" id="sb-next" aria-label="Next track">Next</button>
+    </div>
+    <label class="sb-volume">Volume <input id="sb-volume" type="range" min="0" max="100" value="35"></label>
+    <label class="sb-shuffle"><input id="sb-shuffle" type="checkbox"> Shuffle</label>
+    <ol id="sb-track-list" class="sb-track-list"></ol>
+    <p id="sb-audio-message" role="status"></p>
+  </div>
+</details>
+<dialog class="sb-extra-dialog" id="sb-library-dialog" aria-labelledby="sb-library-title">
+  <div class="sb-extra-header"><h2 id="sb-library-title">Local backup library</h2><button type="button" id="sb-library-close">Close</button></div>
+  <p>Keep copies of files in this browser. Import a file to back it up, then download it whenever you need it.</p>
+  <label class="sb-extra-field">Import files <input type="file" id="sb-library-import" multiple></label>
+  <div class="sb-extra-filters">
+    <label class="sb-extra-field">Search <input type="search" id="sb-library-search" placeholder="Find a backup"></label>
+    <label class="sb-extra-field">Sort <select id="sb-library-sort"><option value="recent">Most recent</option><option value="name">Name</option><option value="size">Size</option></select></label>
+  </div>
+  <p id="sb-library-message" role="status"></p>
+  <ul id="sb-library-list" class="sb-backup-list"></ul>
+  <p class="sb-extra-note">Browser storage can be cleared by your browser. Download important backups to keep a separate copy.</p>
+</dialog>
+<dialog class="sb-extra-dialog" id="sb-guide-dialog" aria-labelledby="sb-guide-title">
+  <div class="sb-extra-header"><h2 id="sb-guide-title">Feature guide</h2><button type="button" id="sb-guide-close">Close</button></div>
+  <p>Choose a workspace to see what it does.</p>
+  <label class="sb-extra-field">Color palette <select id="sb-extra-palette"><option value="">Default</option><option value="forest">Forest</option><option value="ember">Ember</option><option value="arctic">Arctic</option></select></label>
+  <dl class="sb-guide-list">
+    <dt>Tools</dt><dd>Explore save utilities and switch between tool categories.</dd>
+    <dt>Transfer</dt><dd>Review local transfer files and their preparation status.</dd>
+    <dt>Queue</dt><dd>See pending and completed jobs.</dd>
+    <dt>Stats</dt><dd>Review activity and usage summaries.</dd>
+    <dt>Local backups</dt><dd>Import, organize and download copies stored in this browser.</dd>
+    <dt>Display</dt><dd>Change the theme, color palette and text size.</dd>
+    <dt>Colours</dt><dd>Adjust colors for readability and color vision preferences.</dd>
+    <dt>Find</dt><dd>Search for a feature by name.</dd>
+    <dt>Music player</dt><dd>Play the local playlist, change volume or mute it.</dd>
+  </dl>
+  <p>Project links <a href="https://github.com/jazzbuzz/astraxo-gta6-save-editor" target="_blank" rel="noopener noreferrer">Astra XO</a> · <a href="https://vty.dev/" target="_blank" rel="noopener noreferrer">Velocity</a> · <a href="https://github.com/earthonion/GarlicTransfer" target="_blank" rel="noopener noreferrer">GarlicTransfer</a></p>
+</dialog>
+
 </body>
 </html>
