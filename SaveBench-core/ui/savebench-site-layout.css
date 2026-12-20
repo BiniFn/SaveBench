@@ -1,0 +1,90 @@
+/* Shared layout and typography */
+:root {
+  --sb-space: clamp(.85rem, 1.5vw, 1.5rem);
+  --sb-line: var(--md-sys-color-outline-variant, var(--sg-line-2, #48484c));
+  --sb-surface: var(--md-sys-color-surface-container, var(--sg-surface-2, #242429));
+}
+main { min-width: 0; }
+main :where(h1, h2, h3) { text-wrap: balance; }
+main :where(p, li) { overflow-wrap: break-word; }
+main :where(.panel, .title-card, .sb-card, .callout) { min-width: 0; }
+main .title-card {
+  padding: var(--sb-space);
+  gap: .75rem;
+  border: 1px solid var(--sb-line);
+  border-radius: 1.25rem;
+}
+main .title-card h1 { margin: 0; line-height: 1.15; }
+main .title-card p { margin: 0; max-width: 70ch; line-height: 1.55; }
+.sb-grid-2, .sb-grid-4 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: var(--sb-space);
+  align-items: start;
+}
+.sb-card { min-width: 0; gap: .9rem; border-radius: 1.15rem; }
+.sb-card-head { gap: .75rem; }
+.sb-actions, .sb-form-row { gap: .65rem; }
+.sb-metric-row, .sb-kv-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: .65rem;
+}
+.sb-metric-tile, .sb-kv-cell { min-width: 0; overflow-wrap: anywhere; }
+.mast.sb-appbar { position: relative; }
+.mast.sb-appbar .mast-row { gap: .7rem 1.25rem; }
+.mast.sb-appbar .mast-side { flex-wrap: wrap; gap: .35rem; overflow: visible; }
+.mast.sb-appbar .mast-pill { min-height: 2.5rem; }
+:where(button, a, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--md-sys-color-primary, var(--sg-focus, #a9b9ff));
+  outline-offset: 3px;
+}
+@media (max-width: 900px) {
+  .mast.sb-appbar .mast-row { grid-template-columns: minmax(0, 1fr); }
+  .mast.sb-appbar .mast-side { justify-content: flex-start; }
+}
+@media (max-width: 600px) {
+  .sb-grid-2, .sb-grid-4 { grid-template-columns: minmax(0, 1fr); }
+  .mast.sb-appbar .route { overflow-x: auto; }
+  .mast.sb-appbar .steps { min-width: 26rem; }
+  main .title-card { border-radius: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mast.sb-appbar *, .sb-card, .sb-card * { scroll-behavior: auto; }
+}
+.sb-form-row {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+.sb-field { min-width: 0; }
+.sb-field label { color: var(--sg-text-1); }
+.sb-field :is(input, select, textarea) {
+  min-height: 2.75rem;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+/* Navigation and scrolling */
+.sb-motion-ready main.is-entering { animation: none !important; }
+.sb-scroll-progress { display: none; }
+main :where(h1, h2, h3, [id]) { scroll-margin-block-start: 1rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .mast-pill, .sb-tab, .sb-mode-btn {
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  }
+  dialog[open] { animation: sb-dialog-in 160ms ease-out; }
+  @keyframes sb-dialog-in { from { opacity: .9; } to { opacity: 1; } }
+  @supports (animation-timeline: scroll()) {
+    .sb-scroll-progress {
+      display: block;
+      position: fixed;
+      inset: 0 0 auto;
+      height: 2px;
+      background: var(--md-sys-color-primary, var(--sg-focus, #a9b9ff));
+      pointer-events: none;
+      z-index: 1000;
+      transform-origin: left center;
+      animation: sb-scroll-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+    [dir="rtl"] .sb-scroll-progress { transform-origin: right center; }
+    @keyframes sb-scroll-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  }
+}
