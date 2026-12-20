@@ -1,4 +1,4 @@
 #!/bin/bash
 set -euo pipefail
 ROOT=$(cd -- "$(dirname -- "$0")" && pwd)
-exec "$ROOT/run-savebench.sh"
+exec python3 "$ROOT/savebench_portable.py" start linux

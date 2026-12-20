@@ -19,10 +19,10 @@ Check the releases page for published launcher downloads. The launchers run the 
 
 - **macOS Apple silicon** uses the Apple silicon launcher archive for M-series Macs.
 - **macOS Intel** uses the Intel launcher archive. Check Apple menu → About This Mac to identify your processor.
-- **Windows** uses the Windows launcher archive. Run `SaveBench Start Windows.cmd` with Python's `py` launcher installed.
-- **Linux** uses the Linux launcher archive. Run `bash "SaveBench Start Linux.sh"` from the project folder.
+- **Windows** uses the Windows launcher archive. Open `SaveBench Start Windows.cmd` with Python's `py` launcher installed. Open `SaveBench Stop Windows.cmd` to stop it.
+- **Linux** uses the Linux launcher archive. Run `bash "SaveBench Start Linux.sh"` from the project folder. Run `bash "SaveBench Stop Linux.sh"` to stop it.
 
-Download the project source as well. Extract the launcher archive into the folder containing `run-savebench.sh` and `SaveBench-core`. On macOS, open **SaveBench Start.app** and use **SaveBench Stop.app** to stop its server. For Windows and Linux, press Control-C in the terminal to stop the server. The macOS launchers use Python on your Mac and are not compiled server binaries.
+Download the project source as well. Extract the launcher archive into the folder containing `run-savebench.sh` and `SaveBench-core`. On macOS, open **SaveBench Start.app** and use **SaveBench Stop.app** to stop its server. The stop launchers stop servers started by their corresponding start launchers. The launchers use the installed Python and are not compiled server binaries.
 
 ## Quick start
 
