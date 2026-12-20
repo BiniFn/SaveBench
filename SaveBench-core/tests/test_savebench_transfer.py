@@ -51,10 +51,21 @@ def archive_bytes():
 
 
 class ZipHandoff(unittest.TestCase):
+    def _fake_companion(self, temporary):
+        root = Path(temporary) / 'GarlicTransfer-upstream'
+        root.mkdir(parents=True, exist_ok=True)
+        launcher = Path(temporary) / 'run-garlictransfer.sh'
+        launcher.write_text('#!/bin/sh\nexit 0\n', encoding='utf-8')
+        return root, launcher
+
     def test_selected_zip_launches_transfer_with_a_private_local_copy(self):
         with tempfile.TemporaryDirectory() as temporary:
+            root, launcher = self._fake_companion(temporary)
             request = Request('/api/garlictransfer/open-zip?filename=my%20save.zip', archive_bytes())
-            with patch.object(app, 'DATA', Path(temporary)), patch.object(app, 'GARLIC_TRANSFER_PROCESS', None), \
+            with patch.object(app, 'DATA', Path(temporary)), \
+                 patch.object(app, 'GARLIC_TRANSFER_ROOT', root), \
+                 patch.object(app, 'GARLIC_TRANSFER_LAUNCHER', launcher), \
+                 patch.object(app, 'GARLIC_TRANSFER_PROCESS', None), \
                  patch.object(app.subprocess, 'Popen') as launch:
                 launch.return_value.poll.return_value = None
                 app.H.do_POST(request)
@@ -72,17 +83,25 @@ class ZipHandoff(unittest.TestCase):
 
     def test_rejects_a_non_zip_file_without_launching(self):
         request = Request('/api/garlictransfer/open-zip?filename=bad.zip', b'not a zip')
-        with tempfile.TemporaryDirectory() as temporary, patch.object(app, 'DATA', Path(temporary)), \
-             patch.object(app.subprocess, 'Popen') as launch:
-            app.H.do_POST(request)
+        with tempfile.TemporaryDirectory() as temporary:
+            root, launcher = self._fake_companion(temporary)
+            with patch.object(app, 'DATA', Path(temporary)), \
+                 patch.object(app, 'GARLIC_TRANSFER_ROOT', root), \
+                 patch.object(app, 'GARLIC_TRANSFER_LAUNCHER', launcher), \
+                 patch.object(app.subprocess, 'Popen') as launch:
+                app.H.do_POST(request)
         self.assertEqual(request.result[0], 400)
         launch.assert_not_called()
 
     def test_rejects_cross_origin_launches(self):
         request = Request('/api/garlictransfer/open-zip?filename=save.zip', archive_bytes(), origin='http://example.com')
-        with tempfile.TemporaryDirectory() as temporary, patch.object(app, 'DATA', Path(temporary)), \
-             patch.object(app.subprocess, 'Popen') as launch:
-            app.H.do_POST(request)
+        with tempfile.TemporaryDirectory() as temporary:
+            root, launcher = self._fake_companion(temporary)
+            with patch.object(app, 'DATA', Path(temporary)), \
+                 patch.object(app, 'GARLIC_TRANSFER_ROOT', root), \
+                 patch.object(app, 'GARLIC_TRANSFER_LAUNCHER', launcher), \
+                 patch.object(app.subprocess, 'Popen') as launch:
+                app.H.do_POST(request)
         self.assertEqual(request.result[0], 403)
         launch.assert_not_called()
 
