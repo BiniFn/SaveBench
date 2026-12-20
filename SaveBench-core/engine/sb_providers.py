@@ -661,9 +661,10 @@ def _default_provider_state(name):
 
 def _default_settings():
     return {
-        'mode': 'auto',
+        'mode': 'garlic_only',
         'primary': 'garlic',
-        # Astra XO architecture defaults:
+        # Velocity is opt-in BETA, off by default: not fully functional.
+        # The user can switch to 'auto' or 'velocity_only' in Providers settings to enable it.
         #   * Velocity handles PS5 transfer keys (pairing, download/refresh, upload) — no save files sent.
         #   * GarlicSaves remains responsible for save encryption/decryption/resign by default.
         #   * Additional Velocity save-crypt failover stays optional (opt-in).
@@ -671,6 +672,7 @@ def _default_settings():
         'velocityCryptEnabled': False,
         'queueWhenUnavailable': True,
         'respectPriorityGuard': True,
+        'velocityBeta': True,
         'updatedAt': _now_iso(),
     }
 

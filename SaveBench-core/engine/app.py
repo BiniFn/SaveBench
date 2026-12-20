@@ -926,9 +926,16 @@ def _provider_velocity_probe():
     try:
         import sb_velocity
         dash = sb_velocity.get_dashboard({'dataDir': DATA, 'startVelocityDiscovery': False})
+        vh = dash.velocity_health()
+        for key in ('connectionStatus', 'available', 'configured', 'latencyMs', 'detail', 'error',
+                    'retryAfter', 'queueDepth', 'queueClosed', 'workersOnline', 'hardwareVerified',
+                    'managerVersion', 'instanceId'):
+            if key in vh and vh[key] is not None:
+                res[key] = vh[key]
         consoles = dash.list_consoles()
         reach = sum(1 for c in consoles if c.get('reachable'))
-        res['detail'] = (res.get('detail') or '') + (' · %d/%d local manager(s) reachable' % (reach, len(consoles)) if consoles else '')
+        if consoles:
+            res['detail'] = (res.get('detail') or '') + (' · %d/%d local manager(s) reachable' % (reach, len(consoles)))
     except Exception:
         pass
     return res
@@ -942,6 +949,7 @@ def _save_provider_config(settings):
         'velocityCryptEnabled': bool(settings.get('velocityCryptEnabled', False)),
         'queueWhenUnavailable': bool(settings.get('queueWhenUnavailable', True)),
         'respectPriorityGuard': bool(settings.get('respectPriorityGuard', True)),
+        'velocityBeta': bool(settings.get('velocityBeta', True)),
         'updatedAt': settings.get('updatedAt'),
     })
 

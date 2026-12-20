@@ -18,6 +18,25 @@ Nothing here invents a success. A manager that cannot answer is reported as not 
 that fails is reported with its error; host-preview capabilities that are false are not exposed
 as runnable actions. Credentials are never logged and session keys stay in memory for the life of
 one pairing or job.
+
+Limitations (verified by inspection, not by hardware):
+
+* PS5 Data Transfer pairing uses UDP port 1006 and TCP port 1004, which are privileged (<1024)
+  on Linux and may require root/administrator. macOS allows binding below 1024 on the wildcard
+  address. No pairing is possible without a real PS5 on the same local network.
+* A Velocity SaveMgr manager must be running on port 8888 and reachable from this computer for
+  any console operation (jobs, backups, restores, payload send). The manager is not included
+  with SaveBench and must be provided by the user.
+* The pairing prefix (32 bytes saved from dt_pair) is persisted but is not yet cryptographically
+  bound to payload delivery; ``send_payload`` opens a raw TCP connection to port 9021 on the PS5
+  and sends the ELF bytes without using the pairing-derived keys. Payload delivery requires the
+  PS5's payload loader to be listening on port 9021 and port 8082 to be free.
+* Nothing here touches api.vty.dev or a real PlayStation. All network calls are mocked in tests.
+  Hardware-verified states are only reported when a real console returns them; no fake hardware
+  verification is ever produced.
+* GarlicTransfer remains a separate desktop companion for PS5 Data Transfer download/upload and
+  is not conflated with Velocity save processing. GarlicSaves remains the default provider for
+  save encryption/decryption/resign; Velocity save-crypt failover is opt-in.
 """
 import email.utils
 import hashlib
@@ -858,9 +877,17 @@ class Dashboard:
         return None
 
     def discover(self, listen_seconds=6.0):
-        """Listen for Velocity beacons for a few seconds, then probe saved consoles."""
+        """Listen for Velocity beacons for a few seconds, then probe saved consoles.
+
+        If the continuous discovery listener is already bound to the discovery port
+        (started automatically from the Dashboard constructor), skip starting a second
+        listener on the same port and only probe saved consoles.
+        """
         stop = threading.Event()
         result = {'found': [], 'errors': []}
+        discovery_already_running = bool(
+            self.discovery_thread and self.discovery_thread.is_alive()
+        )
 
         def listener():
             try:
@@ -883,8 +910,12 @@ class Dashboard:
             except OSError as error:
                 result['errors'].append('Discovery listener: %s' % error)
 
-        thread = threading.Thread(target=listener, daemon=True)
-        thread.start()
+        if not discovery_already_running:
+            thread = threading.Thread(target=listener, daemon=True)
+            thread.start()
+        else:
+            thread = None
+
         try:
             deadline = time.monotonic() + listen_seconds
             while time.monotonic() < deadline:
@@ -895,7 +926,8 @@ class Dashboard:
                 time.sleep(0.5)
         finally:
             stop.set()
-            thread.join(timeout=2.0)
+            if thread is not None:
+                thread.join(timeout=2.0)
         return {'consoles': self.list_consoles(), 'found': sorted(set(result['found'])),
                 'errors': result['errors']}
 
@@ -1103,6 +1135,7 @@ class Dashboard:
             'oraclePort': oracle.port,
             'prefixPath': str(prefix_path),
             'duration': PAIRING_WAIT,
+            'announce': True,
         }
         if not re.fullmatch(r'[0-9a-fA-F]{12}', options['hostId']):
             self._finish_pairing(generation, error='The PS5 host ID was not found. Leave the PS5 awake and try again.')
@@ -1506,6 +1539,71 @@ class Dashboard:
                 'hardwareVerified': bool(isinstance(status, dict) and status.get('hardware_verified')),
                 'payloads': self.payload_status()}
 
+    def velocity_health(self):
+        """Return provider-compatible health status for sb_providers.ProviderManager.probe_provider.
+
+        Probes reachable Velocity SaveMgr managers and reports connection status,
+        latency, and errors in the format ProviderManager expects (connectionStatus,
+        available, latencyMs, detail, retryAfter, error, configured).
+        """
+        consoles = [c for c in self.list_consoles() if c.get('reachable')]
+        now = time.time()
+        if not consoles:
+            return {
+                'connectionStatus': 'unavailable',
+                'available': False,
+                'latencyMs': None,
+                'configured': False,
+                'detail': 'No reachable Velocity SaveMgr manager.',
+                'error': 'no_manager',
+                'queueDepth': None,
+                'queueClosed': None,
+                'workersOnline': None,
+                'retryAfter': None,
+            }
+        # Probe the first reachable manager as the representative health check.
+        console = consoles[0]
+        started = time.monotonic()
+        try:
+            status = _manager_status(console, timeout=4.0)
+            latency_ms = round((time.monotonic() - started) * 1000.0, 2)
+            capabilities = _manager_capabilities(console).get('capabilities') or {}
+            queue_depth = capabilities.get('queueDepth')
+            queue_closed = capabilities.get('queueClosed')
+            workers = capabilities.get('workersOnline')
+            hw = bool(status.get('hardware_verified'))
+            return {
+                'connectionStatus': 'available',
+                'available': True,
+                'latencyMs': latency_ms,
+                'configured': True,
+                'detail': 'Velocity SaveMgr manager reachable on %s:%s.' % (console['address'], console['port']),
+                'error': None,
+                'queueDepth': queue_depth if isinstance(queue_depth, int) else None,
+                'queueClosed': bool(queue_closed) if queue_closed is not None else None,
+                'workersOnline': workers if isinstance(workers, int) else None,
+                'retryAfter': None,
+                'hardwareVerified': hw,
+                'managerVersion': status.get('version'),
+                'instanceId': status.get('instance_id'),
+            }
+        except VelocityError as error:
+            latency_ms = round((time.monotonic() - started) * 1000.0, 2)
+            ra = error.retry_after
+            return {
+                'connectionStatus': 'unavailable' if error.code in ('no_manager', 'unreachable') else 'degraded',
+                'available': False,
+                'latencyMs': latency_ms,
+                'configured': True,
+                'detail': _redact(error.detail),
+                'error': error.code,
+                'queueDepth': None,
+                'queueClosed': None,
+                'workersOnline': None,
+                'retryAfter': ra,
+                'diagnostic': DIAGNOSTICS.get(error.code),
+            }
+
     def payload_status(self):
         latest = None
         meta_path = self.payloads_dir / 'release.json'
@@ -1771,17 +1869,24 @@ def _discover_playstations_at(address, listen_seconds=2.5):
     is_bcast = _is_broadcast_address(address)
     if not is_bcast and not _allowed_address(address):
         return []
-    payload = b'SRCH * HTTP/1.1\r\ndevice-discovery-protocol-version:00030010\r\n\r\n'
+    payload = b'SRCH * HTTP/1.1\ndevice-discovery-protocol-version:00030000\n'
     found = {}
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             if is_bcast:
                 try:
                     sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
                 except OSError:
                     pass
+            if hasattr(socket, 'SIO_UDP_CONNRESET'):
+                try:
+                    sock.ioctl(socket.SIO_UDP_CONNRESET, False)
+                except OSError:
+                    pass
+            sock.bind(('', 0))
             sock.settimeout(0.6)
-            for port in (PS5_TRANSFER_PORT, PS5_REMOTE_PORT):
+            for port in (PS5_TRANSFER_PORT,):
                 try:
                     sock.sendto(payload, (address, port))
                 except OSError:
@@ -2011,6 +2116,8 @@ def handle_request(method, subpath, query, body, ctx):
         if method == 'GET' and subpath == 'engine':
             console_id = _clean(query.get('consoleId', [None])[0], 80) or None
             return {'ok': True, **dashboard.engine(console_id)}
+        if method == 'GET' and subpath == 'health':
+            return {'ok': True, 'health': dashboard.velocity_health()}
         if method == 'GET' and subpath == 'payloads':
             return {'ok': True, 'payloads': dashboard.payload_status()}
         if method == 'POST' and subpath == 'payloads/fetch':

@@ -9566,15 +9566,24 @@
     const msg = GN.host?.closest('[data-gn3d-host]')?.querySelector('.gn3d-msg');
     GN.host?.querySelector('.opv-3d-spin')?.toggleAttribute('hidden', !GN.loading);
     if (!msg) return;
-    const miss = GN.want?.asm?.missing?.length || 0;
-    msg.classList.toggle('is-err', !!GN.failed);
-    msg.textContent = GN.failed ? T(M3D_ERR[GN.failed] || M3D_ERR.offline) : GN.loading ? T('Loading the 3D model…') : miss ? T(gn3MissText(miss)) : '';
+    if (GN.failed && S.models3d?.error) {                  // gate blocked the models: say why (m3dFailNote)
+      msg.classList.add('is-err');
+      msg.innerHTML = m3dFailNote('gn3d-fail');
+    } else {
+      const miss = GN.want?.asm?.missing?.length || 0;
+      msg.classList.toggle('is-err', !!GN.failed);
+      msg.textContent = GN.failed ? T(M3D_ERR[GN.failed] || M3D_ERR.offline) : GN.loading ? T('Loading the 3D model…') : miss ? T(gn3MissText(miss)) : '';
+    }
   }
   // the build wanted now (guns3d.js build), loaded when it differs from what is on show: one load at a time, the latest
   // wish next; a gun swapped for another starts from nothing, a part swapped loads only that part
   function gn3dSync(file, who, gun) {
     const W = S.models3d?.manifest?.weapons;
-    if (!W || !GN3_SYNC) return;
+    if (!W || !GN3_SYNC) {                                        // the models list isn't here: offline, or the gate blocked it (no_token)
+      const M = S.models3d;
+      if (M?.error) { GN.failed = 'offline'; gn3dMarks(); }      // say why, instead of a blank canvas
+      return;
+    }
     const q = m3dQuality(), asm = GN3_SYNC.build(W, gun, q === 'hd' ? 'hd' : 'web', {fitted: gn3Fitted(file, who, gun), picks: gn3Picks(file, who, gun)});
     GN.want = {gun, q, asm, key: `${gun}|${q}|${(asm?.files || []).map(f => f.src.url).join(',')}`};
     gn3dMarks();
@@ -9832,8 +9841,13 @@
     const spinBtn = host?.querySelector('[data-act="bs-3d-spin"]');
     if (spinBtn) spinBtn.setAttribute('aria-pressed', String(!!B3.spin));
     if (!msg) return;
-    msg.classList.toggle('is-err', !!(B3.failed && B3.failed !== 'none'));
-    msg.textContent = B3.failed ? T(M3D_ERR[B3.failed] || M3D_ERR.offline) : B3.loading ? T('Loading the 3D model…') : '';
+    if (B3.failed && S.models3d?.error) {                  // gate blocked the models: say why (m3dFailNote)
+      msg.classList.add('is-err');
+      msg.innerHTML = m3dFailNote('b3d-fail');
+    } else {
+      msg.classList.toggle('is-err', !!(B3.failed && B3.failed !== 'none'));
+      msg.textContent = B3.failed ? T(M3D_ERR[B3.failed] || M3D_ERR.offline) : B3.loading ? T('Loading the 3D model…') : '';
+    }
   }
   // the viewer made on first open (viewer3d, the Wardrobe's engine), the character's real base body loaded, then the
   // sliders shaped onto it with setPose. A later change re-shapes it live, or swaps the body (Lucia/Jason) or the
@@ -9846,7 +9860,11 @@
     if (!C) {                                                // the real body isn't here: models still coming, offline, or none
       const M = S.models3d;
       B3.loading = !!(M?.loading || !M);
-      B3.failed = B3.loading ? '' : M?.failed ? 'offline' : 'none';
+      if (M?.error) {                                        // the gate blocked the models (no_token, refused, clock, etc.)
+        B3.failed = 'offline';                               // b3dMarks shows m3dFailNote for gate errors
+      } else {
+        B3.failed = B3.loading ? '' : M?.failed ? 'offline' : 'none';
+      }
       b3dMarks();
       return;
     }
@@ -30257,9 +30275,10 @@
     return `<div class="sb-hub velocity-panel">
       <section class="sb-hero">
         <div>
-          <span class="sb-eyebrow">PS5 Transfer-Related Information · InertiaUX Velocity</span>
+          <span class="sb-eyebrow">PS5 Transfer-Related Information · InertiaUX Velocity · Beta</span>
           <h1>Velocity Dashboard</h1>
           <p>Console discovery, stale-console tracking, Data Transfer pairing state, account synchronization, backups, payloads, and SaveMgr diagnostics. Save encryption/decryption defaults to GarlicSaves; Astra XO powers save editing; GarlicTransfer remains the separate desktop companion.</p>
+          <div class="sb-banner is-warn" role="status"><strong>Beta — not fully functional.</strong> Velocity is opt-in and still being tested. Some operations may fail on real hardware. Use GarlicSaves for save encryption/decryption unless you need Velocity.</div>
         </div>
         <div class="sb-actions">
           <button class="btn primary" type="button" data-vel-act="discover-managers">Discover Managers</button>
