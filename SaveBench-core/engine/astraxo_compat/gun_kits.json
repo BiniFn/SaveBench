@@ -1,0 +1,10646 @@
+{
+ "_meta": {
+  "distinct_saves": 149,
+  "editor_output_saves": 11,
+  "editor_rows": 832,
+  "exclude_guids": 68818,
+  "label": "every clean decrypted save on this PC",
+  "rules": "saves deduplicated by sha256; the super-save family (sessions 20261128-162559, 20261128-204521, 20261130-125036, 20261130-142036, 20261201-181135) and every save byte-identical to an edited editor output left out by sha256; a row counts as editor, not game, when our editor added it (new in a mod/ output against its dec/ original, and in no clean dec/ save of an earlier session) or when it first appears in the super-save family (engine/build_gun_kits.py)",
+  "saves": 126,
+  "super_family_saves": 12,
+  "what": "what the game writes, per weapon: the stock kit per character (game rows first: Neon Tide's stock set when the game wrote exactly that set, neon_stock true, else the most common fitted set; a set seen only on rows our editor added is source editor), every part the game puts in each slot, every finish the game puts under it (neon_weapons.derive_game_kits)"
+ },
+ "weapons": {
+  "weaponspec_autorifle_assault_default": {
+   "finishes": [
+    "2c65966e",
+    "6ff3db61",
+    "e4e24e72"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 0,
+     "game_kits": 1,
+     "kit": "74890579",
+     "kit_slot": "055baf0c",
+     "kits": 1,
+     "neon_stock": true,
+     "parts": [
+      [
+       "145b6bbb",
+       "e235ac22"
+      ],
+      [
+       "30e2574a",
+       "5630957f"
+      ],
+      [
+       "68f95d4f",
+       "39adfa62"
+      ],
+      [
+       "847c8e67",
+       "b007e560"
+      ],
+      [
+       "9ea65f52",
+       "ca0e029f"
+      ],
+      [
+       "a3c8248d",
+       "2015fc8a"
+      ],
+      [
+       "a6845d23",
+       "86e3a25b"
+      ],
+      [
+       "aaed2f06",
+       "fa402287"
+      ],
+      [
+       "d34cb9ca",
+       "a06e8236"
+      ],
+      [
+       "e4f12915",
+       "b422cfec"
+      ]
+     ],
+     "saves": 1,
+     "sets": 7,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 4,
+     "game_kits": 21,
+     "kit": "74890579",
+     "kit_slot": "055baf0c",
+     "kits": 21,
+     "neon_stock": true,
+     "parts": [
+      [
+       "145b6bbb",
+       "e235ac22"
+      ],
+      [
+       "30e2574a",
+       "5630957f"
+      ],
+      [
+       "68f95d4f",
+       "39adfa62"
+      ],
+      [
+       "847c8e67",
+       "b007e560"
+      ],
+      [
+       "9ea65f52",
+       "ca0e029f"
+      ],
+      [
+       "a3c8248d",
+       "2015fc8a"
+      ],
+      [
+       "a6845d23",
+       "86e3a25b"
+      ],
+      [
+       "aaed2f06",
+       "fa402287"
+      ],
+      [
+       "d34cb9ca",
+       "a06e8236"
+      ],
+      [
+       "e4f12915",
+       "b422cfec"
+      ]
+     ],
+     "saves": 21,
+     "sets": 1,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "02474cd2",
+     "060d3680"
+    ],
+    [
+     "02474cd2",
+     "8e7d08d1"
+    ],
+    [
+     "02474cd2",
+     "93ea76b5"
+    ],
+    [
+     "02474cd2",
+     "a7e7c192"
+    ],
+    [
+     "06ff21b4",
+     "60b03d92"
+    ],
+    [
+     "06ff21b4",
+     "fc63052b"
+    ],
+    [
+     "197d1eb0",
+     "4883b236"
+    ],
+    [
+     "197d1eb0",
+     "6b690cfa"
+    ],
+    [
+     "197d1eb0",
+     "c0102aee"
+    ],
+    [
+     "2015fc8a",
+     "6fc18602"
+    ],
+    [
+     "2015fc8a",
+     "a3c8248d"
+    ],
+    [
+     "2015fc8a",
+     "e3cc556f"
+    ],
+    [
+     "39adfa62",
+     "173639ca"
+    ],
+    [
+     "39adfa62",
+     "224dcff9"
+    ],
+    [
+     "39adfa62",
+     "2bdce317"
+    ],
+    [
+     "39adfa62",
+     "68f95d4f"
+    ],
+    [
+     "39adfa62",
+     "af9edac0"
+    ],
+    [
+     "39adfa62",
+     "bf1579ad"
+    ],
+    [
+     "39adfa62",
+     "c460141b"
+    ],
+    [
+     "3dad1679",
+     "0b6adb93"
+    ],
+    [
+     "3dad1679",
+     "eda7df36"
+    ],
+    [
+     "45302dec",
+     "1ac31b82"
+    ],
+    [
+     "45302dec",
+     "57ede785"
+    ],
+    [
+     "45302dec",
+     "e331d53c"
+    ],
+    [
+     "5630957f",
+     "30e2574a"
+    ],
+    [
+     "5630957f",
+     "756b4863"
+    ],
+    [
+     "5d7ce839",
+     "06f68de5"
+    ],
+    [
+     "5d7ce839",
+     "18c1b17b"
+    ],
+    [
+     "5d7ce839",
+     "6d9b07dd"
+    ],
+    [
+     "5d7ce839",
+     "9b60e368"
+    ],
+    [
+     "5d7ce839",
+     "9d4be927"
+    ],
+    [
+     "5d7ce839",
+     "cee0ea19"
+    ],
+    [
+     "5d7ce839",
+     "d08776a7"
+    ],
+    [
+     "5d7ce839",
+     "d91fd546"
+    ],
+    [
+     "5d7ce839",
+     "dd660723"
+    ],
+    [
+     "5d7ce839",
+     "e76971d9"
+    ],
+    [
+     "5d7ce839",
+     "ebb3a3be"
+    ],
+    [
+     "6c9aa1b6",
+     "d31f8092"
+    ],
+    [
+     "6c9aa1b6",
+     "efff2da7"
+    ],
+    [
+     "79f7931e",
+     "1da44bb7"
+    ],
+    [
+     "79f7931e",
+     "3807ce70"
+    ],
+    [
+     "79f7931e",
+     "4fe8e2df"
+    ],
+    [
+     "86e3a25b",
+     "327f35e0"
+    ],
+    [
+     "86e3a25b",
+     "a6845d23"
+    ],
+    [
+     "86e3a25b",
+     "d14d7bea"
+    ],
+    [
+     "86e3a25b",
+     "d92e72fa"
+    ],
+    [
+     "86e3a25b",
+     "da2fc475"
+    ],
+    [
+     "8cf182e6",
+     "09c25673"
+    ],
+    [
+     "8cf182e6",
+     "1442643f"
+    ],
+    [
+     "8cf182e6",
+     "2b816636"
+    ],
+    [
+     "8cf182e6",
+     "54c2fbef"
+    ],
+    [
+     "8cf182e6",
+     "58de841e"
+    ],
+    [
+     "8cf182e6",
+     "697b255f"
+    ],
+    [
+     "9356fdc3",
+     "c5495d25"
+    ],
+    [
+     "9356fdc3",
+     "eecab033"
+    ],
+    [
+     "9d70dbeb",
+     "4893e3a9"
+    ],
+    [
+     "9d70dbeb",
+     "ef4e1945"
+    ],
+    [
+     "a06e8236",
+     "5376ee76"
+    ],
+    [
+     "a06e8236",
+     "7f9c1ee8"
+    ],
+    [
+     "a06e8236",
+     "8c30ab93"
+    ],
+    [
+     "a06e8236",
+     "9b29fe0b"
+    ],
+    [
+     "a06e8236",
+     "d10e1b60"
+    ],
+    [
+     "a06e8236",
+     "d34cb9ca"
+    ],
+    [
+     "aa5f82d3",
+     "0fa18aa1"
+    ],
+    [
+     "b007e560",
+     "847c8e67"
+    ],
+    [
+     "b422cfec",
+     "7124c186"
+    ],
+    [
+     "b422cfec",
+     "8dddfaf8"
+    ],
+    [
+     "b422cfec",
+     "d12abbb8"
+    ],
+    [
+     "b422cfec",
+     "e4f12915"
+    ],
+    [
+     "b48f3761",
+     "30e39b81"
+    ],
+    [
+     "b48f3761",
+     "45634fd3"
+    ],
+    [
+     "b48f3761",
+     "6ee41779"
+    ],
+    [
+     "b48f3761",
+     "8af15aee"
+    ],
+    [
+     "c312a58a",
+     "1d5511e3"
+    ],
+    [
+     "ca0e029f",
+     "9ea65f52"
+    ],
+    [
+     "cb1baf9f",
+     "4584c959"
+    ],
+    [
+     "cb1baf9f",
+     "6631f6d1"
+    ],
+    [
+     "cb1baf9f",
+     "d79da045"
+    ],
+    [
+     "e235ac22",
+     "021faca8"
+    ],
+    [
+     "e235ac22",
+     "145b6bbb"
+    ],
+    [
+     "e235ac22",
+     "e1e506cf"
+    ],
+    [
+     "e235ac22",
+     "ef43a18c"
+    ],
+    [
+     "e52c5697",
+     "f4e5e1e4"
+    ],
+    [
+     "fa402287",
+     "0671660d"
+    ],
+    [
+     "fa402287",
+     "993f8bab"
+    ],
+    [
+     "fa402287",
+     "aaed2f06"
+    ]
+   ]
+  },
+  "weaponspec_autorifle_assault_short": {
+   "finishes": [
+    "dae3171d"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 3,
+     "game_kits": 14,
+     "kit": "7b0b69c1",
+     "kit_slot": "20cbedc5",
+     "kits": 14,
+     "neon_stock": false,
+     "parts": [
+      [
+       "30e2574a",
+       "5630957f"
+      ],
+      [
+       "3a32a110",
+       "75755b8b"
+      ],
+      [
+       "847c8e67",
+       "b007e560"
+      ],
+      [
+       "9ea65f52",
+       "ca0e029f"
+      ],
+      [
+       "a3c8248d",
+       "910d7bb4"
+      ],
+      [
+       "cdba5e7a",
+       "d9d57ad7"
+      ],
+      [
+       "d34cb9ca",
+       "a06e8236"
+      ],
+      [
+       "e4f12915",
+       "b422cfec"
+      ],
+      [
+       "f4bac2a0",
+       "972acd59"
+      ],
+      [
+       "fda206a2",
+       "a0ff9c8c"
+      ]
+     ],
+     "saves": 14,
+     "sets": 2,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 3,
+     "game_kits": 6,
+     "kit": "7b0b69c1",
+     "kit_slot": "20cbedc5",
+     "kits": 6,
+     "neon_stock": false,
+     "parts": [
+      [
+       "30e2574a",
+       "5630957f"
+      ],
+      [
+       "3a32a110",
+       "75755b8b"
+      ],
+      [
+       "847c8e67",
+       "b007e560"
+      ],
+      [
+       "9ea65f52",
+       "ca0e029f"
+      ],
+      [
+       "a3c8248d",
+       "910d7bb4"
+      ],
+      [
+       "cdba5e7a",
+       "d9d57ad7"
+      ],
+      [
+       "d34cb9ca",
+       "a06e8236"
+      ],
+      [
+       "e4f12915",
+       "b422cfec"
+      ],
+      [
+       "f4bac2a0",
+       "972acd59"
+      ],
+      [
+       "fda206a2",
+       "a0ff9c8c"
+      ]
+     ],
+     "saves": 6,
+     "sets": 3,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "02474cd2",
+     "d655021e"
+    ],
+    [
+     "06ff21b4",
+     "4c6fb916"
+    ],
+    [
+     "197d1eb0",
+     "c0102aee"
+    ],
+    [
+     "3dad1679",
+     "eda7df36"
+    ],
+    [
+     "45302dec",
+     "cee3900d"
+    ],
+    [
+     "5630957f",
+     "30e2574a"
+    ],
+    [
+     "5630957f",
+     "756b4863"
+    ],
+    [
+     "5d7ce839",
+     "e76971d9"
+    ],
+    [
+     "6c9aa1b6",
+     "86868bac"
+    ],
+    [
+     "6c9aa1b6",
+     "c2ff5dbe"
+    ],
+    [
+     "75755b8b",
+     "3a32a110"
+    ],
+    [
+     "79f7931e",
+     "4fe8e2df"
+    ],
+    [
+     "8cf182e6",
+     "08ebce6b"
+    ],
+    [
+     "8cf182e6",
+     "1c187b1f"
+    ],
+    [
+     "8cf182e6",
+     "72e2f4f8"
+    ],
+    [
+     "910d7bb4",
+     "a3c8248d"
+    ],
+    [
+     "972acd59",
+     "f4bac2a0"
+    ],
+    [
+     "9d70dbeb",
+     "e969d86d"
+    ],
+    [
+     "a06e8236",
+     "9b29fe0b"
+    ],
+    [
+     "a06e8236",
+     "d34cb9ca"
+    ],
+    [
+     "a0ff9c8c",
+     "af9edac0"
+    ],
+    [
+     "a0ff9c8c",
+     "bf1579ad"
+    ],
+    [
+     "a0ff9c8c",
+     "fda206a2"
+    ],
+    [
+     "aa5f82d3",
+     "ee29ef74"
+    ],
+    [
+     "b007e560",
+     "847c8e67"
+    ],
+    [
+     "b422cfec",
+     "7124c186"
+    ],
+    [
+     "b422cfec",
+     "e4f12915"
+    ],
+    [
+     "c312a58a",
+     "1d5511e3"
+    ],
+    [
+     "ca0e029f",
+     "9ea65f52"
+    ],
+    [
+     "cb1baf9f",
+     "4584c959"
+    ],
+    [
+     "cb1baf9f",
+     "ced8549c"
+    ],
+    [
+     "d9d57ad7",
+     "cdba5e7a"
+    ],
+    [
+     "e52c5697",
+     "f4e5e1e4"
+    ]
+   ]
+  },
+  "weaponspec_autorifle_battle_default": {
+   "finishes": [
+    "e2d331af"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 0,
+     "game_kits": 13,
+     "kit": "6b9f99fb",
+     "kit_slot": "ce7b3dbb",
+     "kits": 13,
+     "neon_stock": false,
+     "parts": [
+      [
+       "02b6274c",
+       "9592a4ef"
+      ],
+      [
+       "3ada1b5b",
+       "866a777a"
+      ],
+      [
+       "472885b2",
+       "d7e3f96b"
+      ],
+      [
+       "805f48bb",
+       "3a1c76f6"
+      ],
+      [
+       "b06bfba8",
+       "57cad568"
+      ],
+      [
+       "befba407",
+       "101fe2be"
+      ],
+      [
+       "c9d3ce77",
+       "4469d777"
+      ],
+      [
+       "e491431a",
+       "c61bf458"
+      ],
+      [
+       "e9fa5ac4",
+       "399d4bf8"
+      ],
+      [
+       "ea7a6369",
+       "04e63784"
+      ],
+      [
+       "fb5ee0d6",
+       "8f2bfa46"
+      ]
+     ],
+     "saves": 13,
+     "sets": 3,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 0,
+     "game_kits": 9,
+     "kit": "6b9f99fb",
+     "kit_slot": "ce7b3dbb",
+     "kits": 9,
+     "neon_stock": false,
+     "parts": [
+      [
+       "1d5511e3",
+       "c312a58a"
+      ],
+      [
+       "2a149939",
+       "45302dec"
+      ],
+      [
+       "3ada1b5b",
+       "866a777a"
+      ],
+      [
+       "45cb688c",
+       "8f2bfa46"
+      ],
+      [
+       "58de841e",
+       "8cf182e6"
+      ],
+      [
+       "7b3d4a9f",
+       "b610ad61"
+      ],
+      [
+       "805f48bb",
+       "3a1c76f6"
+      ],
+      [
+       "8b76df25",
+       "02474cd2"
+      ],
+      [
+       "91645fc2",
+       "d7e3f96b"
+      ],
+      [
+       "ae2d52d1",
+       "79f7931e"
+      ],
+      [
+       "b06bfba8",
+       "57cad568"
+      ],
+      [
+       "bb61e330",
+       "4469d777"
+      ],
+      [
+       "befba407",
+       "101fe2be"
+      ],
+      [
+       "d31f8092",
+       "6c9aa1b6"
+      ],
+      [
+       "d79da045",
+       "cb1baf9f"
+      ],
+      [
+       "e491431a",
+       "c61bf458"
+      ],
+      [
+       "e9fa5ac4",
+       "399d4bf8"
+      ],
+      [
+       "ea7a6369",
+       "04e63784"
+      ],
+      [
+       "eda7df36",
+       "3dad1679"
+      ],
+      [
+       "ee29ef74",
+       "aa5f82d3"
+      ],
+      [
+       "f8acf68e",
+       "9592a4ef"
+      ],
+      [
+       "fa5b17cf",
+       "9d70dbeb"
+      ]
+     ],
+     "saves": 9,
+     "sets": 3,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "02474cd2",
+     "8b76df25"
+    ],
+    [
+     "04e63784",
+     "ea7a6369"
+    ],
+    [
+     "101fe2be",
+     "856d321e"
+    ],
+    [
+     "101fe2be",
+     "ab6499dc"
+    ],
+    [
+     "101fe2be",
+     "befba407"
+    ],
+    [
+     "2dfe0234",
+     "57890374"
+    ],
+    [
+     "2dfe0234",
+     "6c462cee"
+    ],
+    [
+     "399d4bf8",
+     "e9fa5ac4"
+    ],
+    [
+     "3a1c76f6",
+     "805f48bb"
+    ],
+    [
+     "3a1c76f6",
+     "92e4edc6"
+    ],
+    [
+     "3dad1679",
+     "eda7df36"
+    ],
+    [
+     "4469d777",
+     "77a8aa12"
+    ],
+    [
+     "4469d777",
+     "bb61e330"
+    ],
+    [
+     "4469d777",
+     "c9d3ce77"
+    ],
+    [
+     "45302dec",
+     "2a149939"
+    ],
+    [
+     "565486d5",
+     "6fb59127"
+    ],
+    [
+     "565486d5",
+     "7ab68482"
+    ],
+    [
+     "565486d5",
+     "88822019"
+    ],
+    [
+     "565486d5",
+     "b94fa45a"
+    ],
+    [
+     "57cad568",
+     "b06bfba8"
+    ],
+    [
+     "6c9aa1b6",
+     "d31f8092"
+    ],
+    [
+     "79f7931e",
+     "ae2d52d1"
+    ],
+    [
+     "866a777a",
+     "3ada1b5b"
+    ],
+    [
+     "866a777a",
+     "824f2a44"
+    ],
+    [
+     "866a777a",
+     "ce2cc1fe"
+    ],
+    [
+     "8cf182e6",
+     "08ebce6b"
+    ],
+    [
+     "8cf182e6",
+     "58de841e"
+    ],
+    [
+     "8f2bfa46",
+     "37b0cc57"
+    ],
+    [
+     "8f2bfa46",
+     "45cb688c"
+    ],
+    [
+     "8f2bfa46",
+     "ca238d22"
+    ],
+    [
+     "8f2bfa46",
+     "d33f9f56"
+    ],
+    [
+     "8f2bfa46",
+     "e16a3bab"
+    ],
+    [
+     "8f2bfa46",
+     "fb5ee0d6"
+    ],
+    [
+     "8f2bfa46",
+     "fcdcf290"
+    ],
+    [
+     "9592a4ef",
+     "02b6274c"
+    ],
+    [
+     "9592a4ef",
+     "867ac650"
+    ],
+    [
+     "9592a4ef",
+     "f8acf68e"
+    ],
+    [
+     "9d70dbeb",
+     "fa5b17cf"
+    ],
+    [
+     "aa5f82d3",
+     "ee29ef74"
+    ],
+    [
+     "b610ad61",
+     "04280a02"
+    ],
+    [
+     "b610ad61",
+     "1686aebf"
+    ],
+    [
+     "b610ad61",
+     "1763698f"
+    ],
+    [
+     "b610ad61",
+     "54e99652"
+    ],
+    [
+     "b610ad61",
+     "633032df"
+    ],
+    [
+     "b610ad61",
+     "725df018"
+    ],
+    [
+     "b610ad61",
+     "7b3d4a9f"
+    ],
+    [
+     "b610ad61",
+     "8cddede0"
+    ],
+    [
+     "b610ad61",
+     "a2beb528"
+    ],
+    [
+     "b610ad61",
+     "b0ac5103"
+    ],
+    [
+     "b610ad61",
+     "e7add0fe"
+    ],
+    [
+     "c312a58a",
+     "1d5511e3"
+    ],
+    [
+     "c61bf458",
+     "c2a9a855"
+    ],
+    [
+     "c61bf458",
+     "e491431a"
+    ],
+    [
+     "cb1baf9f",
+     "d79da045"
+    ],
+    [
+     "d7e3f96b",
+     "472885b2"
+    ],
+    [
+     "d7e3f96b",
+     "7b031d14"
+    ],
+    [
+     "d7e3f96b",
+     "7eecc10b"
+    ],
+    [
+     "d7e3f96b",
+     "91645fc2"
+    ]
+   ]
+  },
+  "weaponspec_autorifle_bullpup_default": {
+   "finishes": [
+    "1cdb2cbb",
+    "4cd636ac"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 3,
+     "game_kits": 1,
+     "kit": "f1ed4101",
+     "kit_slot": "a4dbd8ca",
+     "kits": 1,
+     "neon_stock": false,
+     "parts": [
+      [
+       "13229dd1",
+       "94e13db5"
+      ],
+      [
+       "39ddc11d",
+       "59b77b43"
+      ],
+      [
+       "3b3eb55d",
+       "37cca895"
+      ],
+      [
+       "5cd36538",
+       "5dbd085d"
+      ],
+      [
+       "6e7062a0",
+       "939ef002"
+      ],
+      [
+       "70092165",
+       "480546e9"
+      ],
+      [
+       "7549ab39",
+       "d0c15a3b"
+      ],
+      [
+       "858771e4",
+       "dbd3ca8f"
+      ],
+      [
+       "b7af74ed",
+       "fb42d686"
+      ],
+      [
+       "d197dfd3",
+       "b89af8b2"
+      ]
+     ],
+     "saves": 1,
+     "sets": 1,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 0,
+     "game_kits": 1,
+     "kit": "f1ed4101",
+     "kit_slot": "a4dbd8ca",
+     "kits": 1,
+     "neon_stock": false,
+     "parts": [
+      [
+       "13229dd1",
+       "94e13db5"
+      ],
+      [
+       "39ddc11d",
+       "59b77b43"
+      ],
+      [
+       "3b3eb55d",
+       "37cca895"
+      ],
+      [
+       "5cd36538",
+       "5dbd085d"
+      ],
+      [
+       "6e7062a0",
+       "939ef002"
+      ],
+      [
+       "70092165",
+       "480546e9"
+      ],
+      [
+       "7549ab39",
+       "d0c15a3b"
+      ],
+      [
+       "858771e4",
+       "dbd3ca8f"
+      ],
+      [
+       "b7af74ed",
+       "fb42d686"
+      ],
+      [
+       "d197dfd3",
+       "b89af8b2"
+      ]
+     ],
+     "saves": 1,
+     "sets": 1,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "37cca895",
+     "3b3eb55d"
+    ],
+    [
+     "3dad1679",
+     "57a252f1"
+    ],
+    [
+     "480546e9",
+     "70092165"
+    ],
+    [
+     "59b77b43",
+     "39ddc11d"
+    ],
+    [
+     "5dbd085d",
+     "5cd36538"
+    ],
+    [
+     "79f7931e",
+     "61c75a73"
+    ],
+    [
+     "939ef002",
+     "6e7062a0"
+    ],
+    [
+     "94e13db5",
+     "13229dd1"
+    ],
+    [
+     "b89af8b2",
+     "d197dfd3"
+    ],
+    [
+     "d0c15a3b",
+     "7549ab39"
+    ],
+    [
+     "dbd3ca8f",
+     "3af0dcb8"
+    ],
+    [
+     "dbd3ca8f",
+     "858771e4"
+    ],
+    [
+     "fb42d686",
+     "816e086b"
+    ],
+    [
+     "fb42d686",
+     "b7af74ed"
+    ]
+   ]
+  },
+  "weaponspec_autorifle_carbine_default": {
+   "finishes": [
+    "00e292b5",
+    "2d4b3165",
+    "2f1c94e7",
+    "5f754aa1",
+    "60daf863",
+    "8af6ecb7",
+    "d127a8df"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 0,
+     "game_kits": 17,
+     "kit": "ca5732be",
+     "kit_slot": "57d30765",
+     "kits": 17,
+     "neon_stock": true,
+     "parts": [
+      [
+       "03aafbf3",
+       "eefa72f4"
+      ],
+      [
+       "1a00c241",
+       "11450f3a"
+      ],
+      [
+       "276d19eb",
+       "d63df56e"
+      ],
+      [
+       "2b2bf784",
+       "dfc84584"
+      ],
+      [
+       "39c3a142",
+       "8b1087b1"
+      ],
+      [
+       "456f700d",
+       "a6768e58"
+      ],
+      [
+       "87b76fad",
+       "0b2c9ad2"
+      ],
+      [
+       "9ba8a4f5",
+       "9d37d1a6"
+      ],
+      [
+       "bffa971c",
+       "19164e97"
+      ],
+      [
+       "d4afb193",
+       "15cebad3"
+      ]
+     ],
+     "saves": 17,
+     "sets": 6,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 0,
+     "game_kits": 14,
+     "kit": "ca5732be",
+     "kit_slot": "57d30765",
+     "kits": 14,
+     "neon_stock": true,
+     "parts": [
+      [
+       "03aafbf3",
+       "eefa72f4"
+      ],
+      [
+       "1a00c241",
+       "11450f3a"
+      ],
+      [
+       "276d19eb",
+       "d63df56e"
+      ],
+      [
+       "2b2bf784",
+       "dfc84584"
+      ],
+      [
+       "39c3a142",
+       "8b1087b1"
+      ],
+      [
+       "456f700d",
+       "a6768e58"
+      ],
+      [
+       "87b76fad",
+       "0b2c9ad2"
+      ],
+      [
+       "9ba8a4f5",
+       "9d37d1a6"
+      ],
+      [
+       "bffa971c",
+       "19164e97"
+      ],
+      [
+       "d4afb193",
+       "15cebad3"
+      ]
+     ],
+     "saves": 14,
+     "sets": 7,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "02474cd2",
+     "060d3680"
+    ],
+    [
+     "02474cd2",
+     "2ed4e036"
+    ],
+    [
+     "02474cd2",
+     "4fa9d7e4"
+    ],
+    [
+     "02474cd2",
+     "512e4a4d"
+    ],
+    [
+     "02474cd2",
+     "6b386b95"
+    ],
+    [
+     "02474cd2",
+     "b731ba56"
+    ],
+    [
+     "02474cd2",
+     "d655021e"
+    ],
+    [
+     "06ff21b4",
+     "36122a02"
+    ],
+    [
+     "06ff21b4",
+     "4c6fb916"
+    ],
+    [
+     "06ff21b4",
+     "b04fc8df"
+    ],
+    [
+     "0b2c9ad2",
+     "87b76fad"
+    ],
+    [
+     "0b2c9ad2",
+     "d102823e"
+    ],
+    [
+     "0b2c9ad2",
+     "e33d26b3"
+    ],
+    [
+     "11450f3a",
+     "1a00c241"
+    ],
+    [
+     "15cebad3",
+     "2910c2cc"
+    ],
+    [
+     "15cebad3",
+     "2f384f1f"
+    ],
+    [
+     "15cebad3",
+     "390b62c5"
+    ],
+    [
+     "15cebad3",
+     "4482f9b0"
+    ],
+    [
+     "15cebad3",
+     "8a8d1d4b"
+    ],
+    [
+     "15cebad3",
+     "d4afb193"
+    ],
+    [
+     "15cebad3",
+     "e5185264"
+    ],
+    [
+     "15cebad3",
+     "f83a78a8"
+    ],
+    [
+     "19164e97",
+     "bffa971c"
+    ],
+    [
+     "19164e97",
+     "ce3d33a1"
+    ],
+    [
+     "197d1eb0",
+     "9e5c35d2"
+    ],
+    [
+     "3dad1679",
+     "eda7df36"
+    ],
+    [
+     "45302dec",
+     "1ff63d70"
+    ],
+    [
+     "45302dec",
+     "85d3f618"
+    ],
+    [
+     "45302dec",
+     "9c9ca07a"
+    ],
+    [
+     "45302dec",
+     "a6c99c7b"
+    ],
+    [
+     "45302dec",
+     "cee3900d"
+    ],
+    [
+     "45302dec",
+     "d171d05c"
+    ],
+    [
+     "45302dec",
+     "e331d53c"
+    ],
+    [
+     "57515b88",
+     "1c371202"
+    ],
+    [
+     "57515b88",
+     "53f74b88"
+    ],
+    [
+     "57515b88",
+     "82a128db"
+    ],
+    [
+     "57515b88",
+     "9308ffa4"
+    ],
+    [
+     "6c9aa1b6",
+     "86868bac"
+    ],
+    [
+     "6c9aa1b6",
+     "d31f8092"
+    ],
+    [
+     "79f7931e",
+     "3807ce70"
+    ],
+    [
+     "79f7931e",
+     "4fe8e2df"
+    ],
+    [
+     "79f7931e",
+     "ae2d52d1"
+    ],
+    [
+     "8b1087b1",
+     "0c05c5c7"
+    ],
+    [
+     "8b1087b1",
+     "39c3a142"
+    ],
+    [
+     "908fd4ae",
+     "77d431b1"
+    ],
+    [
+     "908fd4ae",
+     "8d265c55"
+    ],
+    [
+     "9d37d1a6",
+     "89fa0198"
+    ],
+    [
+     "9d37d1a6",
+     "9ba8a4f5"
+    ],
+    [
+     "9d37d1a6",
+     "c0256dee"
+    ],
+    [
+     "9d37d1a6",
+     "d87c9e58"
+    ],
+    [
+     "9d37d1a6",
+     "dcc9b6e9"
+    ],
+    [
+     "9d37d1a6",
+     "f70aeb6b"
+    ],
+    [
+     "9d70dbeb",
+     "5816a76e"
+    ],
+    [
+     "9d70dbeb",
+     "61868da5"
+    ],
+    [
+     "9d70dbeb",
+     "6217d26b"
+    ],
+    [
+     "9d70dbeb",
+     "7c395aec"
+    ],
+    [
+     "9d70dbeb",
+     "9aa78c44"
+    ],
+    [
+     "9d70dbeb",
+     "b2cb95f1"
+    ],
+    [
+     "a6768e58",
+     "0acbc3f4"
+    ],
+    [
+     "a6768e58",
+     "0d4e3df8"
+    ],
+    [
+     "a6768e58",
+     "456f700d"
+    ],
+    [
+     "a6768e58",
+     "5242f7d1"
+    ],
+    [
+     "a801cf6d",
+     "43fa6974"
+    ],
+    [
+     "a801cf6d",
+     "799a1cb0"
+    ],
+    [
+     "a801cf6d",
+     "7d4def8c"
+    ],
+    [
+     "a801cf6d",
+     "8d379dbb"
+    ],
+    [
+     "a801cf6d",
+     "bac978de"
+    ],
+    [
+     "a801cf6d",
+     "c46e2fae"
+    ],
+    [
+     "a801cf6d",
+     "cefbb8b9"
+    ],
+    [
+     "a801cf6d",
+     "d05623f7"
+    ],
+    [
+     "a801cf6d",
+     "da9c96b2"
+    ],
+    [
+     "a801cf6d",
+     "e3d4f124"
+    ],
+    [
+     "a801cf6d",
+     "fb226b37"
+    ],
+    [
+     "aa5f82d3",
+     "1c0e9cde"
+    ],
+    [
+     "aa5f82d3",
+     "489bcfe8"
+    ],
+    [
+     "b7cbacf8",
+     "c6b28a46"
+    ],
+    [
+     "c312a58a",
+     "1d5511e3"
+    ],
+    [
+     "c312a58a",
+     "5746bc56"
+    ],
+    [
+     "c312a58a",
+     "ce4986d4"
+    ],
+    [
+     "cb1baf9f",
+     "4584c959"
+    ],
+    [
+     "cb1baf9f",
+     "90b6c3d3"
+    ],
+    [
+     "cb1baf9f",
+     "d79da045"
+    ],
+    [
+     "d63df56e",
+     "0d9ee64f"
+    ],
+    [
+     "d63df56e",
+     "276d19eb"
+    ],
+    [
+     "d63df56e",
+     "3bf0c2f2"
+    ],
+    [
+     "d63df56e",
+     "dbb90284"
+    ],
+    [
+     "d63df56e",
+     "eda1a655"
+    ],
+    [
+     "dfc84584",
+     "2b2bf784"
+    ],
+    [
+     "dfc84584",
+     "468e5a36"
+    ],
+    [
+     "dfc84584",
+     "4fe8c0f5"
+    ],
+    [
+     "dfc84584",
+     "58e0fedb"
+    ],
+    [
+     "dfc84584",
+     "d5149c20"
+    ],
+    [
+     "dfc84584",
+     "e353389d"
+    ],
+    [
+     "e4c43b15",
+     "950a6270"
+    ],
+    [
+     "e52c5697",
+     "f4e5e1e4"
+    ],
+    [
+     "eefa72f4",
+     "03aafbf3"
+    ],
+    [
+     "eefa72f4",
+     "d56c1f76"
+    ]
+   ]
+  },
+  "weaponspec_autorifle_special_default": {
+   "finishes": [
+    "9f65abb0"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 0,
+     "game_kits": 4,
+     "kit": "5c7b1989",
+     "kit_slot": "28c55020",
+     "kits": 4,
+     "neon_stock": false,
+     "parts": [
+      [
+       "33bc7b8f",
+       "92858074"
+      ],
+      [
+       "4a0639b1",
+       "f7e63d5e"
+      ],
+      [
+       "6a573ddb",
+       "ff1a8f7c"
+      ],
+      [
+       "8fcac482",
+       "ce55c9b8"
+      ],
+      [
+       "98ae8990",
+       "07ef6cf5"
+      ],
+      [
+       "9b083a9c",
+       "bd53ed9a"
+      ],
+      [
+       "a6a4624e",
+       "98a9842b"
+      ],
+      [
+       "cfcd58d8",
+       "eff157ab"
+      ],
+      [
+       "e7be1115",
+       "fc830a40"
+      ],
+      [
+       "ea18e520",
+       "eb26e538"
+      ]
+     ],
+     "saves": 4,
+     "sets": 3,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 0,
+     "game_kits": 9,
+     "kit": "5c7b1989",
+     "kit_slot": "28c55020",
+     "kits": 9,
+     "neon_stock": false,
+     "parts": [
+      [
+       "33bc7b8f",
+       "92858074"
+      ],
+      [
+       "4a0639b1",
+       "f7e63d5e"
+      ],
+      [
+       "6a573ddb",
+       "ff1a8f7c"
+      ],
+      [
+       "8fcac482",
+       "ce55c9b8"
+      ],
+      [
+       "98ae8990",
+       "07ef6cf5"
+      ],
+      [
+       "9b083a9c",
+       "bd53ed9a"
+      ],
+      [
+       "a6a4624e",
+       "98a9842b"
+      ],
+      [
+       "cfcd58d8",
+       "eff157ab"
+      ],
+      [
+       "e7be1115",
+       "fc830a40"
+      ],
+      [
+       "ea18e520",
+       "eb26e538"
+      ]
+     ],
+     "saves": 9,
+     "sets": 2,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "06ff21b4",
+     "4c6fb916"
+    ],
+    [
+     "0762cae7",
+     "bfb9dcee"
+    ],
+    [
+     "0762cae7",
+     "daae91f8"
+    ],
+    [
+     "07ef6cf5",
+     "98ae8990"
+    ],
+    [
+     "07ef6cf5",
+     "aa6e2d0f"
+    ],
+    [
+     "197d1eb0",
+     "c0102aee"
+    ],
+    [
+     "3dad1679",
+     "eda7df36"
+    ],
+    [
+     "45302dec",
+     "700223c8"
+    ],
+    [
+     "4c3512cf",
+     "b1157c25"
+    ],
+    [
+     "79f7931e",
+     "4fe8e2df"
+    ],
+    [
+     "8d89d952",
+     "e5d8ced5"
+    ],
+    [
+     "92858074",
+     "33bc7b8f"
+    ],
+    [
+     "98a9842b",
+     "a6a4624e"
+    ],
+    [
+     "9d70dbeb",
+     "e969d86d"
+    ],
+    [
+     "aa5f82d3",
+     "ee29ef74"
+    ],
+    [
+     "bd53ed9a",
+     "2ccaa71e"
+    ],
+    [
+     "bd53ed9a",
+     "9b083a9c"
+    ],
+    [
+     "bd53ed9a",
+     "cbd9d028"
+    ],
+    [
+     "c1c76271",
+     "e54f4802"
+    ],
+    [
+     "c312a58a",
+     "1d5511e3"
+    ],
+    [
+     "cb1baf9f",
+     "4584c959"
+    ],
+    [
+     "ce55c9b8",
+     "8fcac482"
+    ],
+    [
+     "cf468d2a",
+     "8c4b46b0"
+    ],
+    [
+     "e52c5697",
+     "f4e5e1e4"
+    ],
+    [
+     "eb26e538",
+     "d1b184c9"
+    ],
+    [
+     "eb26e538",
+     "e6f7af55"
+    ],
+    [
+     "eb26e538",
+     "ea18e520"
+    ],
+    [
+     "eff157ab",
+     "59ffcff5"
+    ],
+    [
+     "eff157ab",
+     "b4f613bd"
+    ],
+    [
+     "eff157ab",
+     "cfcd58d8"
+    ],
+    [
+     "f208c2f0",
+     "a774730f"
+    ],
+    [
+     "f208c2f0",
+     "c7d07a01"
+    ],
+    [
+     "f7e63d5e",
+     "4a0639b1"
+    ],
+    [
+     "f7e63d5e",
+     "604f6643"
+    ],
+    [
+     "fc830a40",
+     "14956ac3"
+    ],
+    [
+     "fc830a40",
+     "e7be1115"
+    ],
+    [
+     "ff1a8f7c",
+     "1a860e8d"
+    ],
+    [
+     "ff1a8f7c",
+     "57fb9924"
+    ],
+    [
+     "ff1a8f7c",
+     "6a573ddb"
+    ]
+   ]
+  },
+  "weaponspec_heavy_combatmg_default": {
+   "finishes": [],
+   "kits": {
+    "0": {
+     "editor_kits": 3,
+     "game_kits": 10,
+     "kit": "25a22ed2",
+     "kit_slot": "1783a519",
+     "kits": 10,
+     "neon_stock": false,
+     "parts": [
+      [
+       "088f0988",
+       "b0766b76"
+      ],
+      [
+       "25e097c5",
+       "75c60257"
+      ],
+      [
+       "4a54c2bb",
+       "893952cc"
+      ],
+      [
+       "71014384",
+       "2b1966cd"
+      ],
+      [
+       "7bfd7eb5",
+       "5a2d7964"
+      ],
+      [
+       "8f931b3a",
+       "ade234a7"
+      ],
+      [
+       "9902b80a",
+       "dfbc64db"
+      ],
+      [
+       "c0bdd838",
+       "23670bae"
+      ],
+      [
+       "cbe5b845",
+       "9bfb7d4e"
+      ],
+      [
+       "d24b3aa5",
+       "5bf461bd"
+      ],
+      [
+       "ed3600d8",
+       "283b4464"
+      ]
+     ],
+     "saves": 10,
+     "sets": 2,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 0,
+     "game_kits": 13,
+     "kit": "25a22ed2",
+     "kit_slot": "1783a519",
+     "kits": 13,
+     "neon_stock": false,
+     "parts": [
+      [
+       "088f0988",
+       "b0766b76"
+      ],
+      [
+       "09f9d96c",
+       "5bf461bd"
+      ],
+      [
+       "25e097c5",
+       "75c60257"
+      ],
+      [
+       "4a54c2bb",
+       "893952cc"
+      ],
+      [
+       "71014384",
+       "2b1966cd"
+      ],
+      [
+       "83f1190e",
+       "23670bae"
+      ],
+      [
+       "8c335a2a",
+       "129e6131"
+      ],
+      [
+       "8f931b3a",
+       "ade234a7"
+      ],
+      [
+       "94602d95",
+       "c1e239d1"
+      ],
+      [
+       "95b43716",
+       "d84dcc82"
+      ],
+      [
+       "9902b80a",
+       "dfbc64db"
+      ],
+      [
+       "cbe5b845",
+       "9bfb7d4e"
+      ],
+      [
+       "d86ff228",
+       "5a2d7964"
+      ],
+      [
+       "ed3600d8",
+       "283b4464"
+      ]
+     ],
+     "saves": 13,
+     "sets": 2,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "129e6131",
+     "8c335a2a"
+    ],
+    [
+     "23670bae",
+     "83f1190e"
+    ],
+    [
+     "23670bae",
+     "9633bd93"
+    ],
+    [
+     "23670bae",
+     "c0bdd838"
+    ],
+    [
+     "283b4464",
+     "ed3600d8"
+    ],
+    [
+     "2b1966cd",
+     "71014384"
+    ],
+    [
+     "5a2d7964",
+     "7bfd7eb5"
+    ],
+    [
+     "5a2d7964",
+     "d86ff228"
+    ],
+    [
+     "5bf461bd",
+     "09f9d96c"
+    ],
+    [
+     "5bf461bd",
+     "d24b3aa5"
+    ],
+    [
+     "75c60257",
+     "25e097c5"
+    ],
+    [
+     "893952cc",
+     "4a54c2bb"
+    ],
+    [
+     "9bfb7d4e",
+     "cbe5b845"
+    ],
+    [
+     "ade234a7",
+     "8f931b3a"
+    ],
+    [
+     "b0766b76",
+     "088f0988"
+    ],
+    [
+     "c1e239d1",
+     "94602d95"
+    ],
+    [
+     "d84dcc82",
+     "95b43716"
+    ],
+    [
+     "dfbc64db",
+     "9902b80a"
+    ]
+   ]
+  },
+  "weaponspec_heavy_gpmg_default": {
+   "finishes": [
+    "9c1bf672"
+   ],
+   "kits": {},
+   "parts": []
+  },
+  "weaponspec_launched_compactgl_default": {
+   "finishes": [],
+   "kits": {
+    "0": {
+     "editor_kits": 3,
+     "game_kits": 13,
+     "kit": "28dbdbe2",
+     "kit_slot": "6db9c4ee",
+     "kits": 13,
+     "neon_stock": true,
+     "parts": [
+      [
+       "022b6ee0",
+       "69ce2add"
+      ],
+      [
+       "6352131d",
+       "5e8e4dcf"
+      ],
+      [
+       "9a68249d",
+       "499d1b91"
+      ],
+      [
+       "ca8e5634",
+       "a52b7c33"
+      ]
+     ],
+     "saves": 13,
+     "sets": 1,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 0,
+     "game_kits": 13,
+     "kit": "28dbdbe2",
+     "kit_slot": "6db9c4ee",
+     "kits": 13,
+     "neon_stock": false,
+     "parts": [
+      [
+       "5c7f1241",
+       "69ce2add"
+      ],
+      [
+       "6352131d",
+       "5e8e4dcf"
+      ],
+      [
+       "65b51de1",
+       "499d1b91"
+      ],
+      [
+       "ca8e5634",
+       "a52b7c33"
+      ],
+      [
+       "e3951ccb",
+       "43062157"
+      ]
+     ],
+     "saves": 13,
+     "sets": 1,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "43062157",
+     "e3951ccb"
+    ],
+    [
+     "499d1b91",
+     "65b51de1"
+    ],
+    [
+     "499d1b91",
+     "6efc306f"
+    ],
+    [
+     "499d1b91",
+     "9a68249d"
+    ],
+    [
+     "5e8e4dcf",
+     "6352131d"
+    ],
+    [
+     "69ce2add",
+     "022b6ee0"
+    ],
+    [
+     "69ce2add",
+     "5c7f1241"
+    ],
+    [
+     "a52b7c33",
+     "ca8e5634"
+    ]
+   ]
+  },
+  "weaponspec_launched_grenade_default": {
+   "finishes": [],
+   "kits": {
+    "0": {
+     "editor_kits": 3,
+     "game_kits": 0,
+     "kit": "8a61ac9b",
+     "kit_slot": "db6f4fa0",
+     "kits": 3,
+     "neon_stock": true,
+     "parts": [
+      [
+       "18f93dfd",
+       "b489b2c3"
+      ],
+      [
+       "60abd50d",
+       "742614ec"
+      ],
+      [
+       "904ae632",
+       "cdd44c6d"
+      ],
+      [
+       "e03724f3",
+       "20d21cdc"
+      ]
+     ],
+     "saves": 3,
+     "sets": 1,
+     "source": "editor"
+    },
+    "1": {
+     "editor_kits": 3,
+     "game_kits": 0,
+     "kit": "8a61ac9b",
+     "kit_slot": "db6f4fa0",
+     "kits": 3,
+     "neon_stock": false,
+     "parts": [
+      [
+       "18f93dfd",
+       "b489b2c3"
+      ],
+      [
+       "36122a02",
+       "06ff21b4"
+      ],
+      [
+       "60abd50d",
+       "742614ec"
+      ],
+      [
+       "904ae632",
+       "cdd44c6d"
+      ],
+      [
+       "d5840f8d",
+       "20d21cdc"
+      ],
+      [
+       "f4e5e1e4",
+       "e52c5697"
+      ]
+     ],
+     "saves": 3,
+     "sets": 1,
+     "source": "editor"
+    }
+   },
+   "parts": [
+    [
+     "20d21cdc",
+     "e03724f3"
+    ],
+    [
+     "742614ec",
+     "60abd50d"
+    ],
+    [
+     "b489b2c3",
+     "18f93dfd"
+    ],
+    [
+     "cdd44c6d",
+     "904ae632"
+    ]
+   ]
+  },
+  "weaponspec_launched_rpg_default": {
+   "finishes": [],
+   "kits": {
+    "0": {
+     "editor_kits": 3,
+     "game_kits": 0,
+     "kit": "ba673de7",
+     "kit_slot": "d0685340",
+     "kits": 3,
+     "neon_stock": true,
+     "parts": [],
+     "saves": 3,
+     "sets": 1,
+     "source": "editor"
+    },
+    "1": {
+     "editor_kits": 3,
+     "game_kits": 0,
+     "kit": "ba673de7",
+     "kit_slot": "d0685340",
+     "kits": 3,
+     "neon_stock": false,
+     "parts": [
+      [
+       "36122a02",
+       "06ff21b4"
+      ],
+      [
+       "f4e5e1e4",
+       "e52c5697"
+      ]
+     ],
+     "saves": 3,
+     "sets": 1,
+     "source": "editor"
+    }
+   },
+   "parts": [
+    [
+     "02474cd2",
+     "8e7d08d1"
+    ],
+    [
+     "45302dec",
+     "57ede785"
+    ],
+    [
+     "6c9aa1b6",
+     "d31f8092"
+    ],
+    [
+     "cb1baf9f",
+     "d79da045"
+    ]
+   ]
+  },
+  "weaponspec_melee_bat_metal": {
+   "finishes": [
+    "65761b58",
+    "db02c2bc"
+   ],
+   "kits": {},
+   "parts": []
+  },
+  "weaponspec_melee_baton_default": {
+   "finishes": [],
+   "kits": {
+    "0": {
+     "editor_kits": 3,
+     "game_kits": 4,
+     "kit": "85e61d93",
+     "kit_slot": "0713fd51",
+     "kits": 4,
+     "neon_stock": true,
+     "parts": [],
+     "saves": 4,
+     "sets": 1,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 3,
+     "game_kits": 4,
+     "kit": "85e61d93",
+     "kit_slot": "0713fd51",
+     "kits": 4,
+     "neon_stock": true,
+     "parts": [],
+     "saves": 4,
+     "sets": 1,
+     "source": "game"
+    }
+   },
+   "parts": []
+  },
+  "weaponspec_melee_knife_combat": {
+   "finishes": [],
+   "kits": {
+    "0": {
+     "editor_kits": 3,
+     "game_kits": 0,
+     "kit": "b083398b",
+     "kit_slot": "c486ce2b",
+     "kits": 3,
+     "neon_stock": false,
+     "parts": [],
+     "saves": 3,
+     "sets": 1,
+     "source": "editor"
+    },
+    "1": {
+     "editor_kits": 3,
+     "game_kits": 0,
+     "kit": "b083398b",
+     "kit_slot": "c486ce2b",
+     "kits": 3,
+     "neon_stock": false,
+     "parts": [],
+     "saves": 3,
+     "sets": 1,
+     "source": "editor"
+    }
+   },
+   "parts": []
+  },
+  "weaponspec_melee_knife_default": {
+   "finishes": [],
+   "kits": {
+    "0": {
+     "editor_kits": 3,
+     "game_kits": 5,
+     "kit": "c3885855",
+     "kit_slot": "71213e59",
+     "kits": 5,
+     "neon_stock": true,
+     "parts": [],
+     "saves": 5,
+     "sets": 1,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 4,
+     "game_kits": 117,
+     "kit": "c3885855",
+     "kit_slot": "71213e59",
+     "kits": 117,
+     "neon_stock": true,
+     "parts": [],
+     "saves": 117,
+     "sets": 1,
+     "source": "game"
+    }
+   },
+   "parts": []
+  },
+  "weaponspec_melee_knife_diver": {
+   "finishes": [],
+   "kits": {
+    "0": {
+     "editor_kits": 3,
+     "game_kits": 8,
+     "kit": "fc8cdca8",
+     "kit_slot": "c42b23af",
+     "kits": 8,
+     "neon_stock": true,
+     "parts": [],
+     "saves": 8,
+     "sets": 1,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 3,
+     "game_kits": 4,
+     "kit": "fc8cdca8",
+     "kit_slot": "c42b23af",
+     "kits": 4,
+     "neon_stock": true,
+     "parts": [],
+     "saves": 4,
+     "sets": 2,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "8d89d952",
+     "5352dc23"
+    ],
+    [
+     "cf468d2a",
+     "f462bb1c"
+    ]
+   ]
+  },
+  "weaponspec_melee_knife_edc": {
+   "finishes": [],
+   "kits": {
+    "0": {
+     "editor_kits": 3,
+     "game_kits": 1,
+     "kit": "fa4d6775",
+     "kit_slot": "07258db8",
+     "kits": 1,
+     "neon_stock": true,
+     "parts": [],
+     "saves": 1,
+     "sets": 1,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 7,
+     "game_kits": 1,
+     "kit": "fa4d6775",
+     "kit_slot": "07258db8",
+     "kits": 1,
+     "neon_stock": true,
+     "parts": [],
+     "saves": 1,
+     "sets": 1,
+     "source": "game"
+    }
+   },
+   "parts": []
+  },
+  "weaponspec_melee_knife_fixed": {
+   "finishes": [
+    "83c4ecc5"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 7,
+     "game_kits": 5,
+     "kit": "d14de608",
+     "kit_slot": "4e4e82c8",
+     "kits": 5,
+     "neon_stock": true,
+     "parts": [],
+     "saves": 5,
+     "sets": 1,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 3,
+     "game_kits": 5,
+     "kit": "d14de608",
+     "kit_slot": "4e4e82c8",
+     "kits": 5,
+     "neon_stock": true,
+     "parts": [],
+     "saves": 5,
+     "sets": 1,
+     "source": "game"
+    }
+   },
+   "parts": []
+  },
+  "weaponspec_melee_knife_survival": {
+   "finishes": [],
+   "kits": {
+    "0": {
+     "editor_kits": 3,
+     "game_kits": 0,
+     "kit": "555a36dd",
+     "kit_slot": "c1faf21e",
+     "kits": 3,
+     "neon_stock": false,
+     "parts": [],
+     "saves": 3,
+     "sets": 1,
+     "source": "editor"
+    },
+    "1": {
+     "editor_kits": 3,
+     "game_kits": 3,
+     "kit": "555a36dd",
+     "kit_slot": "c1faf21e",
+     "kits": 3,
+     "neon_stock": false,
+     "parts": [],
+     "saves": 3,
+     "sets": 1,
+     "source": "game"
+    }
+   },
+   "parts": []
+  },
+  "weaponspec_melee_knife_switchblade": {
+   "finishes": [],
+   "kits": {
+    "0": {
+     "editor_kits": 3,
+     "game_kits": 0,
+     "kit": "b56e40f5",
+     "kit_slot": "e0fb0026",
+     "kits": 3,
+     "neon_stock": false,
+     "parts": [],
+     "saves": 3,
+     "sets": 1,
+     "source": "editor"
+    },
+    "1": {
+     "editor_kits": 3,
+     "game_kits": 0,
+     "kit": "b56e40f5",
+     "kit_slot": "e0fb0026",
+     "kits": 3,
+     "neon_stock": false,
+     "parts": [],
+     "saves": 3,
+     "sets": 1,
+     "source": "editor"
+    }
+   },
+   "parts": []
+  },
+  "weaponspec_pistol_civilian_default": {
+   "finishes": [
+    "3a6bbcfc",
+    "b1ac303b"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 3,
+     "game_kits": 14,
+     "kit": "b4728725",
+     "kit_slot": "f9c2df2e",
+     "kits": 14,
+     "neon_stock": true,
+     "parts": [
+      [
+       "007cc8a4",
+       "c771068f"
+      ],
+      [
+       "2367dc88",
+       "d2f8cc54"
+      ],
+      [
+       "2d2be48e",
+       "9649f2df"
+      ],
+      [
+       "36d1dba0",
+       "67aa8e9c"
+      ],
+      [
+       "6a89a4d9",
+       "e4698365"
+      ],
+      [
+       "a73204b2",
+       "d2d947ae"
+      ],
+      [
+       "fa32dec2",
+       "8a374cc4"
+      ]
+     ],
+     "saves": 14,
+     "sets": 2,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 0,
+     "game_kits": 5,
+     "kit": "b4728725",
+     "kit_slot": "f9c2df2e",
+     "kits": 5,
+     "neon_stock": true,
+     "parts": [
+      [
+       "007cc8a4",
+       "c771068f"
+      ],
+      [
+       "2367dc88",
+       "d2f8cc54"
+      ],
+      [
+       "2d2be48e",
+       "9649f2df"
+      ],
+      [
+       "36d1dba0",
+       "67aa8e9c"
+      ],
+      [
+       "6a89a4d9",
+       "e4698365"
+      ],
+      [
+       "a73204b2",
+       "d2d947ae"
+      ],
+      [
+       "fa32dec2",
+       "8a374cc4"
+      ]
+     ],
+     "saves": 5,
+     "sets": 1,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "13588bf1",
+     "510e465f"
+    ],
+    [
+     "13588bf1",
+     "80d5437c"
+    ],
+    [
+     "13588bf1",
+     "bde03d91"
+    ],
+    [
+     "13588bf1",
+     "cbaad926"
+    ],
+    [
+     "13588bf1",
+     "fac599cf"
+    ],
+    [
+     "3dad1679",
+     "eda7df36"
+    ],
+    [
+     "67aa8e9c",
+     "36d1dba0"
+    ],
+    [
+     "72b78039",
+     "37290385"
+    ],
+    [
+     "72b78039",
+     "4802a538"
+    ],
+    [
+     "72b78039",
+     "801f8162"
+    ],
+    [
+     "72b78039",
+     "b652edc8"
+    ],
+    [
+     "8a374cc4",
+     "d65eec71"
+    ],
+    [
+     "8a374cc4",
+     "fa32dec2"
+    ],
+    [
+     "8cf182e6",
+     "209a5d8f"
+    ],
+    [
+     "9649f2df",
+     "2d2be48e"
+    ],
+    [
+     "9649f2df",
+     "8d410361"
+    ],
+    [
+     "aa5f82d3",
+     "ee29ef74"
+    ],
+    [
+     "c312a58a",
+     "1d5511e3"
+    ],
+    [
+     "c771068f",
+     "007cc8a4"
+    ],
+    [
+     "c771068f",
+     "b389ba23"
+    ],
+    [
+     "c771068f",
+     "f02b3285"
+    ],
+    [
+     "c771068f",
+     "f1e22b6f"
+    ],
+    [
+     "d2d947ae",
+     "a73204b2"
+    ],
+    [
+     "d2d947ae",
+     "d8d1a801"
+    ],
+    [
+     "d2f8cc54",
+     "2367dc88"
+    ],
+    [
+     "d2f8cc54",
+     "42259a07"
+    ],
+    [
+     "d2f8cc54",
+     "9dd9d172"
+    ],
+    [
+     "e4698365",
+     "6a89a4d9"
+    ],
+    [
+     "e4698365",
+     "bb6217a4"
+    ]
+   ]
+  },
+  "weaponspec_pistol_fiftycal_default": {
+   "finishes": [
+    "64572c77"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 0,
+     "game_kits": 4,
+     "kit": "f953c2db",
+     "kit_slot": "e21f83c8",
+     "kits": 4,
+     "neon_stock": false,
+     "parts": [
+      [
+       "03bec53f",
+       "c2ce5bcb"
+      ],
+      [
+       "04d04f68",
+       "fe360a25"
+      ],
+      [
+       "29967947",
+       "9bf158ba"
+      ],
+      [
+       "38326df1",
+       "2cbbead1"
+      ],
+      [
+       "44d1492f",
+       "098627d6"
+      ],
+      [
+       "51d00b43",
+       "09195d59"
+      ],
+      [
+       "53aee98b",
+       "90c49724"
+      ],
+      [
+       "68959a87",
+       "acf86385"
+      ],
+      [
+       "bc5baad3",
+       "59beeb31"
+      ],
+      [
+       "f7ba4217",
+       "73103fb5"
+      ]
+     ],
+     "saves": 4,
+     "sets": 2,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 0,
+     "game_kits": 4,
+     "kit": "f953c2db",
+     "kit_slot": "e21f83c8",
+     "kits": 4,
+     "neon_stock": false,
+     "parts": [
+      [
+       "03bec53f",
+       "c2ce5bcb"
+      ],
+      [
+       "04d04f68",
+       "fe360a25"
+      ],
+      [
+       "29967947",
+       "9bf158ba"
+      ],
+      [
+       "38326df1",
+       "2cbbead1"
+      ],
+      [
+       "44d1492f",
+       "098627d6"
+      ],
+      [
+       "51d00b43",
+       "09195d59"
+      ],
+      [
+       "53aee98b",
+       "90c49724"
+      ],
+      [
+       "68959a87",
+       "acf86385"
+      ],
+      [
+       "bc5baad3",
+       "59beeb31"
+      ],
+      [
+       "f7ba4217",
+       "73103fb5"
+      ]
+     ],
+     "saves": 4,
+     "sets": 2,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "06ff21b4",
+     "4c6fb916"
+    ],
+    [
+     "09195d59",
+     "51d00b43"
+    ],
+    [
+     "09195d59",
+     "9fada6fd"
+    ],
+    [
+     "098627d6",
+     "44d1492f"
+    ],
+    [
+     "098627d6",
+     "fdd6db0f"
+    ],
+    [
+     "2cbbead1",
+     "38326df1"
+    ],
+    [
+     "59beeb31",
+     "2c987931"
+    ],
+    [
+     "59beeb31",
+     "bc5baad3"
+    ],
+    [
+     "73103fb5",
+     "f7ba4217"
+    ],
+    [
+     "90c49724",
+     "53aee98b"
+    ],
+    [
+     "9bf158ba",
+     "29967947"
+    ],
+    [
+     "acf86385",
+     "68959a87"
+    ],
+    [
+     "c2ce5bcb",
+     "03bec53f"
+    ],
+    [
+     "c2ce5bcb",
+     "896cea4d"
+    ],
+    [
+     "e52c5697",
+     "f4e5e1e4"
+    ],
+    [
+     "fe360a25",
+     "04d04f68"
+    ],
+    [
+     "fe360a25",
+     "138eece5"
+    ]
+   ]
+  },
+  "weaponspec_pistol_military_burst": {
+   "finishes": [
+    "ab657cd9"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 0,
+     "game_kits": 4,
+     "kit": "da862409",
+     "kit_slot": "8dd79903",
+     "kits": 4,
+     "neon_stock": false,
+     "parts": [
+      [
+       "2ae4a682",
+       "56e2e477"
+      ],
+      [
+       "505e4b62",
+       "741525ab"
+      ],
+      [
+       "5f5bc59f",
+       "155872eb"
+      ],
+      [
+       "629f205a",
+       "fcd39fe0"
+      ],
+      [
+       "67d95084",
+       "747eb7eb"
+      ],
+      [
+       "8e5fdf83",
+       "d819b52f"
+      ],
+      [
+       "9377e92e",
+       "386173cc"
+      ],
+      [
+       "b9b8643e",
+       "800eceb3"
+      ],
+      [
+       "ee48726a",
+       "e5120b4e"
+      ]
+     ],
+     "saves": 4,
+     "sets": 1,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 0,
+     "game_kits": 4,
+     "kit": "da862409",
+     "kit_slot": "8dd79903",
+     "kits": 4,
+     "neon_stock": false,
+     "parts": [
+      [
+       "2ae4a682",
+       "56e2e477"
+      ],
+      [
+       "505e4b62",
+       "741525ab"
+      ],
+      [
+       "5f5bc59f",
+       "155872eb"
+      ],
+      [
+       "629f205a",
+       "fcd39fe0"
+      ],
+      [
+       "67d95084",
+       "747eb7eb"
+      ],
+      [
+       "8e5fdf83",
+       "d819b52f"
+      ],
+      [
+       "9377e92e",
+       "386173cc"
+      ],
+      [
+       "b9b8643e",
+       "800eceb3"
+      ],
+      [
+       "ee48726a",
+       "e5120b4e"
+      ]
+     ],
+     "saves": 4,
+     "sets": 1,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "155872eb",
+     "5f5bc59f"
+    ],
+    [
+     "386173cc",
+     "9377e92e"
+    ],
+    [
+     "56e2e477",
+     "2ae4a682"
+    ],
+    [
+     "741525ab",
+     "505e4b62"
+    ],
+    [
+     "747eb7eb",
+     "67d95084"
+    ],
+    [
+     "800eceb3",
+     "b9b8643e"
+    ],
+    [
+     "d819b52f",
+     "8e5fdf83"
+    ],
+    [
+     "e5120b4e",
+     "ee48726a"
+    ],
+    [
+     "fcd39fe0",
+     "629f205a"
+    ]
+   ]
+  },
+  "weaponspec_pistol_military_default": {
+   "finishes": [
+    "026f10c5",
+    "599a84fe",
+    "f823d5f4"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 3,
+     "game_kits": 91,
+     "kit": "c4eef685",
+     "kit_slot": "8fc3c407",
+     "kits": 91,
+     "neon_stock": true,
+     "parts": [
+      [
+       "2ae4a682",
+       "add6759e"
+      ],
+      [
+       "3c7fcab1",
+       "155872eb"
+      ],
+      [
+       "505e4b62",
+       "741525ab"
+      ],
+      [
+       "629f205a",
+       "fcd39fe0"
+      ],
+      [
+       "67d95084",
+       "747eb7eb"
+      ],
+      [
+       "8e5fdf83",
+       "d819b52f"
+      ],
+      [
+       "ee48726a",
+       "e5120b4e"
+      ]
+     ],
+     "saves": 91,
+     "sets": 8,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 0,
+     "game_kits": 78,
+     "kit": "c4eef685",
+     "kit_slot": "8fc3c407",
+     "kits": 78,
+     "neon_stock": false,
+     "parts": [
+      [
+       "2ae4a682",
+       "add6759e"
+      ],
+      [
+       "3c7fcab1",
+       "155872eb"
+      ],
+      [
+       "505e4b62",
+       "741525ab"
+      ],
+      [
+       "629f205a",
+       "fcd39fe0"
+      ],
+      [
+       "67d95084",
+       "747eb7eb"
+      ],
+      [
+       "8e5fdf83",
+       "d819b52f"
+      ],
+      [
+       "ee48726a",
+       "e5120b4e"
+      ],
+      [
+       "fdd8b912",
+       "39a25e94"
+      ]
+     ],
+     "saves": 78,
+     "sets": 9,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "02474cd2",
+     "d655021e"
+    ],
+    [
+     "06ff21b4",
+     "4c6fb916"
+    ],
+    [
+     "06ff21b4",
+     "5a9458b8"
+    ],
+    [
+     "155872eb",
+     "3c7fcab1"
+    ],
+    [
+     "155872eb",
+     "5f5bc59f"
+    ],
+    [
+     "155872eb",
+     "94a6bc7f"
+    ],
+    [
+     "197d1eb0",
+     "4ddc42d6"
+    ],
+    [
+     "386173cc",
+     "42b2465f"
+    ],
+    [
+     "386173cc",
+     "50c0e27c"
+    ],
+    [
+     "386173cc",
+     "9377e92e"
+    ],
+    [
+     "386173cc",
+     "a95914e4"
+    ],
+    [
+     "386173cc",
+     "aa86174a"
+    ],
+    [
+     "386173cc",
+     "b7f4b227"
+    ],
+    [
+     "39a25e94",
+     "fdd8b912"
+    ],
+    [
+     "3dad1679",
+     "acbd5fb5"
+    ],
+    [
+     "45302dec",
+     "cee3900d"
+    ],
+    [
+     "669aeeee",
+     "01f12461"
+    ],
+    [
+     "669aeeee",
+     "1032c0e4"
+    ],
+    [
+     "6c9aa1b6",
+     "86868bac"
+    ],
+    [
+     "6c9aa1b6",
+     "fefd10a4"
+    ],
+    [
+     "6caaf425",
+     "97083091"
+    ],
+    [
+     "741525ab",
+     "505e4b62"
+    ],
+    [
+     "741525ab",
+     "eec89f67"
+    ],
+    [
+     "747eb7eb",
+     "67d95084"
+    ],
+    [
+     "747eb7eb",
+     "798cf3eb"
+    ],
+    [
+     "79f7931e",
+     "b40028f7"
+    ],
+    [
+     "7e6ac7cc",
+     "78dcc30c"
+    ],
+    [
+     "7e6ac7cc",
+     "8db9ecc6"
+    ],
+    [
+     "7e6ac7cc",
+     "92dbc9d2"
+    ],
+    [
+     "7e6ac7cc",
+     "a4226c5f"
+    ],
+    [
+     "8cf182e6",
+     "1c187b1f"
+    ],
+    [
+     "9d70dbeb",
+     "4893e3a9"
+    ],
+    [
+     "aa5f82d3",
+     "d19a8c5c"
+    ],
+    [
+     "add6759e",
+     "03b35814"
+    ],
+    [
+     "add6759e",
+     "2ae4a682"
+    ],
+    [
+     "c312a58a",
+     "1f587e2c"
+    ],
+    [
+     "cb1baf9f",
+     "4584c959"
+    ],
+    [
+     "cb1baf9f",
+     "ced8549c"
+    ],
+    [
+     "d819b52f",
+     "5987eb56"
+    ],
+    [
+     "d819b52f",
+     "8e5fdf83"
+    ],
+    [
+     "e5120b4e",
+     "bc8a0eee"
+    ],
+    [
+     "e5120b4e",
+     "ee48726a"
+    ],
+    [
+     "e52c5697",
+     "f4e5e1e4"
+    ],
+    [
+     "fcd39fe0",
+     "629f205a"
+    ],
+    [
+     "fcd39fe0",
+     "d9e83dc4"
+    ]
+   ]
+  },
+  "weaponspec_pistol_polymer_auto": {
+   "finishes": [
+    "0eb9aede"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 3,
+     "game_kits": 0,
+     "kit": "c8a93ddc",
+     "kit_slot": "7e3a4ebe",
+     "kits": 3,
+     "neon_stock": false,
+     "parts": [
+      [
+       "14a423ce",
+       "b5bac46e"
+      ],
+      [
+       "1f1e807f",
+       "b580ddab"
+      ],
+      [
+       "2c5f7133",
+       "ac2fa8cb"
+      ],
+      [
+       "3bff743d",
+       "a22589b9"
+      ],
+      [
+       "5ff0d82f",
+       "0a8f7d14"
+      ],
+      [
+       "73e9e610",
+       "f516f908"
+      ],
+      [
+       "fd17e8ea",
+       "cfe1986b"
+      ]
+     ],
+     "saves": 3,
+     "sets": 1,
+     "source": "editor"
+    },
+    "1": {
+     "editor_kits": 3,
+     "game_kits": 0,
+     "kit": "c8a93ddc",
+     "kit_slot": "7e3a4ebe",
+     "kits": 3,
+     "neon_stock": false,
+     "parts": [
+      [
+       "14a423ce",
+       "b5bac46e"
+      ],
+      [
+       "1f1e807f",
+       "b580ddab"
+      ],
+      [
+       "2c5f7133",
+       "ac2fa8cb"
+      ],
+      [
+       "3bff743d",
+       "a22589b9"
+      ],
+      [
+       "5ff0d82f",
+       "0a8f7d14"
+      ],
+      [
+       "73e9e610",
+       "f516f908"
+      ],
+      [
+       "fd17e8ea",
+       "cfe1986b"
+      ]
+     ],
+     "saves": 3,
+     "sets": 1,
+     "source": "editor"
+    }
+   },
+   "parts": []
+  },
+  "weaponspec_pistol_polymer_default": {
+   "finishes": [
+    "64c5a615",
+    "818f19bc",
+    "97e22c2f"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 4,
+     "game_kits": 69,
+     "kit": "8926a49b",
+     "kit_slot": "be0ca251",
+     "kits": 69,
+     "neon_stock": false,
+     "parts": [
+      [
+       "1e2cd4ce",
+       "ac2fa8cb"
+      ],
+      [
+       "1f1e807f",
+       "b580ddab"
+      ],
+      [
+       "5ff0d82f",
+       "0a8f7d14"
+      ],
+      [
+       "c341b5d9",
+       "d1a2baf4"
+      ],
+      [
+       "dab26dd0",
+       "a22589b9"
+      ],
+      [
+       "ef4d4d55",
+       "cfe1986b"
+      ]
+     ],
+     "saves": 69,
+     "sets": 7,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 0,
+     "game_kits": 78,
+     "kit": "8926a49b",
+     "kit_slot": "be0ca251",
+     "kits": 78,
+     "neon_stock": true,
+     "parts": [
+      [
+       "1f1e807f",
+       "b580ddab"
+      ],
+      [
+       "2c5f7133",
+       "ac2fa8cb"
+      ],
+      [
+       "3bff743d",
+       "a22589b9"
+      ],
+      [
+       "5ff0d82f",
+       "0a8f7d14"
+      ],
+      [
+       "82896332",
+       "d1a2baf4"
+      ],
+      [
+       "fd17e8ea",
+       "cfe1986b"
+      ]
+     ],
+     "saves": 78,
+     "sets": 5,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "06ff21b4",
+     "4c6fb916"
+    ],
+    [
+     "0a8f7d14",
+     "5ff0d82f"
+    ],
+    [
+     "0a8f7d14",
+     "8a9e6ff7"
+    ],
+    [
+     "197d1eb0",
+     "6b690cfa"
+    ],
+    [
+     "1d0eff0c",
+     "00f483a4"
+    ],
+    [
+     "1d0eff0c",
+     "3fb2591a"
+    ],
+    [
+     "1d0eff0c",
+     "4d521c5e"
+    ],
+    [
+     "1d0eff0c",
+     "51e8fd87"
+    ],
+    [
+     "2bed60df",
+     "7fdafdbc"
+    ],
+    [
+     "2bed60df",
+     "8d899919"
+    ],
+    [
+     "35951902",
+     "da1da920"
+    ],
+    [
+     "3dad1679",
+     "eda7df36"
+    ],
+    [
+     "45302dec",
+     "962344d2"
+    ],
+    [
+     "548c62f1",
+     "185fcfda"
+    ],
+    [
+     "548c62f1",
+     "4cdd20b8"
+    ],
+    [
+     "548c62f1",
+     "a789560f"
+    ],
+    [
+     "548c62f1",
+     "de1adb51"
+    ],
+    [
+     "548c62f1",
+     "e8e1f0df"
+    ],
+    [
+     "548c62f1",
+     "fa359386"
+    ],
+    [
+     "79f7931e",
+     "ae2d52d1"
+    ],
+    [
+     "8d89d952",
+     "25dfeff0"
+    ],
+    [
+     "8d89d952",
+     "a0123884"
+    ],
+    [
+     "a22589b9",
+     "3bff743d"
+    ],
+    [
+     "a22589b9",
+     "dab26dd0"
+    ],
+    [
+     "aa5f82d3",
+     "ee29ef74"
+    ],
+    [
+     "ac2fa8cb",
+     "1e2cd4ce"
+    ],
+    [
+     "ac2fa8cb",
+     "2c5f7133"
+    ],
+    [
+     "b580ddab",
+     "1f1e807f"
+    ],
+    [
+     "b580ddab",
+     "55e4ee0b"
+    ],
+    [
+     "cb1baf9f",
+     "d79da045"
+    ],
+    [
+     "cf468d2a",
+     "2009227d"
+    ],
+    [
+     "cfe1986b",
+     "ef4d4d55"
+    ],
+    [
+     "cfe1986b",
+     "fd17e8ea"
+    ],
+    [
+     "d1a2baf4",
+     "14a423ce"
+    ],
+    [
+     "d1a2baf4",
+     "82896332"
+    ],
+    [
+     "d1a2baf4",
+     "8e1fb9a2"
+    ],
+    [
+     "d1a2baf4",
+     "c341b5d9"
+    ],
+    [
+     "e52c5697",
+     "f4e5e1e4"
+    ]
+   ]
+  },
+  "weaponspec_pistol_service_default": {
+   "finishes": [
+    "0094be96",
+    "95587c52"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 0,
+     "game_kits": 5,
+     "kit": "3ca840bd",
+     "kit_slot": "5ea59a44",
+     "kits": 5,
+     "neon_stock": false,
+     "parts": [
+      [
+       "134e29fe",
+       "c81b0d17"
+      ],
+      [
+       "2f54897f",
+       "f14eb819"
+      ],
+      [
+       "2f68482c",
+       "c5b5bc6f"
+      ],
+      [
+       "4eb1a5df",
+       "907f4f9e"
+      ],
+      [
+       "669a40e5",
+       "e31b4727"
+      ],
+      [
+       "68553697",
+       "f7503ae7"
+      ],
+      [
+       "6ab4b4ad",
+       "da4a8058"
+      ],
+      [
+       "8cff983e",
+       "2c3af0a6"
+      ],
+      [
+       "9ba8cbfe",
+       "a0372eec"
+      ],
+      [
+       "d2e336fe",
+       "9f76b69d"
+      ],
+      [
+       "e5c06049",
+       "c2ecd281"
+      ]
+     ],
+     "saves": 5,
+     "sets": 4,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 8,
+     "game_kits": 4,
+     "kit": "3ca840bd",
+     "kit_slot": "5ea59a44",
+     "kits": 4,
+     "neon_stock": true,
+     "parts": [
+      [
+       "08ac41c7",
+       "c5b5bc6f"
+      ],
+      [
+       "49eea88b",
+       "a0372eec"
+      ],
+      [
+       "5bee4058",
+       "907f4f9e"
+      ],
+      [
+       "9b92b564",
+       "2c3af0a6"
+      ],
+      [
+       "a500eb8e",
+       "c2ecd281"
+      ],
+      [
+       "c08d9253",
+       "9f76b69d"
+      ],
+      [
+       "f1eef8f5",
+       "f14eb819"
+      ]
+     ],
+     "saves": 4,
+     "sets": 5,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "02474cd2",
+     "cb4a9415"
+    ],
+    [
+     "06ff21b4",
+     "5a9458b8"
+    ],
+    [
+     "06ff21b4",
+     "60b03d92"
+    ],
+    [
+     "06ff21b4",
+     "83cb5017"
+    ],
+    [
+     "06ff21b4",
+     "885a869f"
+    ],
+    [
+     "06ff21b4",
+     "9d9b5556"
+    ],
+    [
+     "197d1eb0",
+     "6b690cfa"
+    ],
+    [
+     "2c3af0a6",
+     "847eabeb"
+    ],
+    [
+     "2c3af0a6",
+     "8cff983e"
+    ],
+    [
+     "2c3af0a6",
+     "9b92b564"
+    ],
+    [
+     "2c3af0a6",
+     "bada9982"
+    ],
+    [
+     "3dad1679",
+     "0b6adb93"
+    ],
+    [
+     "3dad1679",
+     "eda7df36"
+    ],
+    [
+     "45302dec",
+     "51459cb0"
+    ],
+    [
+     "45302dec",
+     "d171d05c"
+    ],
+    [
+     "6c9aa1b6",
+     "c2ff5dbe"
+    ],
+    [
+     "6c9aa1b6",
+     "d31f8092"
+    ],
+    [
+     "79f7931e",
+     "4fe8e2df"
+    ],
+    [
+     "79f7931e",
+     "61c75a73"
+    ],
+    [
+     "79f7931e",
+     "ae2d52d1"
+    ],
+    [
+     "8cf182e6",
+     "1c187b1f"
+    ],
+    [
+     "8cf182e6",
+     "5076dd80"
+    ],
+    [
+     "8cf182e6",
+     "d2b0e851"
+    ],
+    [
+     "8cf182e6",
+     "e26e8098"
+    ],
+    [
+     "907f4f9e",
+     "4eb1a5df"
+    ],
+    [
+     "907f4f9e",
+     "5bee4058"
+    ],
+    [
+     "9d70dbeb",
+     "4893e3a9"
+    ],
+    [
+     "9f76b69d",
+     "c08d9253"
+    ],
+    [
+     "9f76b69d",
+     "d2e336fe"
+    ],
+    [
+     "a0372eec",
+     "49eea88b"
+    ],
+    [
+     "a0372eec",
+     "9ba8cbfe"
+    ],
+    [
+     "aa5f82d3",
+     "ee29ef74"
+    ],
+    [
+     "c2ecd281",
+     "a500eb8e"
+    ],
+    [
+     "c2ecd281",
+     "e5c06049"
+    ],
+    [
+     "c312a58a",
+     "1d5511e3"
+    ],
+    [
+     "c312a58a",
+     "1f587e2c"
+    ],
+    [
+     "c5b5bc6f",
+     "08ac41c7"
+    ],
+    [
+     "c5b5bc6f",
+     "2f68482c"
+    ],
+    [
+     "c5b5bc6f",
+     "6f27ddd5"
+    ],
+    [
+     "c81b0d17",
+     "134e29fe"
+    ],
+    [
+     "c81b0d17",
+     "38f5754c"
+    ],
+    [
+     "cb1baf9f",
+     "d79da045"
+    ],
+    [
+     "cb1baf9f",
+     "dd8e932c"
+    ],
+    [
+     "da4a8058",
+     "6ab4b4ad"
+    ],
+    [
+     "e31b4727",
+     "669a40e5"
+    ],
+    [
+     "e31b4727",
+     "79c256cf"
+    ],
+    [
+     "e31b4727",
+     "895df602"
+    ],
+    [
+     "e31b4727",
+     "eb644a7b"
+    ],
+    [
+     "e52c5697",
+     "f4e5e1e4"
+    ],
+    [
+     "f14eb819",
+     "2f54897f"
+    ],
+    [
+     "f14eb819",
+     "f1eef8f5"
+    ],
+    [
+     "f7503ae7",
+     "40fa16b8"
+    ],
+    [
+     "f7503ae7",
+     "4dc6b051"
+    ],
+    [
+     "f7503ae7",
+     "68553697"
+    ],
+    [
+     "f7503ae7",
+     "7245794e"
+    ],
+    [
+     "f7503ae7",
+     "91f589df"
+    ],
+    [
+     "f7503ae7",
+     "ac896dd5"
+    ]
+   ]
+  },
+  "weaponspec_pistol_tactical_default": {
+   "finishes": [
+    "20f85842"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 0,
+     "game_kits": 7,
+     "kit": "b20f551e",
+     "kit_slot": "8f9ed57c",
+     "kits": 7,
+     "neon_stock": true,
+     "parts": [
+      [
+       "1f865c42",
+       "73104416"
+      ],
+      [
+       "4b27e3b3",
+       "835411ac"
+      ],
+      [
+       "54b980cf",
+       "567ab941"
+      ],
+      [
+       "9c0b07ad",
+       "908964cb"
+      ],
+      [
+       "aefa0506",
+       "7337715e"
+      ],
+      [
+       "ba33c783",
+       "4a23a3b0"
+      ]
+     ],
+     "saves": 7,
+     "sets": 1,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 0,
+     "game_kits": 5,
+     "kit": "b20f551e",
+     "kit_slot": "8f9ed57c",
+     "kits": 5,
+     "neon_stock": true,
+     "parts": [
+      [
+       "1f865c42",
+       "73104416"
+      ],
+      [
+       "4b27e3b3",
+       "835411ac"
+      ],
+      [
+       "54b980cf",
+       "567ab941"
+      ],
+      [
+       "9c0b07ad",
+       "908964cb"
+      ],
+      [
+       "aefa0506",
+       "7337715e"
+      ],
+      [
+       "ba33c783",
+       "4a23a3b0"
+      ]
+     ],
+     "saves": 5,
+     "sets": 2,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "197d1eb0",
+     "c0102aee"
+    ],
+    [
+     "3dad1679",
+     "eda7df36"
+    ],
+    [
+     "45302dec",
+     "700223c8"
+    ],
+    [
+     "4a23a3b0",
+     "0d116d3d"
+    ],
+    [
+     "4a23a3b0",
+     "ba33c783"
+    ],
+    [
+     "4bfdee3a",
+     "2cab0800"
+    ],
+    [
+     "567ab941",
+     "54b980cf"
+    ],
+    [
+     "567ab941",
+     "d1e4afc3"
+    ],
+    [
+     "73104416",
+     "1f865c42"
+    ],
+    [
+     "73104416",
+     "ba4691c4"
+    ],
+    [
+     "7337715e",
+     "2140e992"
+    ],
+    [
+     "7337715e",
+     "aefa0506"
+    ],
+    [
+     "79f7931e",
+     "4fe8e2df"
+    ],
+    [
+     "835411ac",
+     "4b27e3b3"
+    ],
+    [
+     "835411ac",
+     "5c76b3ad"
+    ],
+    [
+     "8d89d952",
+     "e5d8ced5"
+    ],
+    [
+     "908964cb",
+     "9c0b07ad"
+    ],
+    [
+     "aa5f82d3",
+     "ee29ef74"
+    ],
+    [
+     "b4e331e4",
+     "e9b02634"
+    ],
+    [
+     "cb1baf9f",
+     "4584c959"
+    ],
+    [
+     "cd6d48b3",
+     "bd2c032c"
+    ],
+    [
+     "cf468d2a",
+     "8c4b46b0"
+    ],
+    [
+     "ffa045cd",
+     "7bd36cba"
+    ]
+   ]
+  },
+  "weaponspec_revolver_civilian_default": {
+   "finishes": [
+    "d6587a06",
+    "dd6a1fb3",
+    "e7a27cdf"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 0,
+     "game_kits": 1,
+     "kit": "7ddb40fe",
+     "kit_slot": "27608c92",
+     "kits": 1,
+     "neon_stock": false,
+     "parts": [
+      [
+       "3899b971",
+       "1a288661"
+      ],
+      [
+       "53f4b29c",
+       "68ce64da"
+      ],
+      [
+       "5d8cbb9c",
+       "e95ff760"
+      ],
+      [
+       "6488ccea",
+       "5c1e8587"
+      ],
+      [
+       "858ecb3a",
+       "2be9c133"
+      ],
+      [
+       "a2b46489",
+       "b54315c0"
+      ]
+     ],
+     "saves": 1,
+     "sets": 1,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 0,
+     "game_kits": 5,
+     "kit": "7ddb40fe",
+     "kit_slot": "27608c92",
+     "kits": 5,
+     "neon_stock": true,
+     "parts": [
+      [
+       "33369e6d",
+       "68ce64da"
+      ],
+      [
+       "6488ccea",
+       "5c1e8587"
+      ],
+      [
+       "7345a6a8",
+       "2be9c133"
+      ],
+      [
+       "98063d05",
+       "e95ff760"
+      ],
+      [
+       "dbef5706",
+       "b54315c0"
+      ]
+     ],
+     "saves": 5,
+     "sets": 1,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "1a288661",
+     "12d2ede0"
+    ],
+    [
+     "1a288661",
+     "3899b971"
+    ],
+    [
+     "1a288661",
+     "977ddc41"
+    ],
+    [
+     "1a288661",
+     "c1c930d7"
+    ],
+    [
+     "2be9c133",
+     "7345a6a8"
+    ],
+    [
+     "2be9c133",
+     "858ecb3a"
+    ],
+    [
+     "5c1e8587",
+     "6488ccea"
+    ],
+    [
+     "68ce64da",
+     "33369e6d"
+    ],
+    [
+     "68ce64da",
+     "3b07612a"
+    ],
+    [
+     "68ce64da",
+     "53f4b29c"
+    ],
+    [
+     "6c9aa1b6",
+     "d98fcbf5"
+    ],
+    [
+     "79f7931e",
+     "3807ce70"
+    ],
+    [
+     "79f7931e",
+     "6516e87d"
+    ],
+    [
+     "8cf182e6",
+     "54c2fbef"
+    ],
+    [
+     "8cf182e6",
+     "697b255f"
+    ],
+    [
+     "b54315c0",
+     "402460ca"
+    ],
+    [
+     "b54315c0",
+     "a2b46489"
+    ],
+    [
+     "b54315c0",
+     "dbef5706"
+    ],
+    [
+     "cb1baf9f",
+     "49063f0b"
+    ],
+    [
+     "e95ff760",
+     "5d8cbb9c"
+    ],
+    [
+     "e95ff760",
+     "98063d05"
+    ]
+   ]
+  },
+  "weaponspec_revolver_compact_default": {
+   "finishes": [
+    "3761eb13"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 0,
+     "game_kits": 4,
+     "kit": "a286d3ba",
+     "kit_slot": "a87ea342",
+     "kits": 4,
+     "neon_stock": true,
+     "parts": [
+      [
+       "58b67d62",
+       "d0a57453"
+      ],
+      [
+       "64a178f1",
+       "11ff9864"
+      ],
+      [
+       "6ff713cd",
+       "a77d22e8"
+      ],
+      [
+       "b299b8b0",
+       "d243d714"
+      ],
+      [
+       "e32c96e1",
+       "a1471386"
+      ]
+     ],
+     "saves": 4,
+     "sets": 2,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 0,
+     "game_kits": 5,
+     "kit": "a286d3ba",
+     "kit_slot": "a87ea342",
+     "kits": 5,
+     "neon_stock": true,
+     "parts": [
+      [
+       "58b67d62",
+       "d0a57453"
+      ],
+      [
+       "64a178f1",
+       "11ff9864"
+      ],
+      [
+       "6ff713cd",
+       "a77d22e8"
+      ],
+      [
+       "b299b8b0",
+       "d243d714"
+      ],
+      [
+       "e32c96e1",
+       "a1471386"
+      ]
+     ],
+     "saves": 5,
+     "sets": 1,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "11ff9864",
+     "3817bc35"
+    ],
+    [
+     "11ff9864",
+     "64a178f1"
+    ],
+    [
+     "79f7931e",
+     "3807ce70"
+    ],
+    [
+     "8cf182e6",
+     "697b255f"
+    ],
+    [
+     "8cf182e6",
+     "d2b0e851"
+    ],
+    [
+     "a1471386",
+     "e32c96e1"
+    ],
+    [
+     "a77d22e8",
+     "6ff713cd"
+    ],
+    [
+     "cb1baf9f",
+     "fd8488b3"
+    ],
+    [
+     "d0a57453",
+     "2aee21d2"
+    ],
+    [
+     "d0a57453",
+     "58b67d62"
+    ],
+    [
+     "d243d714",
+     "57ad4056"
+    ],
+    [
+     "d243d714",
+     "844edc1b"
+    ],
+    [
+     "d243d714",
+     "b299b8b0"
+    ],
+    [
+     "d243d714",
+     "c83c63f5"
+    ],
+    [
+     "d243d714",
+     "d9fc4296"
+    ]
+   ]
+  },
+  "weaponspec_revolver_heavy_default": {
+   "finishes": [
+    "4b9fc780",
+    "cfe4614a"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 3,
+     "game_kits": 9,
+     "kit": "d964b0e1",
+     "kit_slot": "2522b031",
+     "kits": 9,
+     "neon_stock": true,
+     "parts": [
+      [
+       "294483dd",
+       "35bcef9d"
+      ],
+      [
+       "464ac00a",
+       "8504d67a"
+      ],
+      [
+       "7888dd44",
+       "f28d8856"
+      ],
+      [
+       "87be46d8",
+       "ee626bf6"
+      ],
+      [
+       "91a7607c",
+       "b7349d3b"
+      ]
+     ],
+     "saves": 9,
+     "sets": 1,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 3,
+     "game_kits": 4,
+     "kit": "d964b0e1",
+     "kit_slot": "2522b031",
+     "kits": 4,
+     "neon_stock": true,
+     "parts": [
+      [
+       "294483dd",
+       "35bcef9d"
+      ],
+      [
+       "464ac00a",
+       "8504d67a"
+      ],
+      [
+       "7888dd44",
+       "f28d8856"
+      ],
+      [
+       "87be46d8",
+       "ee626bf6"
+      ],
+      [
+       "91a7607c",
+       "b7349d3b"
+      ]
+     ],
+     "saves": 4,
+     "sets": 2,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "02474cd2",
+     "d655021e"
+    ],
+    [
+     "35bcef9d",
+     "294483dd"
+    ],
+    [
+     "45302dec",
+     "04443666"
+    ],
+    [
+     "6c9aa1b6",
+     "86868bac"
+    ],
+    [
+     "8504d67a",
+     "464ac00a"
+    ],
+    [
+     "8504d67a",
+     "5db7ddd0"
+    ],
+    [
+     "b7349d3b",
+     "25d19ecb"
+    ],
+    [
+     "b7349d3b",
+     "91a7607c"
+    ],
+    [
+     "cb1baf9f",
+     "4584c959"
+    ],
+    [
+     "cb84bcb7",
+     "52ef805e"
+    ],
+    [
+     "ee626bf6",
+     "87be46d8"
+    ],
+    [
+     "f28d8856",
+     "7888dd44"
+    ],
+    [
+     "f41937a8",
+     "3e8e8c0c"
+    ]
+   ]
+  },
+  "weaponspec_revolver_long_default": {
+   "finishes": [],
+   "kits": {
+    "0": {
+     "editor_kits": 4,
+     "game_kits": 68,
+     "kit": "0c7ed785",
+     "kit_slot": "ccda8282",
+     "kits": 68,
+     "neon_stock": false,
+     "parts": [
+      [
+       "0b9eb95c",
+       "50a2b0dd"
+      ],
+      [
+       "37d996e1",
+       "a9c24858"
+      ],
+      [
+       "3db9c836",
+       "547c6158"
+      ],
+      [
+       "3f69a34e",
+       "f7fbd35c"
+      ],
+      [
+       "481d1e00",
+       "5192b405"
+      ],
+      [
+       "f40c4569",
+       "ce4eccf2"
+      ]
+     ],
+     "saves": 68,
+     "sets": 2,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 4,
+     "game_kits": 71,
+     "kit": "0c7ed785",
+     "kit_slot": "ccda8282",
+     "kits": 71,
+     "neon_stock": false,
+     "parts": [
+      [
+       "0574a516",
+       "f7fbd35c"
+      ],
+      [
+       "0b9eb95c",
+       "50a2b0dd"
+      ],
+      [
+       "3db9c836",
+       "547c6158"
+      ],
+      [
+       "481d1e00",
+       "5192b405"
+      ],
+      [
+       "56481c72",
+       "ce4eccf2"
+      ],
+      [
+       "d9ac85a8",
+       "a9c24858"
+      ],
+      [
+       "f542ffdd",
+       "e6dba98b"
+      ]
+     ],
+     "saves": 71,
+     "sets": 1,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "50a2b0dd",
+     "0b9eb95c"
+    ],
+    [
+     "5192b405",
+     "481d1e00"
+    ],
+    [
+     "547c6158",
+     "3db9c836"
+    ],
+    [
+     "a9c24858",
+     "37d996e1"
+    ],
+    [
+     "a9c24858",
+     "d9ac85a8"
+    ],
+    [
+     "ce4eccf2",
+     "56481c72"
+    ],
+    [
+     "ce4eccf2",
+     "f40c4569"
+    ],
+    [
+     "e6dba98b",
+     "f542ffdd"
+    ],
+    [
+     "f7fbd35c",
+     "0574a516"
+    ],
+    [
+     "f7fbd35c",
+     "3f69a34e"
+    ]
+   ]
+  },
+  "weaponspec_revolver_magnum_default": {
+   "finishes": [
+    "1fff4d15"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 7,
+     "game_kits": 4,
+     "kit": "bcd9891e",
+     "kit_slot": "31f89f84",
+     "kits": 4,
+     "neon_stock": false,
+     "parts": [
+      [
+       "2337edd4",
+       "9b4ac63a"
+      ],
+      [
+       "3d1f543f",
+       "d59b93a7"
+      ],
+      [
+       "6761281d",
+       "0fe78176"
+      ],
+      [
+       "6f9bd0bc",
+       "42ff17f1"
+      ],
+      [
+       "db385b42",
+       "ac694091"
+      ]
+     ],
+     "saves": 4,
+     "sets": 2,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 4,
+     "game_kits": 4,
+     "kit": "bcd9891e",
+     "kit_slot": "31f89f84",
+     "kits": 4,
+     "neon_stock": false,
+     "parts": [
+      [
+       "2337edd4",
+       "9b4ac63a"
+      ],
+      [
+       "3d1f543f",
+       "d59b93a7"
+      ],
+      [
+       "6761281d",
+       "0fe78176"
+      ],
+      [
+       "6f9bd0bc",
+       "42ff17f1"
+      ],
+      [
+       "db385b42",
+       "ac694091"
+      ]
+     ],
+     "saves": 4,
+     "sets": 1,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "02474cd2",
+     "93ea76b5"
+    ],
+    [
+     "0fe78176",
+     "6761281d"
+    ],
+    [
+     "197d1eb0",
+     "c0102aee"
+    ],
+    [
+     "3dad1679",
+     "eda7df36"
+    ],
+    [
+     "42ff17f1",
+     "6f9bd0bc"
+    ],
+    [
+     "42ff17f1",
+     "7bd095f6"
+    ],
+    [
+     "45302dec",
+     "e331d53c"
+    ],
+    [
+     "6c9aa1b6",
+     "d31f8092"
+    ],
+    [
+     "79f7931e",
+     "4fe8e2df"
+    ],
+    [
+     "8cf182e6",
+     "09c25673"
+    ],
+    [
+     "9b4ac63a",
+     "2337edd4"
+    ],
+    [
+     "9b4ac63a",
+     "75959292"
+    ],
+    [
+     "9b4ac63a",
+     "83f568a2"
+    ],
+    [
+     "9b4ac63a",
+     "f6f7d441"
+    ],
+    [
+     "9d70dbeb",
+     "ef4e1945"
+    ],
+    [
+     "aa5f82d3",
+     "0fa18aa1"
+    ],
+    [
+     "ac694091",
+     "41be9ac7"
+    ],
+    [
+     "ac694091",
+     "db385b42"
+    ],
+    [
+     "ac694091",
+     "fbb67209"
+    ],
+    [
+     "c312a58a",
+     "1d5511e3"
+    ],
+    [
+     "cb1baf9f",
+     "d79da045"
+    ],
+    [
+     "d59b93a7",
+     "3d1f543f"
+    ],
+    [
+     "de429d2d",
+     "055ade9a"
+    ],
+    [
+     "de429d2d",
+     "33abbb3f"
+    ],
+    [
+     "de429d2d",
+     "7e669066"
+    ],
+    [
+     "de429d2d",
+     "b0ac74f1"
+    ]
+   ]
+  },
+  "weaponspec_shotgun_assault_default": {
+   "finishes": [
+    "ec552a26"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 0,
+     "game_kits": 5,
+     "kit": "d4ca8a71",
+     "kit_slot": "6d6a06cf",
+     "kits": 5,
+     "neon_stock": true,
+     "parts": [
+      [
+       "12e4ff6f",
+       "84f73a2b"
+      ],
+      [
+       "25711c1f",
+       "90ff1adf"
+      ],
+      [
+       "2fc69d3c",
+       "47e821cc"
+      ],
+      [
+       "52c52d9c",
+       "f5a9ce40"
+      ],
+      [
+       "60f61749",
+       "3c958572"
+      ],
+      [
+       "68787a2a",
+       "41c4a664"
+      ],
+      [
+       "74567ebf",
+       "7bdaa6d8"
+      ],
+      [
+       "a4d5876a",
+       "9998fa8a"
+      ],
+      [
+       "c925b138",
+       "951b14ac"
+      ],
+      [
+       "daca97b5",
+       "dc37ece0"
+      ],
+      [
+       "e050acd5",
+       "73bcd2e8"
+      ]
+     ],
+     "saves": 5,
+     "sets": 1,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 3,
+     "game_kits": 1,
+     "kit": "d4ca8a71",
+     "kit_slot": "6d6a06cf",
+     "kits": 1,
+     "neon_stock": true,
+     "parts": [
+      [
+       "12e4ff6f",
+       "84f73a2b"
+      ],
+      [
+       "25711c1f",
+       "90ff1adf"
+      ],
+      [
+       "2fc69d3c",
+       "47e821cc"
+      ],
+      [
+       "52c52d9c",
+       "f5a9ce40"
+      ],
+      [
+       "60f61749",
+       "3c958572"
+      ],
+      [
+       "68787a2a",
+       "41c4a664"
+      ],
+      [
+       "74567ebf",
+       "7bdaa6d8"
+      ],
+      [
+       "a4d5876a",
+       "9998fa8a"
+      ],
+      [
+       "c925b138",
+       "951b14ac"
+      ],
+      [
+       "daca97b5",
+       "dc37ece0"
+      ],
+      [
+       "e050acd5",
+       "73bcd2e8"
+      ]
+     ],
+     "saves": 1,
+     "sets": 2,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "02474cd2",
+     "060d3680"
+    ],
+    [
+     "1fd7efe6",
+     "bbbb1c1f"
+    ],
+    [
+     "1fd7efe6",
+     "c68531b3"
+    ],
+    [
+     "3c958572",
+     "60f61749"
+    ],
+    [
+     "3dad1679",
+     "eda7df36"
+    ],
+    [
+     "41c4a664",
+     "68787a2a"
+    ],
+    [
+     "45302dec",
+     "962344d2"
+    ],
+    [
+     "47e821cc",
+     "2fc69d3c"
+    ],
+    [
+     "6269ce3f",
+     "395fc448"
+    ],
+    [
+     "6c9aa1b6",
+     "d31f8092"
+    ],
+    [
+     "73bcd2e8",
+     "e050acd5"
+    ],
+    [
+     "79f7931e",
+     "33c9ba59"
+    ],
+    [
+     "7bdaa6d8",
+     "74567ebf"
+    ],
+    [
+     "7bdaa6d8",
+     "a3c787a9"
+    ],
+    [
+     "84f73a2b",
+     "12e4ff6f"
+    ],
+    [
+     "86540947",
+     "402d509c"
+    ],
+    [
+     "86540947",
+     "8ff7a1f3"
+    ],
+    [
+     "90ff1adf",
+     "25711c1f"
+    ],
+    [
+     "951b14ac",
+     "c925b138"
+    ],
+    [
+     "9998fa8a",
+     "a4d5876a"
+    ],
+    [
+     "9d70dbeb",
+     "e969d86d"
+    ],
+    [
+     "aa5f82d3",
+     "ee29ef74"
+    ],
+    [
+     "c312a58a",
+     "1d5511e3"
+    ],
+    [
+     "cb1baf9f",
+     "d79da045"
+    ],
+    [
+     "d044d480",
+     "85bc28ac"
+    ],
+    [
+     "dc37ece0",
+     "daca97b5"
+    ],
+    [
+     "f5a9ce40",
+     "52c52d9c"
+    ]
+   ]
+  },
+  "weaponspec_shotgun_auto_default": {
+   "finishes": [
+    "79e5735b"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 3,
+     "game_kits": 1,
+     "kit": "e0a915ad",
+     "kit_slot": "55c29e75",
+     "kits": 1,
+     "neon_stock": true,
+     "parts": [
+      [
+       "16e7a6aa",
+       "3be6c585"
+      ],
+      [
+       "1e3588d9",
+       "1a4fa682"
+      ],
+      [
+       "1fa0df46",
+       "3a0220bc"
+      ],
+      [
+       "67d0b629",
+       "bf044503"
+      ],
+      [
+       "83105da7",
+       "97848529"
+      ],
+      [
+       "a082f909",
+       "97aef7d1"
+      ],
+      [
+       "b2678d98",
+       "fe5ea24d"
+      ],
+      [
+       "c38af2b1",
+       "ecfab70e"
+      ],
+      [
+       "d2e3ffec",
+       "23b49915"
+      ],
+      [
+       "ea798e50",
+       "529f9d5d"
+      ],
+      [
+       "f19afa3a",
+       "7c007222"
+      ]
+     ],
+     "saves": 1,
+     "sets": 2,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 0,
+     "game_kits": 1,
+     "kit": "e0a915ad",
+     "kit_slot": "55c29e75",
+     "kits": 1,
+     "neon_stock": true,
+     "parts": [
+      [
+       "16e7a6aa",
+       "3be6c585"
+      ],
+      [
+       "1e3588d9",
+       "1a4fa682"
+      ],
+      [
+       "1fa0df46",
+       "3a0220bc"
+      ],
+      [
+       "67d0b629",
+       "bf044503"
+      ],
+      [
+       "83105da7",
+       "97848529"
+      ],
+      [
+       "a082f909",
+       "97aef7d1"
+      ],
+      [
+       "b2678d98",
+       "fe5ea24d"
+      ],
+      [
+       "c38af2b1",
+       "ecfab70e"
+      ],
+      [
+       "d2e3ffec",
+       "23b49915"
+      ],
+      [
+       "ea798e50",
+       "529f9d5d"
+      ],
+      [
+       "f19afa3a",
+       "7c007222"
+      ]
+     ],
+     "saves": 1,
+     "sets": 2,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "02474cd2",
+     "8e7d08d1"
+    ],
+    [
+     "1a4fa682",
+     "1e3588d9"
+    ],
+    [
+     "1a4fa682",
+     "6c8b2583"
+    ],
+    [
+     "23b49915",
+     "634d20c0"
+    ],
+    [
+     "23b49915",
+     "d0517e67"
+    ],
+    [
+     "23b49915",
+     "d2e3ffec"
+    ],
+    [
+     "291954c4",
+     "201d98a1"
+    ],
+    [
+     "3a0220bc",
+     "0e4e3ca1"
+    ],
+    [
+     "3a0220bc",
+     "1fa0df46"
+    ],
+    [
+     "3be6c585",
+     "16e7a6aa"
+    ],
+    [
+     "3dad1679",
+     "eda7df36"
+    ],
+    [
+     "45302dec",
+     "1ff63d70"
+    ],
+    [
+     "45302dec",
+     "86c3df45"
+    ],
+    [
+     "529f9d5d",
+     "ea798e50"
+    ],
+    [
+     "6c9aa1b6",
+     "d31f8092"
+    ],
+    [
+     "7c007222",
+     "7f5c15be"
+    ],
+    [
+     "7c007222",
+     "f19afa3a"
+    ],
+    [
+     "89f4038b",
+     "441be010"
+    ],
+    [
+     "89f4038b",
+     "c386deec"
+    ],
+    [
+     "97848529",
+     "2d73099b"
+    ],
+    [
+     "97848529",
+     "83105da7"
+    ],
+    [
+     "97aef7d1",
+     "32f39dec"
+    ],
+    [
+     "97aef7d1",
+     "a082f909"
+    ],
+    [
+     "97e4aa6b",
+     "e749a62d"
+    ],
+    [
+     "97e4aa6b",
+     "e9d40d23"
+    ],
+    [
+     "9d70dbeb",
+     "fa5b17cf"
+    ],
+    [
+     "aa5f82d3",
+     "f8a11653"
+    ],
+    [
+     "bf044503",
+     "67d0b629"
+    ],
+    [
+     "c312a58a",
+     "1d5511e3"
+    ],
+    [
+     "cb1baf9f",
+     "4584c959"
+    ],
+    [
+     "cb1baf9f",
+     "d79da045"
+    ],
+    [
+     "ecfab70e",
+     "8f1a8a4d"
+    ],
+    [
+     "ecfab70e",
+     "a1652ee2"
+    ],
+    [
+     "ecfab70e",
+     "c38af2b1"
+    ],
+    [
+     "fe5ea24d",
+     "b2678d98"
+    ]
+   ]
+  },
+  "weaponspec_shotgun_combat_default": {
+   "finishes": [
+    "0d6f81ae",
+    "4024a027"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 3,
+     "game_kits": 12,
+     "kit": "4bca61cf",
+     "kit_slot": "2026ebbb",
+     "kits": 12,
+     "neon_stock": true,
+     "parts": [
+      [
+       "3256321f",
+       "e70cc3bc"
+      ],
+      [
+       "4c8209b3",
+       "3e61bddb"
+      ],
+      [
+       "4f9d0373",
+       "0478ddf5"
+      ],
+      [
+       "8db69623",
+       "e57b42c9"
+      ],
+      [
+       "b82af9a0",
+       "a58ed36f"
+      ],
+      [
+       "be1ce184",
+       "f1a766e4"
+      ],
+      [
+       "bf435c48",
+       "c5b7b773"
+      ],
+      [
+       "d964e748",
+       "e5cac313"
+      ],
+      [
+       "ee5bb9ff",
+       "95ce4cb2"
+      ]
+     ],
+     "saves": 12,
+     "sets": 2,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 3,
+     "game_kits": 1,
+     "kit": "4bca61cf",
+     "kit_slot": "2026ebbb",
+     "kits": 1,
+     "neon_stock": true,
+     "parts": [
+      [
+       "3256321f",
+       "e70cc3bc"
+      ],
+      [
+       "4c8209b3",
+       "3e61bddb"
+      ],
+      [
+       "4f9d0373",
+       "0478ddf5"
+      ],
+      [
+       "8db69623",
+       "e57b42c9"
+      ],
+      [
+       "b82af9a0",
+       "a58ed36f"
+      ],
+      [
+       "be1ce184",
+       "f1a766e4"
+      ],
+      [
+       "bf435c48",
+       "c5b7b773"
+      ],
+      [
+       "d964e748",
+       "e5cac313"
+      ],
+      [
+       "ee5bb9ff",
+       "95ce4cb2"
+      ]
+     ],
+     "saves": 1,
+     "sets": 4,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "0478ddf5",
+     "4f9d0373"
+    ],
+    [
+     "06ff21b4",
+     "36122a02"
+    ],
+    [
+     "3e61bddb",
+     "4c8209b3"
+    ],
+    [
+     "5fe04e87",
+     "068ac0cf"
+    ],
+    [
+     "5fe04e87",
+     "807d0a04"
+    ],
+    [
+     "95ce4cb2",
+     "ee5bb9ff"
+    ],
+    [
+     "a58ed36f",
+     "384679d9"
+    ],
+    [
+     "a58ed36f",
+     "b82af9a0"
+    ],
+    [
+     "ba065fbc",
+     "2b787839"
+    ],
+    [
+     "ba065fbc",
+     "3d091b62"
+    ],
+    [
+     "c5b7b773",
+     "bf435c48"
+    ],
+    [
+     "cc7f06b8",
+     "44fb9c6f"
+    ],
+    [
+     "cc7f06b8",
+     "6804493c"
+    ],
+    [
+     "d0e25806",
+     "6168bff0"
+    ],
+    [
+     "d76422f8",
+     "68159061"
+    ],
+    [
+     "d76422f8",
+     "691a225d"
+    ],
+    [
+     "d76422f8",
+     "79ab338c"
+    ],
+    [
+     "d76422f8",
+     "a2f43154"
+    ],
+    [
+     "e52c5697",
+     "f4e5e1e4"
+    ],
+    [
+     "e57b42c9",
+     "8db69623"
+    ],
+    [
+     "e5cac313",
+     "83263acc"
+    ],
+    [
+     "e5cac313",
+     "d964e748"
+    ],
+    [
+     "e70cc3bc",
+     "3256321f"
+    ],
+    [
+     "f1a766e4",
+     "be1ce184"
+    ],
+    [
+     "f1a766e4",
+     "f3264b96"
+    ]
+   ]
+  },
+  "weaponspec_shotgun_double_default": {
+   "finishes": [
+    "d93f5080"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 4,
+     "game_kits": 6,
+     "kit": "20e33e89",
+     "kit_slot": "9f690bd6",
+     "kits": 6,
+     "neon_stock": true,
+     "parts": [
+      [
+       "00c691a4",
+       "7d657720"
+      ],
+      [
+       "3b9e8aee",
+       "a8cef847"
+      ],
+      [
+       "78a77df0",
+       "0c0567ae"
+      ],
+      [
+       "939011a3",
+       "904b2244"
+      ],
+      [
+       "c2986655",
+       "c129d692"
+      ]
+     ],
+     "saves": 6,
+     "sets": 1,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 5,
+     "game_kits": 6,
+     "kit": "20e33e89",
+     "kit_slot": "9f690bd6",
+     "kits": 6,
+     "neon_stock": true,
+     "parts": [
+      [
+       "00c691a4",
+       "7d657720"
+      ],
+      [
+       "3b9e8aee",
+       "a8cef847"
+      ],
+      [
+       "78a77df0",
+       "0c0567ae"
+      ],
+      [
+       "939011a3",
+       "904b2244"
+      ],
+      [
+       "c2986655",
+       "c129d692"
+      ]
+     ],
+     "saves": 6,
+     "sets": 1,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "0c0567ae",
+     "78a77df0"
+    ],
+    [
+     "7d657720",
+     "00c691a4"
+    ],
+    [
+     "904b2244",
+     "939011a3"
+    ],
+    [
+     "a8cef847",
+     "3b9e8aee"
+    ],
+    [
+     "c129d692",
+     "c2986655"
+    ]
+   ]
+  },
+  "weaponspec_shotgun_double_short": {
+   "finishes": [
+    "e6e3a4e2"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 7,
+     "game_kits": 1,
+     "kit": "6264c1df",
+     "kit_slot": "ab6e01bd",
+     "kits": 1,
+     "neon_stock": true,
+     "parts": [
+      [
+       "00c691a4",
+       "7d657720"
+      ],
+      [
+       "47ea7db1",
+       "2c67cef6"
+      ],
+      [
+       "c2986655",
+       "c129d692"
+      ],
+      [
+       "d0095c5c",
+       "962c3979"
+      ]
+     ],
+     "saves": 1,
+     "sets": 1,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 8,
+     "game_kits": 1,
+     "kit": "6264c1df",
+     "kit_slot": "ab6e01bd",
+     "kits": 1,
+     "neon_stock": true,
+     "parts": [
+      [
+       "00c691a4",
+       "7d657720"
+      ],
+      [
+       "47ea7db1",
+       "2c67cef6"
+      ],
+      [
+       "c2986655",
+       "c129d692"
+      ],
+      [
+       "d0095c5c",
+       "962c3979"
+      ]
+     ],
+     "saves": 1,
+     "sets": 1,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "2c67cef6",
+     "47ea7db1"
+    ],
+    [
+     "7d657720",
+     "00c691a4"
+    ],
+    [
+     "962c3979",
+     "d0095c5c"
+    ],
+    [
+     "c129d692",
+     "c2986655"
+    ]
+   ]
+  },
+  "weaponspec_shotgun_pumpaction_default": {
+   "finishes": [
+    "a0bb0fa6",
+    "fc3c459d"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 4,
+     "game_kits": 70,
+     "kit": "5e3316e5",
+     "kit_slot": "8840974a",
+     "kits": 70,
+     "neon_stock": false,
+     "parts": [
+      [
+       "07ca98b8",
+       "13b596cf"
+      ],
+      [
+       "5cb1da92",
+       "c80b4e88"
+      ],
+      [
+       "c0c11257",
+       "7bed779f"
+      ],
+      [
+       "c470ae9d",
+       "c52da6a6"
+      ],
+      [
+       "d1f4b261",
+       "f54b0e11"
+      ],
+      [
+       "f379b22a",
+       "c87fccde"
+      ],
+      [
+       "f91500eb",
+       "54f84ee0"
+      ],
+      [
+       "fb6607a7",
+       "dae7139a"
+      ],
+      [
+       "fc8e4daf",
+       "dc56f5a2"
+      ]
+     ],
+     "saves": 70,
+     "sets": 5,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 0,
+     "game_kits": 52,
+     "kit": "5e3316e5",
+     "kit_slot": "8840974a",
+     "kits": 52,
+     "neon_stock": false,
+     "parts": [
+      [
+       "07ca98b8",
+       "13b596cf"
+      ],
+      [
+       "5cb1da92",
+       "c80b4e88"
+      ],
+      [
+       "c0c11257",
+       "7bed779f"
+      ],
+      [
+       "c470ae9d",
+       "c52da6a6"
+      ],
+      [
+       "d1f4b261",
+       "f54b0e11"
+      ],
+      [
+       "f379b22a",
+       "c87fccde"
+      ],
+      [
+       "f91500eb",
+       "54f84ee0"
+      ],
+      [
+       "fb6607a7",
+       "dae7139a"
+      ],
+      [
+       "fc8e4daf",
+       "dc56f5a2"
+      ]
+     ],
+     "saves": 52,
+     "sets": 5,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "02474cd2",
+     "775c6dbd"
+    ],
+    [
+     "02474cd2",
+     "d655021e"
+    ],
+    [
+     "06ff21b4",
+     "36122a02"
+    ],
+    [
+     "126441a5",
+     "2086f623"
+    ],
+    [
+     "126441a5",
+     "221ece68"
+    ],
+    [
+     "126441a5",
+     "2efd6825"
+    ],
+    [
+     "126441a5",
+     "45e3c0dc"
+    ],
+    [
+     "126441a5",
+     "7859ef69"
+    ],
+    [
+     "126441a5",
+     "866b8b8c"
+    ],
+    [
+     "126441a5",
+     "87bf6552"
+    ],
+    [
+     "126441a5",
+     "c4945efb"
+    ],
+    [
+     "13b596cf",
+     "07ca98b8"
+    ],
+    [
+     "13b596cf",
+     "3187151c"
+    ],
+    [
+     "13b596cf",
+     "64c8511f"
+    ],
+    [
+     "197d1eb0",
+     "8af089fc"
+    ],
+    [
+     "3dad1679",
+     "eda7df36"
+    ],
+    [
+     "45302dec",
+     "962344d2"
+    ],
+    [
+     "45302dec",
+     "cee3900d"
+    ],
+    [
+     "45302dec",
+     "ef2c5137"
+    ],
+    [
+     "54f84ee0",
+     "f91500eb"
+    ],
+    [
+     "5b2f1205",
+     "20595ba2"
+    ],
+    [
+     "5b2f1205",
+     "3216ff1d"
+    ],
+    [
+     "5b2f1205",
+     "7cd2468c"
+    ],
+    [
+     "5b2f1205",
+     "ae90aa08"
+    ],
+    [
+     "6c9aa1b6",
+     "86868bac"
+    ],
+    [
+     "6c9aa1b6",
+     "d31f8092"
+    ],
+    [
+     "79f7931e",
+     "b40028f7"
+    ],
+    [
+     "7bed779f",
+     "7e6c9ba8"
+    ],
+    [
+     "7bed779f",
+     "c0c11257"
+    ],
+    [
+     "8cf182e6",
+     "54c2fbef"
+    ],
+    [
+     "8cf182e6",
+     "697b255f"
+    ],
+    [
+     "8cf182e6",
+     "d2b0e851"
+    ],
+    [
+     "8dc06053",
+     "8aa88651"
+    ],
+    [
+     "8dc06053",
+     "a657bdaf"
+    ],
+    [
+     "91d5115b",
+     "3331a592"
+    ],
+    [
+     "91d5115b",
+     "9c49f7c1"
+    ],
+    [
+     "9d70dbeb",
+     "2c626639"
+    ],
+    [
+     "9d70dbeb",
+     "4893e3a9"
+    ],
+    [
+     "aa5f82d3",
+     "1c0e9cde"
+    ],
+    [
+     "aa5f82d3",
+     "ee29ef74"
+    ],
+    [
+     "c312a58a",
+     "1f587e2c"
+    ],
+    [
+     "c52da6a6",
+     "c470ae9d"
+    ],
+    [
+     "c52da6a6",
+     "e84af651"
+    ],
+    [
+     "c80b4e88",
+     "5cb1da92"
+    ],
+    [
+     "c87fccde",
+     "f379b22a"
+    ],
+    [
+     "cb1baf9f",
+     "4584c959"
+    ],
+    [
+     "cb1baf9f",
+     "d79da045"
+    ],
+    [
+     "dae7139a",
+     "0fc49ed1"
+    ],
+    [
+     "dae7139a",
+     "533c104d"
+    ],
+    [
+     "dae7139a",
+     "9c827970"
+    ],
+    [
+     "dae7139a",
+     "a5b75c47"
+    ],
+    [
+     "dae7139a",
+     "b2c3a5f2"
+    ],
+    [
+     "dae7139a",
+     "fb6607a7"
+    ],
+    [
+     "dbb4e63c",
+     "b51e6208"
+    ],
+    [
+     "dc56f5a2",
+     "fc8e4daf"
+    ],
+    [
+     "e52c5697",
+     "f4e5e1e4"
+    ],
+    [
+     "f52cd30e",
+     "13e3192f"
+    ],
+    [
+     "f52cd30e",
+     "eaaff938"
+    ],
+    [
+     "f54b0e11",
+     "21e3517e"
+    ],
+    [
+     "f54b0e11",
+     "2c2966c9"
+    ],
+    [
+     "f54b0e11",
+     "56a8bbcb"
+    ],
+    [
+     "f54b0e11",
+     "d1f4b261"
+    ]
+   ]
+  },
+  "weaponspec_shotgun_pumpaction_short": {
+   "finishes": [
+    "6dbbea37",
+    "f1652289"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 7,
+     "game_kits": 10,
+     "kit": "33a00291",
+     "kit_slot": "04603bfb",
+     "kits": 10,
+     "neon_stock": false,
+     "parts": [
+      [
+       "07ca98b8",
+       "78e73dd0"
+      ],
+      [
+       "5cb1da92",
+       "c80b4e88"
+      ],
+      [
+       "9102221d",
+       "30472525"
+      ],
+      [
+       "c0c11257",
+       "7bed779f"
+      ],
+      [
+       "d1f4b261",
+       "f54b0e11"
+      ],
+      [
+       "dc6f5e9a",
+       "181ea60f"
+      ],
+      [
+       "f379b22a",
+       "c87fccde"
+      ],
+      [
+       "f91500eb",
+       "54f84ee0"
+      ],
+      [
+       "fc8e4daf",
+       "dc56f5a2"
+      ]
+     ],
+     "saves": 10,
+     "sets": 3,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 0,
+     "game_kits": 3,
+     "kit": "33a00291",
+     "kit_slot": "04603bfb",
+     "kits": 3,
+     "neon_stock": false,
+     "parts": [
+      [
+       "07ca98b8",
+       "78e73dd0"
+      ],
+      [
+       "2c2966c9",
+       "f54b0e11"
+      ],
+      [
+       "5a9458b8",
+       "06ff21b4"
+      ],
+      [
+       "5cb1da92",
+       "c80b4e88"
+      ],
+      [
+       "7859ef69",
+       "126441a5"
+      ],
+      [
+       "7cd2468c",
+       "5b2f1205"
+      ],
+      [
+       "7e6c9ba8",
+       "7bed779f"
+      ],
+      [
+       "8aa88651",
+       "8dc06053"
+      ],
+      [
+       "9c49f7c1",
+       "91d5115b"
+      ],
+      [
+       "b51e6208",
+       "dbb4e63c"
+      ],
+      [
+       "d3a5b7c4",
+       "30472525"
+      ],
+      [
+       "dc6f5e9a",
+       "181ea60f"
+      ],
+      [
+       "eaaff938",
+       "f52cd30e"
+      ],
+      [
+       "f379b22a",
+       "c87fccde"
+      ],
+      [
+       "f4e5e1e4",
+       "e52c5697"
+      ],
+      [
+       "f91500eb",
+       "54f84ee0"
+      ],
+      [
+       "fc8e4daf",
+       "dc56f5a2"
+      ]
+     ],
+     "saves": 3,
+     "sets": 2,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "06ff21b4",
+     "5a9458b8"
+    ],
+    [
+     "06ff21b4",
+     "83cb5017"
+    ],
+    [
+     "126441a5",
+     "221ece68"
+    ],
+    [
+     "126441a5",
+     "2efd6825"
+    ],
+    [
+     "126441a5",
+     "7859ef69"
+    ],
+    [
+     "126441a5",
+     "866b8b8c"
+    ],
+    [
+     "181ea60f",
+     "dc6f5e9a"
+    ],
+    [
+     "30472525",
+     "9102221d"
+    ],
+    [
+     "30472525",
+     "d3a5b7c4"
+    ],
+    [
+     "30472525",
+     "fd9c4b8e"
+    ],
+    [
+     "3dad1679",
+     "0b6adb93"
+    ],
+    [
+     "54f84ee0",
+     "f91500eb"
+    ],
+    [
+     "5b2f1205",
+     "20595ba2"
+    ],
+    [
+     "5b2f1205",
+     "3216ff1d"
+    ],
+    [
+     "5b2f1205",
+     "7cd2468c"
+    ],
+    [
+     "5b2f1205",
+     "ae90aa08"
+    ],
+    [
+     "6c9aa1b6",
+     "c34516c1"
+    ],
+    [
+     "78e73dd0",
+     "07ca98b8"
+    ],
+    [
+     "79f7931e",
+     "1da44bb7"
+    ],
+    [
+     "7bed779f",
+     "7e6c9ba8"
+    ],
+    [
+     "7bed779f",
+     "c0c11257"
+    ],
+    [
+     "8cf182e6",
+     "1442643f"
+    ],
+    [
+     "8cf182e6",
+     "54c2fbef"
+    ],
+    [
+     "8dc06053",
+     "8aa88651"
+    ],
+    [
+     "8dc06053",
+     "a657bdaf"
+    ],
+    [
+     "91d5115b",
+     "3331a592"
+    ],
+    [
+     "91d5115b",
+     "9c49f7c1"
+    ],
+    [
+     "c80b4e88",
+     "5cb1da92"
+    ],
+    [
+     "c87fccde",
+     "f379b22a"
+    ],
+    [
+     "dbb4e63c",
+     "b51e6208"
+    ],
+    [
+     "dc56f5a2",
+     "fc8e4daf"
+    ],
+    [
+     "e52c5697",
+     "f4e5e1e4"
+    ],
+    [
+     "f52cd30e",
+     "13e3192f"
+    ],
+    [
+     "f52cd30e",
+     "eaaff938"
+    ],
+    [
+     "f54b0e11",
+     "21e3517e"
+    ],
+    [
+     "f54b0e11",
+     "2c2966c9"
+    ],
+    [
+     "f54b0e11",
+     "56a8bbcb"
+    ],
+    [
+     "f54b0e11",
+     "d1f4b261"
+    ]
+   ]
+  },
+  "weaponspec_shotgun_sbs_default": {
+   "finishes": [
+    "80cdcb78"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 7,
+     "game_kits": 10,
+     "kit": "e05085ec",
+     "kit_slot": "f21bd861",
+     "kits": 10,
+     "neon_stock": true,
+     "parts": [
+      [
+       "45d2dda5",
+       "f9b1712a"
+      ],
+      [
+       "5c4171d6",
+       "807817cd"
+      ],
+      [
+       "69e99ebb",
+       "bc3a3488"
+      ],
+      [
+       "9adac390",
+       "a942a8e4"
+      ],
+      [
+       "fd7f40e7",
+       "6ccf0699"
+      ]
+     ],
+     "saves": 10,
+     "sets": 2,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 4,
+     "game_kits": 19,
+     "kit": "e05085ec",
+     "kit_slot": "f21bd861",
+     "kits": 19,
+     "neon_stock": true,
+     "parts": [
+      [
+       "45d2dda5",
+       "f9b1712a"
+      ],
+      [
+       "5c4171d6",
+       "807817cd"
+      ],
+      [
+       "69e99ebb",
+       "bc3a3488"
+      ],
+      [
+       "9adac390",
+       "a942a8e4"
+      ],
+      [
+       "fd7f40e7",
+       "6ccf0699"
+      ]
+     ],
+     "saves": 19,
+     "sets": 1,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "02474cd2",
+     "060d3680"
+    ],
+    [
+     "3dad1679",
+     "acbd5fb5"
+    ],
+    [
+     "6c9aa1b6",
+     "d31f8092"
+    ],
+    [
+     "6ccf0699",
+     "e9322bd2"
+    ],
+    [
+     "6ccf0699",
+     "fd7f40e7"
+    ],
+    [
+     "79f7931e",
+     "cb17a2d9"
+    ],
+    [
+     "807817cd",
+     "5c4171d6"
+    ],
+    [
+     "8a4b2eab",
+     "a360cdc3"
+    ],
+    [
+     "8cf182e6",
+     "54c2fbef"
+    ],
+    [
+     "8cf182e6",
+     "582c82c2"
+    ],
+    [
+     "a942a8e4",
+     "9adac390"
+    ],
+    [
+     "aa5f82d3",
+     "f81fd966"
+    ],
+    [
+     "bc3a3488",
+     "46ded10a"
+    ],
+    [
+     "bc3a3488",
+     "69e99ebb"
+    ],
+    [
+     "cb1baf9f",
+     "d79da045"
+    ],
+    [
+     "e52c5697",
+     "f4e5e1e4"
+    ],
+    [
+     "f9b1712a",
+     "45d2dda5"
+    ],
+    [
+     "f9b1712a",
+     "6ca6ef41"
+    ],
+    [
+     "fe733dbc",
+     "067cccdf"
+    ],
+    [
+     "fe733dbc",
+     "20905ee8"
+    ],
+    [
+     "fe733dbc",
+     "4e333aa1"
+    ],
+    [
+     "fe733dbc",
+     "532474f4"
+    ],
+    [
+     "fe733dbc",
+     "68ef94e5"
+    ],
+    [
+     "fe733dbc",
+     "78e74079"
+    ],
+    [
+     "fe733dbc",
+     "e39a82fc"
+    ],
+    [
+     "fe733dbc",
+     "f4cb297c"
+    ],
+    [
+     "fe733dbc",
+     "f65ca880"
+    ]
+   ]
+  },
+  "weaponspec_shotgun_sbs_short": {
+   "finishes": [
+    "8be3aa44",
+    "d7979f08"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 4,
+     "game_kits": 1,
+     "kit": "d9140c1b",
+     "kit_slot": "b0516924",
+     "kits": 1,
+     "neon_stock": true,
+     "parts": [
+      [
+       "5c4171d6",
+       "807817cd"
+      ],
+      [
+       "e45a9c68",
+       "fd961ec4"
+      ],
+      [
+       "f3a33959",
+       "79440892"
+      ],
+      [
+       "fd7f40e7",
+       "4149810c"
+      ]
+     ],
+     "saves": 1,
+     "sets": 1,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 7,
+     "game_kits": 1,
+     "kit": "d9140c1b",
+     "kit_slot": "b0516924",
+     "kits": 1,
+     "neon_stock": true,
+     "parts": [
+      [
+       "5c4171d6",
+       "807817cd"
+      ],
+      [
+       "e45a9c68",
+       "fd961ec4"
+      ],
+      [
+       "f3a33959",
+       "79440892"
+      ],
+      [
+       "fd7f40e7",
+       "4149810c"
+      ]
+     ],
+     "saves": 1,
+     "sets": 1,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "4149810c",
+     "fd7f40e7"
+    ],
+    [
+     "79440892",
+     "f3a33959"
+    ],
+    [
+     "807817cd",
+     "5c4171d6"
+    ],
+    [
+     "fd961ec4",
+     "e45a9c68"
+    ]
+   ]
+  },
+  "weaponspec_shotgun_semiauto_default": {
+   "finishes": [
+    "fe7650ac"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 7,
+     "game_kits": 10,
+     "kit": "afc4ab95",
+     "kit_slot": "8272885d",
+     "kits": 10,
+     "neon_stock": true,
+     "parts": [
+      [
+       "133f2640",
+       "08666f6b"
+      ],
+      [
+       "253e19b9",
+       "5a55e8e9"
+      ],
+      [
+       "40059eff",
+       "c5e7243d"
+      ],
+      [
+       "9a6a41bf",
+       "7d6dc864"
+      ],
+      [
+       "af353fb4",
+       "c745b43a"
+      ],
+      [
+       "b139ca1c",
+       "456c2f82"
+      ],
+      [
+       "b7b07b91",
+       "5155be97"
+      ],
+      [
+       "ddc9a6ab",
+       "622b3526"
+      ],
+      [
+       "faab9e05",
+       "700de90d"
+      ]
+     ],
+     "saves": 10,
+     "sets": 2,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 8,
+     "game_kits": 4,
+     "kit": "afc4ab95",
+     "kit_slot": "8272885d",
+     "kits": 4,
+     "neon_stock": true,
+     "parts": [
+      [
+       "133f2640",
+       "08666f6b"
+      ],
+      [
+       "253e19b9",
+       "5a55e8e9"
+      ],
+      [
+       "40059eff",
+       "c5e7243d"
+      ],
+      [
+       "9a6a41bf",
+       "7d6dc864"
+      ],
+      [
+       "af353fb4",
+       "c745b43a"
+      ],
+      [
+       "b139ca1c",
+       "456c2f82"
+      ],
+      [
+       "b7b07b91",
+       "5155be97"
+      ],
+      [
+       "ddc9a6ab",
+       "622b3526"
+      ],
+      [
+       "faab9e05",
+       "700de90d"
+      ]
+     ],
+     "saves": 4,
+     "sets": 2,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "02474cd2",
+     "0051bd75"
+    ],
+    [
+     "02474cd2",
+     "8355a9a7"
+    ],
+    [
+     "06ff21b4",
+     "36122a02"
+    ],
+    [
+     "06ff21b4",
+     "772a31f1"
+    ],
+    [
+     "08666f6b",
+     "133f2640"
+    ],
+    [
+     "08666f6b",
+     "150e12cb"
+    ],
+    [
+     "1cbb0a19",
+     "1f2c7a09"
+    ],
+    [
+     "1cbb0a19",
+     "48c419ae"
+    ],
+    [
+     "32abec53",
+     "0fc225cc"
+    ],
+    [
+     "32abec53",
+     "39fb7a3e"
+    ],
+    [
+     "3dad1679",
+     "acbd5fb5"
+    ],
+    [
+     "3eb31eb3",
+     "e763247b"
+    ],
+    [
+     "45302dec",
+     "04443666"
+    ],
+    [
+     "456c2f82",
+     "56b59515"
+    ],
+    [
+     "456c2f82",
+     "5baf210b"
+    ],
+    [
+     "456c2f82",
+     "b139ca1c"
+    ],
+    [
+     "5155be97",
+     "b7b07b91"
+    ],
+    [
+     "5a55e8e9",
+     "253e19b9"
+    ],
+    [
+     "5a55e8e9",
+     "32e43505"
+    ],
+    [
+     "622b3526",
+     "ddc9a6ab"
+    ],
+    [
+     "6c9aa1b6",
+     "86868bac"
+    ],
+    [
+     "6c9aa1b6",
+     "d31f8092"
+    ],
+    [
+     "6c9aa1b6",
+     "efff2da7"
+    ],
+    [
+     "700de90d",
+     "d58b8db8"
+    ],
+    [
+     "700de90d",
+     "faab9e05"
+    ],
+    [
+     "79f7931e",
+     "3807ce70"
+    ],
+    [
+     "7a03bc8c",
+     "153adeb3"
+    ],
+    [
+     "7d6dc864",
+     "9345b376"
+    ],
+    [
+     "7d6dc864",
+     "9a6a41bf"
+    ],
+    [
+     "8cf182e6",
+     "1c187b1f"
+    ],
+    [
+     "8cf182e6",
+     "e26e8098"
+    ],
+    [
+     "9d70dbeb",
+     "627920eb"
+    ],
+    [
+     "9d70dbeb",
+     "66c46719"
+    ],
+    [
+     "aa5f82d3",
+     "f81fd966"
+    ],
+    [
+     "c312a58a",
+     "1f587e2c"
+    ],
+    [
+     "c312a58a",
+     "5746bc56"
+    ],
+    [
+     "c5e7243d",
+     "40059eff"
+    ],
+    [
+     "c745b43a",
+     "af353fb4"
+    ],
+    [
+     "cb1baf9f",
+     "4584c959"
+    ],
+    [
+     "cb1baf9f",
+     "6631f6d1"
+    ],
+    [
+     "e52c5697",
+     "f4e5e1e4"
+    ]
+   ]
+  },
+  "weaponspec_shotgun_semiauto_short": {
+   "finishes": [
+    "92ac39dc"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 7,
+     "game_kits": 1,
+     "kit": "14d0f57d",
+     "kit_slot": "36f489ad",
+     "kits": 1,
+     "neon_stock": false,
+     "parts": [
+      [
+       "133f2640",
+       "08666f6b"
+      ],
+      [
+       "22a082d6",
+       "760574e6"
+      ],
+      [
+       "253e19b9",
+       "5a55e8e9"
+      ],
+      [
+       "40059eff",
+       "c5e7243d"
+      ],
+      [
+       "8550178b",
+       "8fec1282"
+      ],
+      [
+       "96728c19",
+       "20e28791"
+      ],
+      [
+       "af353fb4",
+       "c745b43a"
+      ],
+      [
+       "b139ca1c",
+       "456c2f82"
+      ],
+      [
+       "b7b07b91",
+       "5155be97"
+      ]
+     ],
+     "saves": 1,
+     "sets": 2,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 8,
+     "game_kits": 1,
+     "kit": "14d0f57d",
+     "kit_slot": "36f489ad",
+     "kits": 1,
+     "neon_stock": false,
+     "parts": [
+      [
+       "133f2640",
+       "08666f6b"
+      ],
+      [
+       "22a082d6",
+       "760574e6"
+      ],
+      [
+       "253e19b9",
+       "5a55e8e9"
+      ],
+      [
+       "40059eff",
+       "c5e7243d"
+      ],
+      [
+       "8550178b",
+       "8fec1282"
+      ],
+      [
+       "96728c19",
+       "20e28791"
+      ],
+      [
+       "af353fb4",
+       "c745b43a"
+      ],
+      [
+       "b139ca1c",
+       "456c2f82"
+      ],
+      [
+       "b7b07b91",
+       "5155be97"
+      ]
+     ],
+     "saves": 1,
+     "sets": 1,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "02474cd2",
+     "b7875fa7"
+    ],
+    [
+     "08666f6b",
+     "133f2640"
+    ],
+    [
+     "08666f6b",
+     "150e12cb"
+    ],
+    [
+     "1cbb0a19",
+     "1164de7a"
+    ],
+    [
+     "1cbb0a19",
+     "1f2c7a09"
+    ],
+    [
+     "1cbb0a19",
+     "4660e404"
+    ],
+    [
+     "1cbb0a19",
+     "48c419ae"
+    ],
+    [
+     "1cbb0a19",
+     "5b2282c2"
+    ],
+    [
+     "1cbb0a19",
+     "5d09423c"
+    ],
+    [
+     "1cbb0a19",
+     "7168af4e"
+    ],
+    [
+     "1cbb0a19",
+     "f414bf6d"
+    ],
+    [
+     "20e28791",
+     "96728c19"
+    ],
+    [
+     "32abec53",
+     "0fc225cc"
+    ],
+    [
+     "32abec53",
+     "39fb7a3e"
+    ],
+    [
+     "3dad1679",
+     "eda7df36"
+    ],
+    [
+     "3eb31eb3",
+     "e763247b"
+    ],
+    [
+     "45302dec",
+     "51459cb0"
+    ],
+    [
+     "456c2f82",
+     "5baf210b"
+    ],
+    [
+     "456c2f82",
+     "b139ca1c"
+    ],
+    [
+     "5155be97",
+     "b7b07b91"
+    ],
+    [
+     "5a55e8e9",
+     "253e19b9"
+    ],
+    [
+     "5a55e8e9",
+     "32e43505"
+    ],
+    [
+     "6c9aa1b6",
+     "d31f8092"
+    ],
+    [
+     "760574e6",
+     "22a082d6"
+    ],
+    [
+     "760574e6",
+     "a56cb0f0"
+    ],
+    [
+     "7a03bc8c",
+     "153adeb3"
+    ],
+    [
+     "7a03bc8c",
+     "433e203a"
+    ],
+    [
+     "8cf182e6",
+     "5076dd80"
+    ],
+    [
+     "8fec1282",
+     "8550178b"
+    ],
+    [
+     "9d70dbeb",
+     "fa5b17cf"
+    ],
+    [
+     "aa5f82d3",
+     "ee29ef74"
+    ],
+    [
+     "c312a58a",
+     "1d5511e3"
+    ],
+    [
+     "c5e7243d",
+     "40059eff"
+    ],
+    [
+     "c745b43a",
+     "af353fb4"
+    ],
+    [
+     "cb1baf9f",
+     "d79da045"
+    ]
+   ]
+  },
+  "weaponspec_smg_assault_default": {
+   "finishes": [],
+   "kits": {
+    "0": {
+     "editor_kits": 3,
+     "game_kits": 5,
+     "kit": "bd4cc99d",
+     "kit_slot": "240e43d6",
+     "kits": 5,
+     "neon_stock": true,
+     "parts": [
+      [
+       "01ce1635",
+       "126d51dc"
+      ],
+      [
+       "4fcd4837",
+       "0685733c"
+      ],
+      [
+       "52b9baa4",
+       "2b99cee9"
+      ],
+      [
+       "6c3bd892",
+       "611cbaf9"
+      ],
+      [
+       "76c78d85",
+       "11df8310"
+      ],
+      [
+       "b4a7d269",
+       "b738d1ce"
+      ],
+      [
+       "c4b8e144",
+       "6844819b"
+      ],
+      [
+       "fb877597",
+       "a57aa164"
+      ],
+      [
+       "fd54e5a5",
+       "6cb52305"
+      ]
+     ],
+     "saves": 5,
+     "sets": 1,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 0,
+     "game_kits": 4,
+     "kit": "bd4cc99d",
+     "kit_slot": "240e43d6",
+     "kits": 4,
+     "neon_stock": false,
+     "parts": [
+      [
+       "085e77e2",
+       "11df8310"
+      ],
+      [
+       "099c11c0",
+       "a57aa164"
+      ],
+      [
+       "14f20fac",
+       "2b99cee9"
+      ],
+      [
+       "2744ac1c",
+       "4b8c477a"
+      ],
+      [
+       "64e96cf1",
+       "96782f63"
+      ],
+      [
+       "907acd59",
+       "6cb52305"
+      ],
+      [
+       "b3abefdd",
+       "75df018b"
+      ],
+      [
+       "b4a7d269",
+       "b738d1ce"
+      ],
+      [
+       "c3afc9e7",
+       "126d51dc"
+      ],
+      [
+       "c4b8e144",
+       "6844819b"
+      ],
+      [
+       "d389cb9d",
+       "611cbaf9"
+      ],
+      [
+       "e953afeb",
+       "0685733c"
+      ]
+     ],
+     "saves": 4,
+     "sets": 2,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "0685733c",
+     "4fcd4837"
+    ],
+    [
+     "0685733c",
+     "e953afeb"
+    ],
+    [
+     "11df8310",
+     "085e77e2"
+    ],
+    [
+     "11df8310",
+     "76c78d85"
+    ],
+    [
+     "11df8310",
+     "f9ac5a7e"
+    ],
+    [
+     "126d51dc",
+     "01ce1635"
+    ],
+    [
+     "126d51dc",
+     "19c66212"
+    ],
+    [
+     "126d51dc",
+     "c3afc9e7"
+    ],
+    [
+     "2b99cee9",
+     "14f20fac"
+    ],
+    [
+     "2b99cee9",
+     "52b9baa4"
+    ],
+    [
+     "3dad1679",
+     "d217d669"
+    ],
+    [
+     "45302dec",
+     "57ede785"
+    ],
+    [
+     "4b8c477a",
+     "2744ac1c"
+    ],
+    [
+     "4b8c477a",
+     "6c65fc44"
+    ],
+    [
+     "611cbaf9",
+     "6c3bd892"
+    ],
+    [
+     "611cbaf9",
+     "d389cb9d"
+    ],
+    [
+     "6844819b",
+     "c4b8e144"
+    ],
+    [
+     "6cb52305",
+     "907acd59"
+    ],
+    [
+     "6cb52305",
+     "fd54e5a5"
+    ],
+    [
+     "75df018b",
+     "b3abefdd"
+    ],
+    [
+     "79f7931e",
+     "b60e6ab5"
+    ],
+    [
+     "8d89d952",
+     "920e9e16"
+    ],
+    [
+     "96782f63",
+     "64e96cf1"
+    ],
+    [
+     "9d70dbeb",
+     "e969d86d"
+    ],
+    [
+     "a57aa164",
+     "099c11c0"
+    ],
+    [
+     "a57aa164",
+     "fb877597"
+    ],
+    [
+     "b738d1ce",
+     "b4a7d269"
+    ],
+    [
+     "c312a58a",
+     "1d5511e3"
+    ],
+    [
+     "cb1baf9f",
+     "d79da045"
+    ],
+    [
+     "cf468d2a",
+     "2009227d"
+    ]
+   ]
+  },
+  "weaponspec_smg_combatpdw_default": {
+   "finishes": [
+    "53371ed1",
+    "879291fc"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 3,
+     "game_kits": 6,
+     "kit": "22b49bd0",
+     "kit_slot": "da649db4",
+     "kits": 6,
+     "neon_stock": false,
+     "parts": [
+      [
+       "3cff68a3",
+       "0a2fbfbf"
+      ],
+      [
+       "4ccbd616",
+       "b51271a3"
+      ],
+      [
+       "522c1f88",
+       "62d1d25b"
+      ],
+      [
+       "644e96cb",
+       "55f8e085"
+      ],
+      [
+       "714b5153",
+       "361267d8"
+      ],
+      [
+       "e5283e1e",
+       "3f4a106c"
+      ],
+      [
+       "e961e031",
+       "94972206"
+      ],
+      [
+       "f70beed4",
+       "42d8c40d"
+      ]
+     ],
+     "saves": 6,
+     "sets": 3,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 0,
+     "game_kits": 10,
+     "kit": "22b49bd0",
+     "kit_slot": "da649db4",
+     "kits": 10,
+     "neon_stock": false,
+     "parts": [
+      [
+       "3cff68a3",
+       "0a2fbfbf"
+      ],
+      [
+       "4ccbd616",
+       "b51271a3"
+      ],
+      [
+       "522c1f88",
+       "62d1d25b"
+      ],
+      [
+       "644e96cb",
+       "55f8e085"
+      ],
+      [
+       "714b5153",
+       "361267d8"
+      ],
+      [
+       "e5283e1e",
+       "3f4a106c"
+      ],
+      [
+       "e961e031",
+       "94972206"
+      ],
+      [
+       "f70beed4",
+       "42d8c40d"
+      ]
+     ],
+     "saves": 10,
+     "sets": 1,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "039023fe",
+     "49e0c731"
+    ],
+    [
+     "039023fe",
+     "4b9d4aa6"
+    ],
+    [
+     "06ff21b4",
+     "870d5079"
+    ],
+    [
+     "0a2fbfbf",
+     "3cff68a3"
+    ],
+    [
+     "0a2fbfbf",
+     "61691d5a"
+    ],
+    [
+     "0a2fbfbf",
+     "7de6435a"
+    ],
+    [
+     "0a2fbfbf",
+     "c2ecaad7"
+    ],
+    [
+     "0d6177da",
+     "114bdf5f"
+    ],
+    [
+     "1bfc5d88",
+     "d2943d8a"
+    ],
+    [
+     "361267d8",
+     "714b5153"
+    ],
+    [
+     "361267d8",
+     "f85866c0"
+    ],
+    [
+     "3dad1679",
+     "d217d669"
+    ],
+    [
+     "3dad1679",
+     "eda7df36"
+    ],
+    [
+     "3f4a106c",
+     "e5283e1e"
+    ],
+    [
+     "42d8c40d",
+     "f70beed4"
+    ],
+    [
+     "45302dec",
+     "962344d2"
+    ],
+    [
+     "45302dec",
+     "a20e9486"
+    ],
+    [
+     "55f8e085",
+     "169d84b4"
+    ],
+    [
+     "55f8e085",
+     "644e96cb"
+    ],
+    [
+     "55f8e085",
+     "7149c682"
+    ],
+    [
+     "62d1d25b",
+     "522c1f88"
+    ],
+    [
+     "79f7931e",
+     "b60e6ab5"
+    ],
+    [
+     "8d89d952",
+     "b6030da8"
+    ],
+    [
+     "94972206",
+     "e961e031"
+    ],
+    [
+     "9858187f",
+     "0a128596"
+    ],
+    [
+     "9858187f",
+     "ee8220ad"
+    ],
+    [
+     "9d70dbeb",
+     "a7c66592"
+    ],
+    [
+     "aa5f82d3",
+     "ee29ef74"
+    ],
+    [
+     "b51271a3",
+     "4ccbd616"
+    ],
+    [
+     "c312a58a",
+     "1f587e2c"
+    ],
+    [
+     "cb1baf9f",
+     "d79da045"
+    ],
+    [
+     "cf468d2a",
+     "2009227d"
+    ],
+    [
+     "e52c5697",
+     "f4e5e1e4"
+    ]
+   ]
+  },
+  "weaponspec_smg_compact_default": {
+   "finishes": [
+    "6856d78e",
+    "9da186b7"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 3,
+     "game_kits": 4,
+     "kit": "7cbc35a1",
+     "kit_slot": "a67d2c84",
+     "kits": 4,
+     "neon_stock": true,
+     "parts": [
+      [
+       "2457d75e",
+       "94371c67"
+      ],
+      [
+       "4e2d2c4c",
+       "7916d777"
+      ],
+      [
+       "4e61a277",
+       "04f5e469"
+      ],
+      [
+       "899b9e02",
+       "8e2a190e"
+      ],
+      [
+       "b1907884",
+       "019d465d"
+      ],
+      [
+       "bbd88cdb",
+       "0bd4da2f"
+      ],
+      [
+       "c29f75cd",
+       "3b353f5e"
+      ],
+      [
+       "d8153d4c",
+       "b2e1e28f"
+      ],
+      [
+       "fa3c2134",
+       "9ed73a92"
+      ]
+     ],
+     "saves": 4,
+     "sets": 2,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 3,
+     "game_kits": 5,
+     "kit": "7cbc35a1",
+     "kit_slot": "a67d2c84",
+     "kits": 5,
+     "neon_stock": true,
+     "parts": [
+      [
+       "2457d75e",
+       "94371c67"
+      ],
+      [
+       "4e2d2c4c",
+       "7916d777"
+      ],
+      [
+       "4e61a277",
+       "04f5e469"
+      ],
+      [
+       "899b9e02",
+       "8e2a190e"
+      ],
+      [
+       "b1907884",
+       "019d465d"
+      ],
+      [
+       "bbd88cdb",
+       "0bd4da2f"
+      ],
+      [
+       "c29f75cd",
+       "3b353f5e"
+      ],
+      [
+       "d8153d4c",
+       "b2e1e28f"
+      ],
+      [
+       "fa3c2134",
+       "9ed73a92"
+      ]
+     ],
+     "saves": 5,
+     "sets": 1,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "019d465d",
+     "a093831e"
+    ],
+    [
+     "019d465d",
+     "b1907884"
+    ],
+    [
+     "019d465d",
+     "bb150cd0"
+    ],
+    [
+     "04f5e469",
+     "44ec8f8d"
+    ],
+    [
+     "04f5e469",
+     "4e61a277"
+    ],
+    [
+     "06ff21b4",
+     "d4093504"
+    ],
+    [
+     "0bd4da2f",
+     "bbd88cdb"
+    ],
+    [
+     "3b353f5e",
+     "c29f75cd"
+    ],
+    [
+     "3bf0f8d3",
+     "6a8af0cd"
+    ],
+    [
+     "7916d777",
+     "4e2d2c4c"
+    ],
+    [
+     "8e2a190e",
+     "1d930fcf"
+    ],
+    [
+     "8e2a190e",
+     "899b9e02"
+    ],
+    [
+     "94371c67",
+     "2457d75e"
+    ],
+    [
+     "94371c67",
+     "ff378d1e"
+    ],
+    [
+     "9d70dbeb",
+     "4893e3a9"
+    ],
+    [
+     "9ed73a92",
+     "fa3c2134"
+    ],
+    [
+     "a13895f5",
+     "d28899ab"
+    ],
+    [
+     "b2e1e28f",
+     "d8153d4c"
+    ],
+    [
+     "b77890ee",
+     "e08cc7d5"
+    ],
+    [
+     "c312a58a",
+     "1f587e2c"
+    ],
+    [
+     "e52c5697",
+     "f4e5e1e4"
+    ],
+    [
+     "ff43f038",
+     "7579a82d"
+    ],
+    [
+     "ff43f038",
+     "e50a1916"
+    ]
+   ]
+  },
+  "weaponspec_smg_compact_short": {
+   "finishes": [
+    "e2e00556"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 3,
+     "game_kits": 4,
+     "kit": "7d2c4648",
+     "kit_slot": "b548f796",
+     "kits": 4,
+     "neon_stock": false,
+     "parts": [
+      [
+       "1ae3c596",
+       "b6760ecd"
+      ],
+      [
+       "4e61a277",
+       "04f5e469"
+      ],
+      [
+       "899b9e02",
+       "8e2a190e"
+      ],
+      [
+       "bbd88cdb",
+       "0bd4da2f"
+      ],
+      [
+       "c29f75cd",
+       "3b353f5e"
+      ],
+      [
+       "d8153d4c",
+       "b2e1e28f"
+      ],
+      [
+       "deea4961",
+       "8bc7f872"
+      ],
+      [
+       "e8f5609a",
+       "15336ab2"
+      ],
+      [
+       "fa3c2134",
+       "9ed73a92"
+      ]
+     ],
+     "saves": 4,
+     "sets": 1,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 0,
+     "game_kits": 4,
+     "kit": "7d2c4648",
+     "kit_slot": "b548f796",
+     "kits": 4,
+     "neon_stock": false,
+     "parts": [
+      [
+       "1ae3c596",
+       "b6760ecd"
+      ],
+      [
+       "4e61a277",
+       "04f5e469"
+      ],
+      [
+       "899b9e02",
+       "8e2a190e"
+      ],
+      [
+       "bbd88cdb",
+       "0bd4da2f"
+      ],
+      [
+       "c29f75cd",
+       "3b353f5e"
+      ],
+      [
+       "d8153d4c",
+       "b2e1e28f"
+      ],
+      [
+       "deea4961",
+       "8bc7f872"
+      ],
+      [
+       "e8f5609a",
+       "15336ab2"
+      ],
+      [
+       "fa3c2134",
+       "9ed73a92"
+      ]
+     ],
+     "saves": 4,
+     "sets": 1,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "04f5e469",
+     "4e61a277"
+    ],
+    [
+     "0bd4da2f",
+     "bbd88cdb"
+    ],
+    [
+     "15336ab2",
+     "e8f5609a"
+    ],
+    [
+     "3b353f5e",
+     "c29f75cd"
+    ],
+    [
+     "8bc7f872",
+     "deea4961"
+    ],
+    [
+     "8e2a190e",
+     "899b9e02"
+    ],
+    [
+     "9ed73a92",
+     "fa3c2134"
+    ],
+    [
+     "b2e1e28f",
+     "d8153d4c"
+    ],
+    [
+     "b6760ecd",
+     "1ae3c596"
+    ]
+   ]
+  },
+  "weaponspec_smg_heavy_default": {
+   "finishes": [
+    "0a9f3c6b",
+    "2734929a",
+    "7ac01354"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 3,
+     "game_kits": 5,
+     "kit": "e3124708",
+     "kit_slot": "7fd4b26a",
+     "kits": 5,
+     "neon_stock": true,
+     "parts": [
+      [
+       "242be9f9",
+       "30cf1788"
+      ],
+      [
+       "2675cbce",
+       "5c9c0f40"
+      ],
+      [
+       "36d3fbc8",
+       "ac1dba19"
+      ],
+      [
+       "391e558f",
+       "2addcb32"
+      ],
+      [
+       "8b1fc4ec",
+       "69b0600c"
+      ],
+      [
+       "b4331dce",
+       "7f55cbdf"
+      ],
+      [
+       "b6f760c8",
+       "5ce0481a"
+      ],
+      [
+       "e7c6e159",
+       "017ab80b"
+      ],
+      [
+       "fa88db8a",
+       "369f6322"
+      ]
+     ],
+     "saves": 5,
+     "sets": 1,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 3,
+     "game_kits": 4,
+     "kit": "e3124708",
+     "kit_slot": "7fd4b26a",
+     "kits": 4,
+     "neon_stock": true,
+     "parts": [
+      [
+       "242be9f9",
+       "30cf1788"
+      ],
+      [
+       "2675cbce",
+       "5c9c0f40"
+      ],
+      [
+       "36d3fbc8",
+       "ac1dba19"
+      ],
+      [
+       "391e558f",
+       "2addcb32"
+      ],
+      [
+       "8b1fc4ec",
+       "69b0600c"
+      ],
+      [
+       "b4331dce",
+       "7f55cbdf"
+      ],
+      [
+       "b6f760c8",
+       "5ce0481a"
+      ],
+      [
+       "e7c6e159",
+       "017ab80b"
+      ],
+      [
+       "fa88db8a",
+       "369f6322"
+      ]
+     ],
+     "saves": 4,
+     "sets": 2,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "017ab80b",
+     "0afd1ebb"
+    ],
+    [
+     "017ab80b",
+     "e7c6e159"
+    ],
+    [
+     "02474cd2",
+     "b7875fa7"
+    ],
+    [
+     "2addcb32",
+     "391e558f"
+    ],
+    [
+     "30cf1788",
+     "242be9f9"
+    ],
+    [
+     "30cf1788",
+     "29fe1666"
+    ],
+    [
+     "30cf1788",
+     "33572918"
+    ],
+    [
+     "369f6322",
+     "dd72bc5b"
+    ],
+    [
+     "369f6322",
+     "fa88db8a"
+    ],
+    [
+     "3dad1679",
+     "eda7df36"
+    ],
+    [
+     "45302dec",
+     "85d3f618"
+    ],
+    [
+     "5c9c0f40",
+     "2675cbce"
+    ],
+    [
+     "5ce0481a",
+     "b6f760c8"
+    ],
+    [
+     "69b0600c",
+     "8b1fc4ec"
+    ],
+    [
+     "69b0600c",
+     "8ef369cf"
+    ],
+    [
+     "69b0600c",
+     "c7588786"
+    ],
+    [
+     "6c9aa1b6",
+     "8313a282"
+    ],
+    [
+     "6c9aa1b6",
+     "d31f8092"
+    ],
+    [
+     "79f7931e",
+     "ae2d52d1"
+    ],
+    [
+     "79f7931e",
+     "d4945bb4"
+    ],
+    [
+     "7f55cbdf",
+     "b4331dce"
+    ],
+    [
+     "8cf182e6",
+     "09c25673"
+    ],
+    [
+     "9adae7b0",
+     "9cfb47da"
+    ],
+    [
+     "9adae7b0",
+     "bb392b7a"
+    ],
+    [
+     "9d70dbeb",
+     "9aa78c44"
+    ],
+    [
+     "aa5f82d3",
+     "ee48331d"
+    ],
+    [
+     "ac1dba19",
+     "36d3fbc8"
+    ],
+    [
+     "c312a58a",
+     "1d5511e3"
+    ],
+    [
+     "c9d50f23",
+     "1ac7c5f2"
+    ],
+    [
+     "c9d50f23",
+     "8ff858a5"
+    ],
+    [
+     "cb1baf9f",
+     "d79da045"
+    ],
+    [
+     "cb1baf9f",
+     "dd8e932c"
+    ]
+   ]
+  },
+  "weaponspec_smg_machine_default": {
+   "finishes": [
+    "4c727943",
+    "f7d3f9b2"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 0,
+     "game_kits": 6,
+     "kit": "37997652",
+     "kit_slot": "9aaba63a",
+     "kits": 6,
+     "neon_stock": true,
+     "parts": [
+      [
+       "337a2262",
+       "ba02e018"
+      ],
+      [
+       "489b0de0",
+       "838cabce"
+      ],
+      [
+       "49162828",
+       "aef16385"
+      ],
+      [
+       "4b1e4104",
+       "93ee22b5"
+      ],
+      [
+       "b3d32870",
+       "aa706eb4"
+      ],
+      [
+       "f88a2d13",
+       "397d4a02"
+      ]
+     ],
+     "saves": 6,
+     "sets": 1,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 0,
+     "game_kits": 6,
+     "kit": "37997652",
+     "kit_slot": "9aaba63a",
+     "kits": 6,
+     "neon_stock": true,
+     "parts": [
+      [
+       "337a2262",
+       "ba02e018"
+      ],
+      [
+       "489b0de0",
+       "838cabce"
+      ],
+      [
+       "49162828",
+       "aef16385"
+      ],
+      [
+       "4b1e4104",
+       "93ee22b5"
+      ],
+      [
+       "b3d32870",
+       "aa706eb4"
+      ],
+      [
+       "f88a2d13",
+       "397d4a02"
+      ]
+     ],
+     "saves": 6,
+     "sets": 1,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "1f432527",
+     "18270c44"
+    ],
+    [
+     "397d4a02",
+     "f88a2d13"
+    ],
+    [
+     "5bcc2e89",
+     "c81450e7"
+    ],
+    [
+     "838cabce",
+     "489b0de0"
+    ],
+    [
+     "838cabce",
+     "5d73b76b"
+    ],
+    [
+     "93ee22b5",
+     "4b1e4104"
+    ],
+    [
+     "a0fa1d37",
+     "b06b0820"
+    ],
+    [
+     "aa706eb4",
+     "b3d32870"
+    ],
+    [
+     "aef16385",
+     "49162828"
+    ],
+    [
+     "aef16385",
+     "d2f842e1"
+    ],
+    [
+     "ba02e018",
+     "337a2262"
+    ]
+   ]
+  },
+  "weaponspec_smg_micro_default": {
+   "finishes": [
+    "71500633",
+    "7334a196",
+    "9b775a81"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 0,
+     "game_kits": 6,
+     "kit": "d01bfe8c",
+     "kit_slot": "fe5d2084",
+     "kits": 6,
+     "neon_stock": true,
+     "parts": [
+      [
+       "06cacffe",
+       "6ba562d4"
+      ],
+      [
+       "12706346",
+       "6a73547b"
+      ],
+      [
+       "136b939b",
+       "453e6ecd"
+      ],
+      [
+       "1878be48",
+       "f3be9dab"
+      ],
+      [
+       "9b4bd939",
+       "bdd96fbd"
+      ],
+      [
+       "cd059395",
+       "867cce97"
+      ],
+      [
+       "f03f917d",
+       "9bae6e9d"
+      ]
+     ],
+     "saves": 6,
+     "sets": 1,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 0,
+     "game_kits": 6,
+     "kit": "d01bfe8c",
+     "kit_slot": "fe5d2084",
+     "kits": 6,
+     "neon_stock": true,
+     "parts": [
+      [
+       "06cacffe",
+       "6ba562d4"
+      ],
+      [
+       "12706346",
+       "6a73547b"
+      ],
+      [
+       "136b939b",
+       "453e6ecd"
+      ],
+      [
+       "1878be48",
+       "f3be9dab"
+      ],
+      [
+       "9b4bd939",
+       "bdd96fbd"
+      ],
+      [
+       "cd059395",
+       "867cce97"
+      ],
+      [
+       "f03f917d",
+       "9bae6e9d"
+      ]
+     ],
+     "saves": 6,
+     "sets": 1,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "453e6ecd",
+     "136b939b"
+    ],
+    [
+     "6a73547b",
+     "12706346"
+    ],
+    [
+     "6ba562d4",
+     "06cacffe"
+    ],
+    [
+     "867cce97",
+     "cd059395"
+    ],
+    [
+     "9bae6e9d",
+     "f03f917d"
+    ],
+    [
+     "bdd96fbd",
+     "9b4bd939"
+    ],
+    [
+     "f3be9dab",
+     "1878be48"
+    ]
+   ]
+  },
+  "weaponspec_smg_tactical_default": {
+   "finishes": [],
+   "kits": {
+    "0": {
+     "editor_kits": 3,
+     "game_kits": 4,
+     "kit": "75c8891d",
+     "kit_slot": "7ac9b65d",
+     "kits": 4,
+     "neon_stock": false,
+     "parts": [
+      [
+       "297672f9",
+       "bca99c60"
+      ],
+      [
+       "442d530e",
+       "19b16714"
+      ],
+      [
+       "545a541e",
+       "38d5cdef"
+      ],
+      [
+       "94d17b46",
+       "75f4e212"
+      ],
+      [
+       "998f165b",
+       "943031fa"
+      ],
+      [
+       "b37607a3",
+       "01d7e02b"
+      ],
+      [
+       "f8463d1c",
+       "d753f217"
+      ]
+     ],
+     "saves": 4,
+     "sets": 1,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 0,
+     "game_kits": 4,
+     "kit": "75c8891d",
+     "kit_slot": "7ac9b65d",
+     "kits": 4,
+     "neon_stock": false,
+     "parts": [
+      [
+       "297672f9",
+       "bca99c60"
+      ],
+      [
+       "442d530e",
+       "19b16714"
+      ],
+      [
+       "545a541e",
+       "38d5cdef"
+      ],
+      [
+       "94d17b46",
+       "75f4e212"
+      ],
+      [
+       "998f165b",
+       "943031fa"
+      ],
+      [
+       "b37607a3",
+       "01d7e02b"
+      ],
+      [
+       "f8463d1c",
+       "d753f217"
+      ]
+     ],
+     "saves": 4,
+     "sets": 1,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "01d7e02b",
+     "b37607a3"
+    ],
+    [
+     "19b16714",
+     "442d530e"
+    ],
+    [
+     "38d5cdef",
+     "545a541e"
+    ],
+    [
+     "75f4e212",
+     "94d17b46"
+    ],
+    [
+     "943031fa",
+     "998f165b"
+    ],
+    [
+     "bca99c60",
+     "297672f9"
+    ],
+    [
+     "d753f217",
+     "f8463d1c"
+    ]
+   ]
+  },
+  "weaponspec_sniper_country_default": {
+   "finishes": [
+    "0369e5c7",
+    "50b817d4",
+    "639ca278",
+    "9d587f85"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 0,
+     "game_kits": 9,
+     "kit": "d7979509",
+     "kit_slot": "6a05d6bc",
+     "kits": 9,
+     "neon_stock": false,
+     "parts": [
+      [
+       "1c9e3639",
+       "7dc15439"
+      ],
+      [
+       "1ff63d70",
+       "45302dec"
+      ],
+      [
+       "246e6e8b",
+       "3272eedb"
+      ],
+      [
+       "3391b84c",
+       "5c17da18"
+      ],
+      [
+       "36122a02",
+       "06ff21b4"
+      ],
+      [
+       "3bae99b5",
+       "1fad91bb"
+      ],
+      [
+       "4bb7b050",
+       "1fbdd9e9"
+      ],
+      [
+       "77b7fb86",
+       "1360b058"
+      ],
+      [
+       "7803709a",
+       "aa5f82d3"
+      ],
+      [
+       "8890f5ad",
+       "8d89d952"
+      ],
+      [
+       "8c4b46b0",
+       "cf468d2a"
+      ],
+      [
+       "90b6c3d3",
+       "cb1baf9f"
+      ],
+      [
+       "947700f3",
+       "3dad1679"
+      ],
+      [
+       "ae2d52d1",
+       "79f7931e"
+      ],
+      [
+       "c7bf6a77",
+       "b495b78c"
+      ],
+      [
+       "f4e5e1e4",
+       "e52c5697"
+      ]
+     ],
+     "saves": 9,
+     "sets": 4,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 0,
+     "game_kits": 14,
+     "kit": "d7979509",
+     "kit_slot": "6a05d6bc",
+     "kits": 14,
+     "neon_stock": false,
+     "parts": [
+      [
+       "3968c3fa",
+       "5c17da18"
+      ],
+      [
+       "47e8b229",
+       "1fad91bb"
+      ],
+      [
+       "6a28ed32",
+       "1fbdd9e9"
+      ],
+      [
+       "c7bf6a77",
+       "b495b78c"
+      ],
+      [
+       "c9a22553",
+       "1360b058"
+      ],
+      [
+       "eac8528e",
+       "7dc15439"
+      ]
+     ],
+     "saves": 14,
+     "sets": 1,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "06ff21b4",
+     "36122a02"
+    ],
+    [
+     "06ff21b4",
+     "de512f86"
+    ],
+    [
+     "1360b058",
+     "77b7fb86"
+    ],
+    [
+     "1360b058",
+     "c9a22553"
+    ],
+    [
+     "1fad91bb",
+     "3bae99b5"
+    ],
+    [
+     "1fad91bb",
+     "47e8b229"
+    ],
+    [
+     "1fbdd9e9",
+     "4bb7b050"
+    ],
+    [
+     "1fbdd9e9",
+     "6a28ed32"
+    ],
+    [
+     "3272eedb",
+     "246e6e8b"
+    ],
+    [
+     "3272eedb",
+     "eead0309"
+    ],
+    [
+     "3dad1679",
+     "947700f3"
+    ],
+    [
+     "45302dec",
+     "1ff63d70"
+    ],
+    [
+     "5c17da18",
+     "29ce70c1"
+    ],
+    [
+     "5c17da18",
+     "3391b84c"
+    ],
+    [
+     "5c17da18",
+     "3968c3fa"
+    ],
+    [
+     "5c17da18",
+     "958608f1"
+    ],
+    [
+     "5c17da18",
+     "9c511527"
+    ],
+    [
+     "5c17da18",
+     "d9c532a7"
+    ],
+    [
+     "79f7931e",
+     "ae2d52d1"
+    ],
+    [
+     "7dc15439",
+     "1c9e3639"
+    ],
+    [
+     "7dc15439",
+     "d84aad93"
+    ],
+    [
+     "7dc15439",
+     "eac8528e"
+    ],
+    [
+     "8d89d952",
+     "8890f5ad"
+    ],
+    [
+     "aa5f82d3",
+     "7803709a"
+    ],
+    [
+     "b495b78c",
+     "c7bf6a77"
+    ],
+    [
+     "cb1baf9f",
+     "90b6c3d3"
+    ],
+    [
+     "cf468d2a",
+     "8c4b46b0"
+    ],
+    [
+     "e52c5697",
+     "f4e5e1e4"
+    ]
+   ]
+  },
+  "weaponspec_sniper_heavy_default": {
+   "finishes": [
+    "811509a3"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 3,
+     "game_kits": 1,
+     "kit": "8b6e8985",
+     "kit_slot": "3339b2cd",
+     "kits": 1,
+     "neon_stock": true,
+     "parts": [
+      [
+       "0e01b3bc",
+       "334cfbef"
+      ],
+      [
+       "267c1966",
+       "d3cae0dd"
+      ],
+      [
+       "365d973a",
+       "88ff161c"
+      ],
+      [
+       "3eeaa0f2",
+       "89a83161"
+      ],
+      [
+       "449bb9d2",
+       "f169c2c6"
+      ],
+      [
+       "517353fc",
+       "7debef7d"
+      ],
+      [
+       "544ed262",
+       "57625c88"
+      ],
+      [
+       "a140ad7e",
+       "38120d6d"
+      ],
+      [
+       "c225ffb3",
+       "26d668e6"
+      ]
+     ],
+     "saves": 1,
+     "sets": 2,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 0,
+     "game_kits": 4,
+     "kit": "8b6e8985",
+     "kit_slot": "3339b2cd",
+     "kits": 4,
+     "neon_stock": false,
+     "parts": [
+      [
+       "0e01b3bc",
+       "334cfbef"
+      ],
+      [
+       "267c1966",
+       "d3cae0dd"
+      ],
+      [
+       "365d973a",
+       "88ff161c"
+      ],
+      [
+       "3eeaa0f2",
+       "89a83161"
+      ],
+      [
+       "517353fc",
+       "7debef7d"
+      ],
+      [
+       "544ed262",
+       "57625c88"
+      ],
+      [
+       "5af60acd",
+       "f169c2c6"
+      ],
+      [
+       "9e322129",
+       "9a37e24f"
+      ],
+      [
+       "a140ad7e",
+       "38120d6d"
+      ],
+      [
+       "c225ffb3",
+       "26d668e6"
+      ]
+     ],
+     "saves": 4,
+     "sets": 2,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "26d668e6",
+     "c225ffb3"
+    ],
+    [
+     "334cfbef",
+     "0e01b3bc"
+    ],
+    [
+     "38120d6d",
+     "a140ad7e"
+    ],
+    [
+     "57625c88",
+     "544ed262"
+    ],
+    [
+     "7debef7d",
+     "517353fc"
+    ],
+    [
+     "88ff161c",
+     "365d973a"
+    ],
+    [
+     "89a83161",
+     "3eeaa0f2"
+    ],
+    [
+     "9a37e24f",
+     "9e322129"
+    ],
+    [
+     "d3cae0dd",
+     "267c1966"
+    ],
+    [
+     "f169c2c6",
+     "449bb9d2"
+    ],
+    [
+     "f169c2c6",
+     "5af60acd"
+    ]
+   ]
+  },
+  "weaponspec_sniper_hunter_adv": {
+   "finishes": [
+    "9ba43839"
+   ],
+   "kits": {},
+   "parts": []
+  },
+  "weaponspec_sniper_hunter_default": {
+   "finishes": [
+    "1d0118bb",
+    "d1f59b29",
+    "f2abae5d"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 0,
+     "game_kits": 8,
+     "kit": "cf5303f3",
+     "kit_slot": "e6700882",
+     "kits": 8,
+     "neon_stock": false,
+     "parts": [
+      [
+       "022e369b",
+       "b15a34ad"
+      ],
+      [
+       "5cab5062",
+       "a2738e95"
+      ],
+      [
+       "a18bc3b1",
+       "508ddb81"
+      ],
+      [
+       "a49b9c9d",
+       "17e5a82d"
+      ],
+      [
+       "bfaf7cc4",
+       "4760bda4"
+      ],
+      [
+       "f5ebd4a5",
+       "65c4047b"
+      ]
+     ],
+     "saves": 8,
+     "sets": 4,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 8,
+     "game_kits": 9,
+     "kit": "cf5303f3",
+     "kit_slot": "e6700882",
+     "kits": 9,
+     "neon_stock": false,
+     "parts": [
+      [
+       "0cdf0a9f",
+       "65c4047b"
+      ],
+      [
+       "5dbf1db8",
+       "508ddb81"
+      ],
+      [
+       "aeeeb143",
+       "17e5a82d"
+      ],
+      [
+       "dfb3d1e8",
+       "b15a34ad"
+      ],
+      [
+       "f3419d2e",
+       "4760bda4"
+      ]
+     ],
+     "saves": 9,
+     "sets": 3,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "06ff21b4",
+     "4c6fb916"
+    ],
+    [
+     "17e5a82d",
+     "a49b9c9d"
+    ],
+    [
+     "17e5a82d",
+     "aeeeb143"
+    ],
+    [
+     "3dad1679",
+     "95017fa4"
+    ],
+    [
+     "45302dec",
+     "150303cd"
+    ],
+    [
+     "4760bda4",
+     "01743993"
+    ],
+    [
+     "4760bda4",
+     "12b69766"
+    ],
+    [
+     "4760bda4",
+     "bfaf7cc4"
+    ],
+    [
+     "4760bda4",
+     "f3419d2e"
+    ],
+    [
+     "508ddb81",
+     "5dbf1db8"
+    ],
+    [
+     "508ddb81",
+     "a18bc3b1"
+    ],
+    [
+     "65c4047b",
+     "0cdf0a9f"
+    ],
+    [
+     "65c4047b",
+     "f5ebd4a5"
+    ],
+    [
+     "8cf182e6",
+     "9df5cb21"
+    ],
+    [
+     "8d89d952",
+     "2738dbd3"
+    ],
+    [
+     "8d89d952",
+     "a0123884"
+    ],
+    [
+     "9d70dbeb",
+     "34863efc"
+    ],
+    [
+     "a2738e95",
+     "5cab5062"
+    ],
+    [
+     "a2738e95",
+     "ce1a61ff"
+    ],
+    [
+     "b15a34ad",
+     "022e369b"
+    ],
+    [
+     "b15a34ad",
+     "dfb3d1e8"
+    ],
+    [
+     "c312a58a",
+     "1d5511e3"
+    ],
+    [
+     "cb1baf9f",
+     "49063f0b"
+    ],
+    [
+     "cb1baf9f",
+     "d79da045"
+    ],
+    [
+     "cf468d2a",
+     "2009227d"
+    ],
+    [
+     "e52c5697",
+     "f4e5e1e4"
+    ]
+   ]
+  },
+  "weaponspec_sniper_service_default": {
+   "finishes": [],
+   "kits": {
+    "0": {
+     "editor_kits": 3,
+     "game_kits": 1,
+     "kit": "a10ab209",
+     "kit_slot": "a09e1e6f",
+     "kits": 1,
+     "neon_stock": true,
+     "parts": [
+      [
+       "138c3d93",
+       "b4431906"
+      ],
+      [
+       "41559ec9",
+       "100cb60c"
+      ],
+      [
+       "5422752c",
+       "65f2f6a6"
+      ],
+      [
+       "917cb083",
+       "cbb11597"
+      ],
+      [
+       "a33f1243",
+       "31913486"
+      ],
+      [
+       "b01af741",
+       "12534970"
+      ],
+      [
+       "b378a065",
+       "ceea7c88"
+      ],
+      [
+       "ba61feee",
+       "c5670fd7"
+      ],
+      [
+       "dc1e3e4b",
+       "56270167"
+      ],
+      [
+       "fe38a51e",
+       "8aaa16cb"
+      ]
+     ],
+     "saves": 1,
+     "sets": 1,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 0,
+     "game_kits": 1,
+     "kit": "a10ab209",
+     "kit_slot": "a09e1e6f",
+     "kits": 1,
+     "neon_stock": false,
+     "parts": [
+      [
+       "138c3d93",
+       "b4431906"
+      ],
+      [
+       "5422752c",
+       "65f2f6a6"
+      ],
+      [
+       "917cb083",
+       "cbb11597"
+      ],
+      [
+       "a33f1243",
+       "31913486"
+      ],
+      [
+       "b01af741",
+       "12534970"
+      ],
+      [
+       "b378a065",
+       "ceea7c88"
+      ],
+      [
+       "ba61feee",
+       "c5670fd7"
+      ],
+      [
+       "c434f4e4",
+       "100cb60c"
+      ],
+      [
+       "dc1e3e4b",
+       "56270167"
+      ],
+      [
+       "fe38a51e",
+       "8aaa16cb"
+      ]
+     ],
+     "saves": 1,
+     "sets": 1,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "100cb60c",
+     "41559ec9"
+    ],
+    [
+     "100cb60c",
+     "c434f4e4"
+    ],
+    [
+     "12534970",
+     "b01af741"
+    ],
+    [
+     "31913486",
+     "a33f1243"
+    ],
+    [
+     "56270167",
+     "dc1e3e4b"
+    ],
+    [
+     "65f2f6a6",
+     "5422752c"
+    ],
+    [
+     "8aaa16cb",
+     "fe38a51e"
+    ],
+    [
+     "b4431906",
+     "138c3d93"
+    ],
+    [
+     "c5670fd7",
+     "ba61feee"
+    ],
+    [
+     "cbb11597",
+     "917cb083"
+    ],
+    [
+     "ceea7c88",
+     "b378a065"
+    ]
+   ]
+  },
+  "weaponspec_sports_fishingrod_default": {
+   "finishes": [],
+   "kits": {
+    "0": {
+     "editor_kits": 8,
+     "game_kits": 117,
+     "kit": "99b2b52e",
+     "kit_slot": "97a0769e",
+     "kits": 117,
+     "neon_stock": true,
+     "parts": [
+      [
+       "8c1dfafe",
+       "ec373561"
+      ]
+     ],
+     "saves": 117,
+     "sets": 1,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 8,
+     "game_kits": 117,
+     "kit": "99b2b52e",
+     "kit_slot": "97a0769e",
+     "kits": 117,
+     "neon_stock": true,
+     "parts": [
+      [
+       "8c1dfafe",
+       "ec373561"
+      ]
+     ],
+     "saves": 117,
+     "sets": 1,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "ec373561",
+     "8c1dfafe"
+    ]
+   ]
+  },
+  "weaponspec_tacrifle_carbine_default": {
+   "finishes": [
+    "0616263a"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 8,
+     "game_kits": 49,
+     "kit": "b5704d02",
+     "kit_slot": "96fac192",
+     "kits": 49,
+     "neon_stock": false,
+     "parts": [
+      [
+       "33de51d5",
+       "4bb3131c"
+      ],
+      [
+       "4894c49f",
+       "932f7752"
+      ],
+      [
+       "4f824592",
+       "ae14354a"
+      ],
+      [
+       "8d09838f",
+       "7538b8b6"
+      ],
+      [
+       "a563f4ed",
+       "39016e3e"
+      ],
+      [
+       "c23e8518",
+       "3c167aba"
+      ],
+      [
+       "ec3edf2a",
+       "9c36260f"
+      ],
+      [
+       "f51c614f",
+       "bb4493fa"
+      ],
+      [
+       "fef2b284",
+       "f81c2155"
+      ]
+     ],
+     "saves": 49,
+     "sets": 2,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 4,
+     "game_kits": 18,
+     "kit": "b5704d02",
+     "kit_slot": "96fac192",
+     "kits": 18,
+     "neon_stock": false,
+     "parts": [
+      [
+       "33de51d5",
+       "4bb3131c"
+      ],
+      [
+       "4894c49f",
+       "932f7752"
+      ],
+      [
+       "4f824592",
+       "ae14354a"
+      ],
+      [
+       "8d09838f",
+       "7538b8b6"
+      ],
+      [
+       "a563f4ed",
+       "39016e3e"
+      ],
+      [
+       "c23e8518",
+       "3c167aba"
+      ],
+      [
+       "ec3edf2a",
+       "9c36260f"
+      ],
+      [
+       "f51c614f",
+       "bb4493fa"
+      ],
+      [
+       "fef2b284",
+       "f81c2155"
+      ]
+     ],
+     "saves": 18,
+     "sets": 11,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "06ff21b4",
+     "21168e37"
+    ],
+    [
+     "06ff21b4",
+     "52403813"
+    ],
+    [
+     "06ff21b4",
+     "5a9458b8"
+    ],
+    [
+     "11b0c37f",
+     "9fd9a601"
+    ],
+    [
+     "11b0c37f",
+     "a6728ecb"
+    ],
+    [
+     "11b0c37f",
+     "af6c4526"
+    ],
+    [
+     "11b0c37f",
+     "b4812ae8"
+    ],
+    [
+     "39016e3e",
+     "3e63cef5"
+    ],
+    [
+     "39016e3e",
+     "7718131b"
+    ],
+    [
+     "39016e3e",
+     "9ca5811d"
+    ],
+    [
+     "39016e3e",
+     "a563f4ed"
+    ],
+    [
+     "39016e3e",
+     "b157aa81"
+    ],
+    [
+     "39016e3e",
+     "bf98c6fb"
+    ],
+    [
+     "39016e3e",
+     "d0d6e977"
+    ],
+    [
+     "39016e3e",
+     "d4e0ceab"
+    ],
+    [
+     "3c167aba",
+     "c23e8518"
+    ],
+    [
+     "45302dec",
+     "18b8ba45"
+    ],
+    [
+     "4bb3131c",
+     "33de51d5"
+    ],
+    [
+     "637963d4",
+     "34d51c0c"
+    ],
+    [
+     "637963d4",
+     "b3eb9a47"
+    ],
+    [
+     "7538b8b6",
+     "8d09838f"
+    ],
+    [
+     "79f7931e",
+     "d4945bb4"
+    ],
+    [
+     "932f7752",
+     "4894c49f"
+    ],
+    [
+     "932f7752",
+     "4f6a9bd7"
+    ],
+    [
+     "932f7752",
+     "7c9ff641"
+    ],
+    [
+     "9c36260f",
+     "8c469f6b"
+    ],
+    [
+     "9c36260f",
+     "ec3edf2a"
+    ],
+    [
+     "ae14354a",
+     "00eba866"
+    ],
+    [
+     "ae14354a",
+     "4f824592"
+    ],
+    [
+     "b7f4f6f4",
+     "04f63e8d"
+    ],
+    [
+     "b7f4f6f4",
+     "309cb2a9"
+    ],
+    [
+     "b7f4f6f4",
+     "403651dc"
+    ],
+    [
+     "b7f4f6f4",
+     "549a5dd8"
+    ],
+    [
+     "bb4493fa",
+     "02d02f85"
+    ],
+    [
+     "bb4493fa",
+     "d600518e"
+    ],
+    [
+     "bb4493fa",
+     "f51c614f"
+    ],
+    [
+     "e52c5697",
+     "f4e5e1e4"
+    ],
+    [
+     "f51853b1",
+     "04fb457e"
+    ],
+    [
+     "f51853b1",
+     "0facedd0"
+    ],
+    [
+     "f51853b1",
+     "456e08db"
+    ],
+    [
+     "f51853b1",
+     "4a914336"
+    ],
+    [
+     "f51853b1",
+     "5723461f"
+    ],
+    [
+     "f51853b1",
+     "663ce452"
+    ],
+    [
+     "f51853b1",
+     "914c31dc"
+    ],
+    [
+     "f51853b1",
+     "98442e86"
+    ],
+    [
+     "f51853b1",
+     "a31bd57b"
+    ],
+    [
+     "f51853b1",
+     "e29493a0"
+    ],
+    [
+     "f51853b1",
+     "f2e36939"
+    ],
+    [
+     "f51853b1",
+     "fbad0f34"
+    ],
+    [
+     "f51853b1",
+     "fdff618b"
+    ],
+    [
+     "f81c2155",
+     "a6c09d9e"
+    ],
+    [
+     "f81c2155",
+     "fef2b284"
+    ]
+   ]
+  },
+  "weaponspec_tacrifle_hunting_default": {
+   "finishes": [
+    "6980d289"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 7,
+     "game_kits": 1,
+     "kit": "7334ba7d",
+     "kit_slot": "6afffcd6",
+     "kits": 1,
+     "neon_stock": false,
+     "parts": [
+      [
+       "2b8a2b51",
+       "c27c62ad"
+      ],
+      [
+       "2eaca2cb",
+       "d61f8dec"
+      ],
+      [
+       "47a601a0",
+       "28907d1a"
+      ],
+      [
+       "70cb9af5",
+       "10e9a31d"
+      ],
+      [
+       "8897b326",
+       "72981edb"
+      ],
+      [
+       "af5be94f",
+       "857f8693"
+      ],
+      [
+       "b8bf7f9e",
+       "f29b5a6d"
+      ],
+      [
+       "d083dfc2",
+       "25fad758"
+      ],
+      [
+       "dc950c9c",
+       "f3be7eca"
+      ],
+      [
+       "e6285436",
+       "16bcd734"
+      ]
+     ],
+     "saves": 1,
+     "sets": 2,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 7,
+     "game_kits": 2,
+     "kit": "7334ba7d",
+     "kit_slot": "6afffcd6",
+     "kits": 2,
+     "neon_stock": false,
+     "parts": [
+      [
+       "2b8a2b51",
+       "c27c62ad"
+      ],
+      [
+       "2eaca2cb",
+       "d61f8dec"
+      ],
+      [
+       "47a601a0",
+       "28907d1a"
+      ],
+      [
+       "70cb9af5",
+       "10e9a31d"
+      ],
+      [
+       "8897b326",
+       "72981edb"
+      ],
+      [
+       "af5be94f",
+       "857f8693"
+      ],
+      [
+       "b8bf7f9e",
+       "f29b5a6d"
+      ],
+      [
+       "d083dfc2",
+       "25fad758"
+      ],
+      [
+       "dc950c9c",
+       "f3be7eca"
+      ],
+      [
+       "e6285436",
+       "16bcd734"
+      ]
+     ],
+     "saves": 2,
+     "sets": 1,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "10e9a31d",
+     "70cb9af5"
+    ],
+    [
+     "10e9a31d",
+     "7d1a8fb8"
+    ],
+    [
+     "16bcd734",
+     "33c7a314"
+    ],
+    [
+     "16bcd734",
+     "e6285436"
+    ],
+    [
+     "25fad758",
+     "a2fc40ea"
+    ],
+    [
+     "25fad758",
+     "ca27885c"
+    ],
+    [
+     "25fad758",
+     "d083dfc2"
+    ],
+    [
+     "25fad758",
+     "d9554ccd"
+    ],
+    [
+     "25fad758",
+     "db8b2b23"
+    ],
+    [
+     "25fad758",
+     "e781e926"
+    ],
+    [
+     "25fad758",
+     "f8e5e5d8"
+    ],
+    [
+     "28907d1a",
+     "47a601a0"
+    ],
+    [
+     "3e282f21",
+     "7e2b4f59"
+    ],
+    [
+     "3e282f21",
+     "c3795a00"
+    ],
+    [
+     "72981edb",
+     "4bf050af"
+    ],
+    [
+     "72981edb",
+     "5d33f29b"
+    ],
+    [
+     "72981edb",
+     "8897b326"
+    ],
+    [
+     "857f8693",
+     "af5be94f"
+    ],
+    [
+     "c27c62ad",
+     "2b8a2b51"
+    ],
+    [
+     "d61f8dec",
+     "2eaca2cb"
+    ],
+    [
+     "f29b5a6d",
+     "b8bf7f9e"
+    ],
+    [
+     "f3be7eca",
+     "dc950c9c"
+    ],
+    [
+     "f5a8eb05",
+     "01e09218"
+    ],
+    [
+     "f5a8eb05",
+     "14838762"
+    ],
+    [
+     "f5a8eb05",
+     "41671a99"
+    ],
+    [
+     "f5a8eb05",
+     "533bbe42"
+    ],
+    [
+     "f5a8eb05",
+     "61d60133"
+    ],
+    [
+     "f5a8eb05",
+     "6fb2a4f7"
+    ],
+    [
+     "f5a8eb05",
+     "7af81535"
+    ],
+    [
+     "f5a8eb05",
+     "bbad85b3"
+    ],
+    [
+     "f5a8eb05",
+     "d143e0a1"
+    ],
+    [
+     "f5a8eb05",
+     "d4cfc164"
+    ],
+    [
+     "f5a8eb05",
+     "dddb7786"
+    ],
+    [
+     "f5a8eb05",
+     "f84aac64"
+    ]
+   ]
+  },
+  "weaponspec_tacrifle_marksman_adv": {
+   "finishes": [
+    "d6856f41"
+   ],
+   "kits": {},
+   "parts": []
+  },
+  "weaponspec_tacrifle_marksman_default": {
+   "finishes": [],
+   "kits": {
+    "0": {
+     "editor_kits": 3,
+     "game_kits": 14,
+     "kit": "388f0b4f",
+     "kit_slot": "79eacd20",
+     "kits": 14,
+     "neon_stock": true,
+     "parts": [
+      [
+       "18cfe777",
+       "130043f4"
+      ],
+      [
+       "23be111d",
+       "e1a080e9"
+      ],
+      [
+       "68a0ef81",
+       "f24cefbb"
+      ],
+      [
+       "99b53598",
+       "b0bd1888"
+      ],
+      [
+       "a1b8b575",
+       "505f0d2c"
+      ],
+      [
+       "a6729db2",
+       "4ca05bd2"
+      ],
+      [
+       "e060be6e",
+       "14e01e0c"
+      ],
+      [
+       "ff4df941",
+       "03d6567c"
+      ]
+     ],
+     "saves": 14,
+     "sets": 3,
+     "source": "game"
+    },
+    "1": {
+     "editor_kits": 3,
+     "game_kits": 11,
+     "kit": "388f0b4f",
+     "kit_slot": "79eacd20",
+     "kits": 11,
+     "neon_stock": true,
+     "parts": [
+      [
+       "18cfe777",
+       "130043f4"
+      ],
+      [
+       "23be111d",
+       "e1a080e9"
+      ],
+      [
+       "68a0ef81",
+       "f24cefbb"
+      ],
+      [
+       "99b53598",
+       "b0bd1888"
+      ],
+      [
+       "a1b8b575",
+       "505f0d2c"
+      ],
+      [
+       "a6729db2",
+       "4ca05bd2"
+      ],
+      [
+       "e060be6e",
+       "14e01e0c"
+      ],
+      [
+       "ff4df941",
+       "03d6567c"
+      ]
+     ],
+     "saves": 11,
+     "sets": 3,
+     "source": "game"
+    }
+   },
+   "parts": [
+    [
+     "03d6567c",
+     "8e0a16bb"
+    ],
+    [
+     "03d6567c",
+     "ff4df941"
+    ],
+    [
+     "06ff21b4",
+     "4c6fb916"
+    ],
+    [
+     "0c099f66",
+     "00078a6c"
+    ],
+    [
+     "0c099f66",
+     "36c5f7e8"
+    ],
+    [
+     "0c099f66",
+     "68ddae1f"
+    ],
+    [
+     "0c099f66",
+     "73c8c3f9"
+    ],
+    [
+     "0c099f66",
+     "916fad3a"
+    ],
+    [
+     "0c099f66",
+     "ac021a7d"
+    ],
+    [
+     "0c099f66",
+     "b87f4e0d"
+    ],
+    [
+     "0c099f66",
+     "d415c88b"
+    ],
+    [
+     "0c099f66",
+     "d51e03b0"
+    ],
+    [
+     "0c099f66",
+     "e6cc2aa6"
+    ],
+    [
+     "0c099f66",
+     "eaf1f643"
+    ],
+    [
+     "0c099f66",
+     "f37e5781"
+    ],
+    [
+     "130043f4",
+     "0979c8cb"
+    ],
+    [
+     "130043f4",
+     "18cfe777"
+    ],
+    [
+     "14e01e0c",
+     "047bb728"
+    ],
+    [
+     "14e01e0c",
+     "0548083c"
+    ],
+    [
+     "14e01e0c",
+     "0f16cc5e"
+    ],
+    [
+     "14e01e0c",
+     "17faada1"
+    ],
+    [
+     "14e01e0c",
+     "ce9c1ae5"
+    ],
+    [
+     "14e01e0c",
+     "e060be6e"
+    ],
+    [
+     "14e01e0c",
+     "e1d54157"
+    ],
+    [
+     "3dad1679",
+     "947700f3"
+    ],
+    [
+     "45302dec",
+     "1ff63d70"
+    ],
+    [
+     "4ca05bd2",
+     "a6729db2"
+    ],
+    [
+     "505f0d2c",
+     "a1b8b575"
+    ],
+    [
+     "6b369dc5",
+     "4ed9e5d4"
+    ],
+    [
+     "79f7931e",
+     "3807ce70"
+    ],
+    [
+     "8cf182e6",
+     "efd5a29a"
+    ],
+    [
+     "aa5f82d3",
+     "7803709a"
+    ],
+    [
+     "b0bd1888",
+     "99b53598"
+    ],
+    [
+     "cb1baf9f",
+     "90b6c3d3"
+    ],
+    [
+     "e1a080e9",
+     "00ad4b14"
+    ],
+    [
+     "e1a080e9",
+     "12f8efab"
+    ],
+    [
+     "e1a080e9",
+     "23be111d"
+    ],
+    [
+     "e52c5697",
+     "f4e5e1e4"
+    ],
+    [
+     "f24cefbb",
+     "5570491c"
+    ],
+    [
+     "f24cefbb",
+     "68a0ef81"
+    ]
+   ]
+  },
+  "weaponspec_tacrifle_sporting_default": {
+   "finishes": [
+    "0cb1ac53"
+   ],
+   "kits": {
+    "0": {
+     "editor_kits": 1,
+     "game_kits": 0,
+     "kit": "ce281f65",
+     "kit_slot": "cc276ee2",
+     "kits": 1,
+     "neon_stock": false,
+     "parts": [
+      [
+       "1824ee89",
+       "bd834054"
+      ],
+      [
+       "2478a314",
+       "3f68abfd"
+      ],
+      [
+       "470b460a",
+       "3d7ce30b"
+      ],
+      [
+       "bfe5b607",
+       "62df0d38"
+      ],
+      [
+       "c012f70d",
+       "373e2346"
+      ],
+      [
+       "d7c86cc8",
+       "2e1de535"
+      ],
+      [
+       "eef59e8f",
+       "8d3765fe"
+      ]
+     ],
+     "saves": 1,
+     "sets": 1,
+     "source": "editor"
+    },
+    "1": {
+     "editor_kits": 1,
+     "game_kits": 0,
+     "kit": "ce281f65",
+     "kit_slot": "cc276ee2",
+     "kits": 1,
+     "neon_stock": false,
+     "parts": [
+      [
+       "1824ee89",
+       "bd834054"
+      ],
+      [
+       "2478a314",
+       "3f68abfd"
+      ],
+      [
+       "470b460a",
+       "3d7ce30b"
+      ],
+      [
+       "bfe5b607",
+       "62df0d38"
+      ],
+      [
+       "c012f70d",
+       "373e2346"
+      ],
+      [
+       "d7c86cc8",
+       "2e1de535"
+      ],
+      [
+       "eef59e8f",
+       "8d3765fe"
+      ]
+     ],
+     "saves": 1,
+     "sets": 1,
+     "source": "editor"
+    }
+   },
+   "parts": [
+    [
+     "2e1de535",
+     "d7c86cc8"
+    ],
+    [
+     "373e2346",
+     "c012f70d"
+    ],
+    [
+     "3d7ce30b",
+     "470b460a"
+    ],
+    [
+     "3f68abfd",
+     "2478a314"
+    ],
+    [
+     "62df0d38",
+     "bfe5b607"
+    ],
+    [
+     "8d3765fe",
+     "eef59e8f"
+    ],
+    [
+     "bd834054",
+     "1824ee89"
+    ]
+   ]
+  },
+  "weaponspec_tool_flashlight_default": {
+   "finishes": [],
+   "kits": {},
+   "parts": [
+    [
+     "63959f4d",
+     "ad4c4cdb"
+    ]
+   ]
+  }
+ }
+}

@@ -1,0 +1,30 @@
+name: Idea or request
+description: Suggest something Save Garage could edit, or a way to make it easier to use.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Save Garage edits **GTA VI story-mode saves** only. Requests for GTA Online, trophies or PSN data can't be taken on.
+
+        Want to build it yourself? Read [CONTRIBUTING.md](https://github.com/NotHGM/save-garage/blob/main/CONTRIBUTING.md) first: pull requests need full test results and say which AI tools were used.
+
+        **Nobody from Save Garage will ask you to paste a command or run a script.** If a comment asks you to, it's malware. Don't run it, and report the comment.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to change or edit?
+      description: In the game's own words if you can, for example "the number of fish caught" or "the weapon wheel".
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it would help
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: What you know about it
+      description: Optional. Where it shows in the game, or what changed in your save when it changed in the game (described, not the save itself).

@@ -1,0 +1,49 @@
+cff-version: 1.2.0
+message: "If you use SaveBench or its findings in your work, please cite it along with the upstream projects below."
+title: "SaveBench"
+type: software
+authors:
+  - name: "SaveBench contributors"
+abstract: >-
+  SaveBench is an unofficial modified GTA VI story-mode save editor workbench built by rebasing SaveBench onto Save
+  Garage 1.66.0, porting Astra XO 2.1.14 components, and integrating GarlicTransfer 0.4.30 companion transfers and
+  diagnostics.
+version: 2.0.0
+date-released: 2026-12-19
+license: GPL-3.0-only
+keywords:
+  - "GTA VI"
+  - "GTA 6"
+  - "Grand Theft Auto VI"
+  - "save editor"
+  - "PS5"
+  - "SaveBench"
+references:
+  - type: software
+    title: "Save Garage"
+    authors:
+      - name: "NotHGM"
+    repository-code: "https://github.com/NotHGM/save-garage"
+    url: "https://savegarage.dev"
+    version: "1.66.0"
+    license: GPL-3.0-only
+  - type: software
+    title: "Astra XO"
+    authors:
+      - name: "JazzBuzz"
+    repository-code: "https://github.com/jazzbuzz/astraxo-gta6-save-editor"
+    version: "2.1.14"
+    license: GPL-3.0-only
+  - type: software
+    title: "GarlicTransfer"
+    authors:
+      - name: "earthonion"
+    repository-code: "https://github.com/earthonion/GarlicTransfer"
+    version: "0.4.30"
+    license: GPL-3.0-only
+  - type: data
+    title: "PlayStation-Titles"
+    authors:
+      - name: "andshrew"
+    repository-code: "https://github.com/andshrew/PlayStation-Titles"
+    license: MIT

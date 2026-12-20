@@ -1,0 +1,86 @@
+name: Something doesn't work
+description: Report a problem with Save Garage (an error, a step that fails, or an edit that doesn't show in the game).
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Please check the [troubleshooting guide](https://savegarage.dev/guide#troubleshooting) first: it covers every error message the app shows.
+
+        **Never attach a save file or a backup.** A GTA VI save contains your PlayStation account ID. If a save is needed, we'll ask for it privately.
+
+        **Nobody from Save Garage will ask you to paste a command or run a script.** If a comment on an issue asks you to, it's malware. Don't run it, and report the comment.
+  - type: input
+    id: version
+    attributes:
+      label: Save Garage version
+      description: Shown at the bottom right of the page, for example 1.37.0.
+      placeholder: "1.37.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Your computer
+      options: [Windows 10 or 11, macOS, Linux]
+    validations:
+      required: true
+  - type: dropdown
+    id: runs
+    attributes:
+      label: How you run Save Garage
+      options: [In the browser (the zip or tar.gz), Windows desktop app (the installer), Mac desktop app (the .dmg), From source]
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where the save is from
+      options: [PS5, Xbox Series (experimental), VIctory (experimental), Whiplash (experimental), A file on this computer]
+    validations:
+      required: true
+  - type: dropdown
+    id: step
+    attributes:
+      label: Which step
+      options: [Connect, Sign in, Pair, Download, Open a save on this computer, Edit, Send back, After loading the save in the game, Updating Save Garage, Something else]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, step by step, and what happened. If you edited something, say which tab and which values.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: message
+    attributes:
+      label: Message or details
+      description: The message the page showed, and the text under "Show details" if there is one. Remove account names and IDs first.
+      render: text
+  - type: input
+    id: ps5
+    attributes:
+      label: PS5 system software and game version
+      description: Settings, System, System Software (for example 14.23). The game version is under the game's Information.
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Optional. Drag images here. Hide account names if they show.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send
+      options:
+        - label: I'm on the latest version, or I said above why I can't update.
+          required: true
+        - label: I didn't attach a save file, a backup or my account ID.
+          required: true

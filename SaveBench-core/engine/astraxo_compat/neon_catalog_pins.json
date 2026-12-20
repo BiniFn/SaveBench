@@ -1,0 +1,2388 @@
+{
+ "format": 1,
+ "pictures": {
+  "vehicles/216cstreamer.webp": {
+   "bytes": 2756,
+   "label": "via XenoKing",
+   "row": "216cstreamer.webp\t216cstreamer\t216cstreamer\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/6a6e6af4-2a8e-4f26-940b-bf174b84c777/8316534f.jpg",
+   "sha256": "8e2e82be6cc14a104b90d5b98b26e1fa1faa221128deb712c215e124820085e2"
+  },
+  "vehicles/airbus.webp": {
+   "bytes": 4910,
+   "label": "via GTA Wiki",
+   "row": "airbus.webp\tairbus\tAirport Bus\tAirportBus-GTAVI-AnExtendedLook.png\thttps://gta.wiki/w/File:AirportBus-GTAVI-AnExtendedLook.png",
+   "sha256": "c714e59e14f67ec8573e6129ded2aeee0c6b688e6e53666dbbc24b1f41209412"
+  },
+  "vehicles/airgator.webp": {
+   "bytes": 6064,
+   "label": "via XenoKing",
+   "row": "airgator.webp\tairgator\tAirgator Airboat 09\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/130c489d-a21e-4b63-a5cf-549f428df15b/32e37f93.jpg",
+   "sha256": "cabc945994cdf95f0c94cfa357122e6295a26375a8094c937bcbbe5d54f10555"
+  },
+  "vehicles/airtug.webp": {
+   "bytes": 8800,
+   "label": "via GTA Wiki",
+   "row": "airtug.webp\tairtug\tAirtug\tAirtug-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Airtug-GTAVI-FrontQuarter.png",
+   "sha256": "d5aae6050c4cb306b7079dec8532999818e9fc2e90d0dbc68786cb34c7855174"
+  },
+  "vehicles/akane.webp": {
+   "bytes": 10676,
+   "label": "via GTA Wiki",
+   "row": "akane.webp\takane\tAkane\tAkane-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Akane-GTAVI-FrontQuarter.png",
+   "sha256": "d651c197db9d3d284700d6758e75b15c0557ebd7e823581a91a6ce7a4afcc901"
+  },
+  "vehicles/aleutian.webp": {
+   "bytes": 11618,
+   "label": "via GTA Wiki",
+   "row": "aleutian.webp\taleutian\tAleutian\tAleutian-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Aleutian-GTAVI-FrontQuarter.png",
+   "sha256": "39c9fa56202b4ccac7224c79e82875dd38c6c2d31fd3f225a2e912eb91c06e0f"
+  },
+  "vehicles/allander.webp": {
+   "bytes": 9628,
+   "label": "via GTA Wiki",
+   "row": "allander.webp\tallander\tAllander\tAllander-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Allander-GTAVI-FrontQuarter.png",
+   "sha256": "eaa7c553b175f5da8ee69e939a8156d0871190fcdb49c74bbd6c684201645be9"
+  },
+  "vehicles/alvinov1.webp": {
+   "bytes": 3408,
+   "label": "via GTA Wiki",
+   "row": "alvinov1.webp\talvinov1\tAlvino V1\tAlvinoV1-GTAVI-AnExtendedLook.png\thttps://gta.wiki/w/File:AlvinoV1-GTAVI-AnExtendedLook.png",
+   "sha256": "2a5b0c8c164cd9275d1c6afb60187661c6534817f1ea6d24cb412ad3ad81f111"
+  },
+  "vehicles/ambulance.webp": {
+   "bytes": 10514,
+   "label": "via GTA Wiki",
+   "row": "ambulance.webp\tambulance\tAmbulance\tAmbulance-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Ambulance-GTAVI-FrontQuarter.png",
+   "sha256": "6250e804b2bc4c782362ed2c751aed5b3174f01a24023cc1a9e4f765e53a99fe"
+  },
+  "vehicles/ambulance2.webp": {
+   "bytes": 6434,
+   "label": "via GTA Wiki",
+   "row": "ambulance2.webp\tambulance2\tAmbulance\tAmbulance2-GTAVI-FrontQuarter-VDFR.jpg\thttps://gta.wiki/w/File:Ambulance2-GTAVI-FrontQuarter-VDFR.jpg",
+   "sha256": "d6f31454b0a5c343c41a0ab7c224d53369243a4c88126a29c38d226ca0bf2875"
+  },
+  "vehicles/animus.webp": {
+   "bytes": 8484,
+   "label": "via GTA Wiki",
+   "row": "animus.webp\tanimus\tAnimus\tAnimus-GTAVI-FrontQuarter.jpg\thttps://gta.wiki/w/File:Animus-GTAVI-FrontQuarter.jpg",
+   "sha256": "38b23e54f2ff2f2be9da65b45173afd798f9d84aa1a391169a6b67cff152d359"
+  },
+  "vehicles/apc.webp": {
+   "bytes": 4084,
+   "label": "via XenoKing",
+   "row": "apc.webp\tapc\tApc\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/16f54218-6040-468f-9735-0bfa0f4004be/2189d250.jpg",
+   "sha256": "e774e837c6dd37ee20823be397df286eb4d5236643192f6910d5147c4f071fd2"
+  },
+  "vehicles/aphid.webp": {
+   "bytes": 2424,
+   "label": "via XenoKing",
+   "row": "aphid.webp\taphid\tAphid\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/70519779-0f02-466f-a2aa-e1959c50480a/afca1a4f.jpg",
+   "sha256": "57e382c7f34fa6b5723f25676998635500202217ada861e538e1211ebd08f48b"
+  },
+  "vehicles/arcturus.webp": {
+   "bytes": 2882,
+   "label": "via XenoKing",
+   "row": "arcturus.webp\tarcturus\t'93 Arcturus\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/0e2f69d4-359a-4a48-b0da-ae8064dba494/32f45821.jpg",
+   "sha256": "681a4a76314eb17f22125a2c9c214850f8f9bd877308b9ab07f95cab70301e19"
+  },
+  "vehicles/asterope2.webp": {
+   "bytes": 7206,
+   "label": "via GTA Wiki",
+   "row": "asterope2.webp\tasterope2\tAsterope GZ\tAsteropeGZ-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:AsteropeGZ-GTAVI-FrontQuarter.png",
+   "sha256": "e9eb3fb77200454ed2e6dbb8b96011e14b798b7ec53ba1a0a74b602c747e0254"
+  },
+  "vehicles/astron.webp": {
+   "bytes": 8574,
+   "label": "via GTA Wiki",
+   "row": "astron.webp\tastron\tAstron\tAstron-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Astron-GTAVI-FrontQuarter.png",
+   "sha256": "c6c483bdaffc9de8f4418ce7448e4a1e7de452bc1faeae98a4239eea7a08f520"
+  },
+  "vehicles/avarus.webp": {
+   "bytes": 4064,
+   "label": "via GTA Wiki",
+   "row": "avarus.webp\tavarus\tAvarus\tAvarus-GTAVI-OfficialScreenshot-Ambrosia03.png\thttps://gta.wiki/w/File:Avarus-GTAVI-OfficialScreenshot-Ambrosia03.png",
+   "sha256": "aac9243670ba4bf1e757ebf758b891100c495c61dc4ecd031fcec47356fa4024"
+  },
+  "vehicles/azure.webp": {
+   "bytes": 9656,
+   "label": "via GTA Wiki",
+   "row": "azure.webp\tazure\tAzure\tAzure-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Azure-GTAVI-FrontQuarter.png",
+   "sha256": "316a81276a04f088ff9f9e3fc487a66e682cd657997ec6af804bda2221759eb7"
+  },
+  "vehicles/baller2.webp": {
+   "bytes": 8302,
+   "label": "via GTA Wiki",
+   "row": "baller2.webp\tballer2\tBaller\t13Baller-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:13Baller-GTAVI-FrontQuarter.png",
+   "sha256": "b7698f357a92243c0b20fb5b577c3aee5fd5a75deb590126c6435b0a75407465"
+  },
+  "vehicles/baller8.webp": {
+   "bytes": 4756,
+   "label": "via GTA Wiki",
+   "row": "baller8.webp\tballer8\tGallivanter Baller St-D\tBallerSTD-GTAVI-AnExtendedLook.png\thttps://gta.wiki/w/File:BallerSTD-GTAVI-AnExtendedLook.png",
+   "sha256": "e7f60634c36d7169ef22d2adfad5305d5c265124354d7f2fc6a6b88ee2927222"
+  },
+  "vehicles/bandito.webp": {
+   "bytes": 3344,
+   "label": "via XenoKing",
+   "row": "bandito.webp\tbandito\t'77 Bandito\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/4114e1d7-6856-4595-8cf4-9ff711492533/0b6cd7a4.jpg",
+   "sha256": "af2d519a57f06faee8f5ea88f3a5ee12d26aac77b85fac5c5117da826b02f76f"
+  },
+  "vehicles/banshee.webp": {
+   "bytes": 9844,
+   "label": "via GTA Wiki",
+   "row": "banshee.webp\tbanshee\tBanshee\tBanshee-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Banshee-GTAVI-FrontQuarter.png",
+   "sha256": "d3058ea6c1f325f20e727f7842a6e848290c2789b2584d4d6d0a78043bc077d8"
+  },
+  "vehicles/benson.webp": {
+   "bytes": 11846,
+   "label": "via GTA Wiki",
+   "row": "benson.webp\tbenson\t'97 Benson\tBenson1997-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Benson1997-GTAVI-FrontQuarter.png",
+   "sha256": "92dea9071a6f6b05a65c791d16780be6b93a941ab58794448596d941456e9cd2"
+  },
+  "vehicles/bfinjection4.webp": {
+   "bytes": 3012,
+   "label": "via XenoKing",
+   "row": "bfinjection4.webp\tbfinjection4\t'73 Injection\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/c2fb801c-287b-4920-ad52-7e96f82bd02c/44546439.jpg",
+   "sha256": "de45ee0d274f2de888e8b1f868ce715ad126a932397bcf06c14bd52b62440c41"
+  },
+  "vehicles/biff.webp": {
+   "bytes": 12028,
+   "label": "via GTA Wiki",
+   "row": "biff.webp\tbiff\tBiff\tBiff-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Biff-GTAVI-FrontQuarter.png",
+   "sha256": "fc01073025995e20b2e70dd37a26c8317ce15a4fd8d9cb8e50ed3dc9d7a48a1a"
+  },
+  "vehicles/bison.webp": {
+   "bytes": 7766,
+   "label": "via GTA Wiki",
+   "row": "bison.webp\tbison\tBison\tBison-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Bison-GTAVI-FrontQuarter.png",
+   "sha256": "ee73c1a9a341afbcfa385b1eb451f5c75636d303298a087bdaa6d95e2d2d55ff"
+  },
+  "vehicles/bison1800.webp": {
+   "bytes": 11140,
+   "label": "via GTA Wiki",
+   "row": "bison1800.webp\tbison1800\tBison 1800\tBison1800-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Bison1800-GTAVI-FrontQuarter.png",
+   "sha256": "5f01f8ef5eb95b16bf797cf5131f6088da0b3de43ddebdaec19715c9167a1e01"
+  },
+  "vehicles/bison1800_police.webp": {
+   "bytes": 9540,
+   "label": "via GTA Wiki",
+   "row": "bison1800_police.webp\tbison1800_police\tBravado Bison 1800 (police)\tPoliceBison1800-GTAVI-FrontQuarter-KCSO.png\thttps://gta.wiki/w/File:PoliceBison1800-GTAVI-FrontQuarter-KCSO.png",
+   "sha256": "30a2ab6144dbf0411b3fcb43ce62ce682e8531410de352beaf95f802d863cafb"
+  },
+  "vehicles/bison3800.webp": {
+   "bytes": 10034,
+   "label": "via GTA Wiki",
+   "row": "bison3800.webp\tbison3800\tBison 3800\tBison3800-GTAVI-FrontQuarter.jpg\thttps://gta.wiki/w/File:Bison3800-GTAVI-FrontQuarter.jpg",
+   "sha256": "df97525bceb84988dcb16233e3d4c0d7056b864c94d5aad7fcda55d0f930a7dd"
+  },
+  "vehicles/bison900.webp": {
+   "bytes": 9724,
+   "label": "via GTA Wiki",
+   "row": "bison900.webp\tbison900\t'95 Bison 900\tBison900-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Bison900-GTAVI-FrontQuarter.png",
+   "sha256": "d476024af68eae4d3331b817236014e804d5f463d2a86e39fd416aaca2c9cf24"
+  },
+  "vehicles/bison900_police.webp": {
+   "bytes": 10862,
+   "label": "via GTA Wiki",
+   "row": "bison900_police.webp\tbison900_police\t'95 Bravado Bison 900 (police)\tPoliceBison900-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:PoliceBison900-GTAVI-FrontQuarter.png",
+   "sha256": "cf707380e850d93f15ef7a4a02e74e2bc49e354368bbdd24c684fb8fd901f27f"
+  },
+  "vehicles/blade500.webp": {
+   "bytes": 5648,
+   "label": "via XenoKing",
+   "row": "blade500.webp\tblade500\t500\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/f14dfdfd-ed7b-4ac1-95f6-c9e43b8dec17/3c7261b2.jpg",
+   "sha256": "30424d2a92cda711fcc06d5befde5e5cb550a155322a02f2f2b0de61d036f458"
+  },
+  "vehicles/blast.webp": {
+   "bytes": 8462,
+   "label": "via GTA Wiki",
+   "row": "blast.webp\tblast\tBlast\tBlast-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Blast-GTAVI-FrontQuarter.png",
+   "sha256": "6afcafc02b098884a17120f1b2506c1645fd5dacce4e305f98d9f398193a6d31"
+  },
+  "vehicles/blast_police.webp": {
+   "bytes": 8756,
+   "label": "via GTA Wiki",
+   "row": "blast_police.webp\tblast_police\tMer-Can Blast (police)\tPoliceBlast-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:PoliceBlast-GTAVI-FrontQuarter.png",
+   "sha256": "1a89f18757550318cb82f758fbe46bb69b2704ff9c8b5829d4dc8b63bc783b51"
+  },
+  "vehicles/blazer4.webp": {
+   "bytes": 3238,
+   "label": "via XenoKing",
+   "row": "blazer4.webp\tblazer4\tStreet Blazer\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/3f7d5110-198d-4d70-97d5-a70271c5681f/e5ba6858.jpg",
+   "sha256": "5fa24363a55a2dd8c61cec811f6439ec20fd1672ecf0b730a3513777f90b3320"
+  },
+  "vehicles/blista2.webp": {
+   "bytes": 9846,
+   "label": "via GTA Wiki",
+   "row": "blista2.webp\tblista2\t'85 Blista\tDonnie'sBlista1985-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Donnie'sBlista1985-GTAVI-FrontQuarter.png",
+   "sha256": "2dc104ee689c972031f623ce717cdfd155d431c789a6cf2afa03602fa64058e7"
+  },
+  "vehicles/bmx.webp": {
+   "bytes": 6102,
+   "label": "via GTA Wiki",
+   "row": "bmx.webp\tbmx\tBmx\tBMX-GTAVI-AnExtendedLook.png\thttps://gta.wiki/w/File:BMX-GTAVI-AnExtendedLook.png",
+   "sha256": "2101cc224a05f1bfc4f4b8802a8e8213e724409cce0589022ebae4c8adfebd70"
+  },
+  "vehicles/bobcatxl.webp": {
+   "bytes": 10368,
+   "label": "via GTA Wiki",
+   "row": "bobcatxl.webp\tbobcatxl\t'84 Bobcat XL\tBobcatXL1984-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:BobcatXL1984-GTAVI-FrontQuarter.png",
+   "sha256": "c7d401bc532f44ddd58a870eac96eaa68433c4bc47ceea9f82caf048ae1b6468"
+  },
+  "vehicles/bogan.webp": {
+   "bytes": 8492,
+   "label": "via GTA Wiki",
+   "row": "bogan.webp\tbogan\tBogan\tBogan-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Bogan-GTAVI-FrontQuarter.png",
+   "sha256": "c94668be165a0ce96f3b07db6fdf0a5aeab3c540fe51e6fd25702475ad3b0c1e"
+  },
+  "vehicles/boxville.webp": {
+   "bytes": 9208,
+   "label": "via GTA Wiki",
+   "row": "boxville.webp\tboxville\tBoxville\tBoxville-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Boxville-GTAVI-FrontQuarter.png",
+   "sha256": "4f0285cfb8f8c895ffebea42a606158535934abcd552b0305779457f5f8c3a33"
+  },
+  "vehicles/brigade.webp": {
+   "bytes": 12842,
+   "label": "via GTA Wiki",
+   "row": "brigade.webp\tbrigade\tBrigade\tBrigade-GTAVI-front.jpg\thttps://gta.wiki/w/File:Brigade-GTAVI-front.jpg",
+   "sha256": "9ce8b4908dab99a80603b1bc8d1aefcc873017e82f612da3d309294e228f822a"
+  },
+  "vehicles/buccaneer.webp": {
+   "bytes": 2970,
+   "label": "via XenoKing",
+   "row": "buccaneer.webp\tbuccaneer\t'65 Buccaneer\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/7192f38a-3b38-415d-a56f-07548e2a4f32/d756460c.jpg",
+   "sha256": "6359541bbc148c10865f28351d3c413525e9fa6762c8d881b0d61706bcebe736"
+  },
+  "vehicles/buffalo.webp": {
+   "bytes": 10712,
+   "label": "via GTA Wiki",
+   "row": "buffalo.webp\tbuffalo\t'07 Buffalo\t07Buffalo-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:07Buffalo-GTAVI-FrontQuarter.png",
+   "sha256": "38724af8c434a09895614f19ed3d33fe338dfbb9cbda933fd53953273f25f894"
+  },
+  "vehicles/buffalo6.webp": {
+   "bytes": 7440,
+   "label": "via GTA Wiki",
+   "row": "buffalo6.webp\tbuffalo6\t'19 Buffalo\t19Buffalo-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:19Buffalo-GTAVI-FrontQuarter.png",
+   "sha256": "b4e1a9e44a83056edd9912edcb3ce8b2774c54ce8cead6aa300b55e928b2061d"
+  },
+  "vehicles/buffalo6_police.webp": {
+   "bytes": 9896,
+   "label": "via GTA Wiki",
+   "row": "buffalo6_police.webp\tbuffalo6_police\t'19 Bravado Buffalo (police)\tPoliceBuffalo2019-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:PoliceBuffalo2019-GTAVI-FrontQuarter.png",
+   "sha256": "da8e0f25cfd780f0b9c7c6b0c0842a2053096674a06dbd4df1888280b61048db"
+  },
+  "vehicles/buffalo_police.webp": {
+   "bytes": 9508,
+   "label": "via GTA Wiki",
+   "row": "buffalo_police.webp\tbuffalo_police\t'07 Bravado Buffalo (police)\tPoliceBuffalo-GTAVI-VBPD.jpg\thttps://gta.wiki/w/File:PoliceBuffalo-GTAVI-VBPD.jpg",
+   "sha256": "e986f541d5149795367a7144a976384317d284ef81b263ef7fec9d2af646e5ca"
+  },
+  "vehicles/bulldozer.webp": {
+   "bytes": 3126,
+   "label": "via XenoKing",
+   "row": "bulldozer.webp\tbulldozer\tBulldozer\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/9c65d710-cb07-4d83-ae1f-4813d20c91b3/7074f39d.jpg",
+   "sha256": "2b40433add67a8443ec67e72e076b15c5ca9de0dc6fd05384cea1aba39f5ab2e"
+  },
+  "vehicles/burrito.webp": {
+   "bytes": 9034,
+   "label": "via GTA Wiki",
+   "row": "burrito.webp\tburrito\t'98 Burrito\tBurrito1998-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Burrito1998-GTAVI-FrontQuarter.png",
+   "sha256": "d662faa70874b8e77025f243cb2312194ab7412ef350f818206af417a48e3c1e"
+  },
+  "vehicles/bus2.webp": {
+   "bytes": 9728,
+   "label": "via GTA Wiki",
+   "row": "bus2.webp\tbus2\tBus\tBus-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Bus-GTAVI-FrontQuarter.png",
+   "sha256": "4d3631f2de115e0b6ea60cad18f7b939a5e29f5404697d97247823a12879fc79"
+  },
+  "vehicles/buzzard.webp": {
+   "bytes": 1266,
+   "label": "via GTA Wiki",
+   "row": "buzzard.webp\tbuzzard\tBuzzard\tBuzzard-GTAVI-LaunchTrailer.png\thttps://gta.wiki/w/File:Buzzard-GTAVI-LaunchTrailer.png",
+   "sha256": "33d7c6d64ad74f07af860ca53806e48e02292fc3aa38b7624d2dbedfe9ab3102"
+  },
+  "vehicles/caddy.webp": {
+   "bytes": 14498,
+   "label": "via GTA Wiki",
+   "row": "caddy.webp\tcaddy\tCaddy\tCaddy-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Caddy-GTAVI-FrontQuarter.png",
+   "sha256": "ebf873016963f331cf516f2cda152d60fb35decbc655000aef863f94a7faa06b"
+  },
+  "vehicles/caddy2.webp": {
+   "bytes": 2170,
+   "label": "via XenoKing",
+   "row": "caddy2.webp\tcaddy2\t'82 Caddy\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/03060ee7-1a2d-4657-a251-a2635f74460d/dff0594c.jpg",
+   "sha256": "c8351158f2fdc9528680b71a6e4c1c64137bfe910e492edc437ca4b872981e3e"
+  },
+  "vehicles/calder.webp": {
+   "bytes": 3772,
+   "label": "via XenoKing",
+   "row": "calder.webp\tcalder\tCalder\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/22353d9a-a0f8-4abc-b1ce-815b27f026b4/6c2bb75f.jpg",
+   "sha256": "855dfe8445b8f5c19cfdfaf7e306d7b5db4d2c2ec0c9a6fabd1e2a213ef3865a"
+  },
+  "vehicles/caracara4x4.webp": {
+   "bytes": 12226,
+   "label": "via GTA Wiki",
+   "row": "caracara4x4.webp\tcaracara4x4\tCaracara 4x4\tCaracara4x4-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Caracara4x4-GTAVI-FrontQuarter.png",
+   "sha256": "d501c257ea7f2f7aeda12b36f3bff938199813cadb5d5221e61e62c926c55f3f"
+  },
+  "vehicles/carbonizzare.webp": {
+   "bytes": 8278,
+   "label": "via GTA Wiki",
+   "row": "carbonizzare.webp\tcarbonizzare\tCarbonizzare\tCarbonizzare-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Carbonizzare-GTAVI-FrontQuarter.png",
+   "sha256": "16ad3515307658a080a3152ba64c3d29f3f099311f7fc5d84cb7c7dfcc7018de"
+  },
+  "vehicles/carbonrs.webp": {
+   "bytes": 2968,
+   "label": "via XenoKing",
+   "row": "carbonrs.webp\tcarbonrs\tCarbon RS\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/922ce3fd-31fd-487e-9ad8-2fee683cd65e/00abb0c0.jpg",
+   "sha256": "e7e3d223463ce507f7cf35dc7a3acc9b5f94d198a960c2edab2204cfef96d081"
+  },
+  "vehicles/cargobob.webp": {
+   "bytes": 9460,
+   "label": "via GTA Wiki",
+   "row": "cargobob.webp\tcargobob\tCargobob\tCargobob-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Cargobob-GTAVI-FrontQuarter.png",
+   "sha256": "ce56632b2be5472aae4ae43187caba39afb3690cd1192790dabb816b5c91d2de"
+  },
+  "vehicles/cavalcade3.webp": {
+   "bytes": 11246,
+   "label": "via GTA Wiki",
+   "row": "cavalcade3.webp\tcavalcade3\tCavalcade XL\tCavalcadeXL-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:CavalcadeXL-GTAVI-FrontQuarter.png",
+   "sha256": "9b7ea7570dab525e5c35a1094b445309b0e1f914e7c43c4024c880a7959a82d3"
+  },
+  "vehicles/chavosxs.webp": {
+   "bytes": 9924,
+   "label": "via GTA Wiki",
+   "row": "chavosxs.webp\tchavosxs\tDinka Chavos Xs\tChavosXS-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:ChavosXS-GTAVI-FrontQuarter.png",
+   "sha256": "e531c7e3d3cb18c258864d50a631e2978e4f3088e835c5ba341f8c8107b6aa1e"
+  },
+  "vehicles/cheetah2.webp": {
+   "bytes": 2954,
+   "label": "via XenoKing",
+   "row": "cheetah2.webp\tcheetah2\t'95 Cheetah\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/cb446563-0e9f-4457-9303-3884c9d6caed/0d4e5f4d.jpg",
+   "sha256": "4e85046112aaffe5f6027712d36fcc7efef057c11ddbc742c8599586fbe0cad5"
+  },
+  "vehicles/chino.webp": {
+   "bytes": 4086,
+   "label": "via GTA Wiki",
+   "row": "chino.webp\tchino\t'65 Chino\tChino-GTAVI-Trailer1.png\thttps://gta.wiki/w/File:Chino-GTAVI-Trailer1.png",
+   "sha256": "060b200ea1b0d03a58e6025a4586403f24af5ef64303e766890faae2715311e7"
+  },
+  "vehicles/clarion.webp": {
+   "bytes": 6660,
+   "label": "via GTA Wiki",
+   "row": "clarion.webp\tclarion\tClarion\tClarion-GTAVI-Trailer1.png\thttps://gta.wiki/w/File:Clarion-GTAVI-Trailer1.png",
+   "sha256": "91ab598eb173d1e12ff9871c5dbfb6e2cdb983b20b2dcedcef74c05f2695d5d7"
+  },
+  "vehicles/cliffhanger.webp": {
+   "bytes": 5750,
+   "label": "via GTA Wiki",
+   "row": "cliffhanger.webp\tcliffhanger\t'72 Cliffhanger\tCliffhanger-GTAVI-OfficialScreenshot-EdgeMagazine08.png\thttps://gta.wiki/w/File:Cliffhanger-GTAVI-OfficialScreenshot-EdgeMagazine08.png",
+   "sha256": "565e7b6088ffa06fa3b4fa36ee69aa4ca2a284f281f8f9e959b74aba85e372fc"
+  },
+  "vehicles/coach.webp": {
+   "bytes": 9650,
+   "label": "via GTA Wiki",
+   "row": "coach.webp\tcoach\tDashound\tDashound-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Dashound-GTAVI-FrontQuarter.png",
+   "sha256": "382230ddad9cb61e5a22a1e2ca3c457b2235e01932437d4d8b7549aec01afd96"
+  },
+  "vehicles/coastguard.webp": {
+   "bytes": 11602,
+   "label": "via GTA Wiki",
+   "row": "coastguard.webp\tcoastguard\tGarda\tGarda-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Garda-GTAVI-FrontQuarter.png",
+   "sha256": "b9d98839d012701d2b8e084d9b574a7c6db99028688adc88bd78a98171466e9b"
+  },
+  "vehicles/comet7.webp": {
+   "bytes": 14728,
+   "label": "via GTA Wiki",
+   "row": "comet7.webp\tcomet7\tComet S2\tCometS2-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:CometS2-GTAVI-FrontQuarter.png",
+   "sha256": "8231987e5d767e4c1602838a0d8c41e3f115f3acf9b7547e2ecfc0a12ef9ad90"
+  },
+  "vehicles/cometretro.webp": {
+   "bytes": 5960,
+   "label": "via GTA Wiki",
+   "row": "cometretro.webp\tcometretro\t'88 Comet\tCometRetroCustom-GTAVI-Trailer1.png\thttps://gta.wiki/w/File:CometRetroCustom-GTAVI-Trailer1.png",
+   "sha256": "f40903d00ba530e8215fc9f1497568190dcc0d9f7811ad76b10fa586533848db"
+  },
+  "vehicles/contender.webp": {
+   "bytes": 8646,
+   "label": "via GTA Wiki",
+   "row": "contender.webp\tcontender\tContender\tContender-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Contender-GTAVI-FrontQuarter.png",
+   "sha256": "fe67fdec18aa24dbe55009a32bef73397b692d41953ffccbeba9f0439dd01082"
+  },
+  "vehicles/coquette.webp": {
+   "bytes": 9200,
+   "label": "via GTA Wiki",
+   "row": "coquette.webp\tcoquette\tCoquette\tCoquette-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Coquette-GTAVI-FrontQuarter.png",
+   "sha256": "969ba8d5fcba0907e268f9a575d2b3b1e9d70aa989748373d11eff7e40baccbc"
+  },
+  "vehicles/coquette2.webp": {
+   "bytes": 11412,
+   "label": "via GTA Wiki",
+   "row": "coquette2.webp\tcoquette2\t'64 Coquette\t64Coquette-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:64Coquette-GTAVI-FrontQuarter.png",
+   "sha256": "b5708f666a006720affda146002abc8541566f6994a38c87b919a7d7561781ac"
+  },
+  "vehicles/coquette4.webp": {
+   "bytes": 3148,
+   "label": "via XenoKing",
+   "row": "coquette4.webp\tcoquette4\tCoquette D10\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/a8a394bc-e595-4d28-ac69-c07f87a525a0/98f65a5e.jpg",
+   "sha256": "1f4fe3b1133c12f22675e5e6b19b6850d0ea153833e0db6a0689ea3e5364d6a0"
+  },
+  "vehicles/crake.webp": {
+   "bytes": 3012,
+   "label": "via XenoKing",
+   "row": "crake.webp\tcrake\tCrake\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/f4fab330-7f5a-428c-b3fe-36c63e996ec6/aae49679.jpg",
+   "sha256": "0b77e485cc19c6f2d6b21e8cb33e23a39df37391a9b10389067c5e9ce3c00553"
+  },
+  "vehicles/crane.webp": {
+   "bytes": 12846,
+   "label": "via GTA Wiki",
+   "row": "crane.webp\tcrane\tCr5013\tCR5013-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:CR5013-GTAVI-FrontQuarter.png",
+   "sha256": "940152daba424018e7401a8b3619ac07dc85dcf25855d5659a54fe1bd636648d"
+  },
+  "vehicles/crawler.webp": {
+   "bytes": 10116,
+   "label": "via GTA Wiki",
+   "row": "crawler.webp\tcrawler\t'82 Crawler\tCrawler1982-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Crawler1982-GTAVI-FrontQuarter.png",
+   "sha256": "4ad6a185c137fe04fd37fd7a1ad7ee0957d6dc9e52b87dee203966865f6945ac"
+  },
+  "vehicles/cretacean.webp": {
+   "bytes": 2670,
+   "label": "via XenoKing",
+   "row": "cretacean.webp\tcretacean\tCretacean\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/ec45aea8-cc55-4c5b-95df-1bcb4e1611cf/68874308.jpg",
+   "sha256": "a525d1b6f0eeab5256c3e0e4b8811aa32161c5365fba95ffd91799bc6c651023"
+  },
+  "vehicles/cruiser.webp": {
+   "bytes": 10668,
+   "label": "via GTA Wiki",
+   "row": "cruiser.webp\tcruiser\tCruiser\tCruiser-GTAVI-OfficialScreenshot-LeonidaKeys02.png\thttps://gta.wiki/w/File:Cruiser-GTAVI-OfficialScreenshot-LeonidaKeys02.png",
+   "sha256": "2c7575bb46d5f73975bd8e7bb2212ed57dd5ec83fae5c526be3166291298109f"
+  },
+  "vehicles/crusher.webp": {
+   "bytes": 2346,
+   "label": "via XenoKing",
+   "row": "crusher.webp\tcrusher\tCrusher\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/a0542e47-d1be-47df-8f5f-06d21698a593/20898aff.jpg",
+   "sha256": "9c8430b892b6e2a062e3a125447de1851403e71069ba595ef44c333c52b975f8"
+  },
+  "vehicles/cypher.webp": {
+   "bytes": 12974,
+   "label": "via GTA Wiki",
+   "row": "cypher.webp\tcypher\tCypher\tCypher-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Cypher-GTAVI-FrontQuarter.png",
+   "sha256": "259e4e005acaf0438a787a5655a749b19ca84ddcee4ed520a8109905277cf4f2"
+  },
+  "vehicles/declasse500.webp": {
+   "bytes": 2926,
+   "label": "via XenoKing",
+   "row": "declasse500.webp\tdeclasse500\t'55 Bobcat 500\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/f2bc1d85-ac1c-40d4-9c22-c2bde9a884b3/0443b4f4.jpg",
+   "sha256": "8ba8770e610a65133ba69b3922fe449aafb35e9635fc240de37910f1804b8cde"
+  },
+  "vehicles/devanity.webp": {
+   "bytes": 2948,
+   "label": "via XenoKing",
+   "row": "devanity.webp\tdevanity\t'59 Devanity\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/57ead1a5-ebdc-45ec-aeb1-f2d9c3b37a85/fa9d4065.jpg",
+   "sha256": "be964d93cae7af8bac7e6215aef21fef8ca3f0b89bf56b1990b7cdc1480e4104"
+  },
+  "vehicles/deviant.webp": {
+   "bytes": 6300,
+   "label": "via GTA Wiki",
+   "row": "deviant.webp\tdeviant\t'72 Deviant\tDeviant-GTAVI-OfficialScreenshot-UltimateEdition-WymanCarCollection01.png\thttps://gta.wiki/w/File:Deviant-GTAVI-OfficialScreenshot-UltimateEdition-WymanCarCollection01.png",
+   "sha256": "d3cc67b8751c8c792da96ccb095a05958b2711f6a4e2aa5c5f874c7f4e7b3003"
+  },
+  "vehicles/dibnah.webp": {
+   "bytes": 9080,
+   "label": "via GTA Wiki",
+   "row": "dibnah.webp\tdibnah\tDibnah\tDibnah-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Dibnah-GTAVI-FrontQuarter.png",
+   "sha256": "ec96533801b2ab83d2fe0c164ba5f7410fcfe49e0b00c55d2e788efe3c7a2389"
+  },
+  "vehicles/digger.webp": {
+   "bytes": 4032,
+   "label": "via XenoKing",
+   "row": "digger.webp\tdigger\tDigger\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/61f33641-c103-4c86-a488-1536ee6cb32c/0bee388d.jpg",
+   "sha256": "fafe3b8def391ca16003a4ba4ec03a532d69e598b301acc91d58e48d8a15ccc4"
+  },
+  "vehicles/dinghy.webp": {
+   "bytes": 2388,
+   "label": "via GTA Wiki",
+   "row": "dinghy.webp\tdinghy\tComo\tDinghy-GTAVI-LaunchTrailer.png\thttps://gta.wiki/w/File:Dinghy-GTAVI-LaunchTrailer.png",
+   "sha256": "28708bc8adf4fece5598d9670a5c27f4de129de89e20bf5256978bfbaef1e5a5"
+  },
+  "vehicles/dodo.webp": {
+   "bytes": 8440,
+   "label": "via GTA Wiki",
+   "row": "dodo.webp\tdodo\tMammoth Dodo\tDodo-GTAVI-OfficialScreenshot-LeonidaKeys01.png\thttps://gta.wiki/w/File:Dodo-GTAVI-OfficialScreenshot-LeonidaKeys01.png",
+   "sha256": "f2b67ac0951cfc5514dd94261fa35fdc50ec960cea6a5c9fe75b32ca04b2720a"
+  },
+  "vehicles/dominator.webp": {
+   "bytes": 10660,
+   "label": "via GTA Wiki",
+   "row": "dominator.webp\tdominator\tDominator\tDominator-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Dominator-GTAVI-FrontQuarter.png",
+   "sha256": "d4b1018cfc599ac52e27fd4561b70f97dc55de72f5b25127ac0bfa939e2c5a04"
+  },
+  "vehicles/dominator7.webp": {
+   "bytes": 8686,
+   "label": "via GTA Wiki",
+   "row": "dominator7.webp\tdominator7\tDominator ASP\tDominatorASP-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:DominatorASP-GTAVI-FrontQuarter.png",
+   "sha256": "f19cd5798862139330c68a382fa2ba229f78ec2423753d3875a3aca9e7395ab6"
+  },
+  "vehicles/dominator9.webp": {
+   "bytes": 4876,
+   "label": "via GTA Wiki",
+   "row": "dominator9.webp\tdominator9\tDominator GT\tDominatorGT-GTAVI-AnExtendedLook.png\thttps://gta.wiki/w/File:DominatorGT-GTAVI-AnExtendedLook.png",
+   "sha256": "6a0a94644413032da8edc21f7d7bdf569401fdeaae2ba9c1ab4760bb17cc83bc"
+  },
+  "vehicles/dominatorbuggy.webp": {
+   "bytes": 15598,
+   "label": "via GTA Wiki",
+   "row": "dominatorbuggy.webp\tdominatorbuggy\t'67 Dominator Buggy\tDominatorBuggy-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:DominatorBuggy-GTAVI-FrontQuarter.png",
+   "sha256": "96a839866795eb05c5c30e0575164d74cc19b175b326fef565b3b0e7c233d716"
+  },
+  "vehicles/dominatorclassic.webp": {
+   "bytes": 7370,
+   "label": "via GTA Wiki",
+   "row": "dominatorclassic.webp\tdominatorclassic\t'65 Dominator\tVicki'sDominator1965-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Vicki'sDominator1965-GTAVI-FrontQuarter.png",
+   "sha256": "0714deda9fdc883441ce88342b0b788f5b7a34e008221a121e1bab5cf223319b"
+  },
+  "vehicles/dorado.webp": {
+   "bytes": 6198,
+   "label": "via GTA Wiki",
+   "row": "dorado.webp\tdorado\tDorado\tDorado-GTAVI-AnExtendedLook.png\thttps://gta.wiki/w/File:Dorado-GTAVI-AnExtendedLook.png",
+   "sha256": "981402b60d95805c408cf5d71deec4739ee7d658925117e573ee721357ce15f8"
+  },
+  "vehicles/double.webp": {
+   "bytes": 4866,
+   "label": "via GTA Wiki",
+   "row": "double.webp\tdouble\tDouble-T\tDoubleT-GTAVI-Trailer1.png\thttps://gta.wiki/w/File:DoubleT-GTAVI-Trailer1.png",
+   "sha256": "7fed8fc30f984e59af29526a04316563e11c80403e07b6f14728d00578852bb5"
+  },
+  "vehicles/drafter.webp": {
+   "bytes": 10166,
+   "label": "via GTA Wiki",
+   "row": "drafter.webp\tdrafter\t8F Drafter\t8FDrafter-GTAVI-FrontQuarter.jpg\thttps://gta.wiki/w/File:8FDrafter-GTAVI-FrontQuarter.jpg",
+   "sha256": "997d599a7de0688d6b3e65739e77092a1e77593894972f46640c271531bbc38e"
+  },
+  "vehicles/dubsta.webp": {
+   "bytes": 12618,
+   "label": "via GTA Wiki",
+   "row": "dubsta.webp\tdubsta\tDubsta\tDubsta-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Dubsta-GTAVI-FrontQuarter.png",
+   "sha256": "ca2d9a89eaebaf019189c635707d1f302f1e18f230133e25f7feaef6cb0f1000"
+  },
+  "vehicles/dump.webp": {
+   "bytes": 4672,
+   "label": "via XenoKing",
+   "row": "dump.webp\tdump\tDump\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/a4527d1a-4366-44f3-8f89-6979d1f6f7af/810369e2.jpg",
+   "sha256": "11e802f5adb3b3e7ee632fad0f3850d1fa140d20057eb7bd789fec2e6d71400c"
+  },
+  "vehicles/duster.webp": {
+   "bytes": 8554,
+   "label": "via GTA Wiki",
+   "row": "duster.webp\tduster\tDuster\tDuster-GTAVI-LaunchTrailer.png\thttps://gta.wiki/w/File:Duster-GTAVI-LaunchTrailer.png",
+   "sha256": "c5f40cc7134d37bb77b5e6649ba5704a94a2cccfff9b2f4844213f47cf9d62cc"
+  },
+  "vehicles/duster2.webp": {
+   "bytes": 2534,
+   "label": "via XenoKing",
+   "row": "duster2.webp\tduster2\t300-H\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/398dc6a7-d0f5-4d16-874e-ede1ecb908a4/05071b2d.jpg",
+   "sha256": "e3a4343a779a185a4cedf86db4aee3350ffe6fb4544451caa52b5f36181f8424"
+  },
+  "vehicles/eboost.webp": {
+   "bytes": 5232,
+   "label": "via GTA Wiki",
+   "row": "eboost.webp\teboost\tFan-E\tFanE-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:FanE-GTAVI-FrontQuarter.png",
+   "sha256": "83e62eba71220954ff81a5eebe4f25ecc0609f300d6304b733869afb023e9043"
+  },
+  "vehicles/elegy.webp": {
+   "bytes": 7538,
+   "label": "via GTA Wiki",
+   "row": "elegy.webp\telegy\t'90 Elegy\tElegy1990-GTAVI-AnExtendedLook.png\thttps://gta.wiki/w/File:Elegy1990-GTAVI-AnExtendedLook.png",
+   "sha256": "7d70247de7c321be6b05dda1ff08aa669193ad4c1b5e952bf134dcb1c55a6ce0"
+  },
+  "vehicles/emerus.webp": {
+   "bytes": 2870,
+   "label": "via XenoKing",
+   "row": "emerus.webp\temerus\tEmerus\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/4dcbd0f1-8374-4bb5-bf45-cf70372ab850/4ee74355.jpg",
+   "sha256": "e614d8005a08f8e6bf4cfcf39fc907d0c285fa9b7a28658bca28896a9259bc4e"
+  },
+  "vehicles/emperor.webp": {
+   "bytes": 10862,
+   "label": "via GTA Wiki",
+   "row": "emperor.webp\temperor\t'85 Emperor\tEmperor1985-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Emperor1985-GTAVI-FrontQuarter.png",
+   "sha256": "8a52f926dc1f135591e7fb3bff7da971715486c988d0d81734af3ff61d8d2d65"
+  },
+  "vehicles/enduro.webp": {
+   "bytes": 2392,
+   "label": "via XenoKing",
+   "row": "enduro.webp\tenduro\t'72 Enduro\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/8f2866e1-5cc9-4020-bdc6-d2d8f388efc4/6882fa73.jpg",
+   "sha256": "47f821d990f73408102e48956f57bd15a29d7d768d32aaac2a50a98dcd6ed33b"
+  },
+  "vehicles/erode.webp": {
+   "bytes": 14034,
+   "label": "via GTA Wiki",
+   "row": "erode.webp\terode\tErode\tErode-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Erode-GTAVI-FrontQuarter.png",
+   "sha256": "3b9bc1d580d13851f0f9312552e379285f4fda9b9c22e5fb35f3b2af0d04efe0"
+  },
+  "vehicles/esskey.webp": {
+   "bytes": 2334,
+   "label": "via XenoKing",
+   "row": "esskey.webp\tesskey\tEsskey\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/27a5bd2f-1c20-4a53-9fc6-a7a39b1f95c0/794cb30c.jpg",
+   "sha256": "16a6cce7816d71fe5d54aa63eba6a5fd04f36da1eec2c99e2213e08b5094c8c2"
+  },
+  "vehicles/fcr.webp": {
+   "bytes": 5104,
+   "label": "via GTA Wiki",
+   "row": "fcr.webp\tfcr\tFcr 1000\tFCR1000-GTAVI-PreLoadTrailer.png\thttps://gta.wiki/w/File:FCR1000-GTAVI-PreLoadTrailer.png",
+   "sha256": "a406855ca85e714539247774800f5a434de2e41389302c9cb522a7bb153959f7"
+  },
+  "vehicles/feroci.webp": {
+   "bytes": 8568,
+   "label": "via GTA Wiki",
+   "row": "feroci.webp\tferoci\t'98 Feroci\tFeroci1998-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Feroci1998-GTAVI-FrontQuarter.png",
+   "sha256": "4a34e69798cdc4d1aa0f32e62fcc7cca0543b15c032d8d6c643d0a3ea5fb4542"
+  },
+  "vehicles/firetruk2.webp": {
+   "bytes": 12746,
+   "label": "via GTA Wiki",
+   "row": "firetruk2.webp\tfiretruk2\tPumper\tPumper-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Pumper-GTAVI-FrontQuarter.png",
+   "sha256": "4a2a81269f298a6e8a3b46668f4dffb68a6a5312a9064ad3fc825f981b8b0029"
+  },
+  "vehicles/flatdeck.webp": {
+   "bytes": 12944,
+   "label": "via GTA Wiki",
+   "row": "flatdeck.webp\tflatdeck\tFlatdeck\tFlatdeck-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Flatdeck-GTAVI-FrontQuarter.png",
+   "sha256": "6dfdd37183c3da5cff144cf3561786e19c80cf6d6368271340ff9fc534daa13b"
+  },
+  "vehicles/forklift.webp": {
+   "bytes": 11088,
+   "label": "via GTA Wiki",
+   "row": "forklift.webp\tforklift\tLifta\tLifta-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Lifta-GTAVI-FrontQuarter.png",
+   "sha256": "87002e348596541975dc23e0f5cc49558e8d3dd62a32be3fb835b64827f134c0"
+  },
+  "vehicles/fortune.webp": {
+   "bytes": 2674,
+   "label": "via XenoKing",
+   "row": "fortune.webp\tfortune\tFortune\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/7a491aa4-0f23-4c2c-b8bf-062c0f2d8c04/255fc509.jpg",
+   "sha256": "640bf3240b1f4d539570b46a539880b5d5189f62db4679426168d799f293a687"
+  },
+  "vehicles/fr36.webp": {
+   "bytes": 6070,
+   "label": "via GTA Wiki",
+   "row": "fr36.webp\tfr36\tFr36\tFR36-GTAVI-AnExtendedLook.png\thttps://gta.wiki/w/File:FR36-GTAVI-AnExtendedLook.png",
+   "sha256": "a402faf7698b35189dcac567166497e984753fc7e36592f7f817f08573c68d65"
+  },
+  "vehicles/furia.webp": {
+   "bytes": 9310,
+   "label": "via GTA Wiki",
+   "row": "furia.webp\tfuria\tFuria\tFuria-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Furia-GTAVI-FrontQuarter.png",
+   "sha256": "fd620b6fbcf21a23d550825cab62b3b981a167d5092a79a2e1066279f74a1533"
+  },
+  "vehicles/furrowtc2350.webp": {
+   "bytes": 3888,
+   "label": "via XenoKing",
+   "row": "furrowtc2350.webp\tfurrowtc2350\tFurrowtc2350\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/04aa0edc-9a14-409f-be8e-20bcb455dd53/375e35b9.jpg",
+   "sha256": "8e8f5e5b1d6e6eaecdc0bd258978ac8ad361e057b52961478102c5e505b00e0d"
+  },
+  "vehicles/futo.webp": {
+   "bytes": 4734,
+   "label": "via GTA Wiki",
+   "row": "futo.webp\tfuto\t'85 Futo\tFuto-GTAVI-OfficialScreenshot-PortGellhorn06.png\thttps://gta.wiki/w/File:Futo-GTAVI-OfficialScreenshot-PortGellhorn06.png",
+   "sha256": "9e121bd95837fa9089d6cb8e4f1ffce415f1aa83df7738b6f557caffa9f0ff94"
+  },
+  "vehicles/ganado.webp": {
+   "bytes": 13634,
+   "label": "via GTA Wiki",
+   "row": "ganado.webp\tganado\t'70 Vapid Ganado\tOfficialScreenshots-GTAVI-PromotionalWebsite-UltimateEdition-VapidGanadoRetroBuild01.jpg\thttps://gta.wiki/w/File:OfficialScreenshots-GTAVI-PromotionalWebsite-UltimateEdition-VapidGanadoRetroBuild01.jpg",
+   "sha256": "a6bef254c7629feb61bcab4918be520fc1fc8e4e9b4b0545f8275986ee2af2eb"
+  },
+  "vehicles/gauntlet4.webp": {
+   "bytes": 17748,
+   "label": "via GTA Wiki",
+   "row": "gauntlet4.webp\tgauntlet4\tGauntlet Hellfire\tGauntletHellfire-GTAVI-OfficialScreenshot-ViceCity24.png\thttps://gta.wiki/w/File:GauntletHellfire-GTAVI-OfficialScreenshot-ViceCity24.png",
+   "sha256": "e76ccb86750c277d3ca310a2e493b0136d285a014c08af6fe3b7b7a025840826"
+  },
+  "vehicles/gauntlet4_police.webp": {
+   "bytes": 10118,
+   "label": "via GTA Wiki",
+   "row": "gauntlet4_police.webp\tgauntlet4_police\tBravado Gauntlet Hellfire (police)\tPoliceGauntlet-GTAVI-VBPD.jpg\thttps://gta.wiki/w/File:PoliceGauntlet-GTAVI-VBPD.jpg",
+   "sha256": "74a005f6861673d8f80d3d43d7417fe1e2f150c18002e8b3c42fc75e0d2de6fa"
+  },
+  "vehicles/gauntlet5.webp": {
+   "bytes": 3040,
+   "label": "via XenoKing",
+   "row": "gauntlet5.webp\tgauntlet5\t'69 Gauntlet Custom\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/01f0acf6-7744-45a8-9206-9f1880408ca0/817afaad.jpg",
+   "sha256": "6cc7dad016fb6bcc89639187bb8c0fe4087b34e8b673e7c96c825e688d8cb994"
+  },
+  "vehicles/golfcarthotrod.webp": {
+   "bytes": 3438,
+   "label": "via XenoKing",
+   "row": "golfcarthotrod.webp\tgolfcarthotrod\t'32 Golfer\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/65fc3899-5688-4ea5-a131-4669860c0d55/77f52591.jpg",
+   "sha256": "29d900a0684c82a78e82817cb7b90c07585a162d0783174499560cdcb60454eb"
+  },
+  "vehicles/granger.webp": {
+   "bytes": 10496,
+   "label": "via GTA Wiki",
+   "row": "granger.webp\tgranger\tGranger\tGranger-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Granger-GTAVI-FrontQuarter.png",
+   "sha256": "bc5db2231de873176f4487851ac3e2446a266d88f250d1fde006349537cd8df4"
+  },
+  "vehicles/granger3600lx.webp": {
+   "bytes": 11478,
+   "label": "via GTA Wiki",
+   "row": "granger3600lx.webp\tgranger3600lx\tGranger 3600LX\tGranger3600LX-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Granger3600LX-GTAVI-FrontQuarter.png",
+   "sha256": "e73dc1fc51898c0b49d5e55b5b2f3a8107c3da9534e3d6479d31f4985d3a2895"
+  },
+  "vehicles/gresleyxt.webp": {
+   "bytes": 9218,
+   "label": "via GTA Wiki",
+   "row": "gresleyxt.webp\tgresleyxt\tGresley XT\tGresleyXT-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:GresleyXT-GTAVI-FrontQuarter.png",
+   "sha256": "d9a4bc9d0a6e50b0886a2301586f5f8bdc5cf153fe53522cd73c916778f4454a"
+  },
+  "vehicles/greta.webp": {
+   "bytes": 13148,
+   "label": "via GTA Wiki",
+   "row": "greta.webp\tgreta\tGreta\tGreta-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Greta-GTAVI-FrontQuarter.png",
+   "sha256": "f4faee593f2bba23d3d5009fc11d630348224aa7d58c98132ffe126204a2b237"
+  },
+  "vehicles/grouse.webp": {
+   "bytes": 8684,
+   "label": "via GTA Wiki",
+   "row": "grouse.webp\tgrouse\t'92 Grouse\tGrouse-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Grouse-GTAVI-FrontQuarter.png",
+   "sha256": "a20575313008b605758c9e0987d86a107b7624e79219431a8d526c3aade95e32"
+  },
+  "vehicles/growler.webp": {
+   "bytes": 9398,
+   "label": "via GTA Wiki",
+   "row": "growler.webp\tgrowler\tGrowler\tGrowler-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Growler-GTAVI-FrontQuarter.png",
+   "sha256": "6d6fc07f1d29096a337b4637eb5a0250e1410993ea54f3f9e09fb4ad9dc0b346"
+  },
+  "vehicles/guardiantx2.webp": {
+   "bytes": 10368,
+   "label": "via GTA Wiki",
+   "row": "guardiantx2.webp\tguardiantx2\tGuardian TX2\tGuardianTX2-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:GuardianTX2-GTAVI-FrontQuarter.png",
+   "sha256": "2595af752b2a6af4331d4735256a850179f396178a9c4fff1cc40209d7a9c92e"
+  },
+  "vehicles/hauler.webp": {
+   "bytes": 12248,
+   "label": "via GTA Wiki",
+   "row": "hauler.webp\thauler\tHauler\tHauler-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Hauler-GTAVI-FrontQuarter.png",
+   "sha256": "f478f5c1e4a9331e4b011a4686f32a1f025616fab833f08f861d969b0fae3ea7"
+  },
+  "vehicles/hellion.webp": {
+   "bytes": 9132,
+   "label": "via GTA Wiki",
+   "row": "hellion.webp\thellion\t'95 Hellion\tHellion1995-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Hellion1995-GTAVI-FrontQuarter.png",
+   "sha256": "913d49ee81afdba80abeb7156d8725862cf513392511610035043a95b64f14d8"
+  },
+  "vehicles/hemming.webp": {
+   "bytes": 3550,
+   "label": "via XenoKing",
+   "row": "hemming.webp\themming\tHemming\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/a3513b50-1d3d-4731-a8d0-e858bbfe4e69/4912da6a.jpg",
+   "sha256": "2b5300e2052bdc19c9dacb8bf25fb264b80d44fda27deeeac1fdb66c79237e3d"
+  },
+  "vehicles/hermes.webp": {
+   "bytes": 2572,
+   "label": "via GTA Wiki",
+   "row": "hermes.webp\thermes\t'50 Hermes\tHermes-GTAVI-OfficialScreenshot-OneEyedWillie03.png\thttps://gta.wiki/w/File:Hermes-GTAVI-OfficialScreenshot-OneEyedWillie03.png",
+   "sha256": "1be084c8f0f0d83cbada5ce9d7911a08d5688d08c8e6719b82d97c4d769c1f95"
+  },
+  "vehicles/hustler.webp": {
+   "bytes": 15644,
+   "label": "via GTA Wiki",
+   "row": "hustler.webp\thustler\t'32 Hustler\tHustler1932-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Hustler1932-GTAVI-FrontQuarter.png",
+   "sha256": "d0a05775c45f1976135014ce68213cde86dfa7e0d8341affa15462da3ab3d66c"
+  },
+  "vehicles/impaler5.webp": {
+   "bytes": 1964,
+   "label": "via GTA Wiki",
+   "row": "impaler5.webp\timpaler5\t'95 Impaler SZ\tImpalerSZ-GTAVI-AnExtendedLook.png\thttps://gta.wiki/w/File:ImpalerSZ-GTAVI-AnExtendedLook.png",
+   "sha256": "8afb887d30f26f2a8ed8bb448cfc931e0631818e72c6f91d026717c576f75bdf"
+  },
+  "vehicles/impaler6.webp": {
+   "bytes": 6096,
+   "label": "via GTA Wiki",
+   "row": "impaler6.webp\timpaler6\t'80 Impaler\tImpaler1980-GTAVI-OfficialScreenshot-ViceCity22.png\thttps://gta.wiki/w/File:Impaler1980-GTAVI-OfficialScreenshot-ViceCity22.png",
+   "sha256": "4728892da0ff6fba1703ea488706f85a4db47725627f52d2c25c371706f2cb30"
+  },
+  "vehicles/infernus2.webp": {
+   "bytes": 2788,
+   "label": "via XenoKing",
+   "row": "infernus2.webp\tinfernus2\t'96 Infernus\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/e7a5dbfb-aadc-45fe-bee0-af0a3c448bba/ac33179c.jpg",
+   "sha256": "43e8f38251f14c6e51ab36b2dfbbb61b5e7c6fc96648fd58075e3cd45efc3bf6"
+  },
+  "vehicles/intruder.webp": {
+   "bytes": 6676,
+   "label": "via GTA Wiki",
+   "row": "intruder.webp\tintruder\tIntruder\tIntruder-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Intruder-GTAVI-FrontQuarter.png",
+   "sha256": "794bc1aabcb20ef9156de719e386f1f00078077b15447e965b94629e9ab00460"
+  },
+  "vehicles/iota.webp": {
+   "bytes": 10368,
+   "label": "via GTA Wiki",
+   "row": "iota.webp\tiota\tIota\tIota-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Iota-GTAVI-FrontQuarter.png",
+   "sha256": "7eb532906a201ffe2beaebe1f5b3a9e99ee3dda7ad6b9ab9d316fad46593bfe1"
+  },
+  "vehicles/italirsx.webp": {
+   "bytes": 8922,
+   "label": "via GTA Wiki",
+   "row": "italirsx.webp\titalirsx\tItali RSX\tItaliRSX-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:ItaliRSX-GTAVI-FrontQuarter.png",
+   "sha256": "6c1590200671efb50056194c9f1d27c5b67b4cf0fa027299d472036f65922a1c"
+  },
+  "vehicles/jet.webp": {
+   "bytes": 4062,
+   "label": "via GTA Wiki",
+   "row": "jet.webp\tjet\t020\tJet-GTAVI-Trailer2.png\thttps://gta.wiki/w/File:Jet-GTAVI-Trailer2.png",
+   "sha256": "9e69dc2ff088ab6badea0922a30b3f07dbf4839782e5920ed93274118c570bfd"
+  },
+  "vehicles/jet2.webp": {
+   "bytes": 2888,
+   "label": "via XenoKing",
+   "row": "jet2.webp\tjet2\tBottcher 015a\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/9731a423-d701-44af-937e-e2d30d067820/8e6971d3.jpg",
+   "sha256": "5c77a8a052dc1b4363ccec9d72724d43e95e1d4443e7a7eb8f78829d23ec584a"
+  },
+  "vehicles/journey.webp": {
+   "bytes": 12316,
+   "label": "via GTA Wiki",
+   "row": "journey.webp\tjourney\t'78 Journey\tJourney1978-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Journey1978-GTAVI-FrontQuarter.png",
+   "sha256": "34f81bcd3ef476f55b1934b3b5e592f69436c8b789462d9137917dbdd51d419f"
+  },
+  "vehicles/jubilee.webp": {
+   "bytes": 11836,
+   "label": "via GTA Wiki",
+   "row": "jubilee.webp\tjubilee\tJubilee\tJubilee-GTAVI-Trailer1.png\thttps://gta.wiki/w/File:Jubilee-GTAVI-Trailer1.png",
+   "sha256": "3d3730bc67759c9e9dbb5bb2320757734b5937266bb5f954e02285fee6636ffe"
+  },
+  "vehicles/jugular.webp": {
+   "bytes": 4214,
+   "label": "via GTA Wiki",
+   "row": "jugular.webp\tjugular\tJugular\tJugular-GTAVI-AnExtendedLook.png\thttps://gta.wiki/w/File:Jugular-GTAVI-AnExtendedLook.png",
+   "sha256": "cf735e974bf5a1a9fedbd354c5f047291583dc831513b46f34ebbdbcec77f2f1"
+  },
+  "vehicles/kamacho.webp": {
+   "bytes": 3384,
+   "label": "via XenoKing",
+   "row": "kamacho.webp\tkamacho\tKamacho\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/e3d3b928-cc39-48aa-a412-17aac93691ee/f8c2e0e7.jpg",
+   "sha256": "6c2d4145a7cea4a7c71dfc38613fc8e69d79d33314243004961a37a0e2718925"
+  },
+  "vehicles/kayak.webp": {
+   "bytes": 6570,
+   "label": "via GTA Wiki",
+   "row": "kayak.webp\tkayak\tCrest Kayak\tKayak-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Kayak-GTAVI-FrontQuarter.png",
+   "sha256": "caed6a840671118de440af1cb08aa2e18ec28c5f91197c163d5898cd54f6ac81"
+  },
+  "vehicles/landstalker2.webp": {
+   "bytes": 3870,
+   "label": "via GTA Wiki",
+   "row": "landstalker2.webp\tlandstalker2\tLandstalker XL\tLandstalkerXL-GTAVI-Trailer2.png\thttps://gta.wiki/w/File:LandstalkerXL-GTAVI-Trailer2.png",
+   "sha256": "425f207fd6cdeebe42089ccad9932836f2edcca6d3ed566e6b8dc1c826253904"
+  },
+  "vehicles/lasso.webp": {
+   "bytes": 2344,
+   "label": "via XenoKing",
+   "row": "lasso.webp\tlasso\tLasso\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/964d5926-b04d-48e2-abfe-78fd2f53aef7/2a083060.jpg",
+   "sha256": "3a997a4be5ca96886a16346438c99a2253cfd83ff56ba3be36307d7a33e1b00e"
+  },
+  "vehicles/lazer.webp": {
+   "bytes": 3800,
+   "label": "via GTA Wiki",
+   "row": "lazer.webp\tlazer\tP-996 Lazer\tP996LAZER-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:P996LAZER-GTAVI-FrontQuarter.png",
+   "sha256": "d063723131fffde3a40ef3bc67021714a98c8a4b54923ba6d08450f845abf481"
+  },
+  "vehicles/lectro.webp": {
+   "bytes": 4022,
+   "label": "via GTA Wiki",
+   "row": "lectro.webp\tlectro\tLectro\tLectro-GTAVI-AnExtendedLook.png\thttps://gta.wiki/w/File:Lectro-GTAVI-AnExtendedLook.png",
+   "sha256": "6a1d45dac7fc01f898f004fc0d7e0de7e949c9b01a5243adcc21b791228a4e5d"
+  },
+  "vehicles/lombike.webp": {
+   "bytes": 5972,
+   "label": "via GTA Wiki",
+   "row": "lombike.webp\tlombike\tLombike\tLomBike-GTAVI-WebsiteBackground-Music03.png\thttps://gta.wiki/w/File:LomBike-GTAVI-WebsiteBackground-Music03.png",
+   "sha256": "32df1ca11c7cdbff2b9716745208fa046f346be9cb5ed7d7eea0e138dd6c779e"
+  },
+  "vehicles/lowline.webp": {
+   "bytes": 9022,
+   "label": "via GTA Wiki",
+   "row": "lowline.webp\tlowline\tLowline\tLowline-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Lowline-GTAVI-FrontQuarter.png",
+   "sha256": "ce81200a6b99b03e11f59f1e74e35f4d47fc6c7540a7dd293631a05686cc62a6"
+  },
+  "vehicles/lowline_police.webp": {
+   "bytes": 10112,
+   "label": "via GTA Wiki",
+   "row": "lowline_police.webp\tlowline_police\tVapid Lowline (police)\tPoliceLowline-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:PoliceLowline-GTAVI-FrontQuarter.png",
+   "sha256": "218ea9109d036a723dd6cc0cf4b4ade525cdcaacedcc40be42c09063abf777f6"
+  },
+  "vehicles/lurepredator.webp": {
+   "bytes": 5098,
+   "label": "via XenoKing",
+   "row": "lurepredator.webp\tlurepredator\tLurepredator\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/8af365f0-4099-4d65-8210-b52e89bcbbe7/8332a49a.jpg",
+   "sha256": "b746b382c742d053b5a36893f7f0eb45caefca6c9e28da915cb0d7888875810a"
+  },
+  "vehicles/lurepredator_police.webp": {
+   "bytes": 12664,
+   "label": "via GTA Wiki",
+   "row": "lurepredator_police.webp\tlurepredator_police\tLurepredator (police)\tPoliceL35P-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:PoliceL35P-GTAVI-FrontQuarter.png",
+   "sha256": "b4aac280a6357b838626a20a74c2d41258453b2089284bc6bb04ad3b69e179b0"
+  },
+  "vehicles/mallard.webp": {
+   "bytes": 1962,
+   "label": "via GTA Wiki",
+   "row": "mallard.webp\tmallard\tMallard\tMallard-GTAVI-OfficialScreenshot-GameInformerExclusive01.png\thttps://gta.wiki/w/File:Mallard-GTAVI-OfficialScreenshot-GameInformerExclusive01.png",
+   "sha256": "d4ff44b5aeed7766b8bf0a6337d8513491c2c46c591ca8f885434bbe07b6f103"
+  },
+  "vehicles/mambagt.webp": {
+   "bytes": 8998,
+   "label": "via GTA Wiki",
+   "row": "mambagt.webp\tmambagt\t'64 Mamba GT\tMambaGT-GTAVI-OfficialScreenshot-UltimateEdition-WymanCarCollection01.png\thttps://gta.wiki/w/File:MambaGT-GTAVI-OfficialScreenshot-UltimateEdition-WymanCarCollection01.png",
+   "sha256": "ba0397458831b00b6f88e0bd4fcd6afe38031eb4e1f0580a82bb2fdaab6cfdf6"
+  },
+  "vehicles/mammatus.webp": {
+   "bytes": 1854,
+   "label": "via GTA Wiki",
+   "row": "mammatus.webp\tmammatus\tMammatus\tMammatus-GTAVI-Artwork-LeonidaKeys.jpg\thttps://gta.wiki/w/File:Mammatus-GTAVI-Artwork-LeonidaKeys.jpg",
+   "sha256": "f9e1aac5e3e46dfb1c72cc6dceaae14705412882036f9d291fa7130632786901"
+  },
+  "vehicles/manana.webp": {
+   "bytes": 3010,
+   "label": "via XenoKing",
+   "row": "manana.webp\tmanana\t'77 Manana\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/8a634bab-39b7-44ec-a97e-de12b0aa4a37/81634188.jpg",
+   "sha256": "97037d8854b8ff11b5e71c1bf5f0d4b0464f58fa613eafbc55bc1015169703ad"
+  },
+  "vehicles/manchez.webp": {
+   "bytes": 11664,
+   "label": "via GTA Wiki",
+   "row": "manchez.webp\tmanchez\tManchez\tManchez-GTAVI-OfficialScreenshot-UltimateEdition-PTTStore.png\thttps://gta.wiki/w/File:Manchez-GTAVI-OfficialScreenshot-UltimateEdition-PTTStore.png",
+   "sha256": "ee30f7770d6c1d45e9bbf9e5b97ef629033f31146ca50d7fdfc34c12660b6689"
+  },
+  "vehicles/marquis.webp": {
+   "bytes": 11284,
+   "label": "via GTA Wiki",
+   "row": "marquis.webp\tmarquis\tMarquis\tMarquis-GTAVI-OfficialScreenshot-ViceCity15.png\thttps://gta.wiki/w/File:Marquis-GTAVI-OfficialScreenshot-ViceCity15.png",
+   "sha256": "d616ddf6ade1c1e6179c93115139f69c0e7f921978024600690339513ee52de0"
+  },
+  "vehicles/marshall.webp": {
+   "bytes": 4246,
+   "label": "via XenoKing",
+   "row": "marshall.webp\tmarshall\tMarshall\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/3484d67d-7ee6-4e83-922a-7e956adaf8fd/49863e9c.jpg",
+   "sha256": "55e8f55359361d0ee1382155c4f62905860499c352d864ad88fe5d3c80c59406"
+  },
+  "vehicles/maverick.webp": {
+   "bytes": 11488,
+   "label": "via GTA Wiki",
+   "row": "maverick.webp\tmaverick\tBuckingham Maverick\tMaverick-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Maverick-GTAVI-FrontQuarter.png",
+   "sha256": "0cd8c0eaf46e46b061a4317a6e958402e0d4a9121ca550ca3d4940636e7818d3"
+  },
+  "vehicles/mb210.webp": {
+   "bytes": 12244,
+   "label": "via GTA Wiki",
+   "row": "mb210.webp\tmb210\tMb2-10\tMB210-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:MB210-GTAVI-FrontQuarter.png",
+   "sha256": "aa572ea517ffa29b51717afb826e6691a1b41478916afed4a34e8dd591534b8c"
+  },
+  "vehicles/meritlx.webp": {
+   "bytes": 9764,
+   "label": "via GTA Wiki",
+   "row": "meritlx.webp\tmeritlx\t'20 Impaler\t20Impaler-GTAVI-FrontQuarter.jpg\thttps://gta.wiki/w/File:20Impaler-GTAVI-FrontQuarter.jpg",
+   "sha256": "8859ac3944c4a3355dbce690226ca2d08295bb8b862d1222ec21cd22f0a75c12"
+  },
+  "vehicles/mesa.webp": {
+   "bytes": 5424,
+   "label": "via GTA Wiki",
+   "row": "mesa.webp\tmesa\tMesa\tMesa-GTAVI-OfficialScreenshot-LeonidaKeys01.png\thttps://gta.wiki/w/File:Mesa-GTAVI-OfficialScreenshot-LeonidaKeys01.png",
+   "sha256": "5825b75517c3428aac79ce8d146d4a063a2984f1930a4eb5d6333998cd8ba45e"
+  },
+  "vehicles/minivan.webp": {
+   "bytes": 10486,
+   "label": "via GTA Wiki",
+   "row": "minivan.webp\tminivan\tSojourn\tSojourn-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Sojourn-GTAVI-FrontQuarter.png",
+   "sha256": "3d6de61d3d6491d84d632124064411492f924c9aac0cf9d380e6ceed16ebb1a3"
+  },
+  "vehicles/mobilityscooter.webp": {
+   "bytes": 2414,
+   "label": "via XenoKing",
+   "row": "mobilityscooter.webp\tmobilityscooter\tMobilityscooter\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/7e549aea-ff14-4ea6-b663-35d1179440fb/a9cd7aa5.jpg",
+   "sha256": "bd31c39407fbff97789573894c145297d8a82e04a6050e2e3da85f23ff3f154e"
+  },
+  "vehicles/montagne.webp": {
+   "bytes": 9872,
+   "label": "via GTA Wiki",
+   "row": "montagne.webp\tmontagne\tMontagne\tMontagne-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Montagne-GTAVI-FrontQuarter.png",
+   "sha256": "949d13e3c74e19f75002921d0be6f337f0072a7bc0fac91943fc5cc8bc1df7ee"
+  },
+  "vehicles/montagne_police.webp": {
+   "bytes": 10540,
+   "label": "via GTA Wiki",
+   "row": "montagne_police.webp\tmontagne_police\tVapid Montagne (police)\tPoliceMontagne-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:PoliceMontagne-GTAVI-FrontQuarter.png",
+   "sha256": "62cb47551daa751ad05b9e6e54fbab09791cfbe3449dc5984551b1aab1665791"
+  },
+  "vehicles/montagnepu.webp": {
+   "bytes": 11120,
+   "label": "via GTA Wiki",
+   "row": "montagnepu.webp\tmontagnepu\tMontagne Pickup\tMontagnePickup-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:MontagnePickup-GTAVI-FrontQuarter.png",
+   "sha256": "cc9c8390596a863bf5bf334d08d5a1787848a755bb0c86213d96c485ed804333"
+  },
+  "vehicles/montagnexl.webp": {
+   "bytes": 13012,
+   "label": "via GTA Wiki",
+   "row": "montagnexl.webp\tmontagnexl\tMontagne XL\tMontagneXL-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:MontagneXL-GTAVI-FrontQuarter.png",
+   "sha256": "81ab2796b2a75f65c135b31a90f20a83db240032928d927dd0ff8437d72d1946"
+  },
+  "vehicles/moocher.webp": {
+   "bytes": 9748,
+   "label": "via GTA Wiki",
+   "row": "moocher.webp\tmoocher\t'83 Moocher\tMoocher-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Moocher-GTAVI-FrontQuarter.png",
+   "sha256": "c504e8adb2a58f7778be077aa87b96988d1a68a6a979af0486804fe87b304c83"
+  },
+  "vehicles/mule.webp": {
+   "bytes": 8892,
+   "label": "via GTA Wiki",
+   "row": "mule.webp\tmule\tMule\tMule-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Mule-GTAVI-FrontQuarter.png",
+   "sha256": "d82745593f70736a26bdf47cd7b4e38b1e28efd123fc6ab3979c9727c23ab4c4"
+  },
+  "vehicles/neon.webp": {
+   "bytes": 4352,
+   "label": "via GTA Wiki",
+   "row": "neon.webp\tneon\tNeon\tNeon-GTAVI-AnExtendedLook.png\thttps://gta.wiki/w/File:Neon-GTAVI-AnExtendedLook.png",
+   "sha256": "6368031e823bed99ee25db9712683ed8e80bb04a2e67535328a3763b23f9dc28"
+  },
+  "vehicles/nepa.webp": {
+   "bytes": 11378,
+   "label": "via GTA Wiki",
+   "row": "nepa.webp\tnepa\tNepa\tNepa-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Nepa-GTAVI-FrontQuarter.png",
+   "sha256": "27f4a4bc4636652033946b60b4ff1e968921116543779806df8ecca1645d5138"
+  },
+  "vehicles/nightblade2.webp": {
+   "bytes": 5436,
+   "label": "via GTA Wiki",
+   "row": "nightblade2.webp\tnightblade2\tNightblade\tNightblade-GTAVI-PreLoadTrailer.png\thttps://gta.wiki/w/File:Nightblade-GTAVI-PreLoadTrailer.png",
+   "sha256": "92246fb4745769a668ca2a399eb29bf558d95c38d52bd076a34d8d06c4be894a"
+  },
+  "vehicles/nimbe.webp": {
+   "bytes": 2530,
+   "label": "via XenoKing",
+   "row": "nimbe.webp\tnimbe\tNimbe\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/45c86eff-e8dd-4912-b17e-11d5ed71cc85/a91f52d1.jpg",
+   "sha256": "3499e22fa262271b757e9fa63c48cc4e56b8b9cf5db0675bce198fc770571867"
+  },
+  "vehicles/nimbus.webp": {
+   "bytes": 2466,
+   "label": "via GTA Wiki",
+   "row": "nimbus.webp\tnimbus\tNimbus\tNimbus-GTAVI-AnExtendedLook.png\thttps://gta.wiki/w/File:Nimbus-GTAVI-AnExtendedLook.png",
+   "sha256": "7acc52b6d242d7fa959056900113ab9379a4a75bd4851846e925d72eadde1f06"
+  },
+  "vehicles/outlaw.webp": {
+   "bytes": 15200,
+   "label": "via GTA Wiki",
+   "row": "outlaw.webp\toutlaw\tOutlaw\tOutlaw-GTAVI-OfficialScreenshot-ViceCity09.png\thttps://gta.wiki/w/File:Outlaw-GTAVI-OfficialScreenshot-ViceCity09.png",
+   "sha256": "9aa8e6d09fd10a512123f5dd043f516f7e6732801cfa7e770e2ab14a9ce77a41"
+  },
+  "vehicles/packer.webp": {
+   "bytes": 8740,
+   "label": "via GTA Wiki",
+   "row": "packer.webp\tpacker\tPacker\tPacker-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Packer-GTAVI-FrontQuarter.png",
+   "sha256": "faedfeec1a6e678db1aad5b0d9d24d9aac9ab6135929450a3455820f701237b6"
+  },
+  "vehicles/paragon.webp": {
+   "bytes": 2714,
+   "label": "via XenoKing",
+   "row": "paragon.webp\tparagon\tParagon\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/3d696323-af1a-46fe-86bb-87103f112486/e550775b.jpg",
+   "sha256": "1b12414ad0f8a95acd2b182fbd195eeca3d91823e796ab27a82535c219d6cfbd"
+  },
+  "vehicles/parkland.webp": {
+   "bytes": 2954,
+   "label": "via XenoKing",
+   "row": "parkland.webp\tparkland\t'71 Parkland\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/99d81d52-46e2-4a31-b653-4d3f46958dfd/615872f5.jpg",
+   "sha256": "0d90a2d68d060a6dcd2d658da8bb6e2b2926ce1408d3363304387044b9f66f1e"
+  },
+  "vehicles/patriot3.webp": {
+   "bytes": 3396,
+   "label": "via XenoKing",
+   "row": "patriot3.webp\tpatriot3\t'92 Patriot\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/4b9ec41b-187c-4f64-bdb3-ed9274dddb6b/d80f4a44.jpg",
+   "sha256": "0c0c2f7646b69eacd7b0bd6b16a6baea06099c543e7d070bfcf78c6418731dbd"
+  },
+  "vehicles/penumbra.webp": {
+   "bytes": 10024,
+   "label": "via GTA Wiki",
+   "row": "penumbra.webp\tpenumbra\tPenumbra\tPenumbra-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Penumbra-GTAVI-FrontQuarter.png",
+   "sha256": "cdb62c5998f778e439e4b2f54f98a98df2dd04307bba8c2b14bda634720c338a"
+  },
+  "vehicles/penumbraff.webp": {
+   "bytes": 4062,
+   "label": "via GTA Wiki",
+   "row": "penumbraff.webp\tpenumbraff\t'97 Penumbra FF\tPenumbraFF-GTAVI-AnExtendedLook.png\thttps://gta.wiki/w/File:PenumbraFF-GTAVI-AnExtendedLook.png",
+   "sha256": "6670ad9abdeef10e8b134aeadebfe23cea7c6a5225635c9122d69906bd6fadb0"
+  },
+  "vehicles/phantom3.webp": {
+   "bytes": 11912,
+   "label": "via GTA Wiki",
+   "row": "phantom3.webp\tphantom3\t'81 Phantom Custom\tPhantomCustom1981-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:PhantomCustom1981-GTAVI-FrontQuarter.png",
+   "sha256": "d047e63301eea0c2c46384110732da75f027d3f03184d58fee130d61e315bd86"
+  },
+  "vehicles/phoenix.webp": {
+   "bytes": 9438,
+   "label": "via GTA Wiki",
+   "row": "phoenix.webp\tphoenix\t'77 Phoenix\tPhoenix1977-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Phoenix1977-GTAVI-FrontQuarter.png",
+   "sha256": "df6daae0e1e8bdcc9832ec8cb48e57e6de6ca16619f99d279cd10488c42ac75f"
+  },
+  "vehicles/picador.webp": {
+   "bytes": 9252,
+   "label": "via GTA Wiki",
+   "row": "picador.webp\tpicador\t'72 Picador\tPicador-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Picador-GTAVI-FrontQuarter.png",
+   "sha256": "a105ef9b3d54eb9beb0e9667ef8053e0e1f45f246f5f4d271d81d90303a3a061"
+  },
+  "vehicles/pmp700.webp": {
+   "bytes": 10630,
+   "label": "via GTA Wiki",
+   "row": "pmp700.webp\tpmp700\tPmp 700\tPMP700-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:PMP700-GTAVI-FrontQuarter.png",
+   "sha256": "7eb2bdcf00027102ffa337b26a4eeefd2deeeb53e00d8c92796ade1463a68d4e"
+  },
+  "vehicles/polmav.webp": {
+   "bytes": 3896,
+   "label": "via GTA Wiki",
+   "row": "polmav.webp\tpolmav\tPolice Maverick\tPoliceMaverick-GTAVI-OfficialScreenshot-JasonandLucia09.png\thttps://gta.wiki/w/File:PoliceMaverick-GTAVI-OfficialScreenshot-JasonandLucia09.png",
+   "sha256": "586fdbb55d22655f90b8523ec1a5b30e7ff63a8b9b422f276c6093d75ca48b73"
+  },
+  "vehicles/pontoon.webp": {
+   "bytes": 3946,
+   "label": "via XenoKing",
+   "row": "pontoon.webp\tpontoon\tPontoon\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/6f716ce1-9ba7-402c-8bf3-eb544b1f7e00/220b7718.jpg",
+   "sha256": "95c734320b34a7a9ef42d51a8898915f2b6d8a2b659d4dd9a17ca825da352ebd"
+  },
+  "vehicles/primo.webp": {
+   "bytes": 10052,
+   "label": "via GTA Wiki",
+   "row": "primo.webp\tprimo\tPrimo\tPrimo-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Primo-GTAVI-FrontQuarter.png",
+   "sha256": "b125669ae93f27be3b19413b6240544e2b897a9778ba01dc4c3468f4c396c594"
+  },
+  "vehicles/ragno.webp": {
+   "bytes": 13440,
+   "label": "via GTA Wiki",
+   "row": "ragno.webp\tragno\tRagno\tRagno-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Ragno-GTAVI-FrontQuarter.png",
+   "sha256": "48b8c958dabd8c45aa61a7efd3212177be2eb13907cbb7e6652cfab49a23ac54"
+  },
+  "vehicles/raiden.webp": {
+   "bytes": 4784,
+   "label": "via GTA Wiki",
+   "row": "raiden.webp\traiden\tRaiden\tRaiden-GTAVI-PreLoadTrailer.png\thttps://gta.wiki/w/File:Raiden-GTAVI-PreLoadTrailer.png",
+   "sha256": "66cca6da63434c1327fa9c1074aed879967a2dfa065584b0a423a9e538934b32"
+  },
+  "vehicles/rancher.webp": {
+   "bytes": 10698,
+   "label": "via GTA Wiki",
+   "row": "rancher.webp\trancher\t'86 Rancher\tRancher1986-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Rancher1986-GTAVI-FrontQuarter.png",
+   "sha256": "26be094dace069e611c44f2b44649481d26e3ecaa3b725d6fc631f6202c098f7"
+  },
+  "vehicles/rebel.webp": {
+   "bytes": 15450,
+   "label": "via GTA Wiki",
+   "row": "rebel.webp\trebel\t'84 Rebel\tRebel-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Rebel-GTAVI-FrontQuarter.png",
+   "sha256": "4d68065fe2499bd39f069b46bf1b1c86cbfa55ff2801e31d09ff7428f198a966"
+  },
+  "vehicles/reblagts.webp": {
+   "bytes": 4002,
+   "label": "via GTA Wiki",
+   "row": "reblagts.webp\treblagts\tRebla GTS\tReblaGTS-GTAVI-WebsiteBackground-Music01.png\thttps://gta.wiki/w/File:ReblaGTS-GTAVI-WebsiteBackground-Music01.png",
+   "sha256": "6193d8af9967314919e2a344ecc8b64cd87fbb06e14f48a8994e6e280b3a0f57"
+  },
+  "vehicles/reclaimer.webp": {
+   "bytes": 6990,
+   "label": "via GTA Wiki",
+   "row": "reclaimer.webp\treclaimer\tReclaimer\tReclaimer-GTAVI-FrontQuarter.jpg\thttps://gta.wiki/w/File:Reclaimer-GTAVI-FrontQuarter.jpg",
+   "sha256": "6953939873a226f12199fac0ff1d1343ef01ab18bede194fce1357c55d7fdb7c"
+  },
+  "vehicles/reclaimerclassic.webp": {
+   "bytes": 13978,
+   "label": "via GTA Wiki",
+   "row": "reclaimerclassic.webp\treclaimerclassic\t'70 Reclaimer\tReclaimer1970-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Reclaimer1970-GTAVI-FrontQuarter.png",
+   "sha256": "d0ae4eb73b7815a4ae5d66d2b63f2acfe4c2a12361200bbd6c705252776617fe"
+  },
+  "vehicles/rentalbus.webp": {
+   "bytes": 10682,
+   "label": "via GTA Wiki",
+   "row": "rentalbus.webp\trentalbus\tRentalbus\tRentalBus-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:RentalBus-GTAVI-FrontQuarter.png",
+   "sha256": "3de4f31867520035ed5470d490e8ddbbb30c608be21e9b4ebc37b09e353c640e"
+  },
+  "vehicles/rhino.webp": {
+   "bytes": 3864,
+   "label": "via XenoKing",
+   "row": "rhino.webp\trhino\tRhino Tank\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/081e90c6-0c2f-4815-a0d8-bef9eff6a779/2ea68690.jpg",
+   "sha256": "ab18e261091af450a4769bc491225269da3a50ffc456b44710845b658b998d8b"
+  },
+  "vehicles/rhode.webp": {
+   "bytes": 12030,
+   "label": "via GTA Wiki",
+   "row": "rhode.webp\trhode\tRugger Rhode\tRhode-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Rhode-GTAVI-FrontQuarter.png",
+   "sha256": "0166a65995326680c9d8aa45bbd9dcbaf11cb07fc100e38fd55fdee5a8832e56"
+  },
+  "vehicles/riata.webp": {
+   "bytes": 3342,
+   "label": "via XenoKing",
+   "row": "riata.webp\triata\tRiata\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/81ac20be-f3d8-4403-a8bf-63d3e396a23e/a4a4e453.jpg",
+   "sha256": "802ccf77525ab1bab0f99d65414f464b17aec82247d53b063f396e8d4d22df53"
+  },
+  "vehicles/riataclassic.webp": {
+   "bytes": 8552,
+   "label": "via XenoKing",
+   "row": "riataclassic.webp\triataclassic\t'70 Riata\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/90d9066a-a708-44a5-ad69-c6975a66aa9e/457926d1.jpg",
+   "sha256": "30878520556324edeae7ea51dc68d57fb6a6508cbb32e3c03477da8966844b09"
+  },
+  "vehicles/ridgway.webp": {
+   "bytes": 3340,
+   "label": "via XenoKing",
+   "row": "ridgway.webp\tridgway\tRidgway\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/72d50c0e-3365-4c52-b920-ab8dfce8e8f3/45990315.jpg",
+   "sha256": "e37af2636b479de1a3b26a3f2426c416765e0befb33073a245b4d0a4848ba37d"
+  },
+  "vehicles/riot.webp": {
+   "bytes": 3942,
+   "label": "via XenoKing",
+   "row": "riot.webp\triot\tPolice Riot\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/ec62076e-ea4f-456a-9d93-9869259309e5/b822a1aa.jpg",
+   "sha256": "60240e29777245f5e2b73ebe6c3662303da3cc838cf9741bc8b479a3e03bac9b"
+  },
+  "vehicles/ripley.webp": {
+   "bytes": 2352,
+   "label": "via GTA Wiki",
+   "row": "ripley.webp\tripley\tRipley\tRipley-GTAVI-AnExtendedLook.png\thttps://gta.wiki/w/File:Ripley-GTAVI-AnExtendedLook.png",
+   "sha256": "bf942c55982cd08b1e7215556a11c400d6f078c6c58b8c0a85174b96bdc84145"
+  },
+  "vehicles/rubble.webp": {
+   "bytes": 11354,
+   "label": "via GTA Wiki",
+   "row": "rubble.webp\trubble\tRubble\tRubble-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Rubble-GTAVI-FrontQuarter.png",
+   "sha256": "1e6ebab56de231831b1da32e3036a838b792ebe8cb4661f42a3d17ff1ab3b4da"
+  },
+  "vehicles/ruiner.webp": {
+   "bytes": 9428,
+   "label": "via GTA Wiki",
+   "row": "ruiner.webp\truiner\t'82 Ruiner\tRuiner1982-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Ruiner1982-GTAVI-FrontQuarter.png",
+   "sha256": "cbe88c932a0dad5beeac9e66909b3d7ee0c5bc91f817202606fb68a9087ffcab"
+  },
+  "vehicles/rumpo.webp": {
+   "bytes": 10038,
+   "label": "via GTA Wiki",
+   "row": "rumpo.webp\trumpo\tRumpo\tRumpo-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Rumpo-GTAVI-FrontQuarter.png",
+   "sha256": "0f421ee60421b321a662a2871ba98958713c421de2ad2e4d3f7a1d60ef6a60e3"
+  },
+  "vehicles/sanchez.webp": {
+   "bytes": 7450,
+   "label": "via GTA Wiki",
+   "row": "sanchez.webp\tsanchez\tSanchez\tSanchez-GTAVI-Trailer1.png\thttps://gta.wiki/w/File:Sanchez-GTAVI-Trailer1.png",
+   "sha256": "5ebea1ccf3d02b66fbfa7333cb13aef374bfb1e1dfa095cf9716f1ddaa42ea6b"
+  },
+  "vehicles/sandking_4dr.webp": {
+   "bytes": 8512,
+   "label": "via GTA Wiki",
+   "row": "sandking_4dr.webp\tsandking_4dr\tSandking XL\tSandkingXL-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:SandkingXL-GTAVI-FrontQuarter.png",
+   "sha256": "84da6ea6023fd1c85b4e007f30821670af5ef5201ac9dea04e765bace557918f"
+  },
+  "vehicles/sandkingxt.webp": {
+   "bytes": 15080,
+   "label": "via GTA Wiki",
+   "row": "sandkingxt.webp\tsandkingxt\tSandking XT\tSandkingXT-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:SandkingXT-GTAVI-FrontQuarter.png",
+   "sha256": "4aaf67d7f5bf3a6ad08604f292a4a183e4b3a203f0620c96cd8483ea9bc5b2e6"
+  },
+  "vehicles/schafter3.webp": {
+   "bytes": 6934,
+   "label": "via GTA Wiki",
+   "row": "schafter3.webp\tschafter3\tSchafter V12\tSchafterV12-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:SchafterV12-GTAVI-FrontQuarter.png",
+   "sha256": "e306e52b9ddbbc8f375149ef589800a7d10aa7ff01e064d4e8f352bdd0454c1e"
+  },
+  "vehicles/schafters.webp": {
+   "bytes": 12702,
+   "label": "via GTA Wiki",
+   "row": "schafters.webp\tschafters\tSchafter S\tSchafterS-GTAVI-FrontQuarter.jpg\thttps://gta.wiki/w/File:SchafterS-GTAVI-FrontQuarter.jpg",
+   "sha256": "7936997354f81c860cab16fddfe55ab4b56aa4a4cb9d87a3f24cddd8306f8f1d"
+  },
+  "vehicles/schutzen.webp": {
+   "bytes": 2470,
+   "label": "via XenoKing",
+   "row": "schutzen.webp\tschutzen\tSchutzen\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/f0361c9b-c92b-4b75-a8a3-bc6510ae3ee4/34cfa6fa.jpg",
+   "sha256": "be5e4d80725da971fb25c47268cc1c0a7b6458ae15fd48ebb5e514b11b3f843e"
+  },
+  "vehicles/scorcher.webp": {
+   "bytes": 2436,
+   "label": "via GTA Wiki",
+   "row": "scorcher.webp\tscorcher\tScorcher\tScorcher-GTAVI-OfficialScreenshot-ViceCity05.png\thttps://gta.wiki/w/File:Scorcher-GTAVI-OfficialScreenshot-ViceCity05.png",
+   "sha256": "e41556c65b09c9caad1418fbbbbeeef2e7de80d0e68aba5c27a11b0c8065ea14"
+  },
+  "vehicles/seacab.webp": {
+   "bytes": 16028,
+   "label": "via GTA Wiki",
+   "row": "seacab.webp\tseacab\tSeacab\tSeacab-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Seacab-GTAVI-FrontQuarter.png",
+   "sha256": "ce8c50086c4e0d99162c9dc7c0e8650d683d60065459498490ae42931103b559"
+  },
+  "vehicles/seaenchantress.webp": {
+   "bytes": 12290,
+   "label": "via GTA Wiki",
+   "row": "seaenchantress.webp\tseaenchantress\tSea Enchantress\tSeaEnchantress-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:SeaEnchantress-GTAVI-FrontQuarter.png",
+   "sha256": "e1bd7ac48dad1faf814c626de96d69b4ba0b098708de954bfeca19fc1367f7f9"
+  },
+  "vehicles/seashark.webp": {
+   "bytes": 4730,
+   "label": "via GTA Wiki",
+   "row": "seashark.webp\tseashark\tSeashark\tSeashark-GTAVI-Trailer1.png\thttps://gta.wiki/w/File:Seashark-GTAVI-Trailer1.png",
+   "sha256": "cd9d88e5a85e026e573fc4d885765b852cdc7095c9ecf283c9a5720850802512"
+  },
+  "vehicles/seasparrow.webp": {
+   "bytes": 8048,
+   "label": "via GTA Wiki",
+   "row": "seasparrow.webp\tseasparrow\tSea Sparrow\tSeaSparrow-GTAVI-CoverArt.png\thttps://gta.wiki/w/File:SeaSparrow-GTAVI-CoverArt.png",
+   "sha256": "893277aa442b2d169cda7017254e0a30360efbe6d0051e5865d2b78d8a51e2e5"
+  },
+  "vehicles/sedna.webp": {
+   "bytes": 6428,
+   "label": "via XenoKing",
+   "row": "sedna.webp\tsedna\tSedna\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/2023d9a3-fc8c-4354-b84b-e19a08cf9091/e36b87a2.jpg",
+   "sha256": "ef4172bf025e04a34cc11c2ec2bb1aa206a65dfb26984b3e142f25cb26ed3bc0"
+  },
+  "vehicles/sentinelclassic2.webp": {
+   "bytes": 3036,
+   "label": "via XenoKing",
+   "row": "sentinelclassic2.webp\tsentinelclassic2\t'85 Sentinel\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/a1047d72-9e5a-4c4e-a51e-8451b049e1fc/fc878c91.jpg",
+   "sha256": "10fff4536260f8b369e848fa4e5b6accc2632ba79b54c7db3728f1f37b29b029"
+  },
+  "vehicles/sfb1000.webp": {
+   "bytes": 11372,
+   "label": "via GTA Wiki",
+   "row": "sfb1000.webp\tsfb1000\tSfb 1000\tSFB1000-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:SFB1000-GTAVI-FrontQuarter.png",
+   "sha256": "3d0ce4d37de9b67c5ad7c5f3d94c4131e6475f9651a4905d963011fdffb5d8ef"
+  },
+  "vehicles/shamal.webp": {
+   "bytes": 2948,
+   "label": "via GTA Wiki",
+   "row": "shamal.webp\tshamal\tShamal\tShamal-GTAVI-OfficialScreenshot-ViceCity01.png\thttps://gta.wiki/w/File:Shamal-GTAVI-OfficialScreenshot-ViceCity01.png",
+   "sha256": "124681168417a58c0b086c873edb232a2ecd4ffe3f01850506a3588a71f26752"
+  },
+  "vehicles/shasa.webp": {
+   "bytes": 7726,
+   "label": "via GTA Wiki",
+   "row": "shasa.webp\tshasa\tShasa\tShasa-GTAVI-OfficialScreenshot-ViceCity15.png\thttps://gta.wiki/w/File:Shasa-GTAVI-OfficialScreenshot-ViceCity15.png",
+   "sha256": "d13fd57153b5b1ef0f2e3e8f2cd3119d4e8082d98f91f5fc5bc516a2b7fd9f7b"
+  },
+  "vehicles/shifter.webp": {
+   "bytes": 9870,
+   "label": "via GTA Wiki",
+   "row": "shifter.webp\tshifter\tShifter\tShifter-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Shifter-GTAVI-FrontQuarter.png",
+   "sha256": "fe9312c9021619cf8256795255cba07d9056538b5db006afdbaff9d2b7d2f3c8"
+  },
+  "vehicles/shuttle.webp": {
+   "bytes": 8510,
+   "label": "via GTA Wiki",
+   "row": "shuttle.webp\tshuttle\tShuttle\tShuttle-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Shuttle-GTAVI-FrontQuarter.png",
+   "sha256": "ff84f7450b58bed5ff02cd36be8d338fc9b61ac645b319fcb3abe91a3a247a6d"
+  },
+  "vehicles/skivvy.webp": {
+   "bytes": 11148,
+   "label": "via GTA Wiki",
+   "row": "skivvy.webp\tskivvy\tL20s\tL20S-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:L20S-GTAVI-FrontQuarter.png",
+   "sha256": "cae7302596d16e2f9c9ff77d9c46f4fd0398b527832ffb5d1e4fe8f78db2e6cc"
+  },
+  "vehicles/slamvan.webp": {
+   "bytes": 2912,
+   "label": "via GTA Wiki",
+   "row": "slamvan.webp\tslamvan\t'56 Slamvan\tSlamvan-GTAVI-Trailer1.png\thttps://gta.wiki/w/File:Slamvan-GTAVI-Trailer1.png",
+   "sha256": "7bf19de9f43e9d76ea57e84753f146c30a370f876f3e356841ee72ca2617ec13"
+  },
+  "vehicles/sovereign107.webp": {
+   "bytes": 10864,
+   "label": "via GTA Wiki",
+   "row": "sovereign107.webp\tsovereign107\tSovereign 107\tSovereign107-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Sovereign107-GTAVI-FrontQuarter.png",
+   "sha256": "5daaa25ca9f1e1111f599f52c9fa02749cdb24a736afcd6239732d00cedded90"
+  },
+  "vehicles/speeder700gt.webp": {
+   "bytes": 4500,
+   "label": "via XenoKing",
+   "row": "speeder700gt.webp\tspeeder700gt\t700 Gt\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/7289f5d0-df69-4d82-8dc3-b555c88faf15/7c0d5fbd.jpg",
+   "sha256": "669d69c6ef6419ec25badb03253428e17940758a5c61e4c7ee87e84151cd0bcd"
+  },
+  "vehicles/speedo.webp": {
+   "bytes": 5350,
+   "label": "via GTA Wiki",
+   "row": "speedo.webp\tspeedo\tSpeedo\tSpeedo-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Speedo-GTAVI-FrontQuarter.png",
+   "sha256": "0c1c9c308dd91c9ebca52d8cd33f79aa93a88b5d9ca6bd75f5a1d490bd22ebee"
+  },
+  "vehicles/spritz.webp": {
+   "bytes": 2998,
+   "label": "via XenoKing",
+   "row": "spritz.webp\tspritz\tSpritz\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/82dbea4e-bc6c-4f53-9592-095e8bc1c7b9/5f1cde43.jpg",
+   "sha256": "0391109c570e4c51bcc65d507dd38a6254a03de3fef0d170d0269b40e8c49f6f"
+  },
+  "vehicles/squalo.webp": {
+   "bytes": 15324,
+   "label": "via GTA Wiki",
+   "row": "squalo.webp\tsqualo\tSqualo\tSqualo-GTAVI-OfficialScreenshot-UltimateEdition-Squalo01.png\thttps://gta.wiki/w/File:Squalo-GTAVI-OfficialScreenshot-UltimateEdition-Squalo01.png",
+   "sha256": "46da924ebb85f6e07214bf98d5c20c9475436501436a389d5e4bec20358914a7"
+  },
+  "vehicles/stallion.webp": {
+   "bytes": 3076,
+   "label": "via XenoKing",
+   "row": "stallion.webp\tstallion\t'68 Stallion\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/9553f86f-023a-46c0-8882-d8533284f2b5/a6a7128a.jpg",
+   "sha256": "fad9c3e2d3734a1213682ff9a70d1fe8c9f2e6666745aa6f23ceefb650507f6c"
+  },
+  "vehicles/stanier.webp": {
+   "bytes": 9312,
+   "label": "via GTA Wiki",
+   "row": "stanier.webp\tstanier\t'98 Stanier\tStanier1998-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Stanier1998-GTAVI-FrontQuarter.png",
+   "sha256": "1f593ae53e0f08712200ee8ea67dde60386361c845564ee3941368e18f7ab84f"
+  },
+  "vehicles/stanier55.webp": {
+   "bytes": 11918,
+   "label": "via GTA Wiki",
+   "row": "stanier55.webp\tstanier55\t'55 Stanier\tOfficialScreenshots-GTAVI-PromotionalWebsite-VintageViceCityPack-VapidStanier01.jpg\thttps://gta.wiki/w/File:OfficialScreenshots-GTAVI-PromotionalWebsite-VintageViceCityPack-VapidStanier01.jpg",
+   "sha256": "fa4c1d16672f044e32a2bcac6736877c79f67519619a32bb6d600f205821a971"
+  },
+  "vehicles/stanierg2.webp": {
+   "bytes": 9844,
+   "label": "via GTA Wiki",
+   "row": "stanierg2.webp\tstanierg2\tStanier G2\tStanierG2-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:StanierG2-GTAVI-FrontQuarter.png",
+   "sha256": "97babc1bef95af9fe38596cdae1a42d30d7d5ae1f15c53c10a53255e0f3ea1e7"
+  },
+  "vehicles/stanierg2_police.webp": {
+   "bytes": 10434,
+   "label": "via GTA Wiki",
+   "row": "stanierg2_police.webp\tstanierg2_police\tVapid Stanier G2 (police)\tPoliceStanierG2-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:PoliceStanierG2-GTAVI-FrontQuarter.png",
+   "sha256": "6e058fa8b39d4726e03031428c49e9e071fddf489681483cec4ce583efed0525"
+  },
+  "vehicles/stockade.webp": {
+   "bytes": 9796,
+   "label": "via GTA Wiki",
+   "row": "stockade.webp\tstockade\t'99 Stockade\tStockade-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Stockade-GTAVI-FrontQuarter.png",
+   "sha256": "c8f3690e16f57913d564cf076343b85599f36519d5a84eae53d595e3e2bd7ada"
+  },
+  "vehicles/sugoi.webp": {
+   "bytes": 8326,
+   "label": "via GTA Wiki",
+   "row": "sugoi.webp\tsugoi\tSugoi\tSugoi-GTAVI-WebsiteBackground-Music01.png\thttps://gta.wiki/w/File:Sugoi-GTAVI-WebsiteBackground-Music01.png",
+   "sha256": "958f6861bdd61c42745615c48603861f76b1205c9ff9290c2605b863fcc96fa1"
+  },
+  "vehicles/sultan.webp": {
+   "bytes": 11348,
+   "label": "via GTA Wiki",
+   "row": "sultan.webp\tsultan\tSultan\tSultan-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Sultan-GTAVI-FrontQuarter.png",
+   "sha256": "66dc15310c8ba7a5879fb6041d0f7bf131fb8d8cd592bc2982c2d76ae14f889b"
+  },
+  "vehicles/sungrazer.webp": {
+   "bytes": 9596,
+   "label": "via GTA Wiki",
+   "row": "sungrazer.webp\tsungrazer\t'61 Sungrazer\tSungrazer1961-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Sungrazer1961-GTAVI-FrontQuarter.png",
+   "sha256": "e91453f66ee7650f9b42f507d24eb630253fa620de0f23dbfa42f6d37c08cb37"
+  },
+  "vehicles/supervolito.webp": {
+   "bytes": 2184,
+   "label": "via GTA Wiki",
+   "row": "supervolito.webp\tsupervolito\tSupervolito\tSuperVolito-GTAVI-OfficialScreenshot-ViceCity11.png\thttps://gta.wiki/w/File:SuperVolito-GTAVI-OfficialScreenshot-ViceCity11.png",
+   "sha256": "f675d270d909ee1de65558a02eb1389c6e7875bdaf84cde11cc05715fd83b92a"
+  },
+  "vehicles/swamp.webp": {
+   "bytes": 4854,
+   "label": "via XenoKing",
+   "row": "swamp.webp\tswamp\tSwamp\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/4420e8cc-7124-4250-92af-b63c35a1c17f/12516aec.jpg",
+   "sha256": "0f1a15764c6dfa00c0832f055cb1df9c5785c762016bf2be157d29bc39a7a72d"
+  },
+  "vehicles/swift.webp": {
+   "bytes": 2128,
+   "label": "via GTA Wiki",
+   "row": "swift.webp\tswift\tSwift\tSwift-GTAVI-AnExtendedLook.png\thttps://gta.wiki/w/File:Swift-GTAVI-AnExtendedLook.png",
+   "sha256": "6faad286499ded13c4db7356aa319457459b8a098a75998347cb3263f443b06b"
+  },
+  "vehicles/taco.webp": {
+   "bytes": 2926,
+   "label": "via XenoKing",
+   "row": "taco.webp\ttaco\tTaco Van\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/9f90d4a5-c78f-4221-bb82-66f3a38ae02c/744ca80d.jpg",
+   "sha256": "ba424d5264a32f0ab9ee7ccaf5c14101a503d5b06725c44057412754ddaa11f4"
+  },
+  "vehicles/tailgater2.webp": {
+   "bytes": 3590,
+   "label": "via GTA Wiki",
+   "row": "tailgater2.webp\ttailgater2\tTailgater S\tTailgaterS-GTAVI-AnExtendedLook.png\thttps://gta.wiki/w/File:TailgaterS-GTAVI-AnExtendedLook.png",
+   "sha256": "b8a9efb5c2946ec66b65836c083d0897e6c02c09ebe7221a70565f053e2f4c48"
+  },
+  "vehicles/tankercar.webp": {
+   "bytes": 8124,
+   "label": "via GTA Wiki",
+   "row": "tankercar.webp\ttankercar\tTankercar\tTankerCar-GTAVI-OfficialScreenshot-MountKalagaNationalPark06.png\thttps://gta.wiki/w/File:TankerCar-GTAVI-OfficialScreenshot-MountKalagaNationalPark06.png",
+   "sha256": "63e7c392b8a87000ece3b80c8e0fc060b795cc8c54c808c54ad1999868f79f19"
+  },
+  "vehicles/tao.webp": {
+   "bytes": 11954,
+   "label": "via GTA Wiki",
+   "row": "tao.webp\ttao\tTao\tTao-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Tao-GTAVI-FrontQuarter.png",
+   "sha256": "d5e3f9d5f0b7fa773c7c93b8a4a9daf5fd1ae70b6e181d564e8858fb67b2e894"
+  },
+  "vehicles/telehandler.webp": {
+   "bytes": 3886,
+   "label": "via XenoKing",
+   "row": "telehandler.webp\ttelehandler\tTH42 Telehandler\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/ddecfeaf-fc9e-4ae7-9b26-9b10e28e5036/5dbbf4ba.jpg",
+   "sha256": "dedf9b603d92697cf1a3f7b909adcb2386967b9199896a92c31caa65f48c60a3"
+  },
+  "vehicles/tempesta.webp": {
+   "bytes": 4918,
+   "label": "via GTA Wiki",
+   "row": "tempesta.webp\ttempesta\tTempesta\tTempesta-GTAVI-AnExtendedLook-1.png\thttps://gta.wiki/w/File:Tempesta-GTAVI-AnExtendedLook-1.png",
+   "sha256": "915bd058471ce734e3dc7973688ac89915f1c6220ee41e090d2326c78cd2f73c"
+  },
+  "vehicles/tempesta_police.webp": {
+   "bytes": 11392,
+   "label": "via GTA Wiki",
+   "row": "tempesta_police.webp\ttempesta_police\tPegassi Tempesta (police)\tPoliceTempesta-GTAVI-Marketing-WestCoastCustoms-FrontQuarter.png\thttps://gta.wiki/w/File:PoliceTempesta-GTAVI-Marketing-WestCoastCustoms-FrontQuarter.png",
+   "sha256": "c4dbe8a2487548eaff4536dd430f4c7419fba38d59fd619ea2f4c857fc37fcf8"
+  },
+  "vehicles/thrax.webp": {
+   "bytes": 6082,
+   "label": "via GTA Wiki",
+   "row": "thrax.webp\tthrax\tThrax\tThrax-GTAVI-LaunchTrailer.png\thttps://gta.wiki/w/File:Thrax-GTAVI-LaunchTrailer.png",
+   "sha256": "6f62607ab72d6a7ecda5f6fdf32a46f7f46d1777ca89857a2d38af667835718a"
+  },
+  "vehicles/tiptruck.webp": {
+   "bytes": 12948,
+   "label": "via GTA Wiki",
+   "row": "tiptruck.webp\ttiptruck\tD7700\tD7700-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:D7700-GTAVI-FrontQuarter.png",
+   "sha256": "20b8970a9122634b7bff3ba9641305aab82d9b7b58c2178dfbc4500e3991f150"
+  },
+  "vehicles/torlan.webp": {
+   "bytes": 10054,
+   "label": "via GTA Wiki",
+   "row": "torlan.webp\ttorlan\tTorlan\tTorlan-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Torlan-GTAVI-FrontQuarter.png",
+   "sha256": "00a84eb35357542ebe01b30dc63edaba066c20f819508933aefe12bd9b36dbb1"
+  },
+  "vehicles/toros.webp": {
+   "bytes": 2432,
+   "label": "via GTA Wiki",
+   "row": "toros.webp\ttoros\tToros\tToros-GTAVI-AnExtendedLook-1.png\thttps://gta.wiki/w/File:Toros-GTAVI-AnExtendedLook-1.png",
+   "sha256": "63988a937ff6129a5206dbbd1a4c1a47f64138a2b42e3aa01c9b39a108b9c9d5"
+  },
+  "vehicles/towtruck.webp": {
+   "bytes": 12202,
+   "label": "via GTA Wiki",
+   "row": "towtruck.webp\ttowtruck\t'80 Yankee\tYankee1980-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Yankee1980-GTAVI-FrontQuarter.png",
+   "sha256": "bc3d3e00959132a052282501efd195f42cc1463c93f6f306ebed43101a37c025"
+  },
+  "vehicles/tractor2.webp": {
+   "bytes": 3592,
+   "label": "via XenoKing",
+   "row": "tractor2.webp\ttractor2\t'99 Fieldmaster\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/a7dbf085-4055-4cee-963f-3401e7cf200d/843b73de.jpg",
+   "sha256": "35157177e2a49bb9349725297b651c937593dea4b4b1411d76b51d7daf13f158"
+  },
+  "vehicles/transgressor.webp": {
+   "bytes": 6216,
+   "label": "via XenoKing",
+   "row": "transgressor.webp\ttransgressor\tTransgressor\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/c849584e-ee56-4c22-aeae-3809c827883d/59b35f0c.jpg",
+   "sha256": "ec7da0408b768fa0c6c15d7180e7c3b705422566a854259d419d9db9de622882"
+  },
+  "vehicles/tribike.webp": {
+   "bytes": 8892,
+   "label": "via GTA Wiki",
+   "row": "tribike.webp\ttribike\tAerobike\tAerobike-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Aerobike-GTAVI-FrontQuarter.png",
+   "sha256": "3f43c0efd826704f4e7e09925b86a7b0c4236d74b2d06fb8b03ba624da8c9681"
+  },
+  "vehicles/trotter.webp": {
+   "bytes": 9530,
+   "label": "via GTA Wiki",
+   "row": "trotter.webp\ttrotter\t'95 Trotter\tTrotter1995-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Trotter1995-GTAVI-FrontQuarter.png",
+   "sha256": "c76bcdb12aac02393f49d15ec5bdae49cd8ea38806576079853c2a5322b86f28"
+  },
+  "vehicles/tulip.webp": {
+   "bytes": 7098,
+   "label": "via GTA Wiki",
+   "row": "tulip.webp\ttulip\t'72 Tulip\tJason'sTulip1972-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Jason'sTulip1972-GTAVI-FrontQuarter.png",
+   "sha256": "95950e5f4483b20804208fbf21a7be2a101a5f305a6c5d64f400aad6d7c82740"
+  },
+  "vehicles/tulip2.webp": {
+   "bytes": 7870,
+   "label": "via GTA Wiki",
+   "row": "tulip2.webp\ttulip2\t'78 Tulip M-100\tTulipM100-GTAVI-Trailer1.png\thttps://gta.wiki/w/File:TulipM100-GTAVI-Trailer1.png",
+   "sha256": "12e7db9f8f24c3927d281b289d4ff8f18b0ac99730baeb53aa33069e794091d7"
+  },
+  "vehicles/valkyrie.webp": {
+   "bytes": 1074,
+   "label": "via GTA Wiki",
+   "row": "valkyrie.webp\tvalkyrie\tValkyrie\tValkyrie-GTAVI-OfficialScreenshot-ViceCity10.png\thttps://gta.wiki/w/File:Valkyrie-GTAVI-OfficialScreenshot-ViceCity10.png",
+   "sha256": "0be9288cf8e3ffc621096dba9e57a94996a712a1e7da72672ae83e41ec6b686c"
+  },
+  "vehicles/vamos.webp": {
+   "bytes": 2846,
+   "label": "via XenoKing",
+   "row": "vamos.webp\tvamos\t'74 Vamos\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/bb67ff7e-00d1-4ea3-9ae3-6aa632faf509/fd128dfd.jpg",
+   "sha256": "3af6c66603d25648228249683ee28370c942a5704eace09704d36f2818520be9"
+  },
+  "vehicles/vectre.webp": {
+   "bytes": 2770,
+   "label": "via GTA Wiki",
+   "row": "vectre.webp\tvectre\tVectre\tVectre-GTAVI-AnExtendedLook.png\thttps://gta.wiki/w/File:Vectre-GTAVI-AnExtendedLook.png",
+   "sha256": "005deb624f70ab521f7a07d3acb759da99626d7ee466d3ab7470cc9626e72e01"
+  },
+  "vehicles/verus.webp": {
+   "bytes": 4858,
+   "label": "via GTA Wiki",
+   "row": "verus.webp\tverus\tVerus\tVerus-GTAVI-WebsiteBackground-Music02.png\thttps://gta.wiki/w/File:Verus-GTAVI-WebsiteBackground-Music02.png",
+   "sha256": "5c28e79c8f54ae4ed8f22363fdd94cd3d81c51d76faebaff9d257d5bf51d98f4"
+  },
+  "vehicles/vigero3.webp": {
+   "bytes": 10150,
+   "label": "via GTA Wiki",
+   "row": "vigero3.webp\tvigero3\tVigero ZX Convertible\tVigeroZXConvertible-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:VigeroZXConvertible-GTAVI-FrontQuarter.png",
+   "sha256": "43ac7adec71a0acb8eaa07861751fca368b9a90eb1498ea1d6f95803c81bdf81"
+  },
+  "vehicles/vitello.webp": {
+   "bytes": 2904,
+   "label": "via XenoKing",
+   "row": "vitello.webp\tvitello\tVitello\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/34175c8d-e063-4735-bcaf-3d452f81ca4f/78529595.jpg",
+   "sha256": "a01698fb3cc3f20d61fa59e509de0520402115d70829ddf1dea823ba7f26e712"
+  },
+  "vehicles/vivanite.webp": {
+   "bytes": 3934,
+   "label": "via GTA Wiki",
+   "row": "vivanite.webp\tvivanite\tVivanite\tVivanite-GTAVI-AnExtendedLook.png\thttps://gta.wiki/w/File:Vivanite-GTAVI-AnExtendedLook.png",
+   "sha256": "2401c36cf834099bda8bff372ef0b41b3bfea274d1decbaac71bcc851697b863"
+  },
+  "vehicles/volatus.webp": {
+   "bytes": 2502,
+   "label": "via GTA Wiki",
+   "row": "volatus.webp\tvolatus\tVolatus\tVolatus-GTAVI-Artwork-JasonAndLuciaRooftop.jpg\thttps://gta.wiki/w/File:Volatus-GTAVI-Artwork-JasonAndLuciaRooftop.jpg",
+   "sha256": "2f8b68db41bbe23b7e850dfd942d161cf8e656a691cb2fefe3018bd3e5887b18"
+  },
+  "vehicles/vstr.webp": {
+   "bytes": 9160,
+   "label": "via GTA Wiki",
+   "row": "vstr.webp\tvstr\tV-Str\tVSTR-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:VSTR-GTAVI-FrontQuarter.png",
+   "sha256": "c238814b5117b61dc197e409f418d236109a0749428723ecd1969a431f71f311"
+  },
+  "vehicles/walton.webp": {
+   "bytes": 8022,
+   "label": "via GTA Wiki",
+   "row": "walton.webp\twalton\t'81 Walton\tWalton1981-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Walton1981-GTAVI-FrontQuarter.png",
+   "sha256": "3b9a7c2e79408494d46ce4463df9a808ffdfbb58670126be303b256a690d1421"
+  },
+  "vehicles/wastelander.webp": {
+   "bytes": 11516,
+   "label": "via GTA Wiki",
+   "row": "wastelander.webp\twastelander\tWastelander\tWastelander-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Wastelander-GTAVI-FrontQuarter.png",
+   "sha256": "02631ada69b29066b780dac29d6d30bb1f7ab3fac94ca4ce562067f31c2dda2a"
+  },
+  "vehicles/willard.webp": {
+   "bytes": 2600,
+   "label": "via XenoKing",
+   "row": "willard.webp\twillard\tWillard\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/424b619e-2223-4cfb-9d62-53d73188d8d1/737daec2.jpg",
+   "sha256": "289f2cb43dcbd4130f25a90f6067e8a5aa10a94bc218c49862ac6839fccb534a"
+  },
+  "vehicles/windsor2.webp": {
+   "bytes": 4444,
+   "label": "via GTA Wiki",
+   "row": "windsor2.webp\twindsor2\tWindsor Drop\tWindsorDrop-GTAVI-LaunchTrailer.png\thttps://gta.wiki/w/File:WindsorDrop-GTAVI-LaunchTrailer.png",
+   "sha256": "47aee9febe2628a1f131fb9e90764dfbb265dff29f3293eebbcad675db5fcf9a"
+  },
+  "vehicles/woodland.webp": {
+   "bytes": 3000,
+   "label": "via XenoKing",
+   "row": "woodland.webp\twoodland\t'85 Woodland\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/64a0d2d5-9569-4f23-a7ac-54fecfe55e5a/dcbe2e3f.jpg",
+   "sha256": "2cd81e477afaf8e34ec9b6216d9d0e68bdbc4054202cb8579d1f1506bbb1fa46"
+  },
+  "vehicles/wymankitcar.webp": {
+   "bytes": 7994,
+   "label": "via XenoKing",
+   "row": "wymankitcar.webp\twymankitcar\tKit Car\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/2cd9aeaf-049c-4e00-ba51-57cb418cf7e8/070da056.jpg",
+   "sha256": "d4ae5c00ddab6dfc08ca1de9946b71cbc24a55a9782a28481b3c91f40f8d7725"
+  },
+  "vehicles/xls.webp": {
+   "bytes": 4736,
+   "label": "via GTA Wiki",
+   "row": "xls.webp\txls\tXls\tXLS-GTAVI-AnExtendedLook.png\thttps://gta.wiki/w/File:XLS-GTAVI-AnExtendedLook.png",
+   "sha256": "1a45e4545f6ab532675a0f68272fe1605e7300b7663ac0f2ee482b477c42f69a"
+  },
+  "vehicles/yakuruna.webp": {
+   "bytes": 11086,
+   "label": "via GTA Wiki",
+   "row": "yakuruna.webp\tyakuruna\tYakuruna\tYakuruna-GTAVI-OfficialScreenshot-ViceCity17.jpg\thttps://gta.wiki/w/File:Yakuruna-GTAVI-OfficialScreenshot-ViceCity17.jpg",
+   "sha256": "154082b899edb54e3b42a8c76da3b6daf3a444737d3da1ca8fc6c4d333eaf591"
+  },
+  "vehicles/yosemite.webp": {
+   "bytes": 3234,
+   "label": "via XenoKing",
+   "row": "yosemite.webp\tyosemite\t'67 Yosemite\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/d1bd3b1e-3e6e-44ca-a5cc-6b8f18136d69/6f946279.jpg",
+   "sha256": "bc9f34517869524b288c49b12017f927d34d8361ddd1f8a861781ba7071b99a2"
+  },
+  "vehicles/yosemite1500.webp": {
+   "bytes": 12702,
+   "label": "via GTA Wiki",
+   "row": "yosemite1500.webp\tyosemite1500\tYosemite 1500\tYosemite1500-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Yosemite1500-GTAVI-FrontQuarter.png",
+   "sha256": "52872bb9308c77691b5bd67934d56ffd0cf6d7bdb925ebd1aa7a9fcbf842bd19"
+  },
+  "vehicles/youga2.webp": {
+   "bytes": 3014,
+   "label": "via XenoKing",
+   "row": "youga2.webp\tyouga2\t'74 Youga\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/c2876ce8-06bf-4711-b585-10e5a48ecd26/3d29cd2b.jpg",
+   "sha256": "5b27b680ae55f22c7d1f4974c1e63add9fce437d4f6a3b165eaa0e9143000845"
+  },
+  "vehicles/yougaxl.webp": {
+   "bytes": 9434,
+   "label": "via GTA Wiki",
+   "row": "yougaxl.webp\tyougaxl\t'79 Youga XL\tYougaXL1979-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:YougaXL1979-GTAVI-FrontQuarter.png",
+   "sha256": "7cd711058286c8ca88e50722b4266847c5e838e61c160b4b9e74db7efa7de781"
+  },
+  "vehicles/zion2.webp": {
+   "bytes": 7822,
+   "label": "via GTA Wiki",
+   "row": "zion2.webp\tzion2\tApoc\tAPOC-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:APOC-GTAVI-FrontQuarter.png",
+   "sha256": "36b84f6acbaba269bbf48cbfbe05e565259decf373e2d7640286f17e416dbe84"
+  },
+  "vehicles/zombieb.webp": {
+   "bytes": 2280,
+   "label": "via XenoKing",
+   "row": "zombieb.webp\tzombieb\tZombie Bobber\thttps://www.xenoverse2saveeditor.fun/__l5e/assets-v1/1c6969b2-37a4-4ac8-a88f-6c2c48e1d58b/de05fb87.jpg",
+   "sha256": "42a452a9212f62e7951fed4b00cc298f9d7a16fe788e1f09f1b6ac9714b72802"
+  },
+  "vehicles/zorrusso.webp": {
+   "bytes": 9236,
+   "label": "via GTA Wiki",
+   "row": "zorrusso.webp\tzorrusso\tZorrusso\tZorrusso-GTAVI-FrontQuarter.png\thttps://gta.wiki/w/File:Zorrusso-GTAVI-FrontQuarter.png",
+   "sha256": "f8608384bc0c38d11722c1fe160f2205dd31ecca8a3f27f35afbc5eee57b6e16"
+  },
+  "weapons/autorifle_assault_default.webp": {
+   "bytes": 2840,
+   "label": "(c) GTABase.com",
+   "row": "autorifle_assault_default.webp\tKozlov KZ-59\thttps://www.gtabase.com/gta-6/weapons/assault-rifle",
+   "sha256": "43f3d6180af615d262ca0c71355817b7bf736a36577e1ec877c8f47c208d4b30"
+  },
+  "weapons/autorifle_assault_short.webp": {
+   "bytes": 5066,
+   "label": "(c) GTABase.com",
+   "row": "autorifle_assault_short.webp\tKozlov Hind\thttps://www.gtabase.com/gta-6/weapons/little-cuba-hind",
+   "sha256": "8b2cdcb810d0d3a710cb1649da7556e87d168e8e9a613b5dccde114dd10d16d8"
+  },
+  "weapons/autorifle_battle_default.webp": {
+   "bytes": 2648,
+   "label": "(c) GTABase.com",
+   "row": "autorifle_battle_default.webp\tAdB FRA\thttps://www.gtabase.com/gta-6/weapons/fra",
+   "sha256": "348485f08f6592875c9c567df1b46521e634babe949081ab0199172fd767986d"
+  },
+  "weapons/autorifle_bullpup_default.webp": {
+   "bytes": 3632,
+   "label": "(c) GTABase.com",
+   "row": "autorifle_bullpup_default.webp\tHillinger Heathen\thttps://www.gtabase.com/gta-6/weapons/heathen",
+   "sha256": "311cba11c70e42e1e233d6e36841872c3dcd21ecc9b68599cb634adfe58175f4"
+  },
+  "weapons/autorifle_carbine_default.webp": {
+   "bytes": 3164,
+   "label": "(c) GTABase.com",
+   "row": "autorifle_carbine_default.webp\tDuke 556\thttps://www.gtabase.com/gta-6/weapons/grx-556",
+   "sha256": "8da9e206e10a153be5a25e7775c970aebd58bc7608190f9384c88fe57208215a"
+  },
+  "weapons/autorifle_special_arcade_topdown.webp": {
+   "bytes": 2768,
+   "label": "(c) GTABase.com",
+   "row": "autorifle_special_arcade_topdown.webp\tAssault Rifle\thttps://www.gtabase.com/gta-6/weapons/vf-g1",
+   "sha256": "16143b77dd9357f7d9f5e3a9c2a07964fb1e440645a7e4ae30327726be0c70e1"
+  },
+  "weapons/autorifle_special_default.webp": {
+   "bytes": 2768,
+   "label": "(c) GTABase.com",
+   "row": "autorifle_special_default.webp\tVom Feuer VF-G1\thttps://www.gtabase.com/gta-6/weapons/vf-g1",
+   "sha256": "16143b77dd9357f7d9f5e3a9c2a07964fb1e440645a7e4ae30327726be0c70e1"
+  },
+  "weapons/heavy_combatmg_default.webp": {
+   "bytes": 2650,
+   "label": "(c) GTABase.com",
+   "row": "heavy_combatmg_default.webp\tAdB M350\thttps://www.gtabase.com/gta-6/weapons/lmg-6",
+   "sha256": "63e12d4cf3c53755270b7ace4f623543ee16e1bf8860a97cea0442fdd34b0013"
+  },
+  "weapons/heavy_gpmg_default.webp": {
+   "bytes": 2908,
+   "label": "(c) GTABase.com",
+   "row": "heavy_gpmg_default.webp\tGoodwin LMG 6\thttps://www.gtabase.com/gta-6/weapons/lmg-6",
+   "sha256": "80639cf7ed1fbcd4d4131f238c9aeeb977a7fa48198d4d1323ccf3dd0bf7bc1c"
+  },
+  "weapons/launched_compactgl_default.webp": {
+   "bytes": 2718,
+   "label": "(c) GTABase.com",
+   "row": "launched_compactgl_default.webp\tHillinger Boomer\thttps://www.gtabase.com/gta-6/weapons/boomer",
+   "sha256": "38a11fe9fb0b275f3a3304785ae315958af490379a99b403d8a028f253d701d5"
+  },
+  "weapons/launched_grenade_default.webp": {
+   "bytes": 4076,
+   "label": "(c) GTABase.com",
+   "row": "launched_grenade_default.webp\tDeever Tech GLR40\thttps://www.gtabase.com/gta-6/weapons/boomer",
+   "sha256": "84f861b9007c133bc30506b45c0fd1c3ed3a1e3733730e11b92f124357176b04"
+  },
+  "weapons/launched_rpg_default.webp": {
+   "bytes": 2718,
+   "label": "(c) GTABase.com",
+   "row": "launched_rpg_default.webp\tRPG\thttps://www.gtabase.com/gta-6/weapons/rpg-rocket-launcher",
+   "sha256": "3170317bec84f863c9851a4b26a9046eee4867053392bb111d915c8e2dbdd9ca"
+  },
+  "weapons/launched_rpg_homing.webp": {
+   "bytes": 1740,
+   "label": "via six.mics.dev",
+   "row": "launched_rpg_homing.webp\tHoming Launcher\thttps://six.mics.dev/weapons?item=w_lr_hauners_02",
+   "sha256": "323c5edad64ad5044fd8af18f4ebb75207d36724921817f852f08c0c8bef11cc"
+  },
+  "weapons/launched_speargun_default.webp": {
+   "bytes": 1286,
+   "label": "(c) GTABase.com",
+   "row": "launched_speargun_default.webp\tArras Bullhead Speargun\thttps://www.gtabase.com/gta-6/weapons/speargun",
+   "sha256": "49521e6c9e06d3401dd10c98fde5b07d6e3df6c9d54e34a705c30297691a13ce"
+  },
+  "weapons/melee_bat_default.webp": {
+   "bytes": 7050,
+   "label": "(c) GTABase.com",
+   "row": "melee_bat_default.webp\tBaseball Bat\thttps://www.gtabase.com/gta-6/weapons/baseball-bat",
+   "sha256": "e14f0f823bbe1035597f518fcac580433e569ad76068a06257cdbb638307a1d7"
+  },
+  "weapons/melee_bat_metal.webp": {
+   "bytes": 1266,
+   "label": "via six.mics.dev",
+   "row": "melee_bat_metal.webp\tAluminum Bat\thttps://six.mics.dev/weapons?item=w_me_baseballbat_02",
+   "sha256": "f057ef0ea8ac08944f6c1434012786bcdfdd7949af7184d806cf4aceeedb182e"
+  },
+  "weapons/melee_baton_default.webp": {
+   "bytes": 1636,
+   "label": "(c) GTABase.com",
+   "row": "melee_baton_default.webp\tBaton\thttps://www.gtabase.com/gta-6/weapons/baton",
+   "sha256": "11d8aa9a09d688a64ae2367f7ca62a0b09ef9e9dfde358655da87ace0ce5b275"
+  },
+  "weapons/melee_cleaver_01a.webp": {
+   "bytes": 1612,
+   "label": "via six.mics.dev",
+   "row": "melee_cleaver_01a.webp\tCleaver\thttps://six.mics.dev/props?item=prop_am_knife_cleaver_01a",
+   "sha256": "8d666337fab9b2109f95ac9bc6ae24529c248292055ca240cf8cca31d43d3d47"
+  },
+  "weapons/melee_crowbar_01a.webp": {
+   "bytes": 1446,
+   "label": "via six.mics.dev",
+   "row": "melee_crowbar_01a.webp\tCrowbar\thttps://six.mics.dev/props?item=prop_am_tool_crowbar_01a",
+   "sha256": "bc78da91cc96348eb0a44df2e8c080911f4cd133ac05a8e720ac826d6c9e6755"
+  },
+  "weapons/melee_golfclub_default.webp": {
+   "bytes": 6358,
+   "label": "(c) GTABase.com",
+   "row": "melee_golfclub_default.webp\tGolf Club\thttps://www.gtabase.com/gta-6/weapons/golf-club",
+   "sha256": "08a943f7227019f7fa432eebf39b42cdcf9caac2e799305d8ee6ae7ac7e094b7"
+  },
+  "weapons/melee_hammer_01a.webp": {
+   "bytes": 3226,
+   "label": "via six.mics.dev",
+   "row": "melee_hammer_01a.webp\tClaw Hammer\thttps://six.mics.dev/props?item=prop_am_tool_hammer_01a",
+   "sha256": "bf4358602e377dc090bae710735e902fadc51235dffca30ef331d867d473eb6f"
+  },
+  "weapons/melee_hammer_03a.webp": {
+   "bytes": 2102,
+   "label": "via six.mics.dev",
+   "row": "melee_hammer_03a.webp\tClaw Hammer\thttps://six.mics.dev/props?item=prop_am_tool_hammer_03a",
+   "sha256": "f29c2cbd0e314930eb3cf1ceef17b93a3dd42c5f0c02f7c70b7cdb573ac42990"
+  },
+  "weapons/melee_hammerlady_01.webp": {
+   "bytes": 2130,
+   "label": "via six.mics.dev",
+   "row": "melee_hammerlady_01.webp\tClaw Hammer\thttps://six.mics.dev/props?item=prop_am_ld_hammerlady_01a",
+   "sha256": "e54ca28fe1649f082d88da709567214f5e6d76de51a056a83b74d358e8c849e9"
+  },
+  "weapons/melee_knife_chef_01a.webp": {
+   "bytes": 2242,
+   "label": "via six.mics.dev",
+   "row": "melee_knife_chef_01a.webp\tChef's Knife\thttps://six.mics.dev/props?item=prop_am_knife_chef_01a",
+   "sha256": "aa139d79078d769fa26f23b19d2d1e9a7f024fe236a7a9cb30e329c22855afe0"
+  },
+  "weapons/melee_knife_combat.webp": {
+   "bytes": 1920,
+   "label": "(c) GTABase.com",
+   "row": "melee_knife_combat.webp\tCombat Knife\thttps://www.gtabase.com/gta-6/weapons/combat-knife",
+   "sha256": "0fa134150ff3966f05fe75825e717248833a815ac0345c3d00d545ddf81e0936"
+  },
+  "weapons/melee_knife_default.webp": {
+   "bytes": 1824,
+   "label": "(c) GTABase.com",
+   "row": "melee_knife_default.webp\tHunting Knife\thttps://www.gtabase.com/gta-6/weapons/shark-knife",
+   "sha256": "8d9e0d1f93e655ec2148011e82a8faf0ca171c447b26628d4880b44942587830"
+  },
+  "weapons/melee_knife_diver.webp": {
+   "bytes": 2962,
+   "label": "(c) GTABase.com",
+   "row": "melee_knife_diver.webp\tDiving Knife\thttps://www.gtabase.com/gta-6/weapons/diving-knife",
+   "sha256": "eb99a5ac69d2423b21bbca79d708acdf9338f1ea2cc12a51699f5bebb1a94848"
+  },
+  "weapons/melee_knife_edc.webp": {
+   "bytes": 4282,
+   "label": "(c) GTABase.com",
+   "row": "melee_knife_edc.webp\tEDC Knife\thttps://www.gtabase.com/gta-6/weapons/edc-knife",
+   "sha256": "bd002fda2806080026e1f6bab7bef2d8edb92579f083a80630d95966f03f9ad8"
+  },
+  "weapons/melee_knife_fillet.webp": {
+   "bytes": 2044,
+   "label": "via six.mics.dev",
+   "row": "melee_knife_fillet.webp\tFillet Knife\thttps://six.mics.dev/props?item=prop_am_knife_fillet_anim_01a",
+   "sha256": "257e9987973788eab8c3061d70480d124bcd196afe74c5711ad983012598b354"
+  },
+  "weapons/melee_knife_fixed.webp": {
+   "bytes": 2306,
+   "label": "(c) GTABase.com",
+   "row": "melee_knife_fixed.webp\tBushcraft Knife\thttps://www.gtabase.com/gta-6/weapons/bushcraft-knife",
+   "sha256": "72582a192fa95065a4c96ad1baf73ba56bf45323910635060328b53c8abface5"
+  },
+  "weapons/melee_knife_survival.webp": {
+   "bytes": 2250,
+   "label": "(c) GTABase.com",
+   "row": "melee_knife_survival.webp\tSurvival Knife\thttps://www.gtabase.com/gta-6/weapons/survival-knife",
+   "sha256": "b810698070943f1ea44294d866cf2e69ac72660d5bc320e6cd8d687b1676938d"
+  },
+  "weapons/melee_knife_switchblade.webp": {
+   "bytes": 1530,
+   "label": "(c) GTABase.com",
+   "row": "melee_knife_switchblade.webp\tSwitchblade\thttps://www.gtabase.com/gta-6/weapons/knife",
+   "sha256": "238f0d060728bf4d9529499d4e6718749c1416a2cec6eb23f1890bcc84e6ac86"
+  },
+  "weapons/melee_knife_vegetable_01a.webp": {
+   "bytes": 2246,
+   "label": "via six.mics.dev",
+   "row": "melee_knife_vegetable_01a.webp\tVegetable Knife\thttps://six.mics.dev/props?item=prop_am_knife_vegetable_01a",
+   "sha256": "53524e41975b0181cde03597815492edccf8267c79f4684e73be7b2e3c15745d"
+  },
+  "weapons/melee_knuckle_default.webp": {
+   "bytes": 5492,
+   "label": "(c) GTABase.com",
+   "row": "melee_knuckle_default.webp\tBrass Knuckles\thttps://www.gtabase.com/gta-6/weapons/baseball-bat",
+   "sha256": "005af8cfe566f9303dc466475703fe46c98d3b4cf8ab3e598dc16447e10e7a9e"
+  },
+  "weapons/melee_machete_default.webp": {
+   "bytes": 1152,
+   "label": "via six.mics.dev",
+   "row": "melee_machete_default.webp\tMachete\thttps://six.mics.dev/weapons/machete",
+   "sha256": "51f9760a2dae6f8a8d401df46f9d7a878ffbca22990d59de038d9ad12d534ea2"
+  },
+  "weapons/melee_mallethammer_01a.webp": {
+   "bytes": 1234,
+   "label": "via six.mics.dev",
+   "row": "melee_mallethammer_01a.webp\tMallet\thttps://six.mics.dev/props?item=prop_am_tool_mallet_01a",
+   "sha256": "dc47b348edb35ae2130e6747b63e0ecd34dc4e50314d407d0ccf897c378b8770"
+  },
+  "weapons/melee_pipe_01a.webp": {
+   "bytes": 1442,
+   "label": "via six.mics.dev",
+   "row": "melee_pipe_01a.webp\tPipe\thttps://six.mics.dev/props?item=prop_am_tool_pipe_01a",
+   "sha256": "8555c96fdb3b7fb792d21954455bee93074af08c507d6b8680f8629db1a2698c"
+  },
+  "weapons/melee_poolcue_default.webp": {
+   "bytes": 6684,
+   "label": "(c) GTABase.com",
+   "row": "melee_poolcue_default.webp\tPool Cue\thttps://www.gtabase.com/gta-6/weapons/pool-cue",
+   "sha256": "a067b709eb1e6a3c00d5ab62a763f8cd9ab33ab00d27b4e98f7ae13d744d834f"
+  },
+  "weapons/melee_shovel_01a.webp": {
+   "bytes": 988,
+   "label": "via six.mics.dev",
+   "row": "melee_shovel_01a.webp\tShovel\thttps://six.mics.dev/props?item=prop_am_tool_shovel_01a",
+   "sha256": "48cfbe16734416658847c5d40909a69bdd43e779ca12fe9da92c56662b047383"
+  },
+  "weapons/melee_shovel_02a.webp": {
+   "bytes": 1822,
+   "label": "via six.mics.dev",
+   "row": "melee_shovel_02a.webp\tShovel\thttps://six.mics.dev/props?item=prop_am_tool_shovel_02a",
+   "sha256": "11586f7005113858b6d393204fe20d5deafaf5324fd16b1fa1405af7ae0b207b"
+  },
+  "weapons/melee_sledgehammer_01a.webp": {
+   "bytes": 1726,
+   "label": "via six.mics.dev",
+   "row": "melee_sledgehammer_01a.webp\tSledgehammer\thttps://six.mics.dev/props?item=prop_am_tool_sledgehammer_01a",
+   "sha256": "1ed558546fc68b60904a40c2a21d5202d3b7765d506570518adc806933aaf023"
+  },
+  "weapons/melee_spade_01a.webp": {
+   "bytes": 1266,
+   "label": "via six.mics.dev",
+   "row": "melee_spade_01a.webp\tSpade\thttps://six.mics.dev/props?item=prop_am_tool_spade_01a",
+   "sha256": "f9bddc4bc07e93643e7572837fe4cebd32e682befa138e0e4ba2f6d6ab098b43"
+  },
+  "weapons/melee_spade_02a.webp": {
+   "bytes": 830,
+   "label": "via six.mics.dev",
+   "row": "melee_spade_02a.webp\tSpade\thttps://six.mics.dev/props?item=prop_am_tool_spade_02a",
+   "sha256": "ef8610ad0f23b03ee3cfdb4d826edde504465ba212ff5ec0ee1fca2760ea5c63"
+  },
+  "weapons/melee_spanner_04a.webp": {
+   "bytes": 2392,
+   "label": "via six.mics.dev",
+   "row": "melee_spanner_04a.webp\tWrench\thttps://six.mics.dev/props?item=prop_am_tool_spanner_04a",
+   "sha256": "425a3240773b3eb3df0cd09a2ab408a86dc49a9e1afb240142131e7dc3abc592"
+  },
+  "weapons/melee_toolhammer_02a.webp": {
+   "bytes": 1704,
+   "label": "via six.mics.dev",
+   "row": "melee_toolhammer_02a.webp\tClub Hammer\thttps://six.mics.dev/props?item=prop_am_tool_hammer_02a",
+   "sha256": "9de813dd777eca5cf31e76d463091a8fd7c735877bb021a85856604617cd7b72"
+  },
+  "weapons/melee_torquewrench_01a.webp": {
+   "bytes": 1848,
+   "label": "via six.mics.dev",
+   "row": "melee_torquewrench_01a.webp\tTorque Wrench\thttps://six.mics.dev/props?item=prop_am_tool_torque_wrench_01a",
+   "sha256": "1c071e5c633d0351ed3db6c8afeba28b352a98a6ff098813b818729b185c7312"
+  },
+  "weapons/melee_wrench_01a.webp": {
+   "bytes": 2404,
+   "label": "via six.mics.dev",
+   "row": "melee_wrench_01a.webp\tPipe Wrench\thttps://six.mics.dev/props?item=prop_am_tool_wrench_01a",
+   "sha256": "7a88d53835dcfcb4f82af606d6f395539e8fe210a220b2f73d45c049b3c994c3"
+  },
+  "weapons/melee_wrench_01b.webp": {
+   "bytes": 2360,
+   "label": "via six.mics.dev",
+   "row": "melee_wrench_01b.webp\tPipe Wrench\thttps://six.mics.dev/props?item=prop_am_tool_wrench_01b",
+   "sha256": "ae3c2cddefa3d17f74efb65a5c028d4c20ff1a99d537b905b096c87db7468e1b"
+  },
+  "weapons/pistol_civilian_default.webp": {
+   "bytes": 4802,
+   "label": "(c) GTABase.com",
+   "row": "pistol_civilian_default.webp\tScorpio Nipper .38\thttps://www.gtabase.com/gta-6/weapons/mahi-nipper-38",
+   "sha256": "977f80e36434de3dee7861d85eef242c4f54a2fe853b2554d6ad8ee443d99012"
+  },
+  "weapons/pistol_fiftycal_arcade_topdown.webp": {
+   "bytes": 5070,
+   "label": "(c) GTABase.com",
+   "row": "pistol_fiftycal_arcade_topdown.webp\tPistol\thttps://www.gtabase.com/gta-6/weapons/kalinga-50",
+   "sha256": "fb89f2b64d02de11d6dfa9da1b370448c8d8714f6dc3e2f2396984ae4e083b1b"
+  },
+  "weapons/pistol_fiftycal_default.webp": {
+   "bytes": 5070,
+   "label": "(c) GTABase.com",
+   "row": "pistol_fiftycal_default.webp\tFairview Kalinga .50\thttps://www.gtabase.com/gta-6/weapons/kalinga-50",
+   "sha256": "fb89f2b64d02de11d6dfa9da1b370448c8d8714f6dc3e2f2396984ae4e083b1b"
+  },
+  "weapons/pistol_military_burst.webp": {
+   "bytes": 3684,
+   "label": "(c) GTABase.com",
+   "row": "pistol_military_burst.webp\tGirardi ES18\thttps://www.gtabase.com/gta-6/weapons/es18",
+   "sha256": "030ceaf6bdb0cf3a56ae635cecbe18a75a6f7c0e486090303b65e998ad4c9c95"
+  },
+  "weapons/pistol_military_default.webp": {
+   "bytes": 5808,
+   "label": "(c) GTABase.com",
+   "row": "pistol_military_default.webp\tGirardi ES9\thttps://www.gtabase.com/gta-6/weapons/sand-storm-es9",
+   "sha256": "0fae215a717e293043b42064836e9cbdfb85e4cf3572faa8df7c79bf1024dd6a"
+  },
+  "weapons/pistol_polymer_auto.webp": {
+   "bytes": 2712,
+   "label": "(c) GTABase.com",
+   "row": "pistol_polymer_auto.webp\tKlose K17 MCD\thttps://www.gtabase.com/gta-6/weapons/k17-mcd",
+   "sha256": "33d9fe8e00cac2dd58af68c223ddda52e1ed54d405721f662d27c3d6f6c91f14"
+  },
+  "weapons/pistol_polymer_default.webp": {
+   "bytes": 3854,
+   "label": "(c) GTABase.com",
+   "row": "pistol_polymer_default.webp\tKlose K17\thttps://www.gtabase.com/gta-6/weapons/ejs-k17",
+   "sha256": "d393779e788123cb68b2dac68816f3e371c927e2eb455e32303065422c8efc72"
+  },
+  "weapons/pistol_service_default.webp": {
+   "bytes": 5242,
+   "label": "(c) GTABase.com",
+   "row": "pistol_service_default.webp\tDuke 1922\thttps://www.gtabase.com/gta-6/weapons/the-silver-1922",
+   "sha256": "4c12458769b3e86c5a3289bd121be5e34ae797a7a19733c6dc3e3c0c0d46b463"
+  },
+  "weapons/pistol_tactical_default.webp": {
+   "bytes": 4212,
+   "label": "(c) GTABase.com",
+   "row": "pistol_tactical_default.webp\tSchlamm DRX\thttps://www.gtabase.com/gta-6/weapons/drx",
+   "sha256": "d7257d47018e379590c43ca32e3fd2571b8f232a990092da53b8c608333dd862"
+  },
+  "weapons/revolver_civilian_default.webp": {
+   "bytes": 4590,
+   "label": "(c) GTABase.com",
+   "row": "revolver_civilian_default.webp\tHawk & Little .38\thttps://www.gtabase.com/gta-6/weapons/38",
+   "sha256": "f78216f041e9c9502199bfabc8e2b013308a1beab11840ab26bf4334e9cd6cfc"
+  },
+  "weapons/revolver_compact_default.webp": {
+   "bytes": 4316,
+   "label": "(c) GTABase.com",
+   "row": "revolver_compact_default.webp\tWortham WCR1\thttps://www.gtabase.com/gta-6/weapons/wcr1",
+   "sha256": "8f552f3ab683370b8a5aa7cfab68b46a4a236e39fb751c688bc856a8d4801a7e"
+  },
+  "weapons/revolver_heavy_default.webp": {
+   "bytes": 3800,
+   "label": "(c) GTABase.com",
+   "row": "revolver_heavy_default.webp\tScorpio Akulus\thttps://www.gtabase.com/gta-6/weapons/akulus",
+   "sha256": "69c01a63cb8398c65e02fbb7fc17a5b124e9c37bf908dff004f0c25ebd29a69c"
+  },
+  "weapons/revolver_long_default.webp": {
+   "bytes": 3898,
+   "label": "(c) GTABase.com",
+   "row": "revolver_long_default.webp\tHawk & Little Morgan\thttps://www.gtabase.com/gta-6/weapons/k17-mcd",
+   "sha256": "e373346fed4eee21060a6a366264495f982428798e8fc27713fec0da5d132b08"
+  },
+  "weapons/revolver_magnum_default.webp": {
+   "bytes": 4684,
+   "label": "(c) GTABase.com",
+   "row": "revolver_magnum_default.webp\tDuke Mustang .357\thttps://www.gtabase.com/gta-6/weapons/honky-tonk-mustang-357",
+   "sha256": "64ace3d70cb9e3544baa04d7f6c31b1137397276a8f7b3fb64766ee70ae97ed1"
+  },
+  "weapons/shotgun_assault_arcade_topdown.webp": {
+   "bytes": 2888,
+   "label": "(c) GTABase.com",
+   "row": "shotgun_assault_arcade_topdown.webp\tShotgun\thttps://www.gtabase.com/gta-6/weapons/comshot-12",
+   "sha256": "c15fbebf1391cb87f9595929beab33478c12e0c50d1e3a6a18f6aea290dc76cb"
+  },
+  "weapons/shotgun_assault_default.webp": {
+   "bytes": 2888,
+   "label": "(c) GTABase.com",
+   "row": "shotgun_assault_default.webp\tGoodwin Comshot 12\thttps://www.gtabase.com/gta-6/weapons/comshot-12",
+   "sha256": "c15fbebf1391cb87f9595929beab33478c12e0c50d1e3a6a18f6aea290dc76cb"
+  },
+  "weapons/shotgun_auto_default.webp": {
+   "bytes": 3028,
+   "label": "(c) GTABase.com",
+   "row": "shotgun_auto_default.webp\tKozlov KVGA-12\thttps://www.gtabase.com/gta-6/weapons/kvga-12",
+   "sha256": "c6b1f60342d77495020f9479f531ecd5d8df8e85736c85f9545a43eae4058bfc"
+  },
+  "weapons/shotgun_combat_default.webp": {
+   "bytes": 2746,
+   "label": "(c) GTABase.com",
+   "row": "shotgun_combat_default.webp\tGirardi Super400\thttps://www.gtabase.com/gta-6/weapons/super400",
+   "sha256": "203337e7a6354725423cd21c2669ebc2bb1f42fbd7eecacc8ca31e4cd0930b79"
+  },
+  "weapons/shotgun_double_default.webp": {
+   "bytes": 2720,
+   "label": "(c) GTABase.com",
+   "row": "shotgun_double_default.webp\tMason & Keen Longshot\thttps://www.gtabase.com/gta-6/weapons/longshot",
+   "sha256": "9880701e208db16e1570e0a8ea6d69897ffac2f9be52bee47e6526e314da32d0"
+  },
+  "weapons/shotgun_double_short.webp": {
+   "bytes": 7684,
+   "label": "(c) GTABase.com",
+   "row": "shotgun_double_short.webp\tMason & Keen Shortstraw\thttps://www.gtabase.com/gta-6/weapons/shortstraw",
+   "sha256": "79e81c18b1384d1d103f9a66a796a7af280b6c884d4821af5af42774aef5f23f"
+  },
+  "weapons/shotgun_pumpaction_default.webp": {
+   "bytes": 2314,
+   "label": "(c) GTABase.com",
+   "row": "shotgun_pumpaction_default.webp\tFortune & Son Moreland 850\thttps://www.gtabase.com/gta-6/weapons/cpd-moreland-850",
+   "sha256": "6a1ade62c5b0994013bb8717d2f2e8d9661228fe455ca7f58ddff53c2e3ce07b"
+  },
+  "weapons/shotgun_pumpaction_short.webp": {
+   "bytes": 3102,
+   "label": "(c) GTABase.com",
+   "row": "shotgun_pumpaction_short.webp\tFortune & Son Gorse 425\thttps://www.gtabase.com/gta-6/weapons/gorse-425",
+   "sha256": "b3cf7bc328fbfeb9b3a8a803c257e84416ec2b3ffd14c68f31dee72234a63d38"
+  },
+  "weapons/shotgun_sbs_default.webp": {
+   "bytes": 2552,
+   "label": "(c) GTABase.com",
+   "row": "shotgun_sbs_default.webp\tShrewsbury Drifter\thttps://www.gtabase.com/gta-6/weapons/dirty-drifter",
+   "sha256": "9ecfc427ba6066d56561d69eb9d3d14950109f1df0e87496d34f018a27dd8736"
+  },
+  "weapons/shotgun_sbs_short.webp": {
+   "bytes": 4438,
+   "label": "(c) GTABase.com",
+   "row": "shotgun_sbs_short.webp\tShrewsbury Hobo\thttps://www.gtabase.com/gta-6/weapons/hobo",
+   "sha256": "2c81ee0dfa11f35327817cd006593c7a128d2e27fc647abd1e83a280707baa69"
+  },
+  "weapons/shotgun_semiauto_default.webp": {
+   "bytes": 2794,
+   "label": "(c) GTABase.com",
+   "row": "shotgun_semiauto_default.webp\tGirardi AZ1200\thttps://www.gtabase.com/gta-6/weapons/az1200",
+   "sha256": "dcee6b7862ef1e681495a362bf9aed2c87993711493cfa5e50813ce1618ab7af"
+  },
+  "weapons/shotgun_semiauto_short.webp": {
+   "bytes": 3184,
+   "label": "(c) GTABase.com",
+   "row": "shotgun_semiauto_short.webp\tGirardi Verro\thttps://www.gtabase.com/gta-6/weapons/verro",
+   "sha256": "f811d5ebdfa7c76f03c6a163f59f59a05a0d2b576c4946a8c492559f0fd1f80a"
+  },
+  "weapons/smg_assault_default.webp": {
+   "bytes": 4088,
+   "label": "(c) GTABase.com",
+   "row": "smg_assault_default.webp\tADB PD-90\thttps://www.gtabase.com/gta-6/weapons/pd-90",
+   "sha256": "7cc42c9fb58498fa3286555d236f01e855c79d69988997286b4a0036a4e44c58"
+  },
+  "weapons/smg_combatpdw_default.webp": {
+   "bytes": 4400,
+   "label": "(c) GTABase.com",
+   "row": "smg_combatpdw_default.webp\tSchlamm DW-9\thttps://www.gtabase.com/gta-6/weapons/furry-dw-9",
+   "sha256": "a78a85cd1c136d0b9727b635e9659bc813990bb0178f89fe066d215454dcca41"
+  },
+  "weapons/smg_compact_default.webp": {
+   "bytes": 4202,
+   "label": "(c) GTABase.com",
+   "row": "smg_compact_default.webp\tVom Feuer VF5\thttps://www.gtabase.com/gta-6/weapons/crabshack-vf5",
+   "sha256": "0751ac75474338ebb5f81bb238c956329e3ab6e3a4bc8d32bcd95ef3f8c8244f"
+  },
+  "weapons/smg_compact_short.webp": {
+   "bytes": 3016,
+   "label": "(c) GTABase.com",
+   "row": "smg_compact_short.webp\tVom Feuer VF5C\thttps://www.gtabase.com/gta-6/weapons/vf5c",
+   "sha256": "c53d3f5e2e485b3a0bcb21dfd5712e76ab8fb52bb3e65b9b7060c7b5abfd5c79"
+  },
+  "weapons/smg_heavy_default.webp": {
+   "bytes": 4164,
+   "label": "(c) GTABase.com",
+   "row": "smg_heavy_default.webp\tBZI Vatra\thttps://www.gtabase.com/gta-6/weapons/micro-smg",
+   "sha256": "d719f8b231f87e4f69b6b357f445e1618f74012813c6553212c3b625ca5df985"
+  },
+  "weapons/smg_machine_default.webp": {
+   "bytes": 5032,
+   "label": "(c) GTABase.com",
+   "row": "smg_machine_default.webp\tZhang Wu Type 9\thttps://www.gtabase.com/gta-6/weapons/type-9",
+   "sha256": "ccee191c61a9c08ad647bcb4852d8408189ef385f404674d26b264ec858eefbd"
+  },
+  "weapons/smg_micro_default.webp": {
+   "bytes": 3440,
+   "label": "(c) GTABase.com",
+   "row": "smg_micro_default.webp\tWortham W-10\thttps://www.gtabase.com/gta-6/weapons/roxys-w-10",
+   "sha256": "e4a6a71aaea4bc4349761445162cd9314bef516a3c712e6ef0f0b488a2d4e497"
+  },
+  "weapons/smg_tactical_default.webp": {
+   "bytes": 3990,
+   "label": "(c) GTABase.com",
+   "row": "smg_tactical_default.webp\tDeever Tech DSG\thttps://www.gtabase.com/gta-6/weapons/eris-fresh-dsg",
+   "sha256": "14acb29657755f0c704767c60111cf51a533e97eaa574a19d2a617a690dfa619"
+  },
+  "weapons/sniper_country_default.webp": {
+   "bytes": 2544,
+   "label": "(c) GTABase.com",
+   "row": "sniper_country_default.webp\tFortune & Son Laird 350\thttps://www.gtabase.com/gta-6/weapons/bolt-action-sniper",
+   "sha256": "bcbb5f40a6bdc550c98f827be550897d4b0041a08adce97e9a30e87d5f6ca373"
+  },
+  "weapons/sniper_heavy_default.webp": {
+   "bytes": 2302,
+   "label": "(c) GTABase.com",
+   "row": "sniper_heavy_default.webp\tFairview FF-50\thttps://www.gtabase.com/gta-6/weapons/ff-50",
+   "sha256": "f671c8701802e94e930793bcc73a830874331f14d72a6424645a327b6f334b2e"
+  },
+  "weapons/sniper_hunter_adv.webp": {
+   "bytes": 2308,
+   "label": "(c) GTABase.com",
+   "row": "sniper_hunter_adv.webp\tShrewsbury SMS-01\thttps://www.gtabase.com/gta-6/weapons/sms-01",
+   "sha256": "e89409d1977bc8c2efe8f1d7f0880e088f7f866b93a6655216aac5f9199d6908"
+  },
+  "weapons/sniper_hunter_default.webp": {
+   "bytes": 2162,
+   "label": "(c) GTABase.com",
+   "row": "sniper_hunter_default.webp\tShrewsbury SM-69\thttps://www.gtabase.com/gta-6/weapons/sm-69",
+   "sha256": "69b812d3f2c7e89c45b38df1ded613189dbe919b7f9c3ed17054f5d690efb19d"
+  },
+  "weapons/sniper_service_default.webp": {
+   "bytes": 3782,
+   "label": "(c) GTABase.com",
+   "row": "sniper_service_default.webp\tFairview FF-SR\thttps://www.gtabase.com/gta-6/weapons/ff-sr",
+   "sha256": "af3f00c770e82bf7c633c59af1bd64f9e10cfea225258f469057a3adf33d47e7"
+  },
+  "weapons/special_flaregun_default.webp": {
+   "bytes": 29168,
+   "label": "via GTA Wiki",
+   "row": "special_flaregun_default.webp\tArras Flasher\thttps://gta.wiki/w/File:Flasher-GTAVI-Weapon.png",
+   "sha256": "b165cf31d71e39db4cebfa6cec3b6b2199ee3a0379c9ee93e298c66d03a1f71c"
+  },
+  "weapons/special_stungun_default.webp": {
+   "bytes": 4644,
+   "label": "via GTA Wiki",
+   "row": "special_stungun_default.webp\tCoil Shocker\thttps://gta.wiki/w/File:Shocker-GTAVI.png",
+   "sha256": "d43b1ca12c26076e95e221c0dd8c0590b8220e577c026ffc3a51cee8e3247ca1"
+  },
+  "weapons/sports_american_football_default.webp": {
+   "bytes": 5136,
+   "label": "via six.mics.dev",
+   "row": "sports_american_football_default.webp\tAmerican Football\thttps://six.mics.dev/props?item=prop_am_football_01a",
+   "sha256": "ac64ae37a7f5e262e986f61adc6da947d986524d48099f8b58d35358ad68dfac"
+  },
+  "weapons/sports_american_football_mini.webp": {
+   "bytes": 4076,
+   "label": "via six.mics.dev",
+   "row": "sports_american_football_mini.webp\tAmerican Football (Mini)\thttps://six.mics.dev/props?item=prop_am_football_mini_01a",
+   "sha256": "6a684da82afd7b2e002745f0f3a58103c921fd033d590218a4061d7c408491b1"
+  },
+  "weapons/sports_basketball_default.webp": {
+   "bytes": 6152,
+   "label": "via six.mics.dev",
+   "row": "sports_basketball_default.webp\tBasketball\thttps://six.mics.dev/props?item=prop_am_basketball_01a",
+   "sha256": "8f8bb62852af65b402545040cffd3572a9371c37d913cd12c585abfbf481b4fe"
+  },
+  "weapons/sports_flying_disc_default.webp": {
+   "bytes": 2602,
+   "label": "via six.mics.dev",
+   "row": "sports_flying_disc_default.webp\tFlying Disc\thttps://six.mics.dev/props?item=prop_am_flying_disc_01a",
+   "sha256": "bacfa864a623b517c04f4d3e23fa426ae7e81c3054ef6fe8c27ca38eff207598"
+  },
+  "weapons/sports_golf_putter_default.webp": {
+   "bytes": 1002,
+   "label": "via six.mics.dev",
+   "row": "sports_golf_putter_default.webp\tGolf Club\thttps://six.mics.dev/weapons?item=w_me_golf_putter_01",
+   "sha256": "776c868fb24ad7faa87272000cad98589af66bb2db1e2b559527212f44abb478"
+  },
+  "weapons/sports_tennis_racket_default.webp": {
+   "bytes": 6826,
+   "label": "via six.mics.dev",
+   "row": "sports_tennis_racket_default.webp\tTennis Racket\thttps://six.mics.dev/props?item=prop_am_tennis_racket_01a",
+   "sha256": "0551c9430f73f67e6d25d56f0644f88e57d2604b17184c19164fd6f326d2ef6b"
+  },
+  "weapons/sports_volleyball_default.webp": {
+   "bytes": 3374,
+   "label": "via six.mics.dev",
+   "row": "sports_volleyball_default.webp\tVolleyball\thttps://six.mics.dev/props?item=prop_am_volleyball_01a",
+   "sha256": "eb2d48f6777f0e508fe7b0e7d1fc5847bb9a235846ac80ab0f167b4a5d38e580"
+  },
+  "weapons/tacrifle_carbine_default.webp": {
+   "bytes": 2126,
+   "label": "(c) GTABase.com",
+   "row": "tacrifle_carbine_default.webp\tHawk & Little Mediator\thttps://www.gtabase.com/gta-6/weapons/mediator",
+   "sha256": "019fec7e1575a774354e55aab242b7c5b9dd7ad35ca6975ddeb1d5f319acdde8"
+  },
+  "weapons/tacrifle_hunting_default.webp": {
+   "bytes": 2582,
+   "label": "(c) GTABase.com",
+   "row": "tacrifle_hunting_default.webp\tWortham W-14\thttps://www.gtabase.com/gta-6/weapons/w-14",
+   "sha256": "d23ae9e56921179542757cc4ecd7351bc530a9850a4fac048c8b356dd0ac36b1"
+  },
+  "weapons/tacrifle_marksman_adv.webp": {
+   "bytes": 2798,
+   "label": "(c) GTABase.com",
+   "row": "tacrifle_marksman_adv.webp\tHillinger M306 TMR\thttps://www.gtabase.com/gta-6/weapons/m306-tmr",
+   "sha256": "c356df8caddc712914e96251f45d815efff5e69dd2bccdededd8acd1d82b0d6b"
+  },
+  "weapons/tacrifle_marksman_default.webp": {
+   "bytes": 2526,
+   "label": "(c) GTABase.com",
+   "row": "tacrifle_marksman_default.webp\tHillinger M306\thttps://www.gtabase.com/gta-6/weapons/m306-tmr",
+   "sha256": "1b7586f1584e3622345b208edb0cba36752279e5351351d61ada5b900341312c"
+  },
+  "weapons/tacrifle_sporting_default.webp": {
+   "bytes": 1890,
+   "label": "(c) GTABase.com",
+   "row": "tacrifle_sporting_default.webp\tWortham W-22\thttps://www.gtabase.com/gta-6/weapons/redneck-w-22",
+   "sha256": "faec940f3085a5f76fd5d345d193bd7b3023263ef29b0b5e38b6a2f58af0f29f"
+  },
+  "weapons/thrown_bomb_default.webp": {
+   "bytes": 7614,
+   "label": "(c) GTABase.com",
+   "row": "thrown_bomb_default.webp\tSticky Bomb\thttps://www.gtabase.com/gta-6/weapons/grenade",
+   "sha256": "882d105bba098fa4a6855129881f270ce23dedf2216b3583eb77350b50d08cee"
+  },
+  "weapons/thrown_flashbang_default.webp": {
+   "bytes": 12742,
+   "label": "(c) GTABase.com",
+   "row": "thrown_flashbang_default.webp\tFlash Grenade\thttps://www.gtabase.com/gta-6/weapons/flashbang",
+   "sha256": "5f9d9ebd1da1ce51fe7b00bb6a6a703b3fc4b22dd7aec19c4471e0a119e5fe31"
+  },
+  "weapons/thrown_grenade_default.webp": {
+   "bytes": 3816,
+   "label": "(c) GTABase.com",
+   "row": "thrown_grenade_default.webp\tFrag Grenade\thttps://www.gtabase.com/gta-6/weapons/grenade",
+   "sha256": "9271d33fffe4ea39d814fc3edfef2e22c477ad95bbe36746905fbe09ba114400"
+  },
+  "weapons/thrown_molotov_default.webp": {
+   "bytes": 12354,
+   "label": "(c) GTABase.com",
+   "row": "thrown_molotov_default.webp\tMolotov\thttps://www.gtabase.com/gta-6/weapons/molotov",
+   "sha256": "87e6741bdd419a7bcd662cacd672fe9cc13da7b47bcc4593542eeba10ca95e69"
+  },
+  "weapons/tool_binoculars_hightech.webp": {
+   "bytes": 4336,
+   "label": "via six.mics.dev",
+   "row": "tool_binoculars_hightech.webp\tBinoculars\thttps://six.mics.dev/weapons?item=w_kit_binoculars_02_mid",
+   "sha256": "9e18b4110ff7950afa001d5171880b32c34f38a7404be376c3615207fe620871"
+  },
+  "weapons/tool_detector_default.webp": {
+   "bytes": 4442,
+   "label": "via GTA Wiki",
+   "row": "tool_detector_default.webp\tMetal Detector\thttps://gta.wiki/w/File:MetalDetector-GTAVI.png",
+   "sha256": "8923e86e419a9ab1026dbfe483922ea31633428c95c4e21f1f9594697cfd4198"
+  },
+  "weapons/tool_flashlight_default.webp": {
+   "bytes": 2986,
+   "label": "via six.mics.dev",
+   "row": "tool_flashlight_default.webp\tFlashlight\thttps://six.mics.dev/weapons?item=w_kit_torch_01_mid",
+   "sha256": "32ea5c91b4370a15980ec868b3de9b0366b2f5a16f34e7d500e7f869f52f7a8d"
+  },
+  "weapons/tool_fuelcan_default.webp": {
+   "bytes": 5228,
+   "label": "via six.mics.dev",
+   "row": "tool_fuelcan_default.webp\tGas Can\thttps://six.mics.dev/props?item=prop_am_jerrycan_01a",
+   "sha256": "1490ccd8cdc29f9e6c4689e7340ac12afccf77b2d859dd3ecf5a500342faf674"
+  }
+ },
+ "what": "the reviewed Neon Tide pictures: the sha256, label and credit row of each picture that may be served. neon_catalog serves a picture only when all three still match (written by python engine/neon_catalog.py --pin after a review; never by hand)"
+}

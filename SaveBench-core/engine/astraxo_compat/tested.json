@@ -1,0 +1,24 @@
+{
+  "about": "0.4.0 switches, edited by hand after each PS5 test on the owner's own account (Test mode). Users get a kind only when its release switch is true, and a trial item only when it is listed below (or trials_for_users is true). Each tested entry is \"<id>\": \"<date>, <what passed>, <which save>\". Missing or unreadable file: nothing new is released (fail closed).",
+  "release": {
+    "phonecars": false,
+    "gunkits": false,
+    "presets": false,
+    "outfitwear": false,
+    "garments": false,
+    "gunrows": false,
+    "gangops": false
+  },
+  "trials_for_users": false,
+  "phone_rule": "rows",
+  "items": {"rule": "new", "max": 5832},
+  "preset_kinds": [],
+  "body_sets": false,
+  "vehicles": {},
+  "placements": {},
+  "kits": {},
+  "parts": {},
+  "finishes": {},
+  "presets": {},
+  "garments": {}
+}

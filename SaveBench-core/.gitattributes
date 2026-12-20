@@ -1,0 +1,28 @@
+# Text files are kept with LF line endings in every checkout, Windows' too (GitHub #280): the tests read ui/app.js
+# and others by their '\n', and a CRLF checkout (Git for Windows' core.autocrlf=true) broke them.
+* text=auto eol=lf
+
+# Windows' own scripts keep the line endings of the system they are checked out on (CRLF on Windows), as before.
+*.bat text !eol
+*.cmd text !eol
+*.ps1 text !eol
+
+# Vendored libraries stay byte for byte their release (the tests check them against it).
+ui/vendor/** -text
+
+# Binary files are never converted nor diffed as text.
+*.webp binary
+*.png binary
+*.gif binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.icns binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.gz binary
+*.zip binary
+*.db binary
+*.bin binary
+*.glb binary
