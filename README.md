@@ -15,14 +15,14 @@ SaveBench runs locally at `127.0.0.1:7283`. It keeps SaveBench's own branding, c
 
 ## [Releases](https://github.com/BiniFn/SaveBench/releases)
 
-Check the releases page for published downloads. Choose the archive matching your operating system and processor.
+Check the releases page for published launcher downloads. The launchers run the local server from the SaveBench source folder and require Python 3.9 or newer and internet access on first launch.
 
-- **macOS Apple silicon** uses an ARM64 download for M-series Macs.
-- **macOS Intel** uses an x64 download for Intel Macs. Check Apple menu → About This Mac to identify your processor.
-- **Windows** downloads typically contain an `.exe`. Extract the entire archive before opening it.
-- **Linux** downloads typically contain an executable. Extract the archive and run the executable from a terminal in the extracted folder.
+- **macOS Apple silicon** uses the Apple silicon launcher archive for M-series Macs.
+- **macOS Intel** uses the Intel launcher archive. Check Apple menu → About This Mac to identify your processor.
+- **Windows** uses the Windows launcher archive. Run `SaveBench Start Windows.cmd` with Python's `py` launcher installed.
+- **Linux** uses the Linux launcher archive. Run `bash "SaveBench Start Linux.sh"` from the project folder.
 
-For a macOS app archive, extract it and open the `.app` inside. If your platform has no published download, use the source instructions below. Platform archives have yet to be published.
+Download the project source as well. Extract the launcher archive into the folder containing `run-savebench.sh` and `SaveBench-core`. On macOS, open **SaveBench Start.app** and use **SaveBench Stop.app** to stop its server. For Windows and Linux, press Control-C in the terminal to stop the server. The macOS launchers use Python on your Mac and are not compiled server binaries.
 
 ## Quick start
 
