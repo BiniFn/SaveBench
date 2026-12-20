@@ -1,0 +1,176 @@
+'use strict';
+(() => {
+  const byId = id => document.getElementById(id);
+  const openDialog = (button, dialog, close) => {
+    byId(button).addEventListener('click', () => byId(dialog).showModal());
+    byId(close).addEventListener('click', () => byId(dialog).close());
+  };
+  openDialog('sb-guide-open', 'sb-guide-dialog', 'sb-guide-close');
+  openDialog('sb-library-open', 'sb-library-dialog', 'sb-library-close');
+
+  const tracks = [
+    {name: 'Flower In A Hurricane', artist: 'Justice ft. Tame Impala, SZA & King Gizzard', file: 'local-audio/flower.mp3'},
+    {name: 'Burn This Shit Down', artist: 'Travis Scott', file: 'local-audio/burn.mp3'}
+  ];
+  const audio = new Audio();
+  audio.preload = 'none';
+  const play = byId('sb-play'), mute = byId('sb-mute'), volume = byId('sb-volume');
+  const message = byId('sb-audio-message'), list = byId('sb-track-list');
+  let current = 0;
+  const readPref = key => { try { return localStorage.getItem(key); } catch { return null; } };
+  const writePref = (key, value) => { try { localStorage.setItem(key, value); } catch { /* Storage may be disabled. */ } };
+  const savedVolume = readPref('savebench-music-volume');
+  const level = savedVolume === null ? 35 : Math.max(0, Math.min(100, Number(savedVolume) || 0));
+  volume.value = String(level);
+  audio.volume = level / 100;
+  audio.muted = readPref('savebench-music-muted') === 'true';
+  byId('sb-shuffle').checked = readPref('savebench-music-shuffle') === 'true';
+  function syncPlayer() {
+    const playing = !audio.paused && !audio.ended;
+    play.textContent = playing ? 'Pause' : 'Play';
+    mute.textContent = audio.muted ? 'Unmute' : 'Mute';
+    mute.setAttribute('aria-pressed', String(audio.muted));
+    byId('sb-player-state').textContent = playing ? 'Playing' : 'Paused';
+    byId('sb-track-name').textContent = tracks[current].name + ' · ' + tracks[current].artist;
+    Array.from(list.querySelectorAll('button')).forEach((button, i) => {
+      if (i === current) button.setAttribute('aria-current', 'true');
+      else button.removeAttribute('aria-current');
+    });
+  }
+  function start() {
+    message.textContent = '';
+    if (!audio.getAttribute('src')) audio.src = tracks[current].file;
+    const result = audio.play();
+    if (result && result.catch) result.catch(() => { message.textContent = 'Playback could not start. Check that the local audio file is available.'; syncPlayer(); });
+  }
+  function selectTrack(index) {
+    current = (index + tracks.length) % tracks.length;
+    audio.src = tracks[current].file;
+    syncPlayer();
+    start();
+  }
+  function nextIndex(direction) {
+    if (byId('sb-shuffle').checked && tracks.length > 1) {
+      return (current + 1 + Math.floor(Math.random() * (tracks.length - 1))) % tracks.length;
+    }
+    return (current + direction + tracks.length) % tracks.length;
+  }
+  tracks.forEach((track, index) => {
+    const item = document.createElement('li'), button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = track.name + ' · ' + track.artist;
+    button.addEventListener('click', () => selectTrack(index));
+    item.appendChild(button); list.appendChild(item);
+  });
+  play.addEventListener('click', () => { if (audio.paused) start(); else audio.pause(); });
+  mute.addEventListener('click', () => { audio.muted = !audio.muted; writePref('savebench-music-muted', String(audio.muted)); syncPlayer(); });
+  volume.addEventListener('input', () => { audio.volume = Number(volume.value) / 100; writePref('savebench-music-volume', volume.value); });
+  byId('sb-shuffle').addEventListener('change', e => writePref('savebench-music-shuffle', String(e.target.checked)));
+  byId('sb-prev').addEventListener('click', () => selectTrack(nextIndex(-1)));
+  byId('sb-next').addEventListener('click', () => selectTrack(nextIndex(1)));
+  audio.addEventListener('ended', () => selectTrack(nextIndex(1)));
+  audio.addEventListener('play', syncPlayer);
+  audio.addEventListener('pause', syncPlayer);
+  audio.addEventListener('error', () => { message.textContent = 'This local track could not be loaded.'; syncPlayer(); });
+  syncPlayer();
+
+  const libraryMessage = byId('sb-library-message'), libraryList = byId('sb-library-list');
+  const search = byId('sb-library-search'), sort = byId('sb-library-sort'), input = byId('sb-library-import');
+  let database, records = [];
+  function openDatabase() {
+    if (!database) database = new Promise((resolve, reject) => {
+      if (!window.indexedDB) { reject(new Error('Browser storage is unavailable.')); return; }
+      const request = indexedDB.open('savebench-local-library', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('files', {keyPath: 'id', autoIncrement: true});
+      request.onsuccess = () => { request.result.onversionchange = () => request.result.close(); resolve(request.result); };
+      request.onerror = () => reject(request.error || new Error('Could not open the library.'));
+    }).catch(error => { database = null; throw error; });
+    return database;
+  }
+  async function transact(mode, operation) {
+    const db = await openDatabase();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('files', mode);
+      let result;
+      try { result = operation(tx.objectStore('files')); }
+      catch (error) { tx.abort(); reject(error); return; }
+      tx.oncomplete = () => resolve(result && result.result);
+      tx.onerror = tx.onabort = () => reject(tx.error || new Error('Library operation failed.'));
+    });
+  }
+  function sizeLabel(bytes) {
+    return bytes < 1024 ? bytes + ' B' : bytes < 1048576 ? (bytes / 1024).toFixed(1) + ' KB' : (bytes / 1048576).toFixed(1) + ' MB';
+  }
+  function showError(error) { libraryMessage.textContent = error.message || 'The library operation failed.'; }
+  function renderLibrary() {
+    const query = search.value.trim().toLowerCase();
+    const shown = records.filter(r => (r.name + ' ' + r.filename).toLowerCase().includes(query)).sort((a, b) => {
+      if (sort.value === 'name') return a.name.localeCompare(b.name);
+      if (sort.value === 'size') return b.size - a.size;
+      return b.added - a.added;
+    });
+    libraryList.replaceChildren();
+    libraryMessage.textContent = shown.length + ' of ' + records.length + ' backups';
+    shown.forEach(record => {
+      const item = document.createElement('li'), name = document.createElement('div');
+      name.className = 'sb-backup-name';
+      name.textContent = record.name + ' · ' + sizeLabel(record.size) + ' · ' + new Date(record.added).toLocaleDateString();
+      item.appendChild(name);
+      const action = (label, fn) => {
+        const button = document.createElement('button'); button.type = 'button'; button.textContent = label;
+        button.addEventListener('click', () => Promise.resolve().then(fn).catch(showError)); item.appendChild(button);
+      };
+      action('Download', () => {
+        const url = URL.createObjectURL(record.blob), link = document.createElement('a');
+        link.href = url; link.download = record.filename; document.body.appendChild(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      });
+      action('Rename', async () => {
+        const name = window.prompt('Backup name', record.name);
+        if (!name || !name.trim()) return;
+        await transact('readwrite', store => store.put({...record, name: name.trim().slice(0, 120)}));
+        await reloadLibrary();
+      });
+      action('Delete', async () => {
+        if (!window.confirm('Delete this browser backup?')) return;
+        await transact('readwrite', store => store.delete(record.id)); await reloadLibrary();
+      });
+      libraryList.appendChild(item);
+    });
+  }
+  async function reloadLibrary() {
+    records = await transact('readonly', store => store.getAll()); renderLibrary();
+  }
+  byId('sb-library-open').addEventListener('click', () => reloadLibrary().catch(showError));
+  search.addEventListener('input', renderLibrary);
+  sort.addEventListener('change', renderLibrary);
+  input.addEventListener('change', async () => {
+    const files = Array.from(input.files || []);
+    if (!files.length) return;
+    try {
+      await transact('readwrite', store => {
+        files.forEach(file => store.add({name: file.name, filename: file.name, size: file.size, added: Date.now(), blob: file}));
+      });
+      await reloadLibrary();
+    } catch (error) { showError(error); }
+    finally { input.value = ''; }
+  });
+})();
+
+(() => {
+ const picker = document.getElementById('sb-extra-palette');
+ const allowed = ['', 'forest', 'ember', 'arctic'];
+ function apply(value) {
+  const palette = allowed.includes(value) ? value : '';
+  if (palette) document.documentElement.setAttribute('data-palette', palette);
+  else document.documentElement.removeAttribute('data-palette');
+  picker.value = palette;
+ }
+ let saved = '';
+ try { saved = localStorage.getItem('savebench-extra-palette') || ''; } catch {}
+ apply(saved);
+ picker.addEventListener('change', () => {
+  apply(picker.value);
+  try { localStorage.setItem('savebench-extra-palette', picker.value); } catch {}
+ });
+})();
