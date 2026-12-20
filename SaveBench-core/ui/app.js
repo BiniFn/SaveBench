@@ -2791,7 +2791,7 @@
     const caret = had && document.activeElement.matches?.('input:not([type]), input[type="text"], input[type="search"], textarea')
       ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
     S.mainKey = key; S.shownView = view;
-    const scroll = window.scrollY, inner = keepScrolls(), editor = view === 'edit' ? keepEditor(newView) : null;
+    const scroll = window.scrollY, inner = keepScrolls(), logs = view === 'velocity' ? null : keepLogs(main), editor = view === 'edit' ? keepEditor(newView) : null;
     main.innerHTML = (xboxUI() && view === 'edit' ? window.SGXboxFlow.editorNav() : '') + ({connect: viewConnect, signin: viewSignin, pair: viewPair, download: viewDownload, edit: viewEdit, send: viewSend, credits: viewCredits, help: viewHelp, usage: viewUsage, queue: viewQueue, stats: viewStats, transfer: viewTransfer, tools: viewTools, discord: viewDiscord, providers: viewProviders, velocity: viewVelocity})[view]();
     if (xboxUI() && view === 'edit') main.insertAdjacentHTML('beforeend', window.SGXboxFlow.editorSend());
     const kept = editor ? editor() : false;      // the wardrobe editor: the same elements, patched (keepEditor), before anything mounts in it
@@ -2822,7 +2822,7 @@
     if (view === 'edit') {                       // the save chosen stays in view in its row, which scrolls sideways on phones
       afterEdit(); savesRowShow(); window.scrollTo(0, scroll);
       if (kept) editor.anchor();
-    }
+    } else if (!newView && view !== 'velocity') window.scrollTo(0, scroll);   // same-screen polling or refresh must not pull the page back to the top
     if (view === 'velocity') mountVelocity(main);
     if (!newView) inner();                       // the panels that scroll on their own (the Wardrobe's clothes picker) stay where they were
     if (!kept) pickerBack();
@@ -2836,6 +2836,7 @@
     }
     const to = S.scrollTo && document.getElementById(S.scrollTo);   // a character card's Edit: their part of World
     if (to) { S.scrollTo = null; to.scrollIntoView({block: 'start', behavior: motionOK() ? 'smooth' : 'auto'}); }
+    if (!newView && logs) logs();            // keep in-page log folds, scroll position and focus across same-view redraws
     if (!codeShown && main.querySelector('[data-signin-code]')) main.querySelector('[data-signin-open]')?.focus();   // the code came: next, open GarlicSaves
   }
 
@@ -30163,8 +30164,53 @@
           <button class="btn" type="button" data-act="transfer-launch">${ic('console')}Open GarlicTransfer</button></div></section></div>`;
   }
 
+  function astraCommunityHub() {
+    const cm = S.community, current = slotOf(S.slot);
+    const commBusy = !!cm.busy, commDisabled = commBusy || running();
+    const isDirty = !!(current && dirty(current));
+    const fmtSize = n => n == null || !Number.isFinite(Number(n)) ? 'Unknown' : Number(n) < 1048576 ? `${nf.format(Number(n))} bytes` : `${(Number(n) / 1048576).toFixed(2)} MB`;
+    const items = (cm.items || []).map(it => {
+      const id = String(it.id || ''), size = Number(it.size ?? it.sizeBytes);
+      const author = String(it.author || it.name || 'Community member');
+      return `<li class="ax-community-item"><div class="ax-community-meta"><strong>${esc(it.title || 'Untitled save')}</strong><span>${esc(author)}${Number.isFinite(size) ? ` · ${esc(fmtSize(size))}` : ''} · ${nf.format(Number(it.ups || 0))} up · ${nf.format(Number(it.downs || 0))} down</span>${it.body ? `<span>${esc(String(it.body).slice(0, 220))}</span>` : ''}</div><div class="ax-actions">
+        <button type="button" class="btn small" data-act="ac-preview" data-id="${esc(id)}" data-sha="${esc(it.sha256 || '')}" data-size="${Number.isFinite(size) ? size : ''}" ${commDisabled || !cm.signedIn ? 'disabled' : ''}>${cm.busy === `preview:${id}` ? 'Checking…' : 'Inspect'}</button>
+        <button type="button" class="btn small quiet" data-act="ac-comments" data-id="${esc(id)}" ${commDisabled || !cm.signedIn ? 'disabled' : ''}>Comments</button>
+        <button type="button" class="btn small quiet" data-act="ac-vote" data-id="${esc(id)}" data-vote="up" ${commDisabled || !cm.signedIn ? 'disabled' : ''}>👍</button>
+        <button type="button" class="btn small quiet" data-act="ac-vote" data-id="${esc(id)}" data-vote="down" ${commDisabled || !cm.signedIn ? 'disabled' : ''}>👎</button></div></li>`;
+    }).join('');
+    const report = cm.preview?.report?.report, watch = report?.watch;
+    const preview = cm.preview ? `<div class="ax-community-preview"><strong>${esc(cm.preview.title || cm.preview.id)}</strong>${report ? `<span>${esc(report.money?.bank == null ? 'Bank: unknown' : `Bank: $${nf.format(report.money.bank)}`)} · ${esc(report.cars?.count == null ? 'Cars: unknown' : `${nf.format(report.cars.count)} cars`)} · ${esc(report.basics?.completion == null ? 'Completion: unknown' : `${nf2.format(report.basics.completion)}% complete`)}</span><span>${watch?.ok ? `Save Doctor: ${watch.score == null ? 'checked' : `${nf.format(watch.score)} health score`} · ${nf.format((watch.problems || []).length)} findings` : 'Save Doctor check unavailable'}</span>` : '<span>Save downloaded and checked. No summary fields were available.</span>'}
+      <button type="button" class="btn small primary" data-act="ac-load" data-id="${esc(cm.preview.id)}" data-sha="${esc(cm.preview.sha256 || '')}" data-size="${cm.preview.size !== '' && cm.preview.size != null && Number.isFinite(Number(cm.preview.size)) ? Number(cm.preview.size) : ''}" ${commDisabled || !current || isDirty ? 'disabled' : ''}>${current ? `Load into ${esc(label(current))}` : 'Open a save to load this'}</button></div>` : '';
+    const comments = cm.threadId ? `<div class="ax-community-thread"><h3>Comments</h3>${cm.comments?.length ? `<ul class="ax-list">${cm.comments.map(x => `<li><div><strong>${esc(x.author || 'Community member')}</strong><span>${esc(x.body || '')}</span></div>${x.mine ? `<button type="button" class="btn small quiet" data-act="ac-comment-delete" data-id="${esc(cm.threadId)}" data-n="${Number(x.n) || 0}" ${commDisabled ? 'disabled' : ''}>Delete</button>` : ''}</li>`).join('')}</ul>` : '<p class="ax-note">No comments yet.</p>'}
+        <label class="ax-community-comment"><span>Add a comment</span><textarea data-ac-comment maxlength="500" rows="2" placeholder="Keep it useful and respectful">${esc(cm.commentBody || '')}</textarea></label><button type="button" class="btn small" data-act="ac-comment" data-id="${esc(cm.threadId)}" ${commDisabled || !cm.signedIn ? 'disabled' : ''}>Post comment</button></div>` : '';
+    const login = cm.signedIn ? `<div class="ax-community-auth"><span>Signed in as <strong>${esc(cm.signedIn)}</strong></span><button type="button" class="btn small quiet" data-act="ac-signout" ${commDisabled ? 'disabled' : ''}>Sign out</button></div>`
+      : `<div class="ax-community-login"><label>Username<input type="text" data-ac-username autocomplete="username" maxlength="20" value="${esc(cm.username || '')}"></label><label>Password<input type="password" data-ac-password autocomplete="current-password"></label><label class="ax-community-create"><input type="checkbox" data-ac-create ${cm.create ? 'checked' : ''}> Create a Community-only account</label><div class="ax-actions"><button type="button" class="btn small primary" data-act="ac-signin" ${commDisabled ? 'disabled' : ''}>${cm.busy === 'signin' ? 'Signing in…' : 'Sign in'}</button><button type="button" class="btn small quiet" data-act="ac-check" ${commDisabled ? 'disabled' : ''}>Check sign-in</button></div></div>`;
+    const share = current ? `<section class="ax-community-share"><h3>Share a save</h3><p class="ax-note">Share the selected saved file with the community, or create a private code. PS5 account metadata is not included.</p><label>Title<input type="text" data-ac-title maxlength="60" value="${esc(cm.title || '')}" placeholder="Give the save a name"></label><label>Description<textarea data-ac-body maxlength="600" rows="2" placeholder="Optional details">${esc(cm.body || '')}</textarea></label><div class="ax-actions"><button type="button" class="btn small primary" data-act="ac-share" ${commDisabled || !cm.signedIn || isDirty ? 'disabled' : ''}>Share with community</button><button type="button" class="btn small quiet" data-act="ac-friend-share" ${commDisabled || !cm.signedIn || isDirty ? 'disabled' : ''}>Make private friend code</button></div>${isDirty ? '<p class="ax-note">Save or undo staged edits first. Sharing uses the saved file on disk.</p>' : ''}${cm.sharedId ? `<p class="ax-note" role="status">Shared successfully. Community save ID: <strong>${esc(cm.sharedId)}</strong></p>` : ''}${cm.friendCode ? `<p class="ax-note" role="status">Private code: <strong>${esc(cm.friendCode)}</strong>. It expires in 24 hours.</p><button type="button" class="btn small quiet" data-act="ac-friend-revoke" ${commDisabled ? 'disabled' : ''}>Revoke private code</button>` : ''}
+        <label>Load a friend code<input type="text" data-ac-code maxlength="12" value="${esc(cm.code || '')}" placeholder="ABCD-EFGH"></label><button type="button" class="btn small" data-act="ac-friend-load" ${commDisabled || !cm.signedIn || isDirty ? 'disabled' : ''}>Load into ${esc(label(current))}</button></section>`
+      : `<div class="callout info"><strong>Sharing needs an open save.</strong><span>Open or download a save to share it or load a private friend code.</span><div class="row"><button type="button" class="btn small" data-act="go" data-view="download">Open a save</button></div></div>`;
+    return `<section class="sb-card ax-community-hub" aria-labelledby="ax-community-h"><div class="sb-card-head"><div><h2 id="ax-community-h">Astra XO Community Saves</h2><p class="sb-muted">Browse, inspect, vote on and discuss community saves. Sign in with a separate Astra XO community account.</p></div></div>
+      <div class="ax-community-body">${login}
+      <div class="ax-community-row"><label>Find saves<input type="search" data-ac-q maxlength="60" value="${esc(cm.q || '')}" placeholder="Title, creator or tag"></label><label>Sort<select data-ac-sort><option value="new" ${cm.sort === 'new' ? 'selected' : ''}>Newest</option><option value="top" ${cm.sort === 'top' ? 'selected' : ''}>Top</option><option value="best" ${cm.sort === 'best' ? 'selected' : ''}>Best</option><option value="mine" ${cm.sort === 'mine' ? 'selected' : ''}>My shares</option></select></label><button type="button" class="btn small" data-act="ac-list" ${commDisabled || !cm.signedIn ? 'disabled' : ''}>${cm.busy === 'list' ? 'Loading…' : 'Browse saves'}</button></div>
+      ${cm.error ? `<p class="ax-note ax-error" role="status">${esc(cm.error)}</p>` : ''}${cm.signedIn && cm.initialized && !items ? '<p class="ax-note">No community saves match this search.</p>' : ''}${items ? `<ul class="ax-list ax-community-list">${items}</ul>` : ''}${cm.more && cm.signedIn ? `<button type="button" class="btn small quiet" data-act="ac-more" ${commDisabled ? 'disabled' : ''}>${cm.busy === 'more' ? 'Loading…' : 'Load more saves'}</button>` : ''}${preview}${comments}${share}</div>
+    </section>`;
+  }
+
+  function astra3dStudioHub() {
+    const hasSave = !!slotOf(S.slot), gate = S.models3d?.assets?.gate?.state;
+    const modelNote = gate === 'no_token'
+      ? '3D previews are unavailable in this source build because Save Garage did not grant this copy access to its hosted models.'
+      : '3D previews use Save Garage hosted models. If this source build does not have an asset grant, the editor will show the access status.';
+    const open = (title, desc, tab, sub = '') => `<article class="sb-card"><h2>${title}</h2><p class="sb-muted">${desc}</p><button type="button" class="btn outlined" data-act="astra-editor-open" data-tab="${tab}"${sub ? ` data-sub="${sub}"` : ''} ${hasSave ? '' : 'disabled'}>Open ${title}</button></article>`;
+    return `<section class="sb-grid" aria-label="3D editors">${open('Outfit Editor', 'Mix outfits and use the 3D preview for garments and complete looks.', 'wardrobe', 'editor')}${open('Body Preview', 'Adjust Lucia and Jason’s body sliders and preview the result.', 'body')}${open('Car Editor Studio', 'Open the car studio for 3D models, parts and paint previews.', 'garage', 'merge')}${open('Weapon Preview', 'Browse weapons and open their 3D previews.', 'wardrobe', 'weapons')}</section>
+      <div class="callout info" role="note"><strong>3D model access</strong><span>${esc(modelNote)}</span>${hasSave ? '' : '<span>Open a save first to use these editors.</span>'}</div>`;
+  }
+
   function viewTools() {
-    if (window.SaveBenchHub?.renderTools) return window.SaveBenchHub.renderTools();
+    if (window.SaveBenchHub?.renderTools) {
+      window.SaveBenchHub.setCommunityRenderer?.(astraCommunityHub);
+      window.SaveBenchHub.set3dRenderer?.(astra3dStudioHub);
+      return window.SaveBenchHub.renderTools();
+    }
     return `<section class="title-card"><span class="chip">Workbench</span><h1>SaveBench Tools</h1><p>Unified Astra XO v2.1.14 and SaveBench tools are loading.</p></section>`;
   }
 
@@ -32550,7 +32596,7 @@
           }
         } finally {
           cm.busy = ''; S.mainKey = '';
-          if (viewFor(S.state) === 'edit') renderMain();
+          if (S.manualView === 'tools' || viewFor(S.state) === 'edit') renderMain();
         }
       })();
       return;
@@ -33037,6 +33083,16 @@
     if (a === 'vodka-refresh') { vodkaErr = null; vodkaLoad(true); return; }
     if (a === 'vodka-forget') { vodkaChoose(true); return; }
     if (a === 'fix-go') { const f = FIXES[Number(b.dataset.i)]; if (f) findGo(f[2]); return; }
+    if (a === 'astra-editor-open') {
+      const current = slotOf(S.slot), tab = b.dataset.tab;
+      if (!current) { toast('Open a save before using an editor.', 'error'); return; }
+      if (!SECTIONS.some(([id]) => id === tab)) return;
+      S.manualView = 'edit'; S.tab = tab;
+      if (b.dataset.sub && tab === 'wardrobe') S.wd.sub = b.dataset.sub;
+      if (b.dataset.sub && tab === 'garage') S.ga.sub = b.dataset.sub;
+      S.mainKey = ''; renderRoute(); renderMain(); renderSigninLeft(); renderJob(); renderPending();
+      window.scrollTo({top: 0}); main.focus(); return;
+    }
     if (a === 'tab') {                         // a section, from its chip, a task card on the Edit home or a card's Edit
       const was = S.tab;
       S.tab = b.dataset.tab;

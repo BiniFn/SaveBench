@@ -128,6 +128,9 @@
     providersLastLoaded: 0
   };
 
+  const toolsTabIds = new Set(['doctor', 'replay', 'progress', 'wardrobe', 'mysaves', 'community', 'editors']);
+  const toolRenderers = {community: null, editors: null};
+
   const isBusy = key => !!state.busy[key];
   const runTask = async (key, fn, afterOk) => {
     if (state.busy[key]) return;
@@ -1001,12 +1004,16 @@
       ['replay', 'Replay & World'],
       ['progress', 'Progress & Cars'],
       ['wardrobe', 'Wardrobe & Codes'],
-      ['mysaves', 'My Saves']
+      ['mysaves', 'My Saves'],
+      ['community', 'Community Saves'],
+      ['editors', '3D Editors']
     ];
     const body = state.toolsTab === 'replay' ? tabReplay()
       : state.toolsTab === 'progress' ? tabProgress()
       : state.toolsTab === 'wardrobe' ? tabWardrobe()
       : state.toolsTab === 'mysaves' ? tabMySaves()
+      : state.toolsTab === 'community' ? renderToolExtension('community', 'Community Saves')
+      : state.toolsTab === 'editors' ? renderToolExtension('editors', '3D Editors')
       : tabDoctor();
 
     const ver = state.info?.version || state.info?.coreVersion || '1.66.0';
@@ -1033,10 +1040,29 @@
         replay: 'Explore options for replaying story content and changing the world.',
         progress: 'Review progress and organize vehicle settings.',
         wardrobe: 'Browse appearance options and saved codes.',
-        mysaves: 'Save named snapshots and reload them later.'
+        mysaves: 'Save named snapshots and reload them later.',
+        community: 'Browse community saves, shared codes, and contributions.',
+        editors: 'Open 3D outfit, vehicle, and save object editing tools.'
       })[state.toolsTab] || '')}</p>
       ${body}
     </div>`;
+  }
+
+  function renderToolExtension(kind, title) {
+    const fallback = `<section class="sb-card is-emphasis" aria-live="polite">
+      <div class="sb-card-head"><div><h2>${esc(title)}</h2>
+        <p class="sb-muted">This tool panel is not available right now.</p>
+      </div></div>
+    </section>`;
+    const renderer = toolRenderers[kind];
+    if (typeof renderer !== 'function') return fallback;
+    try {
+      const html = renderer();
+      return typeof html === 'string' && html.trim() ? html : fallback;
+    } catch (error) {
+      console.warn(`SaveBench ${kind} renderer failed.`, error);
+      return fallback;
+    }
   }
 
   // ------------------------------------------------------------ Transfer Hub
@@ -1251,6 +1277,7 @@
     const next = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1
       : (index + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
     const id = tabs[next].getAttribute('data-sb-tab');
+    if (!toolsTabIds.has(id)) return;
     state.toolsTab = id;
     refreshCurrent();
     Array.from(document.querySelectorAll('[data-sb-tab]'))
@@ -1260,7 +1287,9 @@
   document.addEventListener('click', e => {
     const tabBtn = e.target.closest?.('[data-sb-tab]');
     if (tabBtn) {
-      state.toolsTab = tabBtn.getAttribute('data-sb-tab') || 'doctor';
+      const id = tabBtn.getAttribute('data-sb-tab') || 'doctor';
+      if (!toolsTabIds.has(id)) return;
+      state.toolsTab = id;
       refreshCurrent();
       Array.from(document.querySelectorAll('[data-sb-tab]'))
         .find(button => button.getAttribute('data-sb-tab') === state.toolsTab)?.focus();
@@ -1590,9 +1619,22 @@
     renderProviders,
     refreshProviders() { return loadProvidersBoot(true); },
     preflightFile,
+    setCommunityRenderer(renderer) {
+      const next = typeof renderer === 'function' ? renderer : null;
+      if (toolRenderers.community === next) return;
+      toolRenderers.community = next;
+      refreshCurrent();
+    },
+    set3dRenderer(renderer) {
+      const next = typeof renderer === 'function' ? renderer : null;
+      if (toolRenderers.editors === next) return;
+      toolRenderers.editors = next;
+      refreshCurrent();
+    },
     setToolsTab(tab) {
-      if (['doctor', 'replay', 'progress', 'wardrobe', 'mysaves'].includes(tab)) {
+      if (toolsTabIds.has(tab)) {
         state.toolsTab = tab;
+        refreshCurrent();
       }
     }
   });
