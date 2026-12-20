@@ -23,6 +23,8 @@ FEATURES: list[dict[str, Any]] = [
      'description': 'Read-only summary of cash, cars, outfits, weapons, cheats, and completion.'},
     {'id': 'mysaves', 'name': 'My Saves Library', 'tier': 'safe', 'needsSave': False,
      'description': 'Keep local snapshots under SaveBench data/mysaves to re-edit without re-downloading.'},
+    {'id': 'community', 'name': 'Community Saves', 'tier': 'community', 'needsSave': False,
+     'description': 'Browse, inspect, vote on and comment on Astra XO Community Saves, or share a selected GTA save.'},
     {'id': 'explore', 'name': 'Exploration Pack (Whiteshark)', 'tier': 'experimental', 'needsSave': True,
      'description': 'Standout discoveries, stunt completion, Waink scans, activities, and fishing log.'},
     {'id': 'murals', 'name': '1010 Mural Guard', 'tier': 'safe', 'needsSave': True,
@@ -123,6 +125,14 @@ def _get_save_bytes(body: dict[str, Any], ctx: dict[str, Any]) -> bytes | None:
             p = _mysaves_dir(ctx) / f'{sid}.bin'
             if p.is_file() and not p.is_symlink():
                 return p.read_bytes()
+        return None
+    if 'slot' in body:
+        slot = body['slot']
+        slots = ctx.get('listSlots', lambda: [])()
+        if not isinstance(slot, str) or not any(s.get('file') == slot and s.get('ready') for s in slots):
+            raise ValueError('Selected save slot is unavailable.')
+        reader = ctx.get('readSlotBytes')
+        return reader(slot) if callable(reader) else None
     raw_ctx = ctx.get('save_bytes')
     if isinstance(raw_ctx, (bytes, bytearray)) and raw_ctx:
         return bytes(raw_ctx)
@@ -148,7 +158,20 @@ def _need_save(body: dict[str, Any], ctx: dict[str, Any]) -> tuple[bytes | None,
 def _commit_save(new_bytes: bytes, label: str, body: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
     out: dict[str, Any] = {'sizeBytes': len(new_bytes), 'applied': False, 'label': label}
     applier = ctx.get('apply_save_bytes')
-    if callable(applier):
+    if body.get('targetSlot'):
+        slot = body['targetSlot']
+        slots = ctx.get('listSlots', lambda: [])()
+        if not any(s.get('file') == slot and s.get('ready') for s in slots):
+            raise ValueError('Target save slot is unavailable.')
+        state = ctx.get('getState', lambda: {})()
+        if not body.get('selectionId') or body['selectionId'] != state.get('selectionId'):
+            raise ValueError('The open save session has changed. Refresh and try again.')
+        writer = ctx.get('writeSlotBytes')
+        if not callable(writer):
+            raise ValueError('Save slot writing is unavailable.')
+        writer(slot, new_bytes, [label])
+        out['applied'] = True
+    elif callable(applier):
         applier(new_bytes, label)
         out['applied'] = True
     if body.get('returnBytes'):
@@ -307,6 +330,79 @@ def handle_request(
             return _mysaves_delete(payload, c)
         if route == 'mysaves/load' and m == 'POST':
             return _mysaves_load(payload, c)
+
+        # ---- Astra XO hosted Community Saves. Credentials and the short-lived pass are held in memory only.
+        if route.startswith('community/'):
+            from sb_astraxo_community import CommError, comment, comment_delete, comments, fetch, friend_code, friend_delete, friend_fetch, friend_share, listing, reset, share, signin, signed_in, vote
+
+            try:
+                if route == 'community/status' and m == 'GET':
+                    return 200, {'ok': True, 'signedIn': signed_in()}
+                if route == 'community/signin' and m == 'POST':
+                    return 200, {'ok': True, **signin(payload.get('username'), payload.get('password'), payload.get('create') is True)}
+                if route == 'community/signout' and m == 'POST':
+                    reset()
+                    return 200, {'ok': True}
+                if route == 'community/list' and m in ('GET', 'POST'):
+                    return 200, {'ok': True, **listing(payload.get('sort', 'new'), payload.get('q', ''), payload.get('offset', 0))}
+                if route == 'community/preview' and m == 'POST':
+                    cid = str(payload.get('id') or '')
+                    data = fetch(cid, payload.get('sha256'), payload.get('size'))
+                    from astraxo_compat import inspect_save
+                    return 200, {'ok': True, 'id': cid, 'report': _json_safe(inspect_save.report(data))}
+                if route == 'community/load' and m == 'POST':
+                    if not payload.get('targetSlot') or not payload.get('selectionId'):
+                        return 400, {'ok': False, 'error': 'bad_request', 'detail': 'Choose a save slot before loading a community save.'}
+                    data = fetch(str(payload.get('id') or ''), payload.get('sha256'), payload.get('size'))
+                    committed = _commit_save(data, f"community:{str(payload.get('id') or '')}", payload, c)
+                    return 200, {'ok': True, **committed}
+                if route == 'community/share' and m == 'POST':
+                    data, err = _need_save(payload, c)
+                    if err:
+                        return err
+                    tags = payload.get('tags') if isinstance(payload.get('tags'), list) else []
+                    from astraxo_compat import inspect_save
+                    report = inspect_save.report(data)
+                    watch = report.get('watch') if isinstance(report, dict) else {}
+                    watch = watch if isinstance(watch, dict) else {}
+                    info = {
+                        'completion': (report.get('basics') or {}).get('completion') if isinstance(report, dict) else None,
+                        'cars': (report.get('cars') or {}).get('count') if isinstance(report, dict) else None,
+                        'doctorScore': watch.get('score'),
+                        'doctorCount': watch.get('count'),
+                        'doctorProblems': len(watch.get('problems') or []),
+                    }
+                    cid = share(data, payload.get('title') or '', payload.get('body') or '', tags, info, watch.get('ok') is True)
+                    return 200, {'ok': True, 'id': cid}
+                if route == 'community/vote' and m == 'POST':
+                    return 200, {'ok': True, **vote(str(payload.get('id') or ''), str(payload.get('vote') or 'none'))}
+                if route == 'community/comments' and m in ('GET', 'POST'):
+                    return 200, {'ok': True, **comments(str(payload.get('id') or ''), payload.get('offset', 0))}
+                if route == 'community/comment' and m == 'POST':
+                    return 200, {'ok': True, **comment(str(payload.get('id') or ''), payload.get('body') or '')}
+                if route == 'community/comment-delete' and m == 'POST':
+                    return 200, {'ok': True, **comment_delete(str(payload.get('id') or ''), payload.get('n'))}
+                if route == 'community/friend/share' and m == 'POST':
+                    data, err = _need_save(payload, c)
+                    if err:
+                        return err
+                    return 200, {'ok': True, **friend_share(data)}
+                if route == 'community/friend/load' and m == 'POST':
+                    code = friend_code(payload.get('code'))
+                    if not code or not payload.get('targetSlot') or not payload.get('selectionId'):
+                        return 400, {'ok': False, 'error': 'bad_request', 'detail': 'Enter a valid friend code and choose a save slot.'}
+                    data, _sender = friend_fetch(code)
+                    committed = _commit_save(data, 'community:friend', payload, c)
+                    return 200, {'ok': True, **committed}
+                if route == 'community/friend/revoke' and m == 'POST':
+                    code = friend_code(payload.get('code'))
+                    if not code:
+                        return 400, {'ok': False, 'error': 'bad_request', 'detail': 'Enter the private friend code to revoke it.'}
+                    friend_delete(code)
+                    return 200, {'ok': True}
+            except CommError as exc:
+                status = 502 if exc.code == 'comm_offline' else 401 if exc.code in ('comm_login', 'comm_login_bad', 'saves_signin') else 400
+                return status, {'ok': False, 'error': exc.code, 'detail': exc.detail, **_json_safe(exc.extra)}
 
         # ---- Offline vehicle fact tables
         if route == 'car-extras/wraps':

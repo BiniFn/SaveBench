@@ -7,6 +7,7 @@
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const T = s => window.SGI18N?.tr(s) ?? s;          // text shown outside the page (dialogs) in the chosen language
+  const SUPPORT_URL = 'https://github.com/sponsors/BiniFn';
   // 1.60.0 (uilag-160): writes that leave the page alone when nothing changes, for the parts every poll draws. An
   // attribute is compared with what was last written here, not with what it reads now: the translation puts its own
   // words in a title or an aria-label, and the English written again over them each second was a change every time
@@ -1775,7 +1776,7 @@
   const KEEP_KEY = 'save-garage-open';
   const S = {
     state: null, failures: 0, offline: false, manualView: null, consoles: null, searching: false, mainKey: '',
-    slot: null, tab: 'overview', detail: {}, stats: {}, comp: {}, trophies: {}, missions: {}, world: {}, sd: {}, stuntSel: {}, stuntTick: {}, stuntKeys: {}, stuntPick: {}, drafts: {}, sig: '', deleted: false, reviewOpen: false,
+    slot: null, tab: 'overview', detail: {}, stats: {}, comp: {}, trophies: {}, missions: {}, world: {}, sd: {}, astra: {}, community: {signedIn: null, initialized: false, items: [], more: false, q: '', sort: 'new', title: '', body: '', code: '', comments: [], threadId: null, busy: '', error: '', preview: null, friendCode: '', sharedId: ''}, astraSnapshotName: '', stuntSel: {}, stuntTick: {}, stuntKeys: {}, stuntPick: {}, drafts: {}, sig: '', deleted: false, reviewOpen: false,
     preview: {}, compExp: {}, keep: (() => { try { return JSON.parse(localStorage.getItem(KEEP_KEY)) || {}; } catch { return {}; } })(), items: {}, catalog: null, garments: null, outfitArt: null,
     gunsExp: null, consExp: null,
     wd: {who: 'lucia', sub: 'clothing', cat: 'tops', gearCat: 'weapons', q: '', gun: null, partKind: '', game: false, story: false, watch: false, view: 'grid', ofQ: '', ofFilter: 'all', ofOpen: {}, limit: 120},
@@ -2019,6 +2020,23 @@
     if (e.target.matches('[data-sn-name]')) SN.edit.name = e.target.value;
     if (e.target.matches('[data-sn-note]')) SN.edit.note = e.target.value;
   });
+  document.addEventListener('input', e => { if (e.target.matches?.('[data-ax-name]')) S.astraSnapshotName = e.target.value; });
+  document.addEventListener('input', e => {
+    const c = S.community;
+    if (e.target.matches?.('[data-ac-username]')) c.username = e.target.value;
+    else if (e.target.matches?.('[data-ac-q]')) c.q = e.target.value;
+    else if (e.target.matches?.('[data-ac-title]')) c.title = e.target.value;
+    else if (e.target.matches?.('[data-ac-body]')) c.body = e.target.value;
+    else if (e.target.matches?.('[data-ac-code]')) c.code = e.target.value;
+    else if (e.target.matches?.('[data-ac-comment]')) c.commentBody = e.target.value;
+  });
+  document.addEventListener('change', e => {
+    if (e.target.matches?.('[data-ac-sort]')) { S.community.sort = e.target.value; }
+    else if (e.target.matches?.('[data-ac-create]')) S.community.create = e.target.checked;
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.matches?.('[data-ac-q]')) { e.preventDefault(); main.querySelector('[data-act="ac-list"]')?.click(); }
+  });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && SN.edit && e.target.closest?.('[data-sn-form]')) { e.preventDefault(); snClose(); }
   });
@@ -2143,7 +2161,7 @@
       S.copyOpen = false; S.copyTo = {}; S.deleted = false;
       const recovered = st.recoveredFrom && st.recoveredFrom === S.state?.draftSession;   // a recovery made from what was open
       const keepDrafts = recovered ? Object.fromEntries(Object.entries(S.drafts).filter(([file]) => file !== st.recoveredSlot)) : {};
-      S.sig = sig; S.detail = {}; S.stats = {}; S.comp = {}; S.trophies = {}; S.missions = {}; S.world = {}; S.sd = {}; S.stuntSel = {}; S.stuntTick = {}; S.stuntKeys = {}; S.stuntPick = {}; S.drafts = keepDrafts; S.items = {}; S.garage = {}; S.preview = {};
+      S.sig = sig; S.detail = {}; S.stats = {}; S.comp = {}; S.trophies = {}; S.missions = {}; S.world = {}; S.sd = {}; S.astra = {}; S.astraSnapshotName = ''; S.stuntSel = {}; S.stuntTick = {}; S.stuntKeys = {}; S.stuntPick = {}; S.drafts = keepDrafts; S.items = {}; S.garage = {}; S.preview = {};
       // 1.57.0 (pendslot-157): the bar's question and its last refusal were the old download's.
       // A question kept from it (S.saveAsk names a save by its file, and the next download has the same files) would
       // have asked about the new download's save of the same slot
@@ -2178,7 +2196,6 @@
     pbDataFolder = st.dataFolder || null;
     window.SGPlatformChoice.setSupported(st.xboxCloud?.supported === true);
     window.SGXboxFlow.update(st);
-    if (supportDlg?.dataset.mode === 'ask' && job.status === 'running') supportClose();   // never during a job
     if (prevJob && prevJob !== jobKey && job.status === 'done') jobDone(job);
     if (prevJob && prevJob !== jobKey && job.status === 'error') { S.localError = null; pendingReturnAfterSave = false; }
     if (prevJob !== jobKey && S.localError?.code === 'busy') S.localError = null;   // the job it waited for moved on: never a stale "busy"
@@ -2270,7 +2287,7 @@
       if (SIDE.includes(S.manualView)) S.sideFrom = null; else S.manualView = null;
       if (returnFile) setTimeout(() => autoPackReturn(S.state), 0);
     }
-    if (job.kind === 'upload') { S.deleted = false; S.journeyFrom = null; supportSoon(); }
+    if (job.kind === 'upload') { S.deleted = false; S.journeyFrom = null; }
   }
 
   // an upload that sits at "PS5 connected" and doesn't move on: since when, by this page's clock (from the first poll
@@ -5048,7 +5065,7 @@
     const pct = overallOf(s);
     const status = {money: (() => { const bank = (s.items || []).find(x => x.kind === 'bank'); return bank ? `<span>Bank</span> <span class="cash fig">$${nf.format(bank.value)}</span>` : ''; })(),
       complete: pct != null ? `<span class="fig">${esc(`${nf2.format(pct)}% complete`)}</span>` : ''};
-    return `${supportNudge()}<section class="hub" aria-labelledby="hub-h"><h2 class="hub-h" id="hub-h">What do you want to change?</h2>
+    return `<section class="hub" aria-labelledby="hub-h"><h2 class="hub-h" id="hub-h">What do you want to change?</h2>
       ${paCard(s)}
       <ul class="hub-grid" role="list">${TASKS.map(([id, title, line, icon, tab, sub, counts]) => `
         <li><button type="button" class="task${id === 'fix' ? ' is-fix' : ''}" data-act="tab" data-tab="${tab}"${sub ? ` data-sub="${sub}"` : ''} id="task-${id}" aria-describedby="task-${id}-d">
@@ -5060,7 +5077,76 @@
       <div class="more-tools"><h3 class="more-tools-h" id="more-tools-h">More tools</h3>
         <ul class="tool-row" role="list" aria-labelledby="more-tools-h">${MORE_TOOLS.map(id => { const [, name, icon] = SECTIONS.find(x => x[0] === id); return `
           <li><button type="button" class="chip-btn" data-act="tab" data-tab="${id}">${ic(icon)}<span>${name}</span><span class="tag" data-count="${id}"></span></button></li>`; }).join('')}</ul></div>
-      </section>`;
+      </section>${astraEditorTools(s)}`;
+  }
+
+  // Astra XO's read-only inventory and My Saves are available next to the native editor. Snapshot actions target the
+  // selected save slot, so people can inspect or restore a profile without leaving Edit.
+  function astraEditorTools(s) {
+    const x = S.astra[s.file] || (S.astra[s.file] = {busy: '', error: '', report: null, saves: null});
+    const report = x.report?.report, basics = report?.basics || {}, cash = report?.money?.bank;
+    const cars = report?.cars, clothes = report?.clothes || [], weapons = report?.weapons || [];
+    const gunKnown = weapons.length > 0 && weapons.every(c => Array.isArray(c.guns));
+    const gunCount = weapons.reduce((n, c) => n + (Array.isArray(c.guns) ? c.guns.length : 0), 0);
+    const outfitKnown = clothes.length > 0 && clothes.every(c => Number.isFinite(Number(c.outfits?.v)));
+    const outfitCount = clothes.reduce((n, c) => n + (Number(c.outfits?.v) || 0), 0);
+    const money = cash == null ? 'Unknown' : '$' + nf.format(cash);
+    const fmtSize = n => n == null ? 'Unknown' : n < 1048576 ? `${nf.format(n)} bytes` : `${(n / 1048576).toFixed(2)} MB`;
+    const metrics = report ? [
+      ['Save size', fmtSize(report.size)], ['Completion', basics.completion == null ? 'Unknown' : `${nf2.format(basics.completion)}%`],
+      ['Bank', money], ['Cars', cars?.count == null ? 'Unknown' : nf.format(cars.count)],
+      ['Weapons', gunKnown ? nf.format(gunCount) : 'Unknown'], ['Saved outfits', outfitKnown ? nf.format(outfitCount) : 'Unknown']
+    ] : [];
+    const vehicleList = Array.isArray(cars?.list) ? cars.list : [];
+    const reportBody = report?.ok === false ? `<p class="ax-note ax-error">Save could not be read: ${esc(report.error || 'unknown error')}.</p>` : report ? `<div class="ax-metrics">${metrics.map(([k, v]) => `<div class="ax-metric"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join('')}</div>
+        ${report.watch?.ok ? `<p class="ax-note">Save Doctor found ${nf.format(report.watch.count || 0)} checks and ${nf.format((report.watch.problems || []).length)} items to review.</p>` : ''}
+        ${vehicleList.length ? `<details class="ax-subfold"><summary>Cars in this save (${nf.format(vehicleList.length)})</summary><ul class="ax-list">${vehicleList.slice(0, 20).map(c => `<li><strong data-no-i18n>${esc(c.name || c.model || 'Vehicle')}</strong><span>${esc([c.where, c.plate ? `Plate ${c.plate}` : ''].filter(Boolean).join(' · '))}</span></li>`).join('')}</ul>${vehicleList.length > 20 ? `<p class="ax-note">Showing 20 of ${nf.format(vehicleList.length)} cars.</p>` : ''}</details>` : ''}
+        ${report.missing?.length ? `<p class="ax-note">Some fields could not be read: ${esc(report.missing.join(', '))}.</p>` : ''}`
+      : `<p class="ax-note">Read-only summary of money, cars, clothes, weapons, progress and save health.</p>`;
+    const items = x.saves?.items || [];
+    const inFlight = !!x.busy || running();
+    const snapshotRows = items.length ? `<ul class="ax-list">${items.map(it => `<li><div><strong>${esc(it.name || it.id)}</strong><span>${esc(fmtSize(it.sizeBytes))}${it.note ? ` · ${esc(it.note)}` : ''}</span></div><div class="ax-actions">
+        <button type="button" class="btn small" data-act="ax-load" data-id="${esc(it.id)}" ${inFlight || dirty(s) ? 'disabled' : ''}>Load to this slot</button>
+        <button type="button" class="btn small quiet" data-act="ax-rename" data-id="${esc(it.id)}" data-name="${esc(it.name || it.id)}" ${inFlight ? 'disabled' : ''}>Rename</button>
+        <button type="button" class="btn small quiet" data-act="ax-delete" data-id="${esc(it.id)}" data-name="${esc(it.name || it.id)}" ${inFlight ? 'disabled' : ''}>Delete</button></div></li>`).join('')}</ul>`
+      : x.saves ? '<p class="ax-note">No snapshots saved yet.</p>' : '<p class="ax-note">Refresh to see your local snapshots.</p>';
+    const cm = S.community, commBusy = !!cm.busy, commDisabled = commBusy || running();
+    const commItems = (cm.items || []).map(it => {
+      const id = String(it.id || ''), title = String(it.title || 'Untitled save'), author = String(it.author || it.name || 'Community member');
+      const size = Number(it.size ?? it.sizeBytes), votes = `${nf.format(Number(it.ups || 0))} up · ${nf.format(Number(it.downs || 0))} down`;
+      return `<li class="ax-community-item"><div class="ax-community-meta"><strong>${esc(title)}</strong><span>${esc(author)}${Number.isFinite(size) ? ` · ${esc(fmtSize(size))}` : ''} · ${esc(votes)}</span>${it.body ? `<span>${esc(String(it.body).slice(0, 220))}</span>` : ''}</div><div class="ax-actions">
+        <button type="button" class="btn small" data-act="ac-preview" data-id="${esc(id)}" data-sha="${esc(it.sha256 || '')}" data-size="${Number.isFinite(size) ? size : ''}" ${commDisabled || !cm.signedIn ? 'disabled' : ''}>${cm.busy === `preview:${id}` ? 'Checking…' : 'Inspect'}</button>
+        <button type="button" class="btn small quiet" data-act="ac-comments" data-id="${esc(id)}" ${commDisabled || !cm.signedIn ? 'disabled' : ''}>Comments</button>
+        <button type="button" class="btn small quiet" data-act="ac-vote" data-id="${esc(id)}" data-vote="up" ${commDisabled || !cm.signedIn ? 'disabled' : ''}>👍</button>
+        <button type="button" class="btn small quiet" data-act="ac-vote" data-id="${esc(id)}" data-vote="down" ${commDisabled || !cm.signedIn ? 'disabled' : ''}>👎</button></div></li>`;
+    }).join('');
+    const commReport = cm.preview?.report?.report;
+    const commWatch = commReport?.watch;
+    const commHealth = commWatch?.ok ? `Save Doctor: ${commWatch.score == null ? 'checked' : `${nf.format(commWatch.score)} health score`} · ${nf.format((commWatch.problems || []).length)} findings` : 'Save Doctor check unavailable';
+    const commPreview = cm.preview ? `<div class="ax-community-preview"><strong>${esc(cm.preview.title || cm.preview.id)}</strong>${commReport ? `<span>${esc(commReport.money?.bank == null ? 'Bank: unknown' : `Bank: $${nf.format(commReport.money.bank)}`)} · ${esc(commReport.cars?.count == null ? 'Cars: unknown' : `${nf.format(commReport.cars.count)} cars`)} · ${esc(commReport.basics?.completion == null ? 'Completion: unknown' : `${nf2.format(commReport.basics.completion)}% complete`)}</span><span>${esc(commHealth)}</span>` : '<span>Save downloaded and checked. No summary fields were available.</span>'}
+      <button type="button" class="btn small primary" data-act="ac-load" data-id="${esc(cm.preview.id)}" data-sha="${esc(cm.preview.sha256 || '')}" data-size="${cm.preview.size !== '' && cm.preview.size != null && Number.isFinite(Number(cm.preview.size)) ? Number(cm.preview.size) : ''}" ${commDisabled || dirty(s) ? 'disabled' : ''}>Load into ${esc(label(s))}</button></div>` : '';
+    const commComments = cm.threadId ? `<div class="ax-community-thread"><h4>Comments</h4>${cm.comments?.length ? `<ul class="ax-list">${cm.comments.map(x => `<li><div><strong>${esc(x.author || 'Community member')}</strong><span>${esc(x.body || '')}</span></div>${x.mine ? `<button type="button" class="btn small quiet" data-act="ac-comment-delete" data-id="${esc(cm.threadId)}" data-n="${Number(x.n) || 0}" ${commDisabled ? 'disabled' : ''}>Delete</button>` : ''}</li>`).join('')}</ul>` : '<p class="ax-note">No comments yet.</p>'}
+        <label class="ax-community-comment"><span>Add a comment</span><textarea data-ac-comment maxlength="500" rows="2" placeholder="Keep it useful and respectful">${esc(cm.commentBody || '')}</textarea></label><button type="button" class="btn small" data-act="ac-comment" data-id="${esc(cm.threadId)}" ${commDisabled || !cm.signedIn ? 'disabled' : ''}>Post comment</button></div>` : '';
+    const communityPanel = `<details class="ax-subfold ax-community" data-keep="axCommunity" ${S.keep.axCommunity ? 'open' : ''}><summary>Astra XO Community Saves</summary><div class="ax-community-body">
+      <p class="ax-note">Hosted by Astra XO. Sign in only when you choose to use community features; the password stays in memory for this run. Sharing sends the selected game file, your title and description, and a compact Save Doctor summary. PS5 account metadata is excluded. Private friend codes carry only the game file.</p>
+      ${cm.signedIn ? `<div class="ax-community-auth"><span>Signed in as <strong>${esc(cm.signedIn)}</strong></span><button type="button" class="btn small quiet" data-act="ac-signout" ${commDisabled ? 'disabled' : ''}>Sign out</button></div>` : `<div class="ax-community-login"><label>Username<input type="text" data-ac-username autocomplete="username" maxlength="20" value="${esc(cm.username || '')}"></label><label>Password<input type="password" data-ac-password autocomplete="current-password"></label><label class="ax-community-create"><input type="checkbox" data-ac-create ${cm.create ? 'checked' : ''}> Create a Community-only account</label><div class="ax-actions"><button type="button" class="btn small primary" data-act="ac-signin" ${commDisabled ? 'disabled' : ''}>${cm.busy === 'signin' ? 'Signing in…' : 'Sign in'}</button><button type="button" class="btn small quiet" data-act="ac-check" ${commDisabled ? 'disabled' : ''}>Check sign-in</button></div></div>`}
+      <div class="ax-community-row"><label>Find saves<input type="search" data-ac-q maxlength="60" value="${esc(cm.q || '')}" placeholder="Title, creator or tag"></label><label>Sort<select data-ac-sort><option value="new" ${cm.sort === 'new' ? 'selected' : ''}>Newest</option><option value="top" ${cm.sort === 'top' ? 'selected' : ''}>Top</option><option value="best" ${cm.sort === 'best' ? 'selected' : ''}>Best</option><option value="mine" ${cm.sort === 'mine' ? 'selected' : ''}>My shares</option></select></label><button type="button" class="btn small" data-act="ac-list" ${commDisabled || !cm.signedIn ? 'disabled' : ''}>${cm.busy === 'list' ? 'Loading…' : 'Browse saves'}</button></div>
+      ${cm.error ? `<p class="ax-note ax-error" role="status">${esc(cm.error)}</p>` : ''}${cm.sharedId ? `<p class="ax-note" role="status">Shared successfully. Community save ID: <strong>${esc(cm.sharedId)}</strong></p>` : ''}
+      ${commItems ? `<ul class="ax-list ax-community-list">${commItems}</ul>` : cm.signedIn && cm.initialized ? '<p class="ax-note">No community saves match this search.</p>' : ''}${cm.more && cm.signedIn ? `<button type="button" class="btn small quiet" data-act="ac-more" ${commDisabled ? 'disabled' : ''}>${cm.busy === 'more' ? 'Loading…' : 'Load more saves'}</button>` : ''}${commPreview}${commComments}
+      <details class="ax-subfold" data-keep="axCommunityShare" ${S.keep.axCommunityShare ? 'open' : ''}><summary>Share or send a save</summary><div class="ax-community-share"><label>Title<input type="text" data-ac-title maxlength="60" value="${esc(cm.title || '')}" placeholder="Give the save a name"></label><label>Description<textarea data-ac-body maxlength="600" rows="2" placeholder="Optional details">${esc(cm.body || '')}</textarea></label><div class="ax-actions"><button type="button" class="btn small primary" data-act="ac-share" ${commDisabled || !cm.signedIn || dirty(s) ? 'disabled' : ''}>Share with community</button><button type="button" class="btn small quiet" data-act="ac-friend-share" ${commDisabled || !cm.signedIn || dirty(s) ? 'disabled' : ''}>Make private friend code</button></div>${dirty(s) ? '<p class="ax-note">Save or undo staged edits first. Sharing uses the saved file on disk.</p>' : ''}${cm.friendCode ? `<p class="ax-note" role="status">Private code: <strong>${esc(cm.friendCode)}</strong>. It expires in 24 hours.</p>` : ''}
+        ${cm.friendCode ? `<button type="button" class="btn small quiet" data-act="ac-friend-revoke" ${commDisabled ? 'disabled' : ''}>Revoke private code</button>` : ''}<label>Load a friend code<input type="text" data-ac-code maxlength="12" value="${esc(cm.code || '')}" placeholder="ABCD-EFGH"></label><button type="button" class="btn small" data-act="ac-friend-load" ${commDisabled || !cm.signedIn || dirty(s) ? 'disabled' : ''}>Load into ${esc(label(s))}</button></div></details>
+      </div></details>`;
+    return `<details class="other-save ax-editor" data-keep="axEditor" ${S.keep.axEditor ? 'open' : ''}>
+      <summary>${ic('chevron-down')}Save tools <span class="ax-summary-note">Inspect this save or manage snapshots</span></summary>
+      <div class="ax-editor-body"><section class="ax-block" aria-labelledby="ax-inspect-h"><div class="ax-block-head"><div><h3 id="ax-inspect-h">Save report</h3><p class="ax-note">Read-only inventory for ${esc(label(s))}.</p></div>
+        <button type="button" class="btn small" data-act="ax-inspect" ${inFlight ? 'disabled' : ''}>${x.busy === 'inspect' ? 'Inspecting…' : report ? 'Refresh report' : 'Inspect save'}</button></div>
+        ${x.error ? `<p class="ax-note ax-error" role="status">${esc(x.error)}</p>` : ''}${reportBody}</section>
+      <section class="ax-block" aria-labelledby="ax-saves-h"><div class="ax-block-head"><div><h3 id="ax-saves-h">My Saves</h3><p class="ax-note">Named copies stored on this computer.</p></div>
+        <button type="button" class="btn small quiet" data-act="ax-saves-refresh" ${inFlight ? 'disabled' : ''}>${x.busy === 'list' ? 'Loading…' : 'Refresh'}</button></div>
+        <div class="ax-save-form"><label for="ax-save-name">Snapshot name</label><input id="ax-save-name" type="text" data-ax-name value="${esc(S.astraSnapshotName)}" maxlength="80" placeholder="e.g. Clean Chapter 2 save">
+          <button type="button" class="btn small primary" data-act="ax-snapshot-save" ${inFlight || dirty(s) ? 'disabled' : ''}>${x.busy === 'save' ? 'Saving…' : 'Save snapshot'}</button></div>
+        ${dirty(s) ? '<p class="ax-note">Save or undo your staged edits before taking a snapshot. Snapshots copy the saved file on disk.</p>' : ''}
+        ${snapshotRows}</section></div>${communityPanel}</details>`;
   }
   // inside a section: back to the tasks, and every section as a chip (the same tabs as before, smaller); the bar stays at
   // the top of the window while the section scrolls, with the save's slot and mission, so the save is always in view
@@ -29585,7 +29671,6 @@
             <div class="row"><button class="btn danger" data-act="restore" ${running() ? 'disabled' : ''}>${ic('restore')}Put the originals back</button></div>
             <p class="note">Your backup is the original save, which SaveBench keeps on this computer. Don’t upload the edited save to PS Plus cloud storage as a backup for now: one player’s edited save wouldn’t download back from the cloud (CE-100028-1), while the original did.</p></div></details>
           ${jobBox('restore')}
-          ${supportCard()}
         </div>`;
     }
     if (!st.readyToUpload && !target) {
@@ -29697,9 +29782,10 @@
     return `
       <section class="title-card"><h1>Credits</h1>
         <p>SaveBench is an unofficial modified version of Save Garage, not the official Save Garage app, and is not made, checked, or supported by NotHGM or JazzBuzz.</p>
+        <p>SaveBench maintainer credit: <span data-no-i18n>BiniFn</span>. <a href="${SUPPORT_URL}" target="_blank" rel="noopener noreferrer" data-no-i18n>Support SaveBench</a></p>
         <p>Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)</p>
         <p>Astra XO by JazzBuzz (https://github.com/jazzbuzz/astraxo-gta6-save-editor) - Discord: https://discord.gg/vmpcVMerAN</p>
-        <p class="note">Includes GarlicTransfer v0.4.30 (https://github.com/earthonion/GarlicTransfer), Whiteshark exploration pack, and PlayStation-Titles (MIT). <a href="https://savegarage.dev/support" target="_blank" rel="noopener noreferrer">Support upstream Save Garage</a></p></section>
+        <p class="note">Includes GarlicTransfer v0.4.30 (https://github.com/earthonion/GarlicTransfer), Whiteshark exploration pack, and PlayStation-Titles (MIT).</p></section>
       <div class="credits">
         <section aria-labelledby="cr-code"><h2 id="cr-code">Built on</h2>
           <ul class="made">${made}</ul></section>
@@ -29939,7 +30025,6 @@
         para('Nothing changed, and SaveBench stays on the version you have. A download that didn’t finish or failed a check is tried again at the next check, or when you click Check for updates. The file update/update.log in the data folder says what happened.')],
       ['github', quote('Couldn’t reach GitHub to check for updates.'),
         para('SaveBench keeps working on the version you have. It checks again when it starts and every 6 hours, or when you click Check for updates.')]]],
-    // 1.37.0: tips, through the Support dialog (its links open the website; Help itself links out only to the guide)
     ['privacy', 'Privacy', 'lock', 0, [
       ['models3d', '3D: where do the models come from?',
         () => para('The 3D views (View in 3D, the Outfit editor and Saved outfits, the Garage’s 3D editor) use Save Garage’s own 3D models, exported from the game’s files and hosted at savegarage.dev/assets3d/. The page asks savegarage.dev for a model when you open one, with nothing about you or your save, and your browser may keep it in its cache. Nothing is asked of any other site.')
@@ -29948,14 +30033,8 @@
           + (S.models3d?.error ? `<p class="note m3d-fail">${m3dFailNote('m3d-fail-line')}</p>` : '')]]],
     ['support', 'Supporting SaveBench', 'heart', 0, [
       ['tips', 'How can I support SaveBench?',
-        para('SaveBench is made and run by HGM, with the contributors who open pull requests. It is a lot of work for a very small team, and donations are what keep it going and free.',
-          'To leave a tip, click Support at the top of the page or the button below. Each choice opens savegarage.dev in your browser.',
-          'You can also get VIP on the Save Garage Discord, £15 paid once, with Get VIP below. It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.',
-          'Or get a custom role on the Save Garage Discord, £10 paid once, with Get a custom role below: your own name and colour, cosmetic only with no extra permissions. It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.')
-        + `<div class="row"><button class="btn small" type="button" data-act="support" aria-haspopup="dialog">${ic('heart')}Support Save Garage</button>`
-        + `<a class="btn small" href="https://savegarage.dev/vip" target="_blank" rel="noopener noreferrer" data-act="vip">${ic('gem')}Get VIP</a>`
-        + `<a class="btn small" href="https://savegarage.dev/custom-roles" target="_blank" rel="noopener noreferrer" data-act="roles">${ic('palette')}Get a custom role</a></div>`
-        + para('Tipping is up to you, and every feature stays free. Reporting a problem or telling a friend about SaveBench helps too.')]]]];
+        para('SaveBench is maintained by BiniFn. Support is optional and helps keep the project available.')
+        + `<div class="row"><a class="btn small" href="${SUPPORT_URL}" target="_blank" rel="noopener noreferrer" data-no-i18n>${ic('heart')}Support SaveBench on GitHub Sponsors</a></div>`]]]];
 
   // SaveBench: live free-queue countdown, service statistics, unified Tools Hub, and Transfer Hub.
   function viewQueue() {
@@ -30734,154 +30813,7 @@
       <div class="row"><button type="button" class="btn small" data-act="find-open">${ic('search')}Find a feature</button><button type="button" class="btn small quiet" data-act="go" data-view="help">${ic('help', 1)}Help</button></div></div></div>`;
   }
 
-  // ---- Support Save Garage (1.37.0). Save Garage is free; a player it helped can leave a tip on savegarage.dev/support,
-  // the page that holds the payment links, so they can change there without an update. The
-  // page makes no request of its own for any of this: it only shows links, which open in the player's browser
-  // (target=_blank: both desktop apps hand those to the system browser). The Support pill in the masthead, the footer link
-  // and the Help answer open the Support dialog; the Done screen after a send-back shows a quiet card; and after a
-  // send-back this page saw succeed, the dialog asks, not while a job runs. It keeps a little in this browser's
-  // localStorage, as the language is kept (save-garage-support: {"since": first seen, "asked": the version last seen}).
-  const SUPPORT_URL = 'https://savegarage.dev/support';
-  const TIPS = [1, 3, 5, 10, 20];                  // the website’s ?a= amounts, in pounds: "£5" in every language
-  const TIP_MIN = 1, TIP_MAX = 1000;               // the typed custom amount’s bounds, in pounds
-  const SUPPORT_KEY = 'save-garage-support';
-  const SUPPORT_WAIT = 3800;                       // after a send-back: the "Save delivered" moment (2.6 s), then a breath
-  // what it remembers, or null where this browser keeps nothing (then it never asks)
-  const prefs = () => { try { return JSON.parse(localStorage.getItem(SUPPORT_KEY) || '{}') || {}; } catch { return null; } };
-  const savePrefs = p => { try { localStorage.setItem(SUPPORT_KEY, JSON.stringify(p)); } catch { /* private mode */ } };
-  // the first run: the browser session that first opened Save Garage here (a reload keeps it, in sessionStorage). A
-  // language picked here before (i18n.js keeps it under save-garage-language) means it isn't new here.
-  const FIRST_RUN = (() => {
-    try {
-      if (sessionStorage.getItem(SUPPORT_KEY + '-first-run')) return true;
-      const p = prefs();
-      if (!p) return true;
-      if (p.since) return false;
-      savePrefs({...p, since: Date.now()});
-      if (localStorage.getItem('save-garage-language')) return false;
-      sessionStorage.setItem(SUPPORT_KEY + '-first-run', '1');
-      return true;
-    } catch { return true; }
-  })();
-  // ... and a Save Garage that has just installed an update ran here before
-  const firstRun = () => FIRST_RUN && !S.state?.update?.installed;
-  // the dialog may ask whenever this browser keeps its settings (it only comes up after a send-back this page saw succeed)
-  const supportMay = () => !!prefs();
-  // the player has seen it in this version (opened Support, or followed a tip link), so the dialog won't ask in it
-  const supportSeen = () => { const v = S.state?.version, p = prefs(); if (v && p && p.asked !== v) savePrefs({...p, asked: v}); };
-
-  const heartMark = `<span class="porthole heart" aria-hidden="true">${ic('heart')}</span>`;
-  const LINK_OUT = 'target="_blank" rel="noopener noreferrer"';   // a new window: the player's browser
-  // the tip choices: the set amounts (£1 to £20), each a link to the website, and a box to type another amount (checked
-  // here, then the same website, where Stripe takes the amount). id keeps the label and the box unique when two jars
-  // show at once (the Done card and the dialog).
-  const tipChoices = id => `<div class="tip-pick"><p class="tip-label" id="${id}">Leave a tip</p>
-      <div class="tips" role="group" aria-labelledby="${id}">${TIPS.map(a => `<a class="btn small tip" href="${SUPPORT_URL}?a=${a}" ${LINK_OUT} data-act="tip" data-value="${a}"><span data-no-i18n>£${a}</span></a>`).join('')}</div>
-      <div class="tip-custom">
-        <label class="tip-custom-lbl" for="${id}-amt">Or enter another amount</label>
-        <div class="tip-custom-row">
-          <span class="tip-custom-cur" aria-hidden="true" data-no-i18n>£</span>
-          <input class="tip-custom-in ip" id="${id}-amt" type="text" inputmode="decimal" autocomplete="off" aria-label="Amount in pounds">
-          <button class="btn small tip" type="button" data-act="tip-custom">Tip</button>
-        </div>
-        <p class="tip-custom-err" role="alert" hidden>Enter an amount between £${TIP_MIN} and £${TIP_MAX}.</p>
-      </div>
-      <p class="note">Each choice opens savegarage.dev in your browser.</p></div>`;
-  // VIP (1.60.0): the VIP role on the Save Garage Discord, sold on savegarage.dev/vip, under the tips as another way to
-  // support. A link like the tips (it opens in the player's browser, and counts as following one); it unlocks nothing
-  // here and speeds nothing up, and the block says so. The wording is the site's VIP page's.
-  const VIP_URL = 'https://savegarage.dev/vip';
-  const vipChoice = id => `<div class="vip-pick" role="group" aria-labelledby="${id}"><p class="tip-label" id="${id}">Or get VIP</p>
-      <p class="vip-text">VIP on the Save Garage Discord: the VIP role with its own icon, GIFs in chat and an exclusive VIP chat. £15, paid once.</p>
-      <p class="vip-text">It’s a way to support SaveBench: it doesn’t speed up decryption or change any queue.</p>
-      <div class="row"><a class="btn small vip-get" href="${VIP_URL}" ${LINK_OUT} data-act="vip">${ic('gem')}Get VIP</a></div></div>`;
-  // Custom Roles (1.64.0): a custom role on the Save Garage Discord, sold on savegarage.dev/custom-roles, a third way to
-  // support alongside the tips and VIP. A link like the tips and VIP (it opens in the player's browser, and counts as
-  // following one); it is cosmetic only, unlocks nothing here and speeds nothing up, and the block says so.
-  const ROLES_URL = 'https://savegarage.dev/custom-roles';
-  const rolesChoice = id => `<div class="roles-pick" role="group" aria-labelledby="${id}"><p class="tip-label" id="${id}">Or get a custom role</p>
-      <p class="vip-text">A custom role on the Save Garage Discord: your own name and colour, cosmetic only with no extra permissions. £10, paid once.</p>
-      <p class="vip-text">It’s a way to support SaveBench: it doesn’t speed up decryption or change any queue.</p>
-      <div class="row"><a class="btn small vip-get" href="${ROLES_URL}" ${LINK_OUT} data-act="roles">${ic('palette')}Get a custom role</a></div></div>`;
-  const SUPPORT_LEAD = 'Save Garage is made and run by NotHGM, with the contributors who open pull requests. SaveBench is an unofficial modified version; any support links below go directly to the upstream Save Garage project.';
-  // the Done screen's card, under the success message: quiet (no primary button, nothing lit), and it blocks nothing
-  const supportCard = () => `<section class="panel support-card" aria-labelledby="support-card-h">
-      <div class="support-head">${heartMark}<div class="support-text"><h2 class="h3" id="support-card-h">Support Save Garage</h2>
-        <p class="detail">SaveBench is made and run by HGM, with the contributors who open pull requests. If it helped you, a tip keeps it going.</p></div></div>
-      ${tipChoices('tip-label-card')}${vipChoice('vip-label-card')}${rolesChoice('roles-label-card')}</section>`;
-  // an occasional, dismissible line on the Edit home: shown to a returning player at most once per version, never on a
-  // first run, never while a job runs, and not in a version whose send-back question has already come up. Opening
-  // Support, or Dismiss, settles it for this version. It blocks nothing and interrupts no edit or transfer.
-  const supportNudgeShow = () => { const v = S.state?.version, p = prefs(); return !!(v && p && !firstRun() && !running() && p.nudged !== v && p.asked !== v); };
-  const supportNudge = () => supportNudgeShow() ? `<div class="support-nudge" role="note">${heartMark}
-      <p class="support-nudge-text"><strong>Support Save Garage</strong> <span>Save Garage is made and run by HGM, with the contributors who open pull requests. If it helped you, a tip keeps it going.</span></p>
-      <button class="btn small quiet" type="button" data-act="support" aria-haspopup="dialog">${ic('heart')}Support</button>
-      <button class="btn small quiet support-nudge-x" type="button" data-act="support-nudge-dismiss" aria-label="Dismiss">${ic('x')}</button></div>` : '';
-  // the dialog's content: 'panel', the tip choices (from the pill, the footer and Help), or 'ask', the once-per-version
-  // question after a send-back, whose Support Save Garage turns it into the panel and whose Get VIP opens
-  // savegarage.dev/vip in the browser (and closes it, as a tip link does). data-first: where the keyboard starts
-  // ("Not now" when it asks, so a stray Enter only closes it)
-  function supportBody(mode) {
-    const head = `<div class="support-head">${heartMark}<h2 id="support-title" tabindex="-1"${mode === 'panel' ? ' data-first' : ''}>Support Save Garage</h2></div>
-        <p class="support-lead" id="support-lead">${SUPPORT_LEAD}</p>`;
-    if (mode === 'ask') return `<div class="dialog-box">
-        <p class="support-done">${ic('check-circle')}<span>Your save is back on the PS5</span></p>${head}
-        <div class="dialog-actions"><button class="btn primary" type="button" data-act="support-open">${ic('heart')}Support Save Garage</button>
-          <a class="btn" href="${VIP_URL}" ${LINK_OUT} data-act="vip">${ic('gem')}Get VIP</a>
-          <button class="btn" type="button" data-act="support-later" data-first>Not now</button></div></div>`;
-    return `<div class="dialog-box">${head}${tipChoices('tip-label-dialog')}${vipChoice('vip-label-dialog')}${rolesChoice('roles-label-dialog')}
-        <div class="dialog-actions"><button class="btn" type="button" data-act="support-close">Close</button></div></div>`;
-  }
-  // the dialog is in the page only while it is open (a <dialog> at the end of <body>), so nothing of it is left closed
-  let supportDlg = null;
-  let supportFrom = null;                          // what opened it: the keyboard goes back there when it closes
-  const supportFocus = () => supportDlg?.querySelector('[data-first]')?.focus();
-  const supportClose = () => supportDlg?.close();
-  function openSupport(mode, from) {
-    if (supportDlg) { if (mode === 'panel') supportPanel(); return; }
-    supportFrom = from || (document.activeElement !== document.body ? document.activeElement : null);
-    const d = supportDlg = document.createElement('dialog');
-    d.className = 'dialog'; d.id = 'support'; d.dataset.mode = mode;
-    d.setAttribute('aria-labelledby', 'support-title');
-    d.setAttribute('aria-describedby', 'support-lead');
-    d.innerHTML = supportBody(mode);
-    // however it closes (Close, Not now, Escape, a click outside it, a tip link): gone, and the keyboard back where it was
-    d.addEventListener('close', () => {
-      const back = supportFrom;
-      supportFrom = null; supportDlg = null;
-      d.remove();
-      if (back?.isConnected) back.focus({preventScroll: true});
-    });
-    d.addEventListener('click', e => { if (e.target === d && mode !== 'ask') d.close(); });   // the backdrop closes it, except the send-back ask, so a tap outside doesn't miss it
-    // Tab and Shift+Tab go round the dialog's controls, never out of it
-    d.addEventListener('keydown', e => {
-      if (e.key !== 'Tab') return;
-      const stops = $$('a[href], button:not(:disabled)', d);
-      if (!stops.length) return;
-      const i = stops.indexOf(document.activeElement);
-      if (e.shiftKey && i <= 0) { e.preventDefault(); stops[stops.length - 1].focus(); }
-      else if (!e.shiftKey && i === stops.length - 1) { e.preventDefault(); stops[0].focus(); }
-    });
-    document.body.append(d);
-    d.showModal();                                 // modal: the page under it is inert
-    supportFocus();
-    if (mode === 'panel') supportSeen();
-  }
-  function supportPanel() {
-    const d = supportDlg;
-    if (!d) return;
-    d.dataset.mode = 'panel';
-    d.innerHTML = supportBody('panel');
-    supportFocus();
-    supportSeen();
-  }
-  // a send-back this page saw succeed: ask a few seconds on, once the "Save delivered" moment has gone, if it may
-  function supportSoon() {
-    clearTimeout(supportSoon.t);
-    if (supportMay()) supportSoon.t = setTimeout(supportAsk, SUPPORT_WAIT);
-  }
-
-  // Enlarged picture preview (vehicles and weapons): native modal <dialog> matching Support's keyboard/backdrop behavior
+  // Enlarged picture preview (vehicles and weapons): native modal <dialog> with keyboard and backdrop handling
   let lightboxDlg = null, lightboxFrom = null;
   function openLightbox(info, from) {
     if (!info?.src) return;
@@ -30917,33 +30849,6 @@
     d.showModal();
     d.querySelector('[data-act="lightbox-close"]')?.focus();
   }
-  function supportAsk() {
-    // only from the Done screen (its card is there), never while a job runs or another dialog is open
-    if (!supportMay() || running() || supportDlg || !main.querySelector('.support-card')) return;
-    if (!$('#passed').hidden) { supportSoon.t = setTimeout(supportAsk, 400); return; }
-    savePrefs({...prefs(), asked: S.state.version});
-    openSupport('ask');
-  }
-  // the typed custom amount: a plain number from £1 to £1000 (up to two decimal places). Valid, it opens the website's
-  // custom tip in the player's browser, where Stripe takes the amount; invalid, it shows the hint and stays put. Nothing
-  // about the save or the player ever leaves.
-  function supportTip(btn) {
-    const wrap = btn.closest('.tip-pick'), input = wrap?.querySelector('.tip-custom-in'), err = wrap?.querySelector('.tip-custom-err');
-    const raw = (input?.value || '').trim().replace(/^£\s*/, ''), amt = Number(raw);
-    if (!/^\d+(\.\d{1,2})?$/.test(raw) || !(amt >= TIP_MIN && amt <= TIP_MAX)) {
-      if (err) err.hidden = false;
-      if (input) { input.setAttribute('aria-invalid', 'true'); input.focus(); }
-      return;
-    }
-    if (err) err.hidden = true;
-    if (input) input.removeAttribute('aria-invalid');
-    supportSeen();
-    const a = document.createElement('a');
-    a.href = `${SUPPORT_URL}?a=custom`; a.target = '_blank'; a.rel = 'noopener noreferrer';
-    document.body.append(a); a.click(); a.remove();
-    if (btn.closest('dialog')) setTimeout(supportClose);
-  }
-
   // ---- The update prompt (1.49.0). When Save Garage finds a newer version (the engine checks at start-up and every 6
   // hours while Update automatically is on, and when asked), this dialog says so once per page: the version, its release
   // notes and what to do. Update and restart gets the version ready (POST /api/update/install: the engine downloads it
@@ -32477,6 +32382,170 @@
       if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, select); else select();
       return;
     }
+    if (a.startsWith('ac-')) {                  // Astra XO hosted Community Saves; only explicit save actions send a save file
+      const cm = S.community, file = S.slot, current = slotOf(file), action = a;
+      if (cm.busy || running()) return;
+      const id = b.dataset.id || '';
+      const metadata = () => ({id, ...(b.dataset.sha ? {sha256: b.dataset.sha} : {}), ...(b.dataset.size !== '' && Number.isFinite(Number(b.dataset.size)) ? {size: Number(b.dataset.size)} : {})});
+      if (action === 'ac-share' && !confirm(T('Share this selected save with Astra XO? Its game file, title, description, and compact Save Doctor summary will be sent. PS5 account metadata is not included.'))) return;
+      if (action === 'ac-friend-share' && !confirm(T('Create a private Astra XO friend code for this selected GTA save file? Only the game JSAV file is uploaded; the code expires in 24 hours.'))) return;
+      if (action === 'ac-friend-revoke' && !confirm(T('Revoke this private friend code now? It will stop working.'))) return;
+      if (action === 'ac-load' || action === 'ac-friend-load') {
+        if (!current || dirty(current)) { toast('Save or undo your staged edits before loading a community save.', 'error'); return; }
+        const source = action === 'ac-load' ? 'this community save' : 'this friend save';
+        if (!confirm(T(`Load ${source} into ${label(current)}? It replaces the selected save file in SaveBench.`))) return;
+      }
+      if (action === 'ac-comment' && !String(cm.commentBody || '').trim()) { toast('Write a comment first.', 'error'); return; }
+      const input = action === 'ac-signin' ? main.querySelector('[data-ac-password]') : null;
+      const username = action === 'ac-signin' ? (main.querySelector('[data-ac-username]')?.value.trim() || '') : '';
+      const password = input?.value || '';
+      const create = !!main.querySelector('[data-ac-create]')?.checked;
+      if (input) input.value = '';
+      let task = '';
+      if (action === 'ac-check') task = 'check';
+      else if (action === 'ac-signin') task = 'signin';
+      else if (action === 'ac-signout') task = 'signout';
+      else if (action === 'ac-list') task = 'list';
+      else if (action === 'ac-more') task = 'more';
+      else if (action === 'ac-preview') task = `preview:${id}`;
+      else if (action === 'ac-load') task = `load:${id}`;
+      else if (action === 'ac-vote') task = `vote:${id}`;
+      else if (action === 'ac-comments') task = `comments:${id}`;
+      else if (action === 'ac-comment') task = `comment:${id}`;
+      else if (action === 'ac-comment-delete') task = `comment-delete:${id}`;
+      else if (action === 'ac-share') task = 'share';
+      else if (action === 'ac-friend-share') task = 'friend-share';
+      else if (action === 'ac-friend-load') task = 'friend-load';
+      else if (action === 'ac-friend-revoke') task = 'friend-revoke';
+      else return;
+      if (['ac-load', 'ac-friend-load', 'ac-share', 'ac-friend-share'].includes(action) && (!file || !current)) { toast('Choose a save slot first.', 'error'); return; }
+      cm.busy = task; cm.error = ''; S.mainKey = ''; renderMain();
+      (async () => {
+        try {
+          if (action === 'ac-check') {
+            const status = await api('/api/sb/astraxo/community/status');
+            cm.signedIn = status.signedIn || null; cm.initialized = true;
+            if (cm.signedIn) { const listed = await api('/api/sb/astraxo/community/list', {q: cm.q, sort: cm.sort, offset: 0}); cm.items = listed.items || []; cm.more = !!listed.more; }
+            else { cm.items = []; cm.more = false; cm.preview = null; cm.threadId = null; cm.comments = []; }
+          } else if (action === 'ac-signin') {
+            const result = await api('/api/sb/astraxo/community/signin', {username, password, create});
+            cm.signedIn = result.name || username; cm.initialized = true; cm.username = username;
+            const listed = await api('/api/sb/astraxo/community/list', {q: cm.q, sort: cm.sort, offset: 0}); cm.items = listed.items || []; cm.more = !!listed.more;
+          } else if (action === 'ac-signout') {
+            await api('/api/sb/astraxo/community/signout', {});
+            cm.signedIn = null; cm.initialized = true; cm.items = []; cm.more = false; cm.comments = []; cm.preview = null; cm.sharedId = ''; cm.friendCode = '';
+          } else if (action === 'ac-list') {
+            const listed = await api('/api/sb/astraxo/community/list', {q: cm.q, sort: cm.sort, offset: 0});
+            cm.items = listed.items || []; cm.more = !!listed.more; cm.initialized = true; cm.preview = null; cm.threadId = null;
+          } else if (action === 'ac-more') {
+            const listed = await api('/api/sb/astraxo/community/list', {q: cm.q, sort: cm.sort, offset: cm.items.length});
+            cm.items = [...cm.items, ...(listed.items || [])]; cm.more = !!listed.more;
+          } else if (action === 'ac-preview') {
+            const result = await api('/api/sb/astraxo/community/preview', metadata());
+            const item = cm.items.find(it => String(it.id) === id) || {};
+            cm.preview = {id, title: item.title || 'Community save', sha256: b.dataset.sha || item.sha256 || '', size: b.dataset.size, report: result};
+          } else if (action === 'ac-load') {
+            await api('/api/sb/astraxo/community/load', {...metadata(), targetSlot: file, selectionId: S.state.selectionId});
+            const updated = await api('/api/state'); onState(updated);
+            if (updated.localEdit || updated.slots?.some(slot => slot.file === file)) S.slot = file;
+            toast('Community save loaded into the selected slot.', 'ok');
+          } else if (action === 'ac-vote') {
+            const result = await api('/api/sb/astraxo/community/vote', {id, vote: b.dataset.vote || 'up'});
+            const item = cm.items.find(it => String(it.id) === id);
+            if (item) { if (Number.isFinite(Number(result.ups))) item.ups = result.ups; if (Number.isFinite(Number(result.downs))) item.downs = result.downs; item.vote = result.vote; }
+            toast('Vote saved.', 'ok');
+          } else if (action === 'ac-comments') {
+            const result = await api('/api/sb/astraxo/community/comments', {id});
+            cm.threadId = id; cm.comments = result.items || []; cm.commentBody = '';
+          } else if (action === 'ac-comment') {
+            await api('/api/sb/astraxo/community/comment', {id, body: cm.commentBody || ''});
+            const result = await api('/api/sb/astraxo/community/comments', {id});
+            cm.threadId = id; cm.comments = result.items || []; cm.commentBody = ''; toast('Comment posted.', 'ok');
+          } else if (action === 'ac-comment-delete') {
+            if (!confirm(T('Delete your comment?'))) { cm.busy = ''; S.mainKey = ''; renderMain(); return; }
+            await api('/api/sb/astraxo/community/comment-delete', {id, n: Number(b.dataset.n)});
+            const result = await api('/api/sb/astraxo/community/comments', {id});
+            cm.threadId = id; cm.comments = result.items || []; toast('Comment deleted.', 'ok');
+          } else if (action === 'ac-share') {
+            const result = await api('/api/sb/astraxo/community/share', {slot: file, title: cm.title || main.querySelector('[data-ac-title]')?.value.trim(), body: cm.body || main.querySelector('[data-ac-body]')?.value.trim()});
+            cm.sharedId = result.id || ''; toast('Save shared with the Astra XO community.', 'ok');
+          } else if (action === 'ac-friend-share') {
+            const result = await api('/api/sb/astraxo/community/friend/share', {slot: file});
+            cm.friendCode = result.code || ''; toast('Private friend code created.', 'ok');
+          } else if (action === 'ac-friend-load') {
+            await api('/api/sb/astraxo/community/friend/load', {code: cm.code || main.querySelector('[data-ac-code]')?.value, targetSlot: file, selectionId: S.state.selectionId});
+            const updated = await api('/api/state'); onState(updated);
+            if (updated.localEdit || updated.slots?.some(slot => slot.file === file)) S.slot = file;
+            toast('Friend save loaded into the selected slot.', 'ok');
+          } else if (action === 'ac-friend-revoke') {
+            await api('/api/sb/astraxo/community/friend/revoke', {code: cm.friendCode});
+            cm.friendCode = ''; toast('Private friend code revoked.', 'ok');
+          }
+        } catch (err) {
+          cm.error = err.detail || err.message || 'The Community Saves request could not complete.';
+          if (['comm_login', 'comm_login_bad', 'saves_signin', 'comm_expired', 'comm_banned'].includes(err.code)) {
+            cm.signedIn = null; cm.items = []; cm.more = false; cm.preview = null; cm.threadId = null; cm.comments = [];
+          }
+        } finally {
+          cm.busy = ''; S.mainKey = '';
+          if (viewFor(S.state) === 'edit') renderMain();
+        }
+      })();
+      return;
+    }
+    if (a.startsWith('ax-')) {                  // Astra XO inventory and My Saves, scoped to the selected editor slot
+      const file = S.slot, current = slotOf(S.slot), action = a;
+      if (!file || !current || running()) return;
+      const x = S.astra[file] || (S.astra[file] = {busy: '', error: '', report: null, saves: null});
+      if (x.busy) return;
+      const id = b.dataset.id || '';
+      const name = action === 'ax-snapshot-save' ? (main.querySelector('[data-ax-name]')?.value.trim() || 'Snapshot') : '';
+      let nextName = '';
+      if (action === 'ax-rename') {
+        nextName = window.prompt('Rename snapshot', b.dataset.name || '');
+        if (nextName == null) return;
+        nextName = nextName.trim().slice(0, 80);
+        if (!nextName) { toast('Enter a name for this snapshot.', 'error'); return; }
+      }
+      if (action === 'ax-load') {
+        if (dirty(current)) { toast('Save or undo your staged edits before loading a snapshot.', 'error'); return; }
+        const picked = x.saves?.items?.find(it => it.id === id);
+        if (!confirm(T(`Load “${picked?.name || id}” into ${label(current)}? This replaces the selected save’s file in SaveBench.`))) return;
+      }
+      if (action === 'ax-delete' && !confirm(T(`Delete the “${b.dataset.name || id}” snapshot from this computer?`))) return;
+      const kind = action === 'ax-inspect' ? 'inspect' : action === 'ax-saves-refresh' ? 'list' : action === 'ax-snapshot-save' ? 'save' : action === 'ax-load' ? 'load' : action === 'ax-rename' ? 'rename' : action === 'ax-delete' ? 'delete' : '';
+      if (!kind) return;
+      if (kind === 'save' && dirty(current)) { toast('Save or undo your staged edits before taking a snapshot.', 'error'); return; }
+      x.busy = kind; x.error = ''; S.mainKey = ''; renderMain();
+      (async () => {
+        try {
+          if (kind === 'inspect') x.report = await api('/api/sb/astraxo/inspect', {slot: file});
+          else if (kind === 'list') x.saves = await api('/api/sb/astraxo/mysaves/list');
+          else if (kind === 'save') {
+            await api('/api/sb/astraxo/mysaves/save', {slot: file, name});
+            x.saves = await api('/api/sb/astraxo/mysaves/list'); S.astraSnapshotName = '';
+            toast('Snapshot saved on this computer.', 'ok');
+          } else if (kind === 'rename') {
+            await api('/api/sb/astraxo/mysaves/rename', {id, name: nextName});
+            x.saves = await api('/api/sb/astraxo/mysaves/list');
+          } else if (kind === 'delete') {
+            await api('/api/sb/astraxo/mysaves/delete', {id});
+            x.saves = await api('/api/sb/astraxo/mysaves/list');
+          } else if (kind === 'load') {
+            await api('/api/sb/astraxo/mysaves/load', {id, targetSlot: file, selectionId: S.state.selectionId});
+            const updated = await api('/api/state'); onState(updated);
+            if (updated.localEdit || updated.slots?.some(slot => slot.file === file)) S.slot = file;
+            toast('Snapshot loaded into the selected save.', 'ok');
+          }
+        } catch (err) {
+          x.error = err.detail || err.message || 'The save tool could not complete the request.';
+        } finally {
+          x.busy = '';
+          if (S.slot === file && viewFor(S.state) === 'edit') { S.mainKey = ''; renderMain(); }
+        }
+      })();
+      return;
+    }
     // 1.58.0: a part of an Xbox download opened as a file (xbox_download_part): the Xbox steps, at Restore an older save
     if (a === 'xbox-restore') {
       if (window.SGPlatformChoice?.isSupported?.() !== true) return;
@@ -32614,18 +32683,8 @@
         .catch(e => problemToast(e, {title: PB_SETTING})).finally(() => { S.updAuto = null; renderUpdate(); updRender(); });
       return;
     }
-    if (a === 'tip' || a === 'vip' || a === 'roles') {   // a link to savegarage.dev (a tip, VIP, or a custom role): it opens in the browser as it is
-      supportSeen();
-      if (b.closest('dialog')) setTimeout(supportClose);
-      return;
-    }
     if (b.tagName === 'A') return;
     e.preventDefault();
-    if (a === 'support') { openSupport('panel', b); return; }   // the masthead pill, the footer link, Help's button
-    if (a === 'support-open') { supportPanel(); return; }       // the question's Support Save Garage: the tip choices
-    if (a === 'support-later' || a === 'support-close') { supportClose(); return; }
-    if (a === 'support-nudge-dismiss') { const v = S.state?.version; if (v) savePrefs({...prefs(), nudged: v}); b.closest('.support-nudge')?.remove(); return; }
-    if (a === 'tip-custom') { supportTip(b); return; }
     if (a === 'art-preview') { openLightbox(b.dataset, b); return; }
     if (a === 'cloud-check') { S.localError = null; cloudMount(true); return; }
     if (a === 'wdc-hide') { if (S.wdc) S.wdc.hidden = S.wdc.sig; wdcDraw(); return; }
@@ -33786,6 +33845,18 @@
         if (cur && cur.meter < (w.player.meterFull ?? 100)) {
           const pc = d[who] || {}; pc.meter = 'full'; d[who] = pc;
         }
+      }
+      // Radio edits only affect one field in this World panel. Replacing the whole main view here
+      // discarded the panel's open UI state (including the phone contact fold) after the draft was
+      // already updated, making the music/vault buttons look like they closed the menu.
+      if (what === 'radio' || what === 'vault') {
+        const current = $('#panel .pp3-group[aria-labelledby="pp3-radio-h"]');
+        const fresh = document.createElement('div');
+        fresh.innerHTML = radioPhoneGroup(s);
+        if (current && fresh.firstElementChild) morph(current, fresh.firstElementChild);
+        else { S.mainKey = ''; renderMain(); }
+        renderPending(); renderCounts();
+        return;
       }
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();
       return;

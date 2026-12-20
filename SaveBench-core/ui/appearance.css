@@ -243,7 +243,7 @@
 @media (max-width: 600px) {
   /* on a phone Help and the heart sit in the corner by the wordmark (styles.css); with larger words they would cover
      it, so they go back in the row with the other pills */
-  :root[data-text-size] :is(#help-pill, #support-pill) { position: relative; inset: auto; }
+  :root[data-text-size] #help-pill { position: relative; inset: auto; }
 }
 /* a count like "2,098 of 5,792" (Wardrobe, Garage) may go onto two lines, and a number field is never wider than its
    column (styles.css gives the money fields 12rem) */

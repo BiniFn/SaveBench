@@ -4,11 +4,13 @@ import pathlib
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'engine'))
 
 import sb_astraxo  # noqa: E402
+import sb_astraxo_community  # noqa: E402
 import car_extras  # noqa: E402
 
 
@@ -101,6 +103,94 @@ class AstraxoPortTests(unittest.TestCase):
             code, deleted = sb_astraxo.handle_request('POST', 'mysaves/delete', {}, {'id': sid}, ctx)
             self.assertEqual(code, 200)
             self.assertEqual(deleted['deleted'], sid)
+
+    def test_mysaves_can_snapshot_and_restore_a_selected_slot(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            sample = b'JSAV-SELECTED-SLOT-TEST'
+            writes = []
+            ctx = {
+                'data_dir': pathlib.Path(tmp),
+                'listSlots': lambda: [{'file': 'slot-a', 'ready': True}],
+                'readSlotBytes': lambda slot: sample if slot == 'slot-a' else None,
+                'getState': lambda: {'selectionId': 'session-a'},
+                'writeSlotBytes': lambda slot, data, summary: writes.append((slot, data, summary)),
+            }
+            code, created = sb_astraxo.handle_request(
+                'POST', 'mysaves/save', {}, {'name': 'Selected slot', 'slot': 'slot-a'}, ctx,
+            )
+            self.assertEqual(code, 200)
+            sid = created['item']['id']
+
+            code, loaded = sb_astraxo.handle_request(
+                'POST', 'mysaves/load', {},
+                {'id': sid, 'targetSlot': 'slot-a', 'selectionId': 'session-a'}, ctx,
+            )
+            self.assertEqual(code, 200)
+            self.assertTrue(loaded['applied'])
+            self.assertEqual(writes[0][0:2], ('slot-a', sample))
+
+            code, rejected = sb_astraxo.handle_request(
+                'POST', 'mysaves/load', {},
+                {'id': sid, 'targetSlot': 'slot-a', 'selectionId': 'old-session'}, ctx,
+            )
+            self.assertEqual(code, 400)
+            self.assertFalse(rejected['ok'])
+            self.assertEqual(len(writes), 1)
+
+    def test_community_login_is_kept_in_memory_and_cleared_on_signout(self):
+        sb_astraxo_community.reset()
+        answer = {'pass': 'cp1.123.1234567890.' + ('a' * 64), 'exp': 123, 'name': 'TestPlayer', 'user_id': 7}
+        with patch.object(sb_astraxo_community, '_server_signin', return_value=answer):
+            result = sb_astraxo_community.signin('TestPlayer', 'not-on-disk', True)
+        self.assertEqual(result, {'name': 'TestPlayer', 'made': False})
+        self.assertEqual(sb_astraxo_community.signed_in(), 'TestPlayer')
+        self.assertEqual(sb_astraxo_community._LOGIN['password'], 'not-on-disk')
+        sb_astraxo_community.signout()
+        self.assertIsNone(sb_astraxo_community.signed_in())
+        self.assertIsNone(sb_astraxo_community._LOGIN['password'])
+
+    def test_community_share_and_load_are_scoped_to_the_selected_save_slot(self):
+        sample = b'JSAV-SELECTED-COMMUNITY-SLOT'
+        writes = []
+        ctx = {
+            'listSlots': lambda: [{'file': 'slot-a', 'ready': True}],
+            'readSlotBytes': lambda slot: sample if slot == 'slot-a' else None,
+            'getState': lambda: {'selectionId': 'session-a'},
+            'writeSlotBytes': lambda slot, data, summary: writes.append((slot, data, summary)),
+        }
+        with patch.object(sb_astraxo_community, 'share', return_value='abcdef123456') as shared, \
+             patch('astraxo_compat.inspect_save.report', return_value={
+                 'basics': {'completion': 45}, 'cars': {'count': 3},
+                 'watch': {'ok': True, 'score': 92, 'count': 10, 'problems': []},
+             }):
+            code, result = sb_astraxo.handle_request(
+                'POST', 'community/share', {}, {'slot': 'slot-a', 'title': 'My save'}, ctx,
+            )
+        self.assertEqual(code, 200)
+        self.assertEqual(result['id'], 'abcdef123456')
+        self.assertEqual(shared.call_args.args[:4], (sample, 'My save', '', []))
+        self.assertEqual(shared.call_args.args[4], {'completion': 45, 'cars': 3, 'doctorScore': 92, 'doctorCount': 10, 'doctorProblems': 0})
+        self.assertTrue(shared.call_args.args[5])
+
+        with patch.object(sb_astraxo_community, 'fetch', return_value=sample) as fetched:
+            code, result = sb_astraxo.handle_request(
+                'POST', 'community/load', {},
+                {'id': 'abcdef123456', 'targetSlot': 'slot-a', 'selectionId': 'session-a'}, ctx,
+            )
+        self.assertEqual(code, 200)
+        self.assertTrue(result['applied'])
+        fetched.assert_called_once_with('abcdef123456', None, None)
+        self.assertEqual(writes[0][0:2], ('slot-a', sample))
+
+        with patch.object(sb_astraxo_community, 'friend_fetch', return_value=(sample, 'Friend')) as friend_fetched:
+            code, result = sb_astraxo.handle_request(
+                'POST', 'community/friend/load', {},
+                {'code': 'ABCD-EFGH', 'targetSlot': 'slot-a', 'selectionId': 'session-a'}, ctx,
+            )
+        self.assertEqual(code, 200)
+        self.assertTrue(result['applied'])
+        friend_fetched.assert_called_once_with('ABCDEFGH')
+        self.assertEqual(writes[1][0:2], ('slot-a', sample))
 
     def test_save_required_routes_return_clean_409_without_save(self):
         for route, method in (

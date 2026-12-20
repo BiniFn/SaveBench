@@ -3196,16 +3196,25 @@ details.sr h4 { margin: var(--sg-space-5) 0 var(--sg-space-2); font-size: calc(v
 
 
 /* ================================================================ footer */
-.foot { width: min(100% - 2 * var(--sg-gutter), var(--sg-page-max)); margin: 0 auto; padding: var(--sg-space-5) 0 var(--sg-space-6); border-top: 1px solid var(--sg-line-1);
+.foot { width: min(100% - 2 * var(--sg-gutter), var(--sg-page-max)); margin: 0 auto; padding: var(--sg-space-5) var(--sg-space-6) var(--sg-space-6);
+  border: 1px solid var(--sg-line-1); border-radius: 999px; background: var(--sg-surface-1); box-shadow: var(--sg-elev-1);
   display: grid; gap: var(--sg-space-3); color: var(--sg-text-3); font-size: var(--sg-text-label); }
 .foot .credit { max-width: 80ch; }
 .foot .credit .link { font-size: inherit; color: var(--sg-text-2); margin-inline-start: .25rem; }
 .foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sg-space-3) var(--sg-space-5); }
-.foot-actions { display: inline-flex; gap: var(--sg-space-4); align-items: center; }
+.foot-row > span:first-child { flex: 1 1 34rem; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.foot-actions { display: inline-flex; flex-wrap: wrap; gap: var(--sg-space-4); align-items: center; min-width: 0; max-width: 100%; }
 .foot .legal { display: inline-block; margin-top: .35rem; }
+.foot-sources { display: inline-block; margin-inline-start: .65rem; }
+.foot-sources > summary { cursor: pointer; color: var(--sg-text-2); text-decoration: underline; text-underline-offset: 2px; }
+.foot-sources[open] .legal { display: block; }
 .foot .legal a { color: inherit; text-decoration: underline; text-underline-offset: 2px; display: inline-flex; align-items: center; gap: .3rem; }
 .foot .legal a .icon { width: .95rem; height: .95rem; }
 .foot .link { font-size: var(--sg-text-label); }
+@media (max-width: 900px) {
+  /* Keep the bottom-right floating player clear of footer copy without painting over the player. */
+  .foot-row { padding-inline-end: min(17rem, 38vw); box-sizing: border-box; }
+}
 .update { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--sg-space-2) var(--sg-space-5); }
 .upd-status { display: inline-flex; align-items: center; gap: .5rem; color: var(--sg-text-2); }
 .upd-status:empty { display: none; }
@@ -3216,6 +3225,13 @@ details.sr h4 { margin: var(--sg-space-5) 0 var(--sg-space-2); font-size: calc(v
 .upd-actions .toggle { min-height: 2rem; gap: .5rem; font-size: var(--sg-text-label); color: var(--sg-text-2); }
 .upd-actions .toggle .track { transform: scale(.8); margin-inline: -.25rem; }
 .upd-actions .toggle input { width: 2.2rem; height: 1.3rem; }
+@media (max-width: 600px) {
+  .foot-row { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .foot-row > span:first-child { width: 100%; }
+  #connection-note { display: block; overflow-wrap: anywhere; }
+  .foot-sources { display: block; margin-inline-start: 0; }
+  .foot-actions { justify-content: flex-start; }
+}
 
 /* ================================================================ credits: the projects Save Garage is built on and the people
    who helped (issue #36), then the images, fonts and icons */
@@ -3733,16 +3749,8 @@ div.help { display: grid; gap: var(--sg-space-6); align-items: start; }   /* the
   .plat-pick, .plat-pick::before, .opt-row, .plat-more > summary::before { transition: none; }
 }
 
-/* ================================================================ Support Save Garage (1.37.0): the heart pill beside Help, the
-   Support dialog (a real modal <dialog>: the page under it is inert, Tab goes round its controls, Escape and a click
-   outside it close it), the tip choices, the quiet card on the Done screen and the footer link. Nothing here glows: the
-   heart is flamingo text colour, the choices are secondary pills, and the only sunset fill is the question's one primary. */
-#support-pill .icon, .support-link .icon { color: var(--sg-text-accent); }
-/* VIP (1.60.0), beside the heart: a link to savegarage.dev/vip styled as a pill (and in the footer, as the Support link) */
+/* Shared dialog and linked masthead styles. */
 a.mast-pill { text-decoration: none; }
-#vip-pill .icon { color: var(--sg-sun-gold); }   /* the VIP role is gold */
-.foot .legal .support-link { display: inline-flex; align-items: center; gap: .3rem; margin-inline-start: .6rem; color: inherit; font-size: inherit; text-underline-offset: 2px; }
-.foot .legal .support-link .icon { width: .95rem; height: .95rem; }
 .dialog {
   width: min(34rem, 100% - 2 * var(--sg-space-4)); max-width: none; max-height: calc(100% - 2 * var(--sg-space-4)); margin: auto; padding: 0; overflow: auto;
   overscroll-behavior: contain; border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-lg); background: var(--sg-surface-1); color: var(--sg-text-1);
@@ -3756,55 +3764,9 @@ a.mast-pill { text-decoration: none; }
 .dialog h2 { font-size: calc(var(--sg-display-scale) * var(--sg-text-h3)); }
 .dialog h2:focus { outline: none; }                /* where the keyboard starts in the panel, as main is: no ring on a heading */
 .dialog-actions { display: flex; flex-wrap: wrap; gap: var(--sg-space-3); align-items: center; }
-.support-head { display: flex; align-items: center; gap: var(--sg-space-4); }
-.support-head .porthole { width: 2.75rem; height: 2.75rem; border-width: 1.5px; color: var(--sg-text-accent); }
-.support-head .porthole .icon { width: 1.25rem; height: 1.25rem; }
-.support-lead { color: var(--sg-text-2); max-width: var(--sg-measure); }
-.support-done { display: flex; align-items: center; gap: .5rem; color: var(--sg-text-2); font-size: var(--sg-text-small); font-weight: 600; }
-.support-done .icon { width: 1.1rem; height: 1.1rem; color: var(--sg-cash); }
-.tip-pick { display: grid; gap: var(--sg-space-2); }
-.tip-pick > * { margin: 0; min-width: 0; }
-.tip-label { font-size: var(--sg-text-label); font-weight: 600; letter-spacing: var(--sg-tracking-label); color: var(--sg-text-2); }
-.tips { display: flex; flex-wrap: wrap; gap: var(--sg-space-2); }
-.tip { min-width: 3.5rem; }
-.tip [data-no-i18n] { font-variant-numeric: tabular-nums; }
-.support-card { display: grid; gap: var(--sg-space-4); }
-.support-card .support-head { align-items: flex-start; }
-.support-text { display: grid; gap: .3rem; min-width: 0; }
-/* the custom amount: a short box with a leading £, and a hint shown only when what was typed isn't a usable amount */
-.tip-custom { display: grid; gap: var(--sg-space-2); }
-.tip-custom-lbl { font-size: var(--sg-text-label); font-weight: 600; letter-spacing: var(--sg-tracking-label); color: var(--sg-text-2); }
-.tip-custom-row { display: flex; align-items: center; gap: var(--sg-space-2); flex-wrap: wrap; }
-.tip-custom-cur { color: var(--sg-text-2); font-variant-numeric: tabular-nums; }
-.tip-custom-in { width: 7rem; }
-.tip-custom-in[aria-invalid="true"] { border-color: var(--sg-sign-red-text); }
-.tip-custom-err { color: var(--sg-sign-red-text); font-size: var(--sg-text-small); }
-/* VIP, under the tips: another way to support, set apart by a hairline, quiet like the tips (nothing lit) */
-.vip-pick { display: grid; gap: var(--sg-space-2); padding-block-start: var(--sg-space-4); border-block-start: 1px solid var(--sg-line); }
-.vip-pick > * { margin: 0; min-width: 0; }
-.vip-text { color: var(--sg-text-2); font-size: var(--sg-text-small); max-width: var(--sg-measure); }
-/* Custom Roles, under VIP: a third way to support, the same quiet treatment, set apart by its own hairline */
-.roles-pick { display: grid; gap: var(--sg-space-2); padding-block-start: var(--sg-space-4); border-block-start: 1px solid var(--sg-line); }
-.roles-pick > * { margin: 0; min-width: 0; }
-/* the occasional, dismissible line on the Edit home: quiet, nothing lit, and it blocks nothing */
-.support-nudge { display: flex; align-items: center; gap: var(--sg-space-3); flex-wrap: wrap; margin-block-end: var(--sg-space-4); padding: var(--sg-space-3) var(--sg-space-4); border: 1px solid var(--sg-line); border-radius: var(--sg-radius-lg); background: var(--sg-surface-2); }
-.support-nudge .porthole.heart { flex: none; width: 2.25rem; height: 2.25rem; }
-.support-nudge-text { margin: 0; flex: 1 1 16rem; min-width: 0; color: var(--sg-text-2); font-size: var(--sg-text-small); }
-.support-nudge-text strong { color: var(--sg-text-1); }
-.support-nudge-x { flex: none; }
 @media (max-width: 600px) {
-  #help-pill { inset-inline-end: calc(2rem + var(--sg-space-2)); }   /* Help beside the heart, in the corner by the wordmark */
-  #support-pill { width: 2rem; padding: 0; justify-content: center; }   /* the heart alone; its name stays for screen readers */
-  #support-pill::after { inset: -6px; }
-  #support-pill .mast-pill-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
-  /* VIP: the gem alone (its name stays for screen readers), in the row with the status and the version, not the corner;
-     relative and above, as the Colours pill, so #find-pill's static hit area doesn't take its taps */
-  #vip-pill { position: relative; z-index: 1; inset: auto; width: 2rem; padding: 0; justify-content: center; }
-  #vip-pill::after { inset: -6px; }
-  #vip-pill .mast-pill-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
   .dialog-box { padding: var(--sg-space-4); }
   .dialog-actions > .btn { flex: 1 1 100%; }
-  .support-head { gap: var(--sg-space-3); }
 }
 /* Clickable vehicle/weapon pictures and enlarged art preview lightbox */
 .pic-btn {
