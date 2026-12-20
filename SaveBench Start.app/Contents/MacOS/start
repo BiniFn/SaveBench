@@ -1,0 +1,21 @@
+#!/bin/sh
+set -u
+export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
+if [ -x "$ROOT/SaveBench-core/.venv/bin/python" ]; then
+  PYTHON="$ROOT/SaveBench-core/.venv/bin/python"
+else
+  PYTHON=$(command -v python3 || true)
+fi
+if [ -z "$PYTHON" ]; then
+  /usr/bin/osascript -e 'display alert "SaveBench needs Python 3"'
+  exit 1
+fi
+ERROR=$("$PYTHON" "$ROOT/savebench_launcher.py" start 2>&1) || {
+  /usr/bin/osascript - "$ERROR" <<'APPLESCRIPT'
+on run argv
+  display alert "SaveBench" message (item 1 of argv)
+end run
+APPLESCRIPT
+  exit 1
+}

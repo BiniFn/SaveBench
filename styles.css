@@ -63,7 +63,15 @@ a:hover { text-decoration: underline; }
   color: var(--md-on-surface);
   text-decoration: none;
 }
-.sb-brand img { display: block; border-radius: 10px; }
+.sb-brand img { display: block; object-fit: contain; }
+.sb-hero-logo {
+  display: block;
+  width: min(22rem, 100%);
+  height: auto;
+  margin-bottom: 1.5rem;
+  border-radius: 1rem;
+  background: #d6f5b9;
+}
 .sb-brand strong { display: block; font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; }
 .sb-brand small { display: block; font-size: 0.78rem; color: var(--md-on-surface-variant); }
 .sb-chip {

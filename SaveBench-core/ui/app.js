@@ -2429,11 +2429,12 @@
     const steps = stepsOf(st);
     if (xboxUI()) { window.SGXboxFlow.renderRoute(routeEl); placeSun(); mastArt(view); return; }
     const idx = steps.findIndex(x => x[0] === view);
+    const stepIcons = {connect: 'pc', signin: 'user', pair: 'pair', download: 'download', edit: 'pencil', send: 'send'};
     const html = steps.map(([id, name], i) => {
       const done = st.localEdit ? false            // a file open on its own went through none of the steps
         : id === 'signin' ? !!(st.garlic?.signedIn && !st.garlic.refused)
         : i < idx || (id === 'pair' && st.paired) || (id === 'connect' && st.console) || (id === 'download' && st.hasSession);
-      return `<li><button class="step ${id === view ? 'current' : done ? 'done' : ''}" data-act="go" data-view="${id}" ${available(id, st) && !running() ? '' : 'disabled'} aria-current="${id === view ? 'step' : 'false'}"><span class="n">${i + 1}</span>${name}</button></li>`;
+      return `<li><button class="step ${id === view ? 'current' : done ? 'done' : ''}" data-act="go" data-view="${id}" ${available(id, st) && !running() ? '' : 'disabled'} aria-current="${id === view ? 'step' : 'false'}"><span class="step-mark" aria-hidden="true">${ic(stepIcons[id] || 'grid')}${done && id !== view ? `<span class="step-check">${ic('check')}</span>` : ''}</span><span>${name}</span></button></li>`;
     }).join('');
     const ol = routeEl.querySelector('ol');
     if (ol.dataset.html !== html) {             // only real changes: a step button keeps its focus between polls
@@ -30108,7 +30109,7 @@
       const bodyNode = byId('sb-velocity-body');
       if (!bodyNode) return;
       try {
-        const [status, consoles, pairing, jobs, engine, backups, accounts] = await Promise.all([
+        const results = await Promise.allSettled([
           api('/api/sb/velocity/status'),
           api('/api/sb/velocity/consoles'),
           api('/api/sb/velocity/pairing'),
@@ -30117,6 +30118,11 @@
           api('/api/sb/velocity/backups'),
           api('/api/sb/velocity/accounts'),
         ]);
+        const labels = ['Overview', 'Consoles', 'Pairing state', 'Jobs', 'Engine', 'Backups', 'Accounts'];
+        const unavailable = labels.filter((_, index) => results[index].status === 'rejected');
+        if (unavailable.length === labels.length) throw new Error('Velocity dashboard data is unavailable. Refresh to try again.');
+        const [status, consoles, pairing, jobs, engine, backups, accounts] = results.map(result =>
+          result.status === 'fulfilled' && result.value && typeof result.value === 'object' ? result.value : {});
         const counts = status.counts || {};
         const p = pairing.pairing || {};
         const cList = consoles.consoles || [];
@@ -30127,6 +30133,7 @@
         const warnings = engine.warnings || [];
         bodyNode.innerHTML = `<div class="sb-grid">
           <div id="sb-vel-note" class="sb-banner" hidden></div>
+          ${unavailable.length ? `<div class="sb-banner is-warn" role="status">Unavailable sections: ${h(unavailable.join(', '))}. Refresh to try again.</div>` : ''}
           <section class="sb-card is-emphasis">
             <div class="sb-card-head">
               <div><h2>Overview &amp; Engine Monitor</h2><p class="sb-muted">Hardware verification is shown only when reported by a real console response.</p></div>
@@ -30136,10 +30143,10 @@
               </div>
             </div>
             <div class="sb-metric-row">
-              <div class="sb-metric-tile"><span>Saved Consoles</span><strong>${h(counts.consoles ?? 0)}</strong></div>
-              <div class="sb-metric-tile"><span>Reachable</span><strong>${h(counts.reachable ?? 0)}</strong></div>
-              <div class="sb-metric-tile"><span>Stale</span><strong>${h(counts.stale ?? 0)}</strong></div>
-              <div class="sb-metric-tile"><span>Synced Accounts</span><strong>${h(counts.accounts ?? 0)}</strong></div>
+              <div class="sb-metric-tile"><span>Saved Consoles</span><strong>${h(counts.consoles ?? '—')}</strong></div>
+              <div class="sb-metric-tile"><span>Reachable</span><strong>${h(counts.reachable ?? '—')}</strong></div>
+              <div class="sb-metric-tile"><span>Stale</span><strong>${h(counts.stale ?? '—')}</strong></div>
+              <div class="sb-metric-tile"><span>Synced Accounts</span><strong>${h(counts.accounts ?? '—')}</strong></div>
               <div class="sb-metric-tile"><span>Manager Latency</span><strong>${engine.latencyMs != null ? h(Math.round(engine.latencyMs) + ' ms') : '—'}</strong></div>
               <div class="sb-metric-tile"><span>HW Verified</span><strong>${engine.hardwareVerified ? 'Yes' : 'No'}</strong></div>
             </div>
@@ -30149,16 +30156,17 @@
           <div class="sb-grid-2">
             <section class="sb-card">
               <div class="sb-card-head">
-                <div><h2>Pairing State</h2><p class="sb-muted">${h(p.message || 'Pairing is not running.')}</p></div>
-                ${chip(p.status || (p.paired ? 'paired' : p.active ? 'listening' : 'idle'), p.paired ? 'ok' : p.active ? 'warn' : p.error ? 'bad' : '')}
+                <div><h2>Pairing State</h2><p class="sb-muted">${h(unavailable.includes('Pairing state') ? 'Pairing status is unavailable.' : p.message || 'Pairing is not running.')}</p></div>
+                ${unavailable.includes('Pairing state') ? chip('Unknown', 'warn') : chip(p.status || (p.paired ? 'paired' : p.active ? 'listening' : 'idle'), p.paired ? 'ok' : p.active ? 'warn' : p.error ? 'bad' : '')}
               </div>
               <div class="sb-kv-grid">
                 <div class="sb-kv-cell"><span>Console</span><strong>${h(p.consoleName || '—')}</strong></div>
                 <div class="sb-kv-cell"><span>Address</span><strong>${h(p.consoleAddress || '—')}</strong></div>
-                <div class="sb-kv-cell"><span>API Ready</span><strong>${p.apiReady ? 'Yes' : 'No'}</strong></div>
-                <div class="sb-kv-cell"><span>Paired</span><strong>${p.paired ? 'Yes' : 'No'}</strong></div>
+                <div class="sb-kv-cell"><span>API Ready</span><strong>${unavailable.includes('Pairing state') ? '—' : p.apiReady ? 'Yes' : 'No'}</strong></div>
+                <div class="sb-kv-cell"><span>Paired</span><strong>${unavailable.includes('Pairing state') ? '—' : p.paired ? 'Yes' : 'No'}</strong></div>
               </div>
               ${p.error ? `<div class="sb-banner is-bad"><span>${h(p.error)}</span></div>` : ''}
+              ${!p.active && cList.some(c => c.kind === 'playstation') ? `<div class="sb-actions"><label class="btn small pair-console-select">${ic('console')}Pair with console<select class="pair-console-select" data-vel-pair-console>${cList.filter(c => c.kind === 'playstation').map(c => `<option value="${h(c.id)}">${h(c.name)} (${h(c.address)})</option>`).join('')}</select></label> <button class="btn tonal" type="button" data-vel-act="start-pairing">Start Pairing${ic('arrow-right', 1)}</button></div>` : ''}
               ${p.active ? `<div class="sb-actions"><button class="btn outlined" type="button" data-vel-act="cancel-pairing">Cancel Pairing</button></div>` : ''}
             </section>
 
@@ -30238,6 +30246,12 @@
           else if (act === 'probe') { await api('/api/sb/velocity/consoles/' + encodeURIComponent(id) + '/probe', {}); }
           else if (act === 'remove-console') { await api('/api/sb/velocity/consoles/' + encodeURIComponent(id), undefined, 'DELETE'); }
           else if (act === 'cancel-pairing') { await api('/api/sb/velocity/pairing/cancel', {}); }
+          else if (act === 'start-pairing') {
+            const select = root.querySelector('[data-vel-pair-console]');
+            const consoleId = select ? select.value : '';
+            if (!consoleId) throw new Error('Select a PlayStation console to pair with.');
+            await api('/api/sb/velocity/pairing/start', {consoleId, confirm: true});
+          }
           else if (act === 'cancel-job') { await api('/api/sb/velocity/jobs/' + encodeURIComponent(id) + '/cancel', {}); }
           else if (act === 'reconcile-job') { await api('/api/sb/velocity/jobs/' + encodeURIComponent(id) + '/reconcile', {}); }
           await render();

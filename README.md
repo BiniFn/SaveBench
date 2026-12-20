@@ -1,11 +1,11 @@
 <div align="center">
-  <img src="savebench-mark.svg" width="84" height="84" alt="SaveBench mark">
+  <img src="savebench-logo.png" width="360" alt="SaveBench logo">
   <h1>SaveBench</h1>
-  <p><strong>Local PS5 save tools for macOS</strong></p>
+  <p><strong>Local PS5 save tools</strong></p>
   <p>Material Design 3 workspace merging Save Garage v1.66.0, Astra XO v2.1.14 tools, and GarlicTransfer v0.4.30.</p>
 </div>
 
-SaveBench runs locally on your Mac (`127.0.0.1:7283`). It keeps SaveBench's own branding, clean Material 3 dark/light UI, local-first transfer handoff, live free-queue countdown, and public service statistics.
+SaveBench runs locally at `127.0.0.1:7283`. It keeps SaveBench's own branding, clean Material 3 dark/light UI, local-first transfer handoff, live free-queue countdown, and public service statistics.
 
 > SaveBench is an unofficial modified version of Save Garage, not the official Save Garage app, and is not made, checked, or supported by NotHGM or JazzBuzz.
 >
@@ -15,11 +15,42 @@ SaveBench runs locally on your Mac (`127.0.0.1:7283`). It keeps SaveBench's own 
 
 ## Quick start
 
+Run commands from the SaveBench project folder. The local server requires Python 3.9 or newer. The first launch installs Python dependencies.
+
+### macOS
+
+Double-click **SaveBench Start.app** to start the server and open your browser. Double-click **SaveBench Stop.app** to stop the server started by the app. Keep both apps in the project folder.
+
+Alternatively, use Terminal
+
 ```sh
 ./run-savebench.sh
 ```
 
-Open [http://127.0.0.1:7283](http://127.0.0.1:7283). Use `--port 7284` if port 7283 is busy.
+### Windows
+
+Install Python with the Python launcher, then run these commands in PowerShell from the project folder
+
+```powershell
+Set-Location .\SaveBench-core
+py -3 -m venv .venv
+& .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+& .\.venv\Scripts\python.exe engine\main.py --open
+```
+
+For later launches, run the last command from `SaveBench-core`. The Finder apps are macOS-only.
+
+### Linux
+
+With Python 3 and its venv support installed, run
+
+```sh
+./run-savebench.sh
+```
+
+Open [http://127.0.0.1:7283](http://127.0.0.1:7283) if the browser does not open automatically. Use `--port 7284` with the server command if the default port is busy.
+
+For terminal launches on any platform, press **Control-C** in the terminal to stop the server. Some platform-specific features may differ across operating systems.
 
 ## What’s included
 

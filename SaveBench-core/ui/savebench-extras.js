@@ -8,6 +8,17 @@
   openDialog('sb-guide-open', 'sb-guide-dialog', 'sb-guide-close');
   openDialog('sb-library-open', 'sb-library-dialog', 'sb-library-close');
 
+  const playerPanel = byId('sb-player');
+  document.addEventListener('pointerdown', event => {
+    if (playerPanel.open && !playerPanel.contains(event.target)) playerPanel.open = false;
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && playerPanel.open) {
+      playerPanel.open = false;
+      playerPanel.querySelector('summary').focus();
+    }
+  });
+
   const tracks = [
     {name: 'Flower In A Hurricane', artist: 'Justice ft. Tame Impala, SZA & King Gizzard', file: 'local-audio/flower.mp3'},
     {name: 'Burn This Shit Down', artist: 'Travis Scott', file: 'local-audio/burn.mp3'}
@@ -15,8 +26,25 @@
   const audio = new Audio();
   audio.preload = 'none';
   const play = byId('sb-play'), mute = byId('sb-mute'), volume = byId('sb-volume');
+  const seek = byId('sb-seek'), shuffle = byId('sb-shuffle'), repeat = byId('sb-repeat');
   const message = byId('sb-audio-message'), list = byId('sb-track-list');
   let current = 0;
+  let repeating = false;
+  let seeking = false;
+  const icon = name => '<svg aria-hidden="true"><use href="#sb-ico-' + name + '"/></svg>';
+  const timeLabel = seconds => {
+    const time = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
+    return Math.floor(time / 60) + ':' + String(time % 60).padStart(2, '0');
+  };
+  function syncTime() {
+    const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
+    seek.disabled = duration <= 0;
+    seek.max = String(duration || 100);
+    if (!seeking) seek.value = String(audio.currentTime || 0);
+    byId('sb-elapsed').textContent = timeLabel(seeking ? Number(seek.value) : audio.currentTime);
+    byId('sb-duration').textContent = timeLabel(duration);
+    seek.style.setProperty('--progress', (duration ? Math.min(100, Number(seek.value) / duration * 100) : 0) + '%');
+  }
   const readPref = key => { try { return localStorage.getItem(key); } catch { return null; } };
   const writePref = (key, value) => { try { localStorage.setItem(key, value); } catch { /* Storage may be disabled. */ } };
   const savedVolume = readPref('savebench-music-volume');
@@ -24,15 +52,24 @@
   volume.value = String(level);
   audio.volume = level / 100;
   audio.muted = readPref('savebench-music-muted') === 'true';
-  byId('sb-shuffle').checked = readPref('savebench-music-shuffle') !== 'false';
-  if (byId('sb-shuffle').checked) current = Math.floor(Math.random() * tracks.length);
+  let shuffled = readPref('savebench-music-shuffle') !== 'false';
+  repeating = readPref('savebench-music-repeat') === 'true';
+  if (shuffled) current = Math.floor(Math.random() * tracks.length);
+  byId('sb-volume-value').textContent = level + '%';
   function syncPlayer() {
     const playing = !audio.paused && !audio.ended;
-    play.textContent = playing ? 'Pause' : 'Play';
+    play.innerHTML = icon(playing ? 'pause' : 'play');
+    play.setAttribute('aria-label', playing ? 'Pause' : 'Play');
     mute.textContent = audio.muted ? 'Unmute' : 'Mute';
     mute.setAttribute('aria-pressed', String(audio.muted));
+    shuffle.setAttribute('aria-pressed', String(shuffled));
+    repeat.setAttribute('aria-pressed', String(repeating));
+    byId('sb-player').classList.toggle('is-playing', playing);
     byId('sb-player-state').textContent = playing ? 'Playing' : 'Paused';
-    byId('sb-track-name').textContent = tracks[current].name + ' · ' + tracks[current].artist;
+    byId('sb-mini-title').textContent = tracks[current].name;
+    byId('sb-track-name').textContent = tracks[current].name;
+    byId('sb-track-artist').textContent = tracks[current].artist;
+    syncTime();
     Array.from(list.querySelectorAll('button')).forEach((button, i) => {
       if (i === current) button.setAttribute('aria-current', 'true');
       else button.removeAttribute('aria-current');
@@ -57,7 +94,7 @@
         message.textContent = 'Playback will start after your next interaction.';
         document.addEventListener('pointerdown', retryAutoplay);
         document.addEventListener('keydown', retryAutoplay);
-      } else message.textContent = 'Playback could not start. Check that the local audio file is available.';
+      } else if (error.name !== 'AbortError') message.textContent = 'Playback could not start. Check that the local audio file is available.';
       syncPlayer();
     });
   }
@@ -68,7 +105,7 @@
     start();
   }
   function nextIndex(direction) {
-    if (byId('sb-shuffle').checked && tracks.length > 1) {
+    if (shuffled && tracks.length > 1) {
       return (current + 1 + Math.floor(Math.random() * (tracks.length - 1))) % tracks.length;
     }
     return (current + direction + tracks.length) % tracks.length;
@@ -76,17 +113,43 @@
   tracks.forEach((track, index) => {
     const item = document.createElement('li'), button = document.createElement('button');
     button.type = 'button';
-    button.textContent = track.name + ' · ' + track.artist;
+    const title = document.createElement('strong'), artist = document.createElement('span');
+    title.textContent = track.name;
+    artist.textContent = track.artist;
+    button.append(title, artist);
     button.addEventListener('click', () => selectTrack(index));
     item.appendChild(button); list.appendChild(item);
   });
   play.addEventListener('click', () => { if (audio.paused) start(); else audio.pause(); });
   mute.addEventListener('click', () => { audio.muted = !audio.muted; writePref('savebench-music-muted', String(audio.muted)); syncPlayer(); });
-  volume.addEventListener('input', () => { audio.volume = Number(volume.value) / 100; writePref('savebench-music-volume', volume.value); });
-  byId('sb-shuffle').addEventListener('change', e => writePref('savebench-music-shuffle', String(e.target.checked)));
-  byId('sb-prev').addEventListener('click', () => selectTrack(nextIndex(-1)));
+  volume.addEventListener('input', () => {
+    audio.volume = Number(volume.value) / 100;
+    byId('sb-volume-value').textContent = volume.value + '%';
+    writePref('savebench-music-volume', volume.value);
+  });
+  shuffle.addEventListener('click', () => {
+    shuffled = !shuffled; writePref('savebench-music-shuffle', String(shuffled)); syncPlayer();
+  });
+  repeat.addEventListener('click', () => {
+    repeating = !repeating; writePref('savebench-music-repeat', String(repeating)); syncPlayer();
+  });
+  seek.addEventListener('input', () => { seeking = true; syncTime(); });
+  seek.addEventListener('change', () => {
+    if (Number.isFinite(audio.duration)) audio.currentTime = Math.min(audio.duration, Number(seek.value));
+    seeking = false; syncTime();
+  });
+  byId('sb-prev').addEventListener('click', () => {
+    if (audio.currentTime > 3) { audio.currentTime = 0; syncTime(); }
+    else selectTrack(nextIndex(-1));
+  });
   byId('sb-next').addEventListener('click', () => selectTrack(nextIndex(1)));
-  audio.addEventListener('ended', () => selectTrack(nextIndex(1)));
+  audio.addEventListener('ended', () => {
+    if (repeating) { audio.currentTime = 0; start(); }
+    else selectTrack(nextIndex(1));
+  });
+  audio.addEventListener('timeupdate', syncTime);
+  audio.addEventListener('loadedmetadata', syncTime);
+  audio.addEventListener('durationchange', syncTime);
   audio.addEventListener('play', syncPlayer);
   audio.addEventListener('pause', syncPlayer);
   audio.addEventListener('error', () => { message.textContent = 'This local track could not be loaded.'; syncPlayer(); });

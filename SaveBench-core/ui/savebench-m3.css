@@ -1402,3 +1402,38 @@ main:has(.st3-head) {
   .title-card.st3-head { border-radius: 1.15rem; }
   .st3-head .step-chips { flex-wrap: wrap; }
 }
+
+/* Simplified workspace layout */
+.mast.sb-appbar { position: relative; }
+.mast.sb-appbar .mast-row { padding-block: .65rem; }
+.mast.sb-appbar .mast-side { gap: .3rem; }
+.mast.sb-appbar .mast-pill, .mast.sb-appbar .lang { min-height: 2.35rem; }
+.sb-hub { gap: clamp(1rem, 2vw, 1.6rem); }
+.sb-grid-4 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  align-items: start;
+}
+.sb-grid-2 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+  align-items: start;
+}
+.sb-hub .sb-card {
+  min-width: 0;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  gap: .85rem;
+  border-radius: 1.15rem;
+  overflow-wrap: anywhere;
+}
+.sb-hub .sb-card h2, .sb-hub .sb-card h3 { line-height: 1.25; }
+.sb-hub .sb-muted, .sb-hub .sb-small { line-height: 1.5; }
+.sb-hub .sb-hero { padding: clamp(1.25rem, 2.5vw, 2rem); }
+.sb-hub .sb-actions { gap: .5rem; }
+.sb-metric-row {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+}
+.sb-metric-tile { min-width: 0; padding: .7rem .85rem; }
+.sb-provider-head-badges { justify-content: flex-start; }
+@media (max-width: 700px) {
+  .sb-grid-4, .sb-grid-2 { grid-template-columns: minmax(0, 1fr); }
+  .sb-hub .sb-actions > .btn { white-space: normal; }
+}

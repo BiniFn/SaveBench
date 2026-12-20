@@ -334,7 +334,7 @@ def search_titles(query: str, platform: str | None = None, limit: int = 25) -> l
         plat = ""
     try:
         cap = max(1, min(int(limit), 200))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         cap = 25
     if not q:
         return []
