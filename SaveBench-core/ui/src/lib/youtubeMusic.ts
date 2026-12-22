@@ -23,6 +23,7 @@ type YoutubeApi = {
       onReady: (event: { target: YoutubePlayer }) => void;
       onStateChange: (event: { target: YoutubePlayer; data: number }) => void;
       onError: (event: { data: number }) => void;
+      onAutoplayBlocked: () => void;
     };
   }) => YoutubePlayer;
 };
@@ -73,12 +74,20 @@ export function useYoutubeMusic(id: string, enabled: boolean, revision: number, 
   const [videos, setVideos] = useState<string[]>([]);
   const [titles, setTitles] = useState<Record<string, VideoData>>({});
   const [error, setError] = useState("");
+  const [errorCode, setErrorCode] = useState<number | null>(null);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     if (!id || !enabled || !host.current) return;
     let cancelled = false;
-    const mount = document.createElement("div");
+    const mount = document.createElement("iframe");
+    mount.title = "YouTube music player";
+    mount.width = "100%";
+    mount.height = "200";
+    mount.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    mount.referrerPolicy = "strict-origin-when-cross-origin";
+    const params = new URLSearchParams({ list: id, enablejsapi: "1", origin: window.location.origin });
+    mount.src = "https://www.youtube.com/embed/videoseries?" + params.toString();
     host.current.appendChild(mount);
     void loadApi().then(api => {
       if (cancelled) return;
@@ -100,7 +109,13 @@ export function useYoutubeMusic(id: string, enabled: boolean, revision: number, 
             }
             stateCallback.current(event.data);
           },
-          onError: () => { if (!cancelled) setError("YouTube could not play this video or load the playlist. Check the link and your connection."); },
+          onError: event => {
+            if (cancelled) return;
+            setErrorCode(event.data);
+            setError("YouTube could not play this video in the embedded player.");
+            stateCallback.current(event.data === 153 ? -3 : -4);
+          },
+          onAutoplayBlocked: () => { if (!cancelled) stateCallback.current(-2); },
         },
       });
     }).catch(() => { if (!cancelled) setError("Could not load YouTube. Check your connection."); });
@@ -112,5 +127,6 @@ export function useYoutubeMusic(id: string, enabled: boolean, revision: number, 
     };
   }, [id, enabled, revision]);
 
-  return { host, player, videos, titles, error, ready };
+  const clearError = () => { setError(""); setErrorCode(null); };
+  return { host, player, videos, titles, error, errorCode, ready, clearError };
 }

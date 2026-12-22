@@ -78,7 +78,15 @@ export default function MusicPlayer() {
   });
   function handleYoutubeState(state: number) {
     if (!activeYoutube.current) return;
-    if (state === 1) { setPlaying(true); setLoading(false); }
+    if (state === -3 || state === -4) {
+      setLoading(false); setPlaying(false);
+      if (state === -3) setFallbackActive(true);
+    }
+    if (state === -2) {
+      setLoading(false); setPlaying(false);
+      setError("Your browser blocked automatic playback. Press Play in the YouTube player.");
+    }
+    if (state === 1) { setPlaying(true); setLoading(false); setError(""); }
     if (state === 2) { setPlaying(false); setLoading(false); }
     if (state === 0) {
       setPlaying(false);
@@ -99,11 +107,13 @@ export default function MusicPlayer() {
   const advance = useRef<(direction: 1 | -1) => void>(() => {});
 
   useEffect(() => {
-    if (yt.error && activeYoutube.current) {
+    if (!isYoutube || !loading) return;
+    const timer = window.setTimeout(() => {
       setLoading(false);
-      setPlaying(false);
-    }
-  }, [yt.error]);
+      setError("YouTube did not start. Try Play again or open the track on YouTube.");
+    }, 12000);
+    return () => window.clearTimeout(timer);
+  }, [isYoutube, loading, trackIndex]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -199,6 +209,7 @@ export default function MusicPlayer() {
     yt.player.current?.pauseVideo();
     fallbackRef.current?.pause();
     setTrackIndex(next); writePref(PREF.track, String(next < TRACKS.length ? next : 0));
+    yt.clearError();
     setCurrentTime(0); setDuration(0); setPlaying(false); setError("");
     if (item.youtubeId) {
       setExpanded(true); setMinimized(false); setLoading(true);
@@ -231,6 +242,8 @@ export default function MusicPlayer() {
         else yt.player.current?.pauseVideo();
       } else {
         activeYoutube.current = true;
+        yt.clearError();
+        setError(""); setLoading(true);
         if (fallbackActive) fallbackRef.current?.play();
         else if (yt.ready) yt.player.current?.loadVideoById(track.youtubeId!);
         else { setFallbackActive(true); setLoading(true); }
@@ -309,15 +322,18 @@ export default function MusicPlayer() {
             <div><span className="sb-music-kicker">SAVEBENCH AUDIO</span><span className="sb-music-local">PLAYLIST · {tracks.length} TRACKS</span></div>
             <button type="button" className="sb-music-icon-button" onClick={toggleMinimized} aria-label="Minimize music player"><ChevronDown /></button>
           </div>
-          <div className="sb-music-art" hidden={isYoutube} aria-hidden="true">
+          <div className="sb-music-art" hidden={isYoutube && !error && !(yt.error && !fallbackActive)} aria-hidden="true">
             <span className="sb-music-orbit sb-music-orbit-one" /><span className="sb-music-orbit sb-music-orbit-two" />
             {track.image ? <img className="sb-music-art-img" src={track.image} alt="" /> : <span className="sb-music-art-center"><ListMusic /></span>}
             <span className="sb-music-art-index">{String(index + 1).padStart(2, "0")} / {String(tracks.length).padStart(2, "0")}</span>
           </div>
-          <div className="sb-music-youtube" hidden={!isYoutube}>
+          <div className="sb-music-youtube" hidden={!isYoutube || Boolean(error && !error.includes("automatic playback")) || Boolean(yt.error && !fallbackActive)}>
             <div ref={yt.host} hidden={fallbackActive} />
             {isYoutube && fallbackActive && track.youtubeId ? <YoutubeFallback key={track.youtubeId} videoId={track.youtubeId}
-              controlsRef={fallbackRef} onLoad={() => setLoading(false)} onState={handleYoutubeState} onTime={(time, length) => {
+              controlsRef={fallbackRef} onError={() => {
+                setLoading(false); setPlaying(false);
+                setError("This video cannot play in the embedded player. Open it on YouTube to listen.");
+              }} onState={handleYoutubeState} onTime={(time, length) => {
                 if (activeYoutube.current) { setCurrentTime(time); setDuration(length); }
               }} /> : null}
           </div>
@@ -366,6 +382,7 @@ export default function MusicPlayer() {
             })}
           </ol>
           {error || (isYoutube && !fallbackActive && yt.error) ? <p className="sb-music-error" role="status">{error || yt.error}</p> : null}
+          {isYoutube ? <a className="sb-music-watch" href={"https://www.youtube.com/watch?v=" + track.youtubeId} target="_blank" rel="noreferrer">Open on YouTube</a> : null}
         </div>
       {minimized ? (
         <button type="button" className="sb-music-pill" onClick={() => setMinimized(false)} aria-label="Open music player">
