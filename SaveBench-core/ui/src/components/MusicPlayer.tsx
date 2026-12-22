@@ -277,10 +277,10 @@ export default function MusicPlayer() {
             {TRACKS.map((item, index) => <li key={item.src}><button type="button" className={index === trackIndex ? "is-current" : ""} aria-current={index === trackIndex ? "true" : undefined} onClick={() => void selectTrack(index, true)}><span className="sb-music-track-number">{String(index + 1).padStart(2, "0")}</span><span><strong>{item.title}</strong><small>{item.artist}</small></span>{index === trackIndex && playing ? <span className="sb-music-playing-label">PLAYING</span> : null}</button></li>)}
           </ol>
           <div className="sb-music-spotify">
-            <div className="sb-music-queue-head"><span>SPOTIFY PLAYLIST</span><span>BINIFN PLAYLIST</span></div>
+            <div className="sb-music-queue-head"><span>YOUTUBE PLAYLIST</span><span>BINIFN PLAYLIST</span></div>
             <iframe
-              title="Spotify playlist embed"
-              src="https://open.spotify.com/embed/playlist/37i9dQZF1DX6RSJAsEDz7H?utm_source=generator"
+              title="YouTube playlist embed"
+              src="https://www.youtube.com/embed/videoseries?list=PLQZuxG28VdTo&si=EMuTQq8O51DOJXm6"
               width="100%"
               height="352"
               frameBorder="0"
@@ -288,7 +288,7 @@ export default function MusicPlayer() {
               allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
               loading="lazy"
             />
-            <p className="sb-music-spotify-note">Full Spotify playback may require a Spotify account. Local tracks above play without one.</p>
+            <p className="sb-music-spotify-note">YouTube playlist plays without an account. Local tracks above also play without one.</p>
           </div>
           {error ? <p className="sb-music-error" role="status">{error}</p> : null}
         </div>
