@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronUp, ListMusic, Pause, Play, Repeat, SkipBack, SkipForward, Volume2, VolumeX, X } from "lucide-react";
-import { useYoutubeMusic } from "@/lib/youtubeMusic";
-import { YOUTUBE_PLAYLIST } from "@/lib/youtubePlaylist";
 import "./music-player.css";
 
 type MusicTrack = {
@@ -9,7 +7,6 @@ type MusicTrack = {
   artist: string;
   image?: string;
   src?: string;
-  youtubeId?: string;
 };
 
 const TRACKS: MusicTrack[] = [
@@ -53,14 +50,7 @@ function initialTrack() {
 
 export default function MusicPlayer() {
   const audioRef = useRef<HTMLAudioElement>(null);
-  const activeYoutube = useRef(false);
-  const youtubeStarted = useRef(false);
-  const manualSelection = useRef<number | null>(null);
-  const failed = useRef(new Set<number>());
-  const failuresInRow = useRef(0);
-  const history = useRef<number[]>([]);
   const advance = useRef<(direction: 1 | -1) => void>(() => {});
-  const recover = useRef<(index: number) => void>(() => {});
   const [trackIndex, setTrackIndex] = useState(initialTrack);
   const [minimized, setMinimized] = useState(() => readPref(PREF.minimized) === "true");
   const [expanded, setExpanded] = useState(false);
@@ -74,98 +64,35 @@ export default function MusicPlayer() {
   const [currentTime, setCurrentTime] = useState(0);
   const [seekPreview, setSeekPreview] = useState<number | null>(null);
   const [duration, setDuration] = useState(0);
-  const [retry, setRetry] = useState(0);
-  const tracks: MusicTrack[] = [...TRACKS, ...YOUTUBE_PLAYLIST.map(item => ({
-    title: item.title, artist: item.artist, youtubeId: item.id,
-    image: "https://i.ytimg.com/vi/" + item.id + "/hqdefault.jpg",
-  }))];
-  const index = trackIndex < tracks.length ? trackIndex : 0;
-  const track = tracks[index];
-  const isYoutube = Boolean(track.youtubeId);
-  const { host: youtubeHost, player: youtubePlayer, ready: youtubeReady } = useYoutubeMusic(expanded && !minimized ? track.youtubeId : undefined, onYoutubeEvent, onYoutubeError, retry);
-
-  function onYoutubeEvent(state: number) {
-    if (!activeYoutube.current) return;
-    if (state === 1) {
-      youtubeStarted.current = true;
-      failuresInRow.current = 0;
-      setPlaying(true); setLoading(false); setError("");
-    } else if (state === 2) {
-      setPlaying(false);
-      if (youtubeStarted.current) setLoading(false);
-    } else if (state === -2) {
-      setPlaying(false); setLoading(false);
-      setError("Press Play in the YouTube video to start playback.");
-    } else if (state === 0) {
-      setPlaying(false);
-      if (repeat) { youtubePlayer.current?.seekTo(0, true); youtubePlayer.current?.playVideo(); }
-      else advance.current(1);
-    }
-  }
-
-  function onYoutubeError(code: number) {
-    if (!activeYoutube.current) return;
-    setPlaying(false); setLoading(false);
-    if ([100, 101, 150].includes(code)) {
-      recoverYoutube(index);
-    } else if (code === -1) {
-      setError("YouTube controls could not load. Try the Play button in the video.");
-    } else {
-      setError("YouTube could not play this video here. Try another track or open it on YouTube.");
-    }
-  }
-
-  function recoverYoutube(failedIndex: number) {
-    if (manualSelection.current === failedIndex) {
-      setLoading(false);
-      setError("YouTube could not play this selected video in the app. Open it on YouTube to listen.");
-      return;
-    }
-    failed.current.add(failedIndex);
-    failuresInRow.current += 1;
-    if (failuresInRow.current < 5) { advance.current(1); return; }
-    selectTrack(failed.current.size % TRACKS.length);
-    setError("Several YouTube videos could not play here. Continuing with an offline track.");
-  }
-
-  useEffect(() => {
-    if (!isYoutube || !loading) return;
-    const timer = window.setTimeout(() => {
-      recover.current(trackIndex);
-    }, 12000);
-    return () => window.clearTimeout(timer);
-  }, [isYoutube, loading, trackIndex, retry]);
+  const tracks = TRACKS;
+  const index = trackIndex;
+  const track = TRACKS[trackIndex];
 
   useEffect(() => {
     const audio = audioRef.current;
     if (audio) { audio.volume = volume / 100; audio.muted = muted; }
-    if (youtubeReady) {
-      youtubePlayer.current?.setVolume(volume);
-      if (muted) youtubePlayer.current?.mute();
-      else youtubePlayer.current?.unMute();
-    }
-  }, [muted, volume, youtubePlayer, youtubeReady]);
+  }, [volume, muted]);
 
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
     const sync = () => {
-      if (activeYoutube.current) return;
       setCurrentTime(Number.isFinite(audio.currentTime) ? audio.currentTime : 0);
       setDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
     };
-    const onPlay = () => { if (!activeYoutube.current) { setPlaying(true); setLoading(false); } };
-    const onPause = () => { if (!activeYoutube.current) { setPlaying(false); setLoading(false); } };
+    const onPlay = () => { setPlaying(true); setLoading(false); setError(""); };
+    const onPause = () => { setPlaying(false); setLoading(false); };
     const onError = () => {
-      if (!activeYoutube.current && audio.getAttribute("src")) {
+      if (audio.getAttribute("src")) {
         setPlaying(false); setLoading(false); setError("This local track could not be loaded.");
       }
     };
     const onEnded = () => {
-      if (activeYoutube.current) return;
       setPlaying(false);
-      if (repeat) { audio.currentTime = 0; void audio.play().catch(() => setLoading(false)); }
-      else advance.current(1);
+      if (repeat) {
+        audio.currentTime = 0;
+        void audio.play().catch(() => setError("Playback could not restart. Press Play to try again."));
+      } else advance.current(1);
     };
     audio.addEventListener("timeupdate", sync);
     audio.addEventListener("loadedmetadata", sync);
@@ -185,23 +112,12 @@ export default function MusicPlayer() {
     };
   }, [repeat]);
 
-  useEffect(() => {
-    if (!isYoutube || !youtubeReady) return;
-    const timer = window.setInterval(() => {
-      const player = youtubePlayer.current;
-      if (player && activeYoutube.current) {
-        setCurrentTime(player.getCurrentTime() || 0);
-        setDuration(player.getDuration() || 0);
-      }
-    }, 500);
-    return () => window.clearInterval(timer);
-  }, [isYoutube, youtubePlayer, youtubeReady]);
-
-  const playLocal = useCallback(async (src: string) => {
+  const playLocal = useCallback(async (src: string, restart = false) => {
     const audio = audioRef.current;
     if (!audio) return;
     setError(""); setLoading(true);
     if (audio.getAttribute("src") !== src) audio.src = src;
+    else if (restart) audio.currentTime = 0;
     try { await audio.play(); setLoading(false); }
     catch (reason) {
       setLoading(false); setPlaying(false);
@@ -210,88 +126,48 @@ export default function MusicPlayer() {
     }
   }, []);
 
-  function selectTrack(next: number, manual = false) {
-    const item = tracks[next];
+  function selectTrack(next: number) {
+    const item = TRACKS[next];
     if (!item) return;
-    manualSelection.current = manual ? next : null;
-    if (manual) { failed.current.delete(next); failuresInRow.current = 0; }
-    if (next !== index) history.current.push(index);
-    activeYoutube.current = Boolean(item.youtubeId);
-    youtubeStarted.current = false;
-    audioRef.current?.pause();
-    youtubePlayer.current?.pauseVideo();
-    setTrackIndex(next); writePref(PREF.track, String(next < TRACKS.length ? next : 0));
-    setCurrentTime(0); setDuration(0); setSeekPreview(null); setPlaying(false); setError("");
-    if (item.youtubeId) {
-      setExpanded(true); setMinimized(false); setLoading(true);
-      if (next === index) {
-        if (youtubeReady) youtubePlayer.current?.playVideo();
-        else setRetry(value => value + 1);
-      }
-    } else if (item.src) {
-      failuresInRow.current = 0;
-      setLoading(true); void playLocal(item.src);
-    }
+    setTrackIndex(next); writePref(PREF.track, String(next));
+    setCurrentTime(0); setDuration(0); setSeekPreview(null);
+    void playLocal(item.src!, true);
   }
 
   function move(direction: 1 | -1) {
-    if (direction === -1 && history.current.length) {
-      const previous = history.current.pop()!;
-      selectTrack(previous); history.current.pop(); return;
-    }
-    const candidates: number[] = [];
-    for (let step = 1; step < tracks.length; step++) {
-      const candidate = (index + direction * step + tracks.length) % tracks.length;
-      if (!failed.current.has(candidate)) candidates.push(candidate);
-    }
-    const next = shuffle ? candidates[Math.floor(Math.random() * candidates.length)] : candidates[0];
-    if (next !== undefined) selectTrack(next);
-    else { setLoading(false); setPlaying(false); setError("No playable tracks remain."); }
+    const next = shuffle && direction === 1 && TRACKS.length > 1
+      ? (trackIndex + 1 + Math.floor(Math.random() * (TRACKS.length - 1))) % TRACKS.length
+      : (trackIndex + direction + TRACKS.length) % TRACKS.length;
+    selectTrack(next);
   }
-  useEffect(() => { advance.current = move; recover.current = recoverYoutube; });
+  useEffect(() => { advance.current = move; });
 
   function togglePlayback() {
-    if (isYoutube) {
-      if (playing && expanded && !minimized) { youtubePlayer.current?.pauseVideo(); return; }
-      activeYoutube.current = true;
-      youtubeStarted.current = false;
-      setExpanded(true); setMinimized(false); setError(""); setLoading(true);
-      if (youtubeReady) youtubePlayer.current?.playVideo();
-      else setRetry(value => value + 1);
-      return;
-    }
     const audio = audioRef.current;
     if (!audio) return;
-    activeYoutube.current = false;
     if (audio.paused || audio.ended) void playLocal(track.src!);
     else audio.pause();
   }
 
   function previousTrack() {
-    if (!isYoutube && audioRef.current && audioRef.current.currentTime > 3) {
-      audioRef.current.currentTime = 0; setCurrentTime(0);
+    const audio = audioRef.current;
+    if (audio && audio.currentTime > 3) {
+      audio.currentTime = 0; setCurrentTime(0);
     } else move(-1);
   }
 
   function seek(value: number) {
-    if (isYoutube) youtubePlayer.current?.seekTo(value, true);
-    else if (audioRef.current && Number.isFinite(audioRef.current.duration))
-      audioRef.current.currentTime = Math.min(audioRef.current.duration, Math.max(0, value));
-    setCurrentTime(value);
-  }
-
-  function closePanel() {
-    if (isYoutube) { youtubePlayer.current?.pauseVideo(); setPlaying(false); setLoading(false); }
-    setExpanded(false);
+    const audio = audioRef.current;
+    if (!audio || !Number.isFinite(audio.duration)) return;
+    audio.currentTime = Math.min(audio.duration, Math.max(0, value));
+    setCurrentTime(audio.currentTime);
   }
 
   function toggleMinimized() {
-    setMinimized((value) => {
-      const next = !value;
-      writePref(PREF.minimized, String(next));
-      if (next) { if (isYoutube) { youtubePlayer.current?.pauseVideo(); setPlaying(false); setLoading(false); } setExpanded(false); }
-      return next;
-    });
+    const next = !minimized;
+    setMinimized(next);
+    writePref(PREF.minimized, String(next));
+    if (next) setExpanded(false);
   }
 
   function changeVolume(value: number) {
@@ -336,12 +212,11 @@ export default function MusicPlayer() {
             <div><span className="sb-music-kicker">SAVEBENCH AUDIO</span><span className="sb-music-local">PLAYLIST · {tracks.length} TRACKS</span></div>
             <button type="button" className="sb-music-icon-button" onClick={toggleMinimized} aria-label="Minimize music player"><ChevronDown /></button>
           </div>
-          <div className="sb-music-art" hidden={isYoutube} aria-hidden="true">
+          <div className="sb-music-art" aria-hidden="true">
             <span className="sb-music-orbit sb-music-orbit-one" /><span className="sb-music-orbit sb-music-orbit-two" />
             {track.image ? <img className="sb-music-art-img" src={track.image} alt="" /> : <span className="sb-music-art-center"><ListMusic /></span>}
             <span className="sb-music-art-index">{String(index + 1).padStart(2, "0")} / {String(tracks.length).padStart(2, "0")}</span>
           </div>
-          <div className="sb-music-youtube" hidden={!isYoutube}><div ref={youtubeHost} /></div>
           <div className="sb-music-track-head"><div><h2>{track.title}</h2><p>{track.artist}</p></div><span className={`sb-music-live ${playing ? "is-live" : ""}`} aria-label={playing ? "Playing" : loading ? "Loading" : "Paused"}><i /><i /><i /><i /></span></div>
           <div className="sb-music-seeker">
             <label className="sb-music-sr-only" htmlFor="sb-music-seek">Track position</label>
@@ -375,11 +250,10 @@ export default function MusicPlayer() {
             {tracks.map((item, index) => {
               const isCurrent = index === trackIndex;
               return (
-                <li key={item.src || item.youtubeId || item.title}>
-                  <button type="button" className={isCurrent ? "is-current" : ""} aria-current={isCurrent ? "true" : undefined} onClick={() => void selectTrack(index, true)}>
+                <li key={item.src || item.title}>
+                  <button type="button" className={isCurrent ? "is-current" : ""} aria-current={isCurrent ? "true" : undefined} onClick={() => selectTrack(index)}>
                     {item.image ? <img className="sb-music-track-thumb" src={item.image} alt="" loading="lazy" /> : <span className="sb-music-track-number">{String(index + 1).padStart(2, "0")}</span>}
                     <span><strong>{item.title}</strong><small>{item.artist}</small></span>
-                    {item.youtubeId ? <span className="sb-music-youtube-badge">YT</span> : null}
                     {isCurrent && playing ? <span className="sb-music-playing-label">PLAYING</span> : null}
                   </button>
                 </li>
@@ -387,7 +261,6 @@ export default function MusicPlayer() {
             })}
           </ol>
           {error ? <p className="sb-music-error" role="status">{error}</p> : null}
-          {isYoutube ? <a className="sb-music-watch" href={"https://www.youtube.com/watch?v=" + track.youtubeId} target="_blank" rel="noreferrer">Open on YouTube</a> : null}
         </div>
       {minimized ? (
         <button type="button" className="sb-music-pill" onClick={() => setMinimized(false)} aria-label="Open music player">
@@ -401,7 +274,7 @@ export default function MusicPlayer() {
           <div className="sb-music-dock-mark" aria-hidden="true">{track.image ? <img className="sb-music-dock-thumb" src={track.image} alt="" /> : <ListMusic />}</div>
           <div className="sb-music-dock-copy"><strong>{track.title}</strong><small>{playing ? "Playing" : loading ? "Loading" : "Paused"}</small></div>
           <button type="button" className="sb-music-dock-play" onClick={togglePlayback} aria-label={playing ? "Pause" : loading ? "Loading audio" : "Play"} disabled={loading}>{playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}</button>
-          <button type="button" className="sb-music-dock-open" onClick={() => expanded ? closePanel() : setExpanded(true)} aria-label={expanded ? "Close player details" : "Open player details"} aria-expanded={expanded}>{expanded ? <X /> : <ChevronUp />}</button>
+          <button type="button" className="sb-music-dock-open" onClick={() => setExpanded(value => !value)} aria-label={expanded ? "Close player details" : "Open player details"} aria-expanded={expanded}>{expanded ? <X /> : <ChevronUp />}</button>
         </div>
       )}
     </section>
