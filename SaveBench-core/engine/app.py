@@ -4433,32 +4433,52 @@ def job_pair():
         opts['announceAfter'] = reach_out_after()
     if G.holds():               # GitHub #253: a PS5 that gives up on slow keys doesn't end the pairing (dt_pair keyRetry)
         opts['keyRetry'] = min(G.hold_limit(), QUEUE_WAIT_MAX * 60)
-    t0 = time.monotonic()
-    p = spawn(['poc.dt_pair', '-'], env=oracle_env(), stdin_text=json.dumps(opts) + '\n')
-    stage('pair_waiting_console')
-    ok = False
-    for line in p.stdout:
-        line = line.strip(); log(line)
+    log('Pairing starting for console %s (%s), firmware %s' % (c.get('name') or 'PS5', c['host'], c.get('firmware', 'unknown')))
+    for try_num in range(6):    # retry when GarlicSaves rate limits; Velocity failures fall through to GarlicSaves
+        t0 = time.monotonic()
+        p = spawn(['poc.dt_pair', '-'], env=oracle_env(), stdin_text=json.dumps(opts) + '\n')
+        stage('pair_waiting_console')
+        ok = False
         try:
-            ev = json.loads(line)
-        except ValueError:
-            continue
-        if ev.get('type') == 'status' and 'connected' in ev.get('message', ''):
-            stage('pair_reading')
-        if ev.get('type') == 'keywait':         # the PS5 gave up on slow keys: the page asks for Save Garage Pairing again
-            with LOCK:
-                JOB['queueWait'] = {'since': (JOB.get('queueWait') or {}).get('since') or t0}
-            stage('pair_key_retry')
-        if ev.get('type') == 'paired':
-            ok = True
-        if ev.get('type') == 'error':
-            refused_key_request(t0)             # GarlicSaves turned the sign-in down: say so, not just "pairing failed"
-            raise Fail('pair_failed', ev.get('message'))
-    p.wait()
-    if not ok:
-        refused_key_request(t0)
-        raise Fail('pair_failed')
-    refresh_paired(); stage('paired')
+            for line in p.stdout:
+                line = line.strip(); log(line)
+                try:
+                    ev = json.loads(line)
+                except ValueError:
+                    continue
+                if ev.get('type') == 'status' and 'connected' in ev.get('message', ''):
+                    stage('pair_reading')
+                if ev.get('type') == 'keywait':         # the PS5 gave up on slow keys: the page asks for Save Garage Pairing again
+                    with LOCK:
+                        JOB['queueWait'] = {'since': (JOB.get('queueWait') or {}).get('since') or t0}
+                    stage('pair_key_retry')
+                if ev.get('type') == 'paired':
+                    ok = True
+                if ev.get('type') == 'error':
+                    refused_key_request(t0)             # GarlicSaves turned the sign-in down: say so, not just "pairing failed"
+                    raise Fail('pair_failed', ev.get('message'))
+        except Fail as e:
+            if e.code == 'key_rate_limited' and try_num < 5:
+                wait = G.limit_left() or KEY_LIMIT_WAIT
+                log('Pairing was rate limited by GarlicSaves; waiting %d s before retry (%d/6)' % (math.ceil(wait), try_num + 1))
+                stage('key_rate_wait')
+                try:
+                    p.terminate()
+                except Exception:
+                    pass
+                if pause(wait):
+                    raise Fail('cancelled', 'Pairing cancelled during rate limit wait')
+                continue
+            raise
+        p.wait()
+        if ok:
+            refresh_paired(); stage('paired')
+            log('Pairing complete for console %s' % (c.get('name') or 'PS5'))
+            return
+        if not ok:
+            refused_key_request(t0)
+            raise Fail('pair_failed')
+    raise Fail('pair_failed')
 
 
 def sfo_fields(path):
@@ -7051,6 +7071,8 @@ def job_download(reuse=False):
             wait = G.limit_left()
             if not G.limited():
                 wait = 0
+            if wait is None or wait <= 0:
+                wait = KEY_LIMIT_WAIT
             log('Download key request was rate limited by GarlicSaves; waiting for the limit to clear before retrying'
                 + (' in %d s' % math.ceil(wait) if wait > 0 else ' now'))
             stage('key_rate_wait')
