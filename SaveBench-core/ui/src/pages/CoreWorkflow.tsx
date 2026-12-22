@@ -386,6 +386,9 @@ function PairScreen({
           {state?.pairingStatus === "previous" ? (
             <div className="cw-hint cw-hint-warn">This console has an older pairing. Pair it again for the current system software.</div>
           ) : null}
+          {state?.job?.kind === "pair" && state.job.stage === "pair_key_retry" ? (
+            <div className="cw-hint cw-hint-warn">The PS5 gave up waiting for its transfer keys. Keep the PS5 awake on its home screen and retry pairing below.</div>
+          ) : null}
           <ol className="cw-pair-steps">
             <li><span>1</span><div><strong>Start pairing here.</strong><p>SaveBench opens the multi-adapter pairing listener for your console.</p></div></li>
             <li><span>2</span><div><strong>On PS5, open Settings → System Software → Data Transfer.</strong><p>Choose the “SaveBench Pairing” entry when it appears.</p></div></li>
@@ -402,7 +405,15 @@ function PairScreen({
               </Button>
             )}
             {state?.job?.kind === "pair" && state.job.status === "running" ? (
-              <Button variant="ghost" onClick={() => void onRun("/api/cancel", {}, "Pairing cancelled.")}>Cancel pairing</Button>
+              <>
+                {state.job.stage === "pair_key_retry" ? (
+                  <Button variant="secondary" onClick={() => void onRun("/api/pair", {}, "Pairing retry started.")}>
+                    <RefreshCw className="size-4 cw-spin" /> Retry pairing
+                  </Button>
+                ) : (
+                  <Button variant="ghost" onClick={() => void onRun("/api/cancel", {}, "Pairing cancelled.")}>Cancel pairing</Button>
+                )}
+              </>
             ) : null}
             {state?.paired ? (
               <Button variant="destructive" disabled={busy} onClick={() => setConfirmForget(true)}>Forget pairing</Button>
