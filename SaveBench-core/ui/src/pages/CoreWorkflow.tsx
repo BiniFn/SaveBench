@@ -333,7 +333,8 @@ function PairScreen({
   const [confirmForget, setConfirmForget] = useState(false);
   const [fw, setFw] = useState<FirewallStatus | null>(null);
   const signedIn = Boolean(state?.garlic?.signedIn || state?.ownPs5?.alone);
-  const ready = Boolean(state?.console && signedIn);
+  const keyRefused = Boolean(state?.garlic?.refused);
+  const ready = Boolean(state?.console && signedIn && !keyRefused);
 
   const checkFirewall = async () => {
     try {
@@ -373,6 +374,13 @@ function PairScreen({
               <KeyRound />
               <div><strong>Sign in first</strong><p>Pairing needs GarlicSaves or an enabled own-PS5 worker.</p></div>
               <Button size="sm" variant="secondary" onClick={() => onNavigate("signin")}>Sign in <ArrowRight className="size-3.5" /></Button>
+            </div>
+          ) : null}
+          {keyRefused ? (
+            <div className="cw-prerequisite cw-prerequisite-warn">
+              <CircleAlert />
+              <div><strong>Sign-in key was refused by GarlicSaves</strong><p>Your saved GarlicSaves key is no longer accepted. Sign in again to restore pairing and downloads.</p></div>
+              <Button size="sm" variant="secondary" onClick={() => onNavigate("signin")}>Sign in again <ArrowRight className="size-3.5" /></Button>
             </div>
           ) : null}
           {state?.pairingStatus === "previous" ? (
@@ -483,7 +491,7 @@ function DownloadScreen({
   const { push } = useToast();
   const [reuse, setReuse] = useState(true);
   const [confirmReplace, setConfirmReplace] = useState(false);
-  const canDownload = Boolean(state?.console && state?.paired && (state?.garlic?.signedIn || state?.ownPs5?.alone));
+  const canDownload = Boolean(state?.console && state?.paired && (state?.garlic?.signedIn || state?.ownPs5?.alone) && !state?.garlic?.refused);
   const chooseAccounts = state?.job?.stage === "choose_account" && state.job.accounts?.length ? state.job.accounts : null;
 
   const startDownload = () => {
@@ -528,6 +536,12 @@ function DownloadScreen({
             <div className="cw-prerequisite">
               <KeyRound /><div><strong>Sign in to GarlicSaves</strong><p>Download and save decryption require a service sign-in or own PS5 worker.</p></div>
               <Button size="sm" variant="secondary" onClick={() => onNavigate("signin")}>Sign in <ArrowRight className="size-3.5" /></Button>
+            </div>
+          ) : null}
+          {state?.garlic?.refused ? (
+            <div className="cw-prerequisite cw-prerequisite-warn">
+              <CircleAlert /><div><strong>Sign-in key was refused by GarlicSaves</strong><p>Your saved GarlicSaves key is no longer accepted. Sign in again to restore downloads.</p></div>
+              <Button size="sm" variant="secondary" onClick={() => onNavigate("signin")}>Sign in again <ArrowRight className="size-3.5" /></Button>
             </div>
           ) : null}
 
