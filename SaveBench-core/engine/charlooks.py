@@ -883,10 +883,11 @@ LOOK_NOTES[('jason', 'drequan')] = {
 # so the row names it alongside the hand mark. Still display only; the look writes the same bytes.
 LOOK_NOTES[('lucia', 'vicki')] = {
     'tattoos': frozenset(),
-    'note': 'Vicki now comes with her own skin, so her tattoos carry over, and her hair is written as her own magenta '
-            'and black two-tone, the way her confirmed save holds it, instead of coming out blonde. This is as close to '
-            'Vicki as the save data allows (the two-tone is not tested on a console yet). To take everything off again, '
-            'put Lucia’s own look back. Thanks to dari.anis for testing this with us and sticking with it.'}
+    'note': 'Vicki is written with her own skin and her own magenta and black two-tone hair, the way her confirmed save '
+            'holds it, so her tattoos carry over instead of her loading blonde. This is experimental and console '
+            'dependent: it is not tested on every console, and on some you may still see her blonde with no tattoos. To '
+            'take everything off again, put Lucia’s own look back. Thanks to dari.anis for testing this with us and '
+            'sticking with it.'}
 # 1.63.0 (mandydecal; GitHub #424, EstVsq): the two skin decals Mandy's make-up carries (bdee046e and a28df068, a mark
 # on the right hand among them). The community Mandy save and the Lucia looks built on it (Mandy, Sexyy Red, Valentina,
 # Vicki and Nicole) draw them in the Face and make-up part, in the look records' face group, not as tattoo kits (their
@@ -1716,7 +1717,7 @@ def _text(kits):
 
 
 def _choice(who, c):
-    if not isinstance(c, dict) or set(c) - {'preset', 'parts', 'restore', 'shape', 'size', 'ownSkin', 'addPieces', 'redraw', 'custom', 'hashes', 'resetShape'} or ('preset' in c and 'restore' in c):
+    if not isinstance(c, dict) or set(c) - {'preset', 'parts', 'restore', 'shape', 'size', 'ownSkin', 'omitMandyDecals', 'addPieces', 'redraw', 'custom', 'hashes', 'resetShape'} or ('preset' in c and 'restore' in c):
         raise fl.FeatureError('bad_request', who)
     if 'resetShape' in c:                          # BODY SLIDERS reset (resetsliders-164): take every slider kit out, alone
         if c['resetShape'] is not True or set(c) - {'resetShape'}:
@@ -1731,6 +1732,9 @@ def _choice(who, c):
         if set(c) - {'custom', 'hashes'}:
             raise fl.FeatureError('bad_request', who)
         return ('custom', AH().entries(who, c['custom']), None, None, None, hashes)
+    if 'omitMandyDecals' in c and (not isinstance(c['omitMandyDecals'], bool)
+                                    or (who, c.get('preset')) != ('lucia', 'mandy')):
+        raise fl.FeatureError('bad_request', who)
     if 'ownSkin' in c and (not isinstance(c['ownSkin'], bool) or 'preset' not in c):     # 1.60.0 (npcskin)
         raise fl.FeatureError('bad_request', who)
     if 'addPieces' in c and (not isinstance(c['addPieces'], bool) or 'preset' not in c):  # 1.62.0 (nikoraid)
@@ -1799,6 +1803,13 @@ def _choice(who, c):
         if not own_skin_strips(p):    # (1.63.0 lucskintoggle: a confirmed look too, an opt-in; off it writes as before)
             raise fl.FeatureError('bad_request', who)
         p = own_skin(p)               # (the parts stay the look's: a body of hands and feet only still gives hers back)
+    if c.get('omitMandyDecals'):
+        # GitHub #424: the mark on the right hand is one of the two make-up decals the community Mandy save brings
+        # (MAKEUP_DECALS), not a tattoo Lucia owns. An opt-in: only this pick's copy of the look leaves them out, and
+        # off it writes the confirmed look as before. The body decal and the worn kits stay.
+        if 'face' not in parts:
+            raise fl.FeatureError('bad_request', who)
+        p = {**p, 'omitMandyDecals': True, 'face': [x for x in p['face'] if x[0] not in MAKEUP_DECALS]}
     if c.get('addPieces'):            # 1.62.0 (nikoraid): a recipe look's other pieces too, for a look with them only
         if not recipe_of(p) or (who, pid) not in RECIPE_PIECES:
             raise fl.FeatureError('bad_request', who)
@@ -2596,9 +2607,17 @@ def extras(t, who, choice):
         out.append((span[0], span[1], _text(new)))
         info['worn'] = new
     # the worn record's pieces that take a cache entry: the look's, never the player's own facial hair (1.59.0: a
-    # look's brows can be a barber beard's kit, a2793f3a among them, and the game writes no entry for his own)
+    # look's brows can be a barber beard's kit, a2793f3a among them, and the game writes no entry for his own).
+    # 1.67.0 (looksfix-167): nor any other kit of the player's own. The game writes no cache entry for a kit that is the
+    # player's own (module docstring, "the player's own kits get no entry here"), so one must never be drawn here on its
+    # own account. This only ever mattered once an own kit entered ALL_CACHE: the 1.66.0 eyecolour work registered
+    # Lucia's own eye kit 9b098d4e (and Jason's 90355d25) as a curated eye-colour option, so a pure "put back the own
+    # look" restore, whose worn record holds that own eye kit, was adding its entry to an empty cache slot and growing
+    # the save. A look's own worn piece (look_worn) still keeps its entry, and the eyecolour/npcwear features write
+    # their entries through their own holes-only paths, not this one, so a real eye-colour swap or NPC garment is
+    # unaffected.
     look_worn = {k for k, _ in arg[0].get('worn') or []} if kind == 'preset' else set()
-    drawn = [x for x in new if x[0] in look_worn or not grooming(who, x[0])]
+    drawn = [x for x in new if x[0] in look_worn or (not grooming(who, x[0]) and x[0] not in C.OWN[who])]
     looked = []                         # a working save's look kits it has a cache entry for but doesn't wear (1.58.0)
     if kind == 'preset' and arg[0].get('cw'):
         mine = {k: g for g in GROUPS for k, _ in arg[0][g]}
@@ -3309,6 +3328,8 @@ def apply(b, choice):
                                        label, ', '.join('0x%s' % k for k in bare), P.NAME[who],
                                        'it' if len(bare) == 1 else 'them', 'that hash' if len(bare) == 1 else 'those hashes',
                                        'it' if len(bare) == 1 else 'them'))
+        if kind == 'preset' and arg[0].get('omitMandyDecals'):
+            log[-1]['omitMandyDecals'] = True
         if kind == 'preset' and arg[0].get('ownSkin'):     # 1.60.0 (npcskin): the player's own skin kept
             log[-1]['ownSkin'] = True
         if kind == 'preset' and look_pieces(arg[0], arg[1]):   # 1.60.0 (kodakchain): a look's own pieces worn too

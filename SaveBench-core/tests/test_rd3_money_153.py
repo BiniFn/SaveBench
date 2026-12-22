@@ -27,8 +27,9 @@ def between(a, b):
 class InsideTheSections(unittest.TestCase):
     def test_money_keeps_every_control(self):
         money = between('  function panelMoney(s) {', '  // ticking the bank')
+        # bankFace (the BuckMe card face) is the Overview's bank visual now; Money shows the bank as its big mg3-main card
         for hook in ('data-stacks=', 'data-act="fill"', 'data-act="unstick"', 'data-act="unstack"', 'data-act="repair"',
-                     'data-act="repair-undo"', 'data-act="mg3-add"', 'exp-switch', "kind: 'money'", 'bankFace('):
+                     'data-act="repair-undo"', 'data-act="mg3-add"', 'exp-switch', "kind: 'money'", 'mg3-main'):
             self.assertIn(hook, money, hook)
         for name in ('Bank account', 'Family Savings', 'Bed stash', 'BuckMe pending'):   # Find a feature lands on these
             self.assertIn(f"'{name}'", money)

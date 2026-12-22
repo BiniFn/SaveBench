@@ -783,9 +783,14 @@ const FACE_NOTE = 'Point at a face, tap it or move to it with Tab to see it bigg
 // the host's 'aka' (Freddie Gibbs)
 const CHARS_PAGE = 24;
 const fold = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+// 1.67.0 (safeitems): see ui/app.js. Typing the game's internal model name finds a look even when Save Garage holds
+// only the model's hash (a "ped_<hash>" look): the typed word is hashed (joaat) the same way, through the same
+// SGNpcFaces.key the face pictures use, and matched against that hash. The name and hash still match as plain text.
+const chModelKey = v => (globalThis.SGNpcFaces ? globalThis.SGNpcFaces.key(v) : '');
+const chModelHit = (model, w) => { const k = model && chModelKey(w); return !!k && k === chModelKey(model); };
 function charsFind(list, q) {
   const words = fold(q).split(/\s+/).filter(Boolean);
-  return words.length ? list.filter(p => words.every(x => fold(`${p.name} ${p.aka || ''} ${p.model || ''}`).includes(x))) : list;
+  return words.length ? list.filter(p => words.every(x => fold(`${p.name} ${p.aka || ''} ${p.model || ''}`).includes(x) || chModelHit(p.model, x))) : list;
 }
 let charsTimer = 0;
 function charsSearch(ctx, el) {

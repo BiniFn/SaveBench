@@ -7,7 +7,7 @@ account is never failed over to Velocity (it stays on GarlicSaves). These tests 
   * with auto mode enabled, Velocity is a member of the crypt chain (engine/app._crypt_fallback), a real velocity.VelocityCrypt;
   * a non-priority user whose GarlicSaves try fails over (the chain is asked) routes to Velocity;
   * a Priority account's chain offers no Velocity fallback (any_allowed False), so it stays on GarlicSaves; an unknown
-    priority state is treated the same (conservative);
+    priority state DOES fail over (1.67.0 queueclosed-167: only a confirmed Priority account is kept off Velocity);
   * with the failover off (SAVEGARAGE_VELOCITY=off) and no pool, the chain is exactly today's (byte-for-byte #200);
   * a Velocity-decrypted folder lacking chives.dat makes the chives.dat-dependent export gate refuse cleanly, no crash.
 """
@@ -135,9 +135,9 @@ class PriorityGuard(unittest.TestCase):
         with patch.object(app, 'account_priority', lambda: False):
             self.assertTrue(app.velocity_allowed())
         with patch.object(app, 'account_priority', lambda: True):
-            self.assertFalse(app.velocity_allowed())                    # a Priority account: never Velocity
+            self.assertFalse(app.velocity_allowed())                    # a confirmed Priority account: never Velocity
         with patch.object(app, 'account_priority', lambda: None):
-            self.assertFalse(app.velocity_allowed())                    # unknown: conservative, never Velocity
+            self.assertTrue(app.velocity_allowed())                     # 1.67.0: unknown now fails over (queueclosed-167)
 
     def test_gate_error_counts_as_no(self):
         def boom():
@@ -166,15 +166,16 @@ class PriorityGuard(unittest.TestCase):
         self.assertEqual((velo.calls, backup.calls), ([], ['encrypt']))  # priority went past Velocity to the backup
 
     def test_priority_only_chain_offers_no_fallback(self):
-        # the realistic source build: the chain is Velocity alone. A Priority (or unknown) account then has no fallback
-        # at all, so garlic.FailoverGarlic keeps the job on GarlicSaves (allowed=any_allowed is False).
+        # the realistic source build: the chain is Velocity alone. Only a CONFIRMED Priority account then has no
+        # fallback (garlic.FailoverGarlic keeps the job on GarlicSaves, allowed=any_allowed is False). A non-Priority
+        # account and, from 1.67.0 (queueclosed-167), an unknown one both get the Velocity fallback.
         cf = app._crypt_fallback(None, None)
         with patch.object(app, 'account_priority', lambda: False):
             self.assertTrue(cf.any_allowed())
         with patch.object(app, 'account_priority', lambda: True):
             self.assertFalse(cf.any_allowed())
         with patch.object(app, 'account_priority', lambda: None):
-            self.assertFalse(cf.any_allowed())
+            self.assertTrue(cf.any_allowed())                          # 1.67.0: unknown now fails over
 
 
 class FailoverOff(unittest.TestCase):

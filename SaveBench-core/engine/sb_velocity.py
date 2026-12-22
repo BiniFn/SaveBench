@@ -35,8 +35,8 @@ Limitations (verified by inspection, not by hardware):
   Hardware-verified states are only reported when a real console returns them; no fake hardware
   verification is ever produced.
 * GarlicTransfer remains a separate desktop companion for PS5 Data Transfer download/upload and
-  is not conflated with Velocity save processing. GarlicSaves remains the default provider for
-  save encryption/decryption/resign; Velocity save-crypt failover is opt-in.
+  is not conflated with Velocity save processing. GarlicSaves remains the primary provider for
+  save encryption/decryption/resign; Velocity is the Automatic Mode fallback when GarlicSaves is busy.
 """
 import email.utils
 import hashlib

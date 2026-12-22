@@ -34,7 +34,7 @@ def between(a, b):
 class PeopleSections(unittest.TestCase):
     def test_lucia_and_jason_side_by_side(self):
         world = between('  function panelWorld(s) {', '  // ---- shared by the people')
-        self.assertIn('<h2>Lucia and Jason</h2>', world)
+        self.assertIn('<h2 class="mx-title">Lucia and Jason</h2>', world)
         chars = between('  function characterGroups(s) {', '  // strength, cardio and focus')
         self.assertIn('class="pp3-switch" role="group"', chars)
         self.assertIn('data-act="pp3-who"', chars)

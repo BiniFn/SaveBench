@@ -75,7 +75,7 @@ K_LABEL = '$0xce95106e'                                         # a SavedOutfits
 BASE = P.KIT_BASE
 WHO = ('lucia', 'jason')
 OUTFIT_SLOTS = frozenset(int(x, 16) for x in D.OUTFIT_SLOTS)  # the 11 saved-outfit slots (never the outfit being worn here)
-_JTAG = re.compile(r'^(?:0x)?([0-9a-fA-F]{1,8})$')
+_JTAG = re.compile(r'^(?:0[xX])?([0-9a-fA-F]{1,8})$')     # a leading 0x/0X is optional and case-insensitive (GitHub #312)
 
 # slot hash -> its slotid_ name: the game's names the app knows, plus the gloves slot, whose name isn't in the game
 # text lists but is the joaat of 'slotid_wardrobe_gloves' (f5da1b9e): both catalogue gloves sit at exactly that hash

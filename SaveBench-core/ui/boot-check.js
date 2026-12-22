@@ -178,7 +178,7 @@
   // inline styles for the card when the stylesheets didn't load (the page's policy allows style attributes)
   var BARE = {
     cover: 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;overflow:auto;margin:0;padding:24px 16px;' +
-      'box-sizing:border-box;background:#100f27;color:#f8f0e8;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;text-align:start',
+      'box-sizing:border-box;background:#0a0a0e;color:#f8f0e8;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;text-align:start',
     box: 'max-width:44rem;margin:0 auto;padding:20px 24px;border:1px solid rgba(243,65,60,.55);border-radius:14px;background:#1b1940',
     h2: 'margin:0 0 8px;font-size:1.5rem;line-height:1.25;font-weight:700;color:#ffffff',
     p: 'margin:10px 0 0;color:#e4dcef',

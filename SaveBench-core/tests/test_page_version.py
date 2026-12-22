@@ -48,6 +48,20 @@ class ServedPage(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(headers.get('Cache-Control'), 'no-store')
         html = body.decode('utf-8')
+        built_index = ROOT / 'ui' / 'dist' / 'index.html'
+        if built_index.is_file():
+            # The production shell uses Vite's content-hashed files under /app/, served by this Python handler.
+            # The compatibility document retains the query-versioned assets checked below when no bundle is built.
+            urls = re.findall(r'<(?:script|link)\b[^>]*\b(?:src|href)="([^"?#]+\.(?:js|css)(?:\?[^\"]*)?)"', html)
+            self.assertTrue(urls, html)
+            self.assertTrue(all(u.startswith('/app/assets/') for u in urls), urls)
+            for u in urls:
+                asset_status, asset_headers, _ = get(u)
+                self.assertEqual((asset_status, asset_headers.get('Cache-Control')), (200, 'no-store'), u)
+            legacy_status, _, legacy = get('/legacy.html')
+            self.assertEqual(legacy_status, 200)
+            self.assertIn('shell-bridge.js', legacy.decode('utf-8'))
+            return
         urls = re.findall(r'<(?:script|link)\b[^>]*\b(?:src|href)="([^"]+\.(?:js|css)(?:\?[^"]*)?)"', html)
         self.assertTrue(any(u.startswith('app.js') for u in urls), urls)
         for u in urls:

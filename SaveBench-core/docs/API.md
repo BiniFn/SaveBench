@@ -79,7 +79,7 @@ The whole app state, polled about once a second by the UI.
   "skipped": [{"file": "sdimg_SAVEDATASARC0003", "subtitle": "Mission name", "why": "damaged", "savedAt": "2026-11-23T16:50:01Z" | null}],   // story saves left out: "damaged", "decrypt", "layout" or "empty" (1.53.0)
   "users": [{"id": "1447854d", "name": "Name"}],   // the users of the PS5 the session came from (its transfer data)
   "fileCount": 11,                                    // saves of the downloaded account, all of which go back to the PS5
-  "version": "1.66.0",
+  "version": "1.67.0",
   "canQuit": false,                                   // true in the desktop builds
   "update": {"auto": true, "mode": "install", "why": null, "flavour": "windows", "status": "ready", "current": "1.30.0",
              "latest": "1.30.1", "error": null, "progress": null, "total": null, "checked": 1795651200, "installed": null,
@@ -769,7 +769,8 @@ untested kinds that can). `plates` says how a plate is laid out: `length` 8,
 Each vehicle also has `appName` (its name in the phone's vehicle app, Scooter Bros: the two words of `NameOptions1`
 and `NameOptions2` joined, such as `Dream Car`, or `null`), `nameWords` (those two columns as 8 hex, `00000000` for no
 word), `shareable` and `shareWhy` (whether it can be shared as a vehicle code, and the code why not:
-`share_not_parked`, `read_only`, `vehicle_active`, `share_no_record`, `model_held_back`, `share_edition_car`; see
+`share_not_parked`, `read_only`, `vehicle_active`, `share_no_record`, `record_shared`, `share_unsupported`,
+`share_foreign_row`, `share_wrong_part`, `model_held_back`, `share_edition_car`; see
 [vehicle-share.md](vehicle-share.md)). `appNames` lists the app's 119 name words in the game's order (`{hash, text,
 list}`, `list` `first` or `last`) and `share` says the feature is `experimental` and `tested` (two cars on one PS5;
 [vehicle-share.md](vehicle-share.md), "PS5 test").
@@ -3342,11 +3343,13 @@ Nothing is written; the page stages the change through the route's own edit and 
   and paint finish (the Garage edit's `mods` and `finishes`). A refusal is `{refused, detail}` (`preset_read_only`,
   `preset_empty`, `preset_gone`, `preset_not_kept`, `bad_preset`, `bad_request`, `stale_item`).
 - `POST /api/garage/share {"file", "key": "<record id>"}` or `{"file", "keys": [...]}` (1 to 40) makes vehicle share codes of
-  parked cars of that save (engine/vehicleshare.py; [vehicle-share.md](vehicle-share.md)). It returns `{"cars": [{car, code,
+  parked cars and personal or phone-list vehicles with a unique matching record (see [vehicle-share.md](vehicle-share.md)).
+  For a vehicle outside a garage, `spot` is null and `tested` is false for the response. It returns `{"cars": [{car, code,
   key, model, label, plate, appName, length, tablesLength, plainLength, base, dropped, spot}], "file": "<the text of a
-  .sgvehicle.json holding them all>", "fileExt", "experimental": true, "tested": true}` or `{refused, detail}` (`stale_item`,
+  .sgvehicle.json holding them all>", "fileExt", "experimental": true, "tested": boolean}` or `{refused, detail}` (`stale_item`,
   `share_not_parked`, `read_only`, `vehicle_active`, `share_no_record`, `record_shared`, `model_held_back`,
-  `share_edition_car`, `share_unsupported`, `bad_request`). `dropped` counts what was left out (`trackerWords`,
+  `share_edition_car`, `share_unsupported`, `share_foreign_row`, `share_wrong_part`, `bad_request`).
+  `dropped` counts what was left out (`trackerWords`,
   `trackerRows`, `marker`, `plateWords`, `cargoRows`, and since 1.58.0 `spec`: 1 for a record on a spec that is neither the
   model's base nor its police spec, which goes in on the base spec). A car whose record is on its model's police spec
   carries `"spec": "police"` (1.58.0). `code` is SGV2 (1.57.0); `length` is its length, `tablesLength`
@@ -3456,15 +3459,15 @@ without `"confirmed": true`), `bad_request` (an unknown action or folder), and t
 
 ## SaveBench endpoints
 
-SaveBench adds the following local-only endpoints on top of Save Garage `1.66.0`. All `POST` and `DELETE` endpoints below enforce a
+SaveBench adds the following local-only endpoints on top of Save Garage `1.67.0`. All `POST` and `DELETE` endpoints below enforce a
 loopback client address and an exact same-`Host` `http://` `Origin` header (`403 forbidden` otherwise).
 
 | Method & Path | Purpose |
 |---|---|
-| `GET /api/sb/info` | Returns SaveBench brand, `coreVersion` (`1.66.0`), `savebenchVersion` (`2.0.0`), `astraxoPort` (`2.1.14`), `garlicTransferVersion` (`0.4.30`), attribution strings, and enabled feature flags (`dualProviders`, `providersDashboard`, `velocityDashboard`). |
+| `GET /api/sb/info` | Returns SaveBench brand, `coreVersion` (`1.67.0`), `savebenchVersion` (`2.0.0`), `astraxoPort` (`2.1.14`), `garlicTransferVersion` (`0.4.30`), attribution strings, and enabled feature flags (`dualProviders`, `providersDashboard`, `velocityDashboard`). |
 | `GET /api/sb/providers` / `GET /api/sb/providers/status` | Full dual-provider snapshot: active/effective mode, preferred/active provider, provider health/queue/latency/counts, capability matrix, tracked jobs, local queue, recent failures, failover history, and redacted activity log. |
 | `GET /api/sb/providers/capabilities` | Capability matrix for GarlicSaves and Velocity plus sidecar metadata rules (`chives.dat`, `chives.json`, `PS5IMAGE`) and GarlicTransfer companion note. |
-| `GET/POST /api/sb/providers/settings` | Read or persist `mode` (`garlic_only`, `velocity_only`, `auto`), `primary` (`garlic`, `velocity`), `velocityTransferKeys` (default `true`: use Velocity `pairing-keys` for PS5 pairing, download/refresh, and upload transfer keys; handshake/IP/`host_id` only, never save files), `velocityCryptEnabled` (default `false`: optional save crypt via Velocity in `auto` mode; GarlicSaves handles save encrypt/decrypt/resign by default), `queueWhenUnavailable`, and `respectPriorityGuard`. Rebuilds live backend chain immediately. |
+| `GET/POST /api/sb/providers/settings` | Read or persist `mode` (default `auto`; `garlic_only`, `velocity_only`, `auto`), `primary` (`garlic`, `velocity`), `velocityTransferKeys` (default `true`: use Velocity `pairing-keys` for PS5 pairing, download/refresh, and upload transfer keys; handshake/IP/`host_id` only, never save files), `velocityCryptEnabled` (default `true`: Velocity save decrypt/encrypt/resign fallback after GarlicSaves is busy or unavailable), `queueWhenUnavailable`, and `respectPriorityGuard` (confirmed Priority stays on GarlicSaves; unknown Priority may fall through in a closed queue). Rebuilds live backend chain immediately. |
 | `POST /api/sb/providers/probe` | Probe `garlic`, `velocity`, or both (`{}`) and update live connection status, queue depth, and response latency. |
 | `POST /api/sb/providers/compat` | Check whether a `provider` supports `operation` for the supplied `saveMeta` sidecars/format. |
 | `GET/POST /api/sb/providers/jobs` | List tracked jobs or submit a dual-provider job with idempotency deduplication, pre-acceptance failover, and local queueing when all compatible providers are unavailable. |
@@ -3483,4 +3486,4 @@ loopback client address and an exact same-`Host` `http://` `Origin` header (`403
 | `POST /api/garlictransfer/launch` | Launches the bundled `GarlicTransfer-upstream` desktop companion via `run-garlictransfer.sh` with `SAVEBENCH_MANAGED=1`. |
 | `POST /api/garlictransfer/open-zip?filename=<name.zip>` | Accepts a raw `.zip` archive (`application/octet-stream`, up to 64 MiB), saves a validated private copy under `<DATA>/garlic-transfer-inbox/`, and launches `GarlicTransfer-upstream` with `SAVEBENCH_OPEN_ZIP` and `SAVEBENCH_MANAGED=1`. |
 
-`GET /api/state` also includes additive field `savebenchVersion` (`"2.0.0"`) while keeping `version` at `"1.66.0"`.
+`GET /api/state` also includes additive field `savebenchVersion` (`"2.0.0"`) while keeping `version` at `"1.67.0"`.

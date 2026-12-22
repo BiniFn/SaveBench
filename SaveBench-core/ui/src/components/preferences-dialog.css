@@ -1,0 +1,36 @@
+.preferences-dialog {
+  width: min(100% - 32px, 620px);
+  max-width: 620px;
+  max-height: min(90vh, 720px);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--foreground);
+  background: var(--card);
+  box-shadow: 0 28px 100px rgb(0 0 0 / .68);
+}
+.preferences-dialog::backdrop { background: rgb(0 0 0 / .68); backdrop-filter: blur(3px); }
+.preferences-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding: 23px 25px 19px; border-bottom: 1px solid var(--border); }
+.preferences-eyebrow { color: var(--muted-foreground); font-size: 9px; font-weight: 650; letter-spacing: .15em; }
+.preferences-heading h2 { margin: 8px 0 5px; font-size: 22px; font-weight: 570; letter-spacing: -.04em; }
+.preferences-heading p { margin: 0; color: var(--muted-foreground); font-size: 12px; }
+.preferences-close { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--border); border-radius: 6px; color: var(--muted-foreground); background: var(--surface-2); cursor: pointer; }
+.preferences-close svg { width: 15px; height: 15px; }
+.preferences-body { display: grid; padding: 6px 25px; }
+.preference-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 17px 0; border-bottom: 1px solid var(--border); }
+.preference-row > span { display: grid; gap: 4px; }
+.preference-row strong { color: var(--foreground); font-size: 12px; font-weight: 560; }
+.preference-row small { color: var(--muted-foreground); font-size: 10px; }
+.preference-row select { min-width: 148px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; color: var(--foreground); background: var(--surface-2); font: inherit; font-size: 11px; }
+.preferences-footer { display: flex; align-items: center; gap: 10px; padding: 15px 25px 20px; }
+.preferences-footer > span { flex: 1; color: var(--muted-foreground); font-size: 10px; }
+.preferences-footer button { min-height: 34px; padding: 0 12px; border: 1px solid var(--border); border-radius: 6px; color: var(--foreground); background: var(--surface-2); font: inherit; font-size: 11px; cursor: pointer; }
+.preferences-footer .preferences-done { border-color: #e7e7e8; color: #161719; background: #e7e7e8; font-weight: 600; }
+.preferences-dialog :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+@media (max-width: 540px) {
+  .preferences-heading, .preferences-body, .preferences-footer { padding-inline: 17px; }
+  .preference-row { align-items: flex-start; flex-direction: column; gap: 9px; }
+  .preference-row select { width: 100%; }
+  .preferences-footer { flex-wrap: wrap; }
+  .preferences-footer > span { min-width: 100%; }
+}

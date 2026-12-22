@@ -1,5 +1,6 @@
 # SaveBench local runtime data and Python environment
 SaveBench-core/.venv/
+SaveBench-core/ui/node_modules/
 SaveBench-core/data/
 SaveBench-core/build_out/
 SaveBench-core/dist/

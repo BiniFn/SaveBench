@@ -1,6 +1,6 @@
 # Vehicle share codes and vehicle files
 
-**Experimental: two shared cars have loaded on one PS5 (see [PS5 test](#ps5-test)).** Save Garage shares one parked car
+**Experimental: two shared cars have loaded on one PS5 (see [PS5 test](#ps5-test)).** Save Garage shares one eligible vehicle
 as a **code** to paste in a chat, or one or more cars as a small **file**. The Garage has a Share button on each car that can be shared (Copy code, Download file)
 and an Import a shared car panel. Everything is self-contained: no server, no network.
 
@@ -189,15 +189,23 @@ A UTF-8 JSON file, named `<something>.sgvehicle.json`, of at most 1 MB:
 
 ## Sharing a car
 
-Only a car **parked in a garage spot** with a record of its own can be shared. Refused, with the reason on the car in
-the Garage list (`shareWhy` in `GET /api/garage`):
+Share reads parked cars and personal or phone-list vehicles with a unique, valid parts record matching the vehicle.
+For a vehicle out in the world, this copies the saved build and any applicable Garage edits. It never parks the
+original, transfers its tracking information or copies its current position or condition. The destination still
+needs an eligible spot or a replacement. Sharing a vehicle outside a garage has no console verification yet.
+
+The Garage list reports refusals in `shareWhy`.
 
 | Code | Why |
 |------|-----|
-| `share_not_parked` | Out in the world, a personal or phone-list car, impounded, or an edition car in its edition garage. Park it in a garage first. |
+| `share_not_parked` | Impounded, in an edition garage or outside a recognized garage or storage location. |
 | `read_only` | A story car in a safehouse's parking, or a record of another model than the row's. |
-| `vehicle_active` | The car the game tracks as being driven. |
+| `vehicle_active` | A garage spot still marked as being driven. A tracked personal or phone-list vehicle may be copied read-only. |
 | `share_no_record` | No record of its own (the game builds one when the car is first parked). |
+| `record_shared` | More than one vehicle or parts record uses this key. |
+| `share_unsupported` | The stored build is malformed or its model does not match the vehicle. |
+| `share_foreign_row` | A row under the stored vehicle is not a valid vehicle part. |
+| `share_wrong_part` | A stored part uses a slot from a different vehicle model. |
 | `model_held_back` | A model Save Garage doesn't add at all (the CR5013 crashed a PS5). |
 
 ## Importing

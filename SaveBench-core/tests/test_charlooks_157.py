@@ -466,7 +466,7 @@ class Page(unittest.TestCase):
           '{0} look pieces from the game’s data', 'outfit of {0} pieces',
           'Put another character’s face, hair and body on Lucia or Jason:', '(Character looks)',
           'This character’s look records in this save aren’t stored the way the game writes them, so their look is left as it is.',
-          'None of this character’s look records in this save holds a face yet. Play past the prologue, save, and try again.',
+          'This save holds no face for this character. If this happened right after a character or NPC swap that looked invisible in the game, the game itself removed the stored face when it saved. A brand new save, from before you get past the prologue, can also have no face yet.',
           'The kept copy of the own look doesn’t match this save any more (the game changed the look since). Use “Put back the look the game gives” instead.',
           'Character looks are experimental: turn on Experimental options in Wardrobe and gear first.']
 

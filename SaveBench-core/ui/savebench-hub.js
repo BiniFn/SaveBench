@@ -300,7 +300,7 @@
   function renderProviders() {
     loadProvidersBoot();
     const data = state.providers;
-    const settings = data?.settings || {mode: 'auto', primary: 'garlic', velocityTransferKeys: true, velocityCryptEnabled: false, queueWhenUnavailable: true, respectPriorityGuard: true};
+    const settings = data?.settings || {mode: 'auto', primary: 'garlic', velocityTransferKeys: true, velocityCryptEnabled: true, queueWhenUnavailable: true, respectPriorityGuard: true};
     const effMode = data?.effectiveMode || settings.mode;
     const provs = data?.providers || {};
     const garlic = provs.garlic || {id: 'garlic', label: 'GarlicSaves', connectionStatus: 'unknown'};
@@ -348,8 +348,8 @@
           <table class="sb-table">
             <thead><tr><th>Service</th><th>Responsibility</th><th>Role in SaveBench</th></tr></thead>
             <tbody>
-              <tr><th>Velocity</th><td>PS5 transfer keys &amp; info</td><td>Primary PS5 pairing, download/refresh, and upload transfer keys (handshake, IP, and host ID only; never save files). Optional save crypt failover is off by default.</td></tr>
-              <tr><th>GarlicSaves</th><td>Save encryption/decryption</td><td>Default PS5 save decrypt, encrypt, and resign engine (with chives.dat template handling).</td></tr>
+              <tr><th>Velocity</th><td>PS5 transfer keys &amp; save crypt fallback</td><td>Primary PS5 pairing, download/refresh, and upload transfer keys (handshake, IP, and host ID only; never save files for key requests). In Automatic Mode, also handles save decrypt, encrypt, and resign when GarlicSaves is busy or unavailable. Save files are sent to api.vty.dev for these operations.</td></tr>
+              <tr><th>GarlicSaves</th><td>Primary save encryption/decryption</td><td>Preferred save decrypt, encrypt, and resign engine (with chives.dat template handling); confirmed Priority accounts stay here.</td></tr>
               <tr><th>Astra XO</th><td>Save editing interface</td><td>Save Doctor, Inventory Inspector, Time Machine, Scene Builder, Game Modes, and workbench tools.</td></tr>
               <tr><th>GarlicTransfer</th><td>Separate transfer companion</td><td>Standalone desktop app for Data Transfer save downloads and uploads.</td></tr>
             </tbody>
@@ -373,14 +373,14 @@
         </div>
         <div class="sb-form-row">
           <div class="sb-field">
-            <label for="sb-prov-primary">Preferred primary for save crypto (Automatic Mode, when Velocity crypt is enabled)</label>
+            <label for="sb-prov-primary">Preferred primary for save crypto in Automatic Mode</label>
             <select id="sb-prov-primary" data-sb-prov-select="primary" ${settings.mode !== 'auto' ? 'disabled' : ''}>
               <option value="garlic" ${settings.primary === 'garlic' ? 'selected' : ''}>GarlicSaves (Default, recommended)</option>
               <option value="velocity" ${settings.primary === 'velocity' ? 'selected' : ''}>Velocity</option>
             </select>
           </div>
           <label class="sb-toggle"><input type="checkbox" data-sb-prov-toggle="velocityTransferKeys" ${settings.velocityTransferKeys !== false ? 'checked' : ''} ${settings.mode !== 'auto' ? 'disabled' : ''}><span>Use Velocity for PS5 transfer keys (pairing, download/refresh, upload; no save files sent)</span></label>
-          <label class="sb-toggle"><input type="checkbox" data-sb-prov-toggle="velocityCryptEnabled" ${settings.velocityCryptEnabled === true ? 'checked' : ''} ${settings.mode !== 'auto' ? 'disabled' : ''}><span>Enable optional Velocity save encrypt/decrypt failover (off by default; sends saves to api.vty.dev)</span></label>
+          <label class="sb-toggle"><input type="checkbox" data-sb-prov-toggle="velocityCryptEnabled" ${settings.velocityCryptEnabled !== false ? 'checked' : ''} ${settings.mode !== 'auto' ? 'disabled' : ''}><span>Allow Velocity save encryption/decryption/resign fallback when GarlicSaves is busy or unavailable (on by default; sends save files to api.vty.dev)</span></label>
           <label class="sb-toggle"><input type="checkbox" data-sb-prov-toggle="queueWhenUnavailable" ${settings.queueWhenUnavailable !== false ? 'checked' : ''}><span>Queue locally when both providers are unavailable</span></label>
           <label class="sb-toggle"><input type="checkbox" data-sb-prov-toggle="respectPriorityGuard" ${settings.respectPriorityGuard !== false ? 'checked' : ''}><span>Keep Garlic Priority accounts off Velocity save-crypt failover</span></label>
         </div>
@@ -395,8 +395,8 @@
       </section>
 
       <div class="sb-grid-2">
-        ${renderProviderCard(garlic, data?.activeProvider, data?.preferredProvider, 'Primary responsibility: save encryption / decryption & resigning (default).')}
-        ${renderProviderCard(velocity, data?.activeProvider, data?.preferredProvider, 'Primary responsibility: PS5 transfer keys (handshake/IP/host ID only) & transfer info; save crypt optional.')}
+        ${renderProviderCard(garlic, data?.activeProvider, data?.preferredProvider, 'Preferred save encryption / decryption & resigning provider; confirmed Priority accounts remain here.')}
+        ${renderProviderCard(velocity, data?.activeProvider, data?.preferredProvider, 'Primary PS5 transfer keys (handshake/IP/host ID only) and Automatic Mode save crypto fallback when GarlicSaves is busy or unavailable.')}
       </div>
 
       <section class="sb-card">
@@ -1016,7 +1016,7 @@
       : state.toolsTab === 'editors' ? renderToolExtension('editors', '3D Editors')
       : tabDoctor();
 
-    const ver = state.info?.version || state.info?.coreVersion || '1.66.0';
+    const ver = state.info?.version || state.info?.coreVersion || '1.67.0';
     return `<div class="sb-hub" data-sb-view="tools">
       <section class="sb-hero">
         <div>

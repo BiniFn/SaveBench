@@ -485,7 +485,7 @@ class Page(unittest.TestCase):
             with self.subTest(k=k):
                 h = self.r[k]
                 self.assertIn(line, h)
-                self.assertTrue(h.rstrip().endswith(line))                     # the bottom of the tab
+                self.assertTrue(h.rstrip().endswith(line + '</div>'))          # the bottom of the tab, inside the mx-page wrapper
                 self.assertEqual(re.findall(r'href="([^"]+)"', h), [CREDIT_URL])   # the only link on the tab
         block = APP[APP.index('  // ---- Missions (1.62.0'):APP.index('  // ---- after the edit view renders')]
         self.assertEqual(set(re.findall(r'https?://[^\s\'"`<]+', block)) - {CREDIT_URL}, set())

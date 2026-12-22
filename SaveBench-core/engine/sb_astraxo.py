@@ -188,7 +188,7 @@ def _qr_svg(text: str, ecl: str = 'M', scale: int = 5, margin: int = 3) -> str:
         f'<rect x="{(x + margin) * scale}" y="{(y + margin) * scale}" width="{scale}" height="{scale}"/>'
         for y, row in enumerate(grid)
         for x, cell in enumerate(row)
-        if cell
+        if cell in (True, 1, '1', '#')
     ]
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" '

@@ -2359,6 +2359,14 @@ def _drop_plate_words(raw):
     return record_drop_words(raw, gpl.PLATE_TEXT_WORDS)
 
 
+def _vehicle_key_counts(v):
+    refs = Counter()
+    for inv in v['invs']:
+        obj = (inv.get(K_VEH) or {}) if isinstance(inv, dict) else {}
+        refs.update(x & M32 for x in (obj.get(V_KEY) or {}).get('$data', []) if isinstance(x, int) and x & M32)
+    return refs
+
+
 def _plates(v, recs):
     """{row GUID: {key, index, plate, why, offset, old}} for every vehicle of inventory 0: the plate the save holds for
     a car parked in a garage spot (plate: its text, or None), and why it can't be changed (why: None when it can). why:
@@ -2374,10 +2382,7 @@ def _plates(v, recs):
     for i, rec in enumerate(recs):
         if isinstance(rec, dict) and isinstance(rec.get(K_REC_ID), int):
             by_id.setdefault(rec[K_REC_ID] & M32, []).append(i)
-    refs = Counter()
-    for inv in v['invs']:
-        obj = (inv.get(K_VEH) or {}) if isinstance(inv, dict) else {}
-        refs.update(x & M32 for x in (obj.get(V_KEY) or {}).get('$data', []) if isinstance(x, int) and x & M32)
+    refs = _vehicle_key_counts(v)
     out = {}
     for r in v['vehicles']:
         key = r['cols'][V_KEY] & M32
@@ -8042,6 +8047,7 @@ def read(b):
             if isinstance(rec, dict) and isinstance(rec.get(K_REC_ID), int):
                 rec_by_id.setdefault(rec[K_REC_ID] & M32, []).append(i)
         tags = _untag_state(v, _record_numbers(s))
+        key_counts = _vehicle_key_counts(v)
         for r in v['vehicles']:
             par = v['by_guid'].get(r['parent_guid'])
             mh_inv = next((m['hash'] for m in MODELS.values() if m['item'] == r['item']), None)
@@ -8099,6 +8105,14 @@ def read(b):
                 'share_no_record' if not (cars.get(r['guid']) or {}).get('key') else \
                 'model_held_back' if mh_inv in HELD_BACK else \
                 'share_edition_car' if edition_copy(mh_inv, r, _record_model(raw_r)) else None
+            if storage in ('personal', 'pool'):
+                import vehicleshare
+                if not key_r:
+                    share_why = 'share_no_record'
+                elif key_counts[key_r] != 1 or len(idx_r) > 1:
+                    share_why = 'record_shared'
+                else:
+                    share_why = vehicleshare.storage_refusal(v, r, raw_r)
             prot_edit = _protection_ok(words_r) and mh_inv not in HELD_BACK \
                 and (car_mods.get(r['guid']) or {}).get('why', 'layout') in (None, 'no_slots')
             vehicles.append({'model': fl.hexid(mh) if mh is not None else None, 'item': fl.hexid(r['item']),

@@ -79,9 +79,9 @@ class DualProviderTests(unittest.TestCase):
         self.managers.append(mgr)
         return mgr
 
-    def test_astra_xo_default_uses_velocity_for_keys_and_garlic_for_crypt(self):
-        mgr = self._manager(self.tmp / 'astra-default', enable_velocity_crypt=False)
-        mgr.update_settings(mode='auto')
+    def test_auto_mode_can_disable_velocity_crypt_fallback(self):
+        mgr = self._manager(self.tmp / 'auto-no-crypt-fallback', enable_velocity_crypt=False)
+        mgr.update_settings(mode='auto', velocity_crypt_enabled=False)
         settings = mgr.get_settings()
         self.assertEqual(settings['mode'], 'auto')
         self.assertTrue(settings['velocityTransferKeys'])
@@ -89,7 +89,7 @@ class DualProviderTests(unittest.TestCase):
         # Pairing keys route to Velocity first (no save files)
         k1 = mgr.submit_job({'operation': 'pairing_keys', 'targetId': 'pair-1'}, async_run=False)
         self.assertEqual((k1['state'], k1['provider']), ('completed', 'velocity'))
-        # Save decrypt/encrypt stay exclusively on GarlicSaves in default Astra XO mode
+        # With the explicit fallback toggle off, save decrypt/encrypt stay on GarlicSaves.
         self.handlers['garlic'] = lambda *a, **k: (_ for _ in ()).throw(FakeError('queue closed', code='queue_closed'))
         d1 = mgr.submit_job({'operation': 'decrypt', 'targetId': 'dec-1'}, async_run=False)
         self.assertEqual(d1['state'], 'queued_local')
@@ -103,14 +103,18 @@ class DualProviderTests(unittest.TestCase):
         self.assertEqual((k2['state'], k2['provider']), ('completed', 'garlic'))
         self.assertEqual(self.calls, [('velocity', 'pairing_keys'), ('garlic', 'pairing_keys')])
 
-    def test_garlic_only_default_velocity_off(self):
-        mgr = self._manager(self.tmp / 'garlic-only-default')
+    def test_auto_default_routes_keys_and_uses_velocity_when_garlic_is_busy(self):
+        mgr = self._manager(self.tmp / 'auto-default', enable_velocity_crypt=False)
         settings = mgr.get_settings()
-        self.assertEqual(settings['mode'], 'garlic_only')
-        # With Velocity off by default, pairing keys route to GarlicSaves only
+        self.assertEqual(settings['mode'], 'auto')
+        self.assertTrue(settings['velocityTransferKeys'])
+        self.assertTrue(settings['velocityCryptEnabled'])
         k1 = mgr.submit_job({'operation': 'pairing_keys', 'targetId': 'pair-1'}, async_run=False)
-        self.assertEqual((k1['state'], k1['provider']), ('completed', 'garlic'))
-        self.assertEqual(self.calls, [('garlic', 'pairing_keys')])
+        self.assertEqual((k1['state'], k1['provider']), ('completed', 'velocity'))
+        self.handlers['garlic'] = lambda *a, **k: (_ for _ in ()).throw(FakeError('free queue closed', code='queue_closed'))
+        d1 = mgr.submit_job({'operation': 'decrypt', 'targetId': 'dec-1'}, async_run=False)
+        self.assertEqual((d1['state'], d1['provider']), ('completed', 'velocity'))
+        self.assertEqual(self.calls, [('velocity', 'pairing_keys'), ('garlic', 'decrypt'), ('velocity', 'decrypt')])
 
     def test_clear_cooldowns_invokes_sync_callback(self):
         cleared = []

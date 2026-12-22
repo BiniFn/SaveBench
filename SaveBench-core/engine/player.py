@@ -841,22 +841,24 @@ def apply(b, edit):
     if edit.get('relationshipForce'):
         root = _root(t)
         rel, _ = _relationship(t, root)
-        value = rel['cap']                               # the most the save's own cap allows (100 late in the story)
-        targets = ((K_REL_LOCKED, b'true' if rel['locked'] else b'false', b'false'),
-                   (K_REL_OFF, b'true' if rel['disabled'] else b'false', b'false'),
-                   (K_REL, b'%d' % rel['value'], b'%d' % value),
-                   (K_REL_LEVEL, b'%d' % rel['level'], b'%d' % REL_FORCE_LEVEL))
-        spans = []
-        for k, old, new in targets:
-            ks, ke = root[k]
-            if t[ks:ke] != old:                          # the field still holds the value the override read
-                raise fl.FeatureError('verify_failed')
-            if old != new:
-                spans.append((ks, ke, new))
-        for ks, ke, new in sorted(spans, key=lambda x: -x[0]):   # write the last span first so the earlier ones stay valid
-            t = t[:ks] + new + t[ke:]
-        if spans:
-            log.append({'what': 'world', 'label': 'Relationship', 'from': rel['value'], 'to': value, 'forced': True})
+        # already maxed (and not disabled): keep any story lock so the relationship does not decay (issue #640)
+        if not (not rel['disabled'] and rel['value'] >= rel['cap'] and rel['level'] >= REL_FORCE_LEVEL):
+            value = rel['cap']                               # the most the save's own cap allows (100 late in the story)
+            targets = ((K_REL_LOCKED, b'true' if rel['locked'] else b'false', b'false'),
+                       (K_REL_OFF, b'true' if rel['disabled'] else b'false', b'false'),
+                       (K_REL, b'%d' % rel['value'], b'%d' % value),
+                       (K_REL_LEVEL, b'%d' % rel['level'], b'%d' % REL_FORCE_LEVEL))
+            spans = []
+            for k, old, new in targets:
+                ks, ke = root[k]
+                if t[ks:ke] != old:                          # the field still holds the value the override read
+                    raise fl.FeatureError('verify_failed')
+                if old != new:
+                    spans.append((ks, ke, new))
+            for ks, ke, new in sorted(spans, key=lambda x: -x[0]):   # write the last span first so the earlier ones stay valid
+                t = t[:ks] + new + t[ke:]
+            if spans:
+                log.append({'what': 'world', 'label': 'Relationship', 'from': rel['value'], 'to': value, 'forced': True})
     elif edit.get('relationship') is not None:
         rel, (vs, ve) = _relationship(t, _root(t))
         if _rel_problem(rel):

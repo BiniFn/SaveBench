@@ -21,14 +21,16 @@ import velocity
 
 
 def _save_tree_zip():
-    """A save-tree zip the way the spec describes it: one top folder with the save file, sce_sys, PS5IMAGE, chives.json."""
+    """A save-tree zip the way the worker packs it: files at the zip root, geometry in vty.json."""
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as zf:
-        zf.writestr('SAVEDATASARC0000/SARC0000', b'JSAV' + b'\0' * 2000)
-        zf.writestr('SAVEDATASARC0000/sce_sys/param.sfo', b'\0' * 1024)
-        zf.writestr('SAVEDATASARC0000/sce_sys/keystone', b'\0' * 96)
-        zf.writestr('SAVEDATASARC0000/PS5IMAGE', b'\0' * 64)
-        zf.writestr('SAVEDATASARC0000/chives.json', json.dumps({'original_image_size_bytes': 65536}).encode())
+        zf.writestr('SARC0000', b'JSAV' + b'\0' * 2000)
+        zf.writestr('sce_sys/param.sfo', b'\0' * 1024)
+        zf.writestr('sce_sys/keystone', b'\0' * 96)
+        zf.writestr('chives.dat', b'\0' * 256)
+        zf.writestr('PS5IMAGE', b'\0' * 64)
+        zf.writestr('PS5KEY', b'\0' * 32)
+        zf.writestr('vty.json', json.dumps({'original_image_size_bytes': 65536}).encode())
     return buf.getvalue()
 
 
@@ -43,6 +45,7 @@ class MockVelocity:
         self._n = 0
         self.force_429_on = set()           # paths that should answer 429 once
         self.n_submits = 0
+        self.cancelled = []
 
     def new_job(self, op, options):
         self._n += 1
@@ -80,7 +83,10 @@ class Handler(BaseHTTPRequestHandler):
         m = self.mock
         if self.path == '/v1/jobs':
             length = int(self.headers.get('Content-Length', 0))
-            payload = json.loads(self.rfile.read(length) or b'{}')
+            raw = self.rfile.read(length) or b'{}'
+            if b'"artifact_id":"pending"' not in raw:
+                return self._send(400, {'error': {'message': 'save job request is invalid'}})
+            payload = json.loads(raw)
             m.submit_headers.append(self.headers.get('Authorization'))
             m.n_submits += 1
             op = payload.get('operation')
@@ -106,8 +112,27 @@ class Handler(BaseHTTPRequestHandler):
             j['attached'] = True
             j['artifact'] = body
             j['state'] = 'queued'
+            if j['op'] == 'encrypt':
+                try:
+                    with zipfile.ZipFile(io.BytesIO(body)) as zf:
+                        names = zf.namelist()
+                        stored = all(i.compress_type == zipfile.ZIP_STORED for i in zf.infolist())
+                except zipfile.BadZipFile:
+                    names, stored = [], False
+                if (not stored or 'PS5IMAGE' not in names or 'sce_sys/param.sfo' not in names
+                        or not ({'vty.json', 'chives.json'} & set(names))):
+                    j['fail'] = True
             return self._send(200, {'artifact_id': 'art-1', 'size': len(body),
                                     'sha256': hashlib.sha256(body).hexdigest()})
+        if self.path.startswith('/v1/jobs/') and self.path.endswith('/cancel'):
+            jid = self.path.split('/')[3]
+            j = m.jobs.get(jid)
+            bearer = self._bearer()
+            if j is None or bearer != j['token']:
+                return self._send(401, {'error': {'message': 'bad job token'}})
+            j['state'] = 'cancelled'
+            m.cancelled.append(jid)
+            return self._send(200, {'ok': True, 'state': 'cancelled'})
         return self._send(404, {'error': {'message': 'no'}})
 
     def do_GET(self):
@@ -183,13 +208,20 @@ class VelocityRoundTrip(unittest.TestCase):
         self.assertTrue(up['name'] and ' ' not in up['name'])   # X-Velocity-Name, sanitised
         self.assertEqual(up['sha'], hashlib.sha256(up['body']).hexdigest())   # X-Velocity-Sha256
 
+    def test_submit_body_is_compact_json(self):
+        self.vc.decrypt(self._image(), os.path.join(self.tmp, 'dec'))
+        self.assertEqual(self.mock.n_submits, 1)
+
     def test_decrypt_returns_the_extracted_top_folder(self):
-        top = self.vc.decrypt(self._image(), os.path.join(self.tmp, 'dec'))
+        image = self._image()
+        top = self.vc.decrypt(image, os.path.join(self.tmp, 'dec'))
+        self.assertEqual(os.path.basename(top), os.path.basename(image))
         self.assertTrue(os.path.isdir(top))
         self.assertTrue(os.path.isfile(os.path.join(top, 'SARC0000')))
         self.assertTrue(os.path.isfile(os.path.join(top, 'sce_sys', 'param.sfo')))
         self.assertTrue(os.path.isfile(os.path.join(top, 'PS5IMAGE')))        # kept for encrypt
-        self.assertTrue(os.path.isfile(os.path.join(top, 'chives.json')))     # kept for encrypt
+        self.assertTrue(os.path.isfile(os.path.join(top, 'vty.json')))
+        self.assertTrue(os.path.isfile(os.path.join(top, 'chives.json')))     # copied from vty.json for Save Garage
 
     def _workspace_zip(self):
         """A deflated workspace zip, as app.encrypt_slot builds it, with the files the spec lists."""
@@ -210,9 +242,10 @@ class VelocityRoundTrip(unittest.TestCase):
             for info in zf.infolist():
                 self.assertEqual(info.compress_type, zipfile.ZIP_STORED,
                                  '%s must be STORED (method 0), not deflated' % info.filename)
-        self.assertIn('SAVEDATASARC0000/sce_sys/param.sfo', names)
-        self.assertIn('SAVEDATASARC0000/PS5IMAGE', names)
-        self.assertIn('SAVEDATASARC0000/chives.json', names)
+        self.assertIn('sce_sys/param.sfo', names)
+        self.assertIn('PS5IMAGE', names)
+        self.assertIn('chives.json', names)
+        self.assertNotIn('SAVEDATASARC0000/PS5IMAGE', names)
         self.assertTrue(os.path.getsize(out) >= 0x1000)
 
     def test_account_id_is_passed_on_encrypt(self):
@@ -240,17 +273,27 @@ class VelocityRoundTrip(unittest.TestCase):
             self.vc.decrypt(self._image(), os.path.join(self.tmp, 'dec'))
         self.assertIn('could not decrypt', str(cm.exception))
 
-    def test_rate_limit_raises_velocity_rate_limited(self):
-        # make the first result poll of job api-1 answer 429
+    def test_rate_limit_on_a_poll_is_retried(self):
+        # one 429 on the first result poll must not fail the job
         self.mock.force_429_on.add('/v1/jobs/api-1/result')
-        with self.assertRaises(velocity.VelocityRateLimited):
-            self.vc.decrypt(self._image(), os.path.join(self.tmp, 'dec'))
+        top = self.vc.decrypt(self._image(), os.path.join(self.tmp, 'dec'))
+        self.assertTrue(os.path.isfile(os.path.join(top, 'SARC0000')))
 
-    def test_cancel_stops_the_job(self):
+    def test_cancel_before_submit_does_not_create_a_remote_job(self):
         ev = threading.Event()
         ev.set()
         with self.assertRaises(velocity.VelocityError):
             self.vc.decrypt(self._image(), os.path.join(self.tmp, 'dec'), stop=ev)
+        self.assertEqual(self.mock.n_submits, 0)
+        self.assertEqual(self.mock.cancelled, [])
+
+    def test_cancel_running_job_calls_the_velocity_api(self):
+        job_id, token = self.mock.new_job('decrypt', {})
+        ev = threading.Event()
+        ev.set()
+        with self.assertRaises(velocity.VelocityError):
+            self.vc._poll(job_id, token, 'decrypt', stop=ev)
+        self.assertEqual(self.mock.cancelled, [job_id])
 
 
 if __name__ == '__main__':

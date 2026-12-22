@@ -1,0 +1,138 @@
+/* SaveBench 2.0 compatibility workspace styling.
+   Save Garage remains the sole owner of this document. This file restyles its existing views inside the React shell. */
+:root {
+  --sg-night-950: #090909;
+  --sg-night-900: #0b0b0b;
+  --sg-night-850: #141414;
+  --sg-night-800: #1a1a1a;
+  --sg-night-750: #222222;
+  --sg-night-700: #303030;
+  --sg-shell: #f3f3f3;
+  --sg-haze: #b7b7b7;
+  --sg-smoke: #858585;
+  --sg-vice-magenta: #dedede;
+  --sg-coral: #e7e7e7;
+  --sg-tangerine: #f3f3f3;
+  --sg-sunset-ink: #111111;
+  --sg-flamingo: #f0f0f0;
+  --sg-sunset: linear-gradient(100deg, #e2e2e2, #fafafa);
+  --sg-sunset-hi: linear-gradient(100deg, #f1f1f1, #ffffff);
+  --sg-focus: #d8d8d8;
+  --sg-line-1: rgb(255 255 255 / .07);
+  --sg-line-2: rgb(255 255 255 / .13);
+  --sg-line-control: rgb(255 255 255 / .3);
+  --sg-radius-sm: 7px;
+  --sg-radius-md: 9px;
+  --sg-radius-lg: 12px;
+  --sg-radius-pill: 8px;
+  --sg-glow-sunset: 0 0 0 1px rgb(255 255 255 / .1);
+}
+
+html { background: #0b0b0b; }
+body { background: #0b0b0b; }
+
+/* Compact utility row. Navigation lives in the outer shell; the language, display, colour, search and help tools remain. */
+.mast.sb-appbar {
+  min-height: 0;
+  padding: 0 clamp(1rem, 2vw, 1.8rem);
+  gap: 0;
+  overflow: visible;
+  background: #101010;
+  border-bottom: 1px solid rgb(255 255 255 / .1);
+}
+.mast.sb-appbar .mast-art,
+.mast.sb-appbar .brand,
+.mast.sb-appbar .route,
+.mast.sb-appbar .mast-side > .sb-nav-pill { display: none !important; }
+.mast.sb-appbar .mast-row {
+  min-height: 3.15rem;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .4rem;
+}
+.mast.sb-appbar .mast-side { align-items: center; gap: .35rem; }
+.mast.sb-appbar .status { margin-inline-end: auto; color: #aaa; font-size: .78rem; }
+.mast.sb-appbar .mast-pill {
+  min-height: 2.15rem;
+  padding-inline: .62rem;
+  border-radius: 6px;
+  border-color: transparent;
+  background: transparent;
+  color: #c9c9c9;
+  font-weight: 500;
+}
+.mast.sb-appbar .mast-pill:hover { background: #202020; border-color: #303030; }
+.mast.sb-appbar .mast-pill[aria-current="page"] { background: #202020; border-color: #383838; box-shadow: none; }
+.mast.sb-appbar .mast-pill .icon { color: #aaa; }
+.mast.sb-appbar .lang { min-height: 2.15rem; border-radius: 6px; background: transparent; border-color: transparent; }
+
+/* The old workflow content remains interactive but uses the new application's flat, quiet surfaces. */
+main {
+  width: min(100% - 2 * clamp(1rem, 2vw, 1.8rem), 96rem);
+  padding-block: clamp(1.25rem, 2.5vw, 2.2rem) 3rem;
+}
+main .title-card {
+  border-radius: 10px;
+  border-color: #2b2b2b;
+  background: #111;
+  box-shadow: none;
+}
+main .title-card h1 { font-size: clamp(2rem, 2.7vw, 3.25rem); letter-spacing: -.025em; }
+main :where(.panel, .sb-card, .callout, .sb-stat-card, .queue-status-card, .sb-stats-summary, .sb-ops-panel, .sb-jobs-panel) {
+  border-color: #292929;
+  border-radius: 9px;
+  box-shadow: none;
+}
+main .panel,
+main .sb-card { background-color: #121212; }
+main :where(.panel, .sb-card, .callout) { padding: clamp(.85rem, 1.6vw, 1.25rem); }
+main :where(.btn, .mast-pill, select, input, textarea, .toggle, .save) { border-radius: 6px; }
+main .btn { box-shadow: none; }
+main .btn.primary { --_fg: #101010; background: #ededed; border-color: #ededed; }
+main .btn.primary::before { display: none; }
+main .btn.primary:hover:not(:disabled) { background: #fff; box-shadow: 0 0 0 1px #fff; }
+main .btn:not(.primary):not(.quiet):not(.danger) { --_bg: #171717; --_bd: #383838; }
+main .btn:not(.primary):not(.quiet):not(.danger):hover:not(:disabled) { --_bg: #222; --_bd: #595959; }
+main .chip, main .detail, main .note { color: #a0a0a0; }
+main a { color: #ededed; }
+main .step.current,
+main .sb-tab[aria-selected="true"],
+main [aria-pressed="true"] { color: #fff; }
+main .step-mark { background: #1d1d1d; color: #bcbcbc; }
+main .step.current .step-mark { background: #e8e8e8; color: #111; }
+main .step.done .step-mark { background: #333; color: #eee; }
+
+/* Keep working, warning, and error states distinct while reducing decorative colour. */
+main .dot.ok, main .status-dot.ok { background: #69c58a; box-shadow: none; }
+main .dot.wait, main .status-dot.wait { background: #e3c55e; box-shadow: none; }
+main .dot.bad, main .status-dot.bad { background: #e57070; box-shadow: none; }
+main .callout.info { background: #141414; }
+main .callout.warn, main .callout.caution { background: #17150f; }
+main .callout.danger { background: #190f0f; }
+
+/* Tables, dialog overlays, and lower-page controls share the same border and surface treatment. */
+main table { border-color: #292929; }
+main th { background: #181818; color: #bdbdbd; }
+main td, main th { border-color: #292929; }
+dialog { border: 1px solid #383838; border-radius: 10px; background: #131313; color: #eee; box-shadow: 0 24px 80px rgb(0 0 0 / .7); }
+dialog::backdrop { background: rgb(0 0 0 / .72); backdrop-filter: blur(3px); }
+.foot { border-top: 1px solid #292929; background: #0d0d0d; }
+.foot .credit, .foot .legal { color: #919191; }
+
+/* Legacy cross-app links now hand navigation to the outer React shell. */
+.mast.sb-appbar .mast-pill[data-act="go"][data-view="help"],
+.mast.sb-appbar .mast-pill#discord-pill { display: none !important; }
+
+@media (max-width: 700px) {
+  .mast.sb-appbar { padding-inline: .7rem; }
+  .mast.sb-appbar .mast-row { justify-content: flex-start; }
+  .mast.sb-appbar .mast-side { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+  .mast.sb-appbar .mast-side::-webkit-scrollbar { display: none; }
+  main { width: calc(100% - 1.25rem); padding-block: 1rem 2rem; }
+  main .title-card { padding: 1rem; }
+  main .title-card h1 { font-size: 2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

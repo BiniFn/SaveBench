@@ -109,6 +109,8 @@ def _clean_name(name, default='Imported character'):
 def _model(v):
     """A model as it should be stored, or None: a 0x 64-bit hash (non-zero) or a lower-case model name (cs_*/s_*/...)."""
     t = str(v or '').strip()
+    if t[:2] == '0X':                      # a leading 0x/0X is case-insensitive, same as a bare hash (GitHub #312)
+        t = '0x' + t[2:]
     if MODEL_HASH.fullmatch(t):
         return t if int(t, 16) else None
     lo = t.lower()

@@ -3,7 +3,13 @@
    wdx-oc-; sizes, colours and motion come from tokens.css (--sg-*). Logical properties only, so Arabic mirrors by
    itself. The grid is windowed: rows are absolutely placed by browse-other.js (translateY), so nothing here gives a
    row a height of its own. */
-.wdx .wdx-oc { display: flex; flex-direction: column; gap: var(--sg-space-3); block-size: 100%; min-block-size: 0; }
+/* scrollfix2-166: the catalogue scrolls as a whole when its host is too short for the chrome plus the grid's 8rem floor,
+   so the "Add any item" force box at the very bottom is always reachable. The classic Outfit editor's picker body does
+   this itself (overflow:auto), but the new Wardrobe side panel's host chain ends at .wdx-browse (overflow:hidden), which
+   clipped the add box and made the view look unscrollable (Discord 1.66.0: trez3420 "add item by code gone", 1of1geo
+   "wont scroll down"). Owning the fallback here covers both mounts and does not rely on an ancestor scrolling. When the
+   host is tall enough the windowed grid (.wdx-oc-scroll) fills and this never overflows, so no second scrollbar shows. */
+.wdx .wdx-oc { display: flex; flex-direction: column; gap: var(--sg-space-3); block-size: 100%; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; }
 .wdx .wdx-oc[hidden] { display: none; }
 .wdx .wdx-oc-intro { margin: 0; color: var(--sg-text-2); font-size: .88em; line-height: 1.4; }
 .wdx .wdx-oc-chars { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-md); background: var(--sg-surface-2); }
@@ -17,9 +23,9 @@
 .wdx .wdx-oc-qx { position: absolute; inset-inline-end: .4rem; display: inline-flex; padding: .3rem; border: 0; border-radius: 50%; background: transparent; color: var(--sg-text-2); cursor: pointer; }
 .wdx .wdx-oc-qx[hidden] { display: none; }
 .wdx .wdx-oc-filters { display: flex; flex-wrap: wrap; gap: 4px; }
-.wdx .wdx-oc-chip { display: inline-flex; align-items: center; gap: .3rem; min-block-size: 30px; padding-block: .2rem; padding-inline: .55rem; border: 1px solid var(--sg-line-2); border-radius: 999px; background: var(--sg-surface-2); color: var(--sg-text-2); font: inherit; font-size: .84em; font-weight: 600; cursor: pointer; }
+.wdx .wdx-oc-chip { display: inline-flex; align-items: center; gap: .3rem; min-block-size: 30px; padding-block: .2rem; padding-inline: .55rem; border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-pill); background: var(--sg-surface-2); color: var(--sg-text-2); font: inherit; font-size: .84em; font-weight: 600; cursor: pointer; }
 .wdx .wdx-oc-chip .icon { inline-size: 1em; block-size: 1em; }
-.wdx .wdx-oc-chip.wdx-is-on { border-color: var(--sg-accent-solid); background: var(--sg-accent-soft, var(--sg-surface-1)); color: var(--sg-text-1); }
+.wdx .wdx-oc-chip.wdx-is-on { border-color: var(--sg-accent-solid); background: var(--sg-surface-3); color: var(--sg-text-1); }
 .wdx .wdx-oc-chip:focus-visible { outline: 2px solid var(--sg-accent-solid); outline-offset: 2px; }
 .wdx .wdx-oc-n { color: var(--sg-text-3); font-variant-numeric: tabular-nums; }
 /* scrollfix-166: the non-grid chrome (the two intros, the character toggle, the search, the filter chips and the
@@ -47,11 +53,11 @@
 .wdx .wdx-oc-name { font-size: .8em; font-weight: 600; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wdx .wdx-oc-hash { font-size: .7em; color: var(--sg-text-3); font-variant-numeric: tabular-nums; }
 .wdx .wdx-oc-marks { display: flex; flex-direction: column; gap: 2px; }
-.wdx .wdx-oc-pill { display: inline-flex; align-items: center; gap: .25rem; align-self: flex-start; padding: 1px .4rem; border-radius: 999px; font-size: .66em; font-weight: 700; background: var(--sg-surface-3); color: var(--sg-text-2); }
+.wdx .wdx-oc-pill { display: inline-flex; align-items: center; gap: .25rem; align-self: flex-start; padding: 1px .4rem; border-radius: var(--sg-radius-pill); font-size: .66em; font-weight: 700; background: var(--sg-surface-3); color: var(--sg-text-2); }
 .wdx .wdx-oc-pill .icon { inline-size: .9em; block-size: .9em; }
-.wdx .wdx-oc-limit { font-size: .68em; line-height: 1.25; color: var(--sg-warn, var(--sg-text-2)); }
+.wdx .wdx-oc-limit { font-size: .68em; line-height: 1.25; color: var(--sg-sign-yellow-text); }
 .wdx .wdx-oc-limit[hidden] { display: none; }
-.wdx .wdx-oc-limit[data-wdx-state="refused"] { color: var(--sg-danger, var(--sg-text-2)); }
+.wdx .wdx-oc-limit[data-wdx-state="refused"] { color: var(--sg-sign-red-text); }
 .wdx .wdx-oc-add { display: flex; flex-direction: column; gap: .4rem; padding: var(--sg-space-3); border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-md); background: var(--sg-surface-2); }
 .wdx .wdx-oc-addlabel { font-weight: 700; font-size: .9em; }
 .wdx .wdx-oc-addrow { display: flex; gap: .5rem; }

@@ -4,7 +4,7 @@
 
 - macOS, Windows, or Linux for the local server
 - Python 3.9+ (Python 3.10+ for GarlicTransfer)
-- Node.js 18+ and npm (for GarlicTransfer companion)
+- Node.js and npm only when rebuilding the SaveBench UI or running GarlicTransfer
 
 ## Launch SaveBench
 
@@ -19,6 +19,8 @@ If you started SaveBench in Terminal, stop it there with Control-C. Launcher out
 ```
 
 Open `http://127.0.0.1:7283`. Pass `--port 7284` to bind to a different local port.
+
+The checked-in React production files are served by the same Python process. To rebuild them from source during development, install Node.js and npm, then run `npm ci && npm run build` from `SaveBench-core/ui/`. A normal SaveBench launch does not need a Vite server.
 
 ## Launch GarlicTransfer v0.4.30
 

@@ -1,6 +1,6 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Vehicle share codes and vehicle files (Save Garage feature module, the Garage's Share and Import a shared car;
-EXPERIMENTAL, two cars tested on one PS5: see TESTED): one parked car as a text code to paste in a chat, or several as a
+EXPERIMENTAL, two parked cars tested on one PS5: see TESTED): one eligible car as a text code to paste in a chat, or several as a
 .sgvehicle.json file. Modelled on the outfit share codes (outfitshare.py, docs/outfit-share.md); docs/vehicle-share.md has the format
 for other tools. Nothing here writes a save: a shared car goes in through the Garage's normal edit (garage.apply,
 "shared"), with the add path's checks, fresh identities, and the read-back check of every other Garage edit.
@@ -96,8 +96,8 @@ REFUSED (FeatureError, .detail says more where it helps)
   truckcode-160: PARTS FROM OTHER CARS IN A CODE),
   share_foreign_row (a row under the car that is no car's: quantity not 1, a catalogue item or slot, another vehicle,
   a trunk or registration row that isn't one; ROWS UNDER A CAR at _rows_check).
-  Export: stale_item (no car with that key), share_not_parked (not in a garage spot: out in the world, a personal or
-  phone-list car, impounded, an edition car), read_only (a story car in a safehouse's parking, a record that isn't the
+  Export: stale_item (no car with that key), share_not_parked (no eligible spot or storage row, impounded,
+  an edition car), read_only (a story car in a safehouse's parking, a record that isn't the
   row's model), vehicle_active (the car the game tracks as driven), share_no_record (no record of its own),
   record_shared, share_unsupported (rows or a plate the format doesn't carry).
 """
@@ -941,10 +941,11 @@ def read(body):
 
 
 # ---------------------------------------------------------------- export: a parked car of a save
-def export(b, key, parking=False):
+def export(b, key, parking=False, *, storage=False):
     """The parked car with SaveKey `key` (8 hex or an int) of save `b` as a shared car: {'car', 'code', 'label',
     'plate', 'appName', 'length', 'plainLength', 'base', 'dropped'}. Refuses (FeatureError) as under REFUSED.
-    parking: read a car in a safehouse's parking too (the tests read back a car imported there)."""
+    parking: read a car in a safehouse's parking too (the tests read back a car imported there).
+    storage: allow a read-only snapshot of a personal or phone-list vehicle for Share."""
     k = g._hexid(key, 'bad_request')
     if not k:
         raise _err('bad_request')
@@ -964,9 +965,12 @@ def export(b, key, parking=False):
     row = rows[0]
     main_garage = {(x['pid'], x['ambient']) for x in g._garages(v)}
     where, spot = g._locate_vehicle(v, row, main_garage)
-    if where != 'garage' or spot is None:
+    stored = storage and where == 'storage'
+    if stored and g._vehicle_key_counts(v)[k] != 1:
+        raise _err('record_shared')
+    if not stored and (where != 'garage' or spot is None):
         raise _err('share_not_parked', where)
-    if spot[1] and not parking:
+    if spot and spot[1] and not parking:
         raise _err('read_only', 'parking')            # a story car in a safehouse's parking (as garage._plates)
     try:
         tracked = g._tracked_serials(json.loads(s.text(g.SEC_TRACK)))
@@ -974,12 +978,30 @@ def export(b, key, parking=False):
         tracked = set()
     except (ValueError, TypeError):
         raise _err('read_only')
-    if (row['cols'][g.V_SERIAL] & M32) in tracked:
+    # A personal vehicle can be the one being driven. We only copy its saved
+    # configuration. Its live state and tracking stay with the original.
+    if not stored and (row['cols'][g.V_SERIAL] & M32) in tracked:
         raise _err('vehicle_active')
     hits = [rec for rec in recs if isinstance(rec, dict) and isinstance(rec.get(g.K_REC_ID), int) and rec[g.K_REC_ID] & M32 == k]
     if len(hits) > 1:
         raise _err('record_shared')
     raw = g._record_raw(hits[0]) if hits else None
+    car, dropped, p8 = _share_parts(v, row, raw, stored)
+    mh = int(car['model'], 16)
+    cols = row['cols']
+    code = encode(car)
+    plain = encode(car, use_base=False)
+    return {'car': car, 'code': code, 'key': _h(k), 'model': _h(mh), 'label': g.model_label(mh),
+            'plate': g.plate_text(p8), 'appName': vn.text(cols[g.V_B3], cols[g.V_A5]), 'length': len(code),
+            'tablesLength': len(plain), 'plainLength': plain_length(car), 'base': _code_base(code), 'dropped': dropped,
+            'spot': g._spot_id(*spot) if spot else None}
+
+
+def _share_parts(v, row, raw, stored):
+    if stored:
+        parent = v['by_guid'].get(row['parent_guid'])
+        if not parent or parent['item'] not in (g.VEHICLE_STORAGE_PERSONAL, g.VEHICLE_STORAGE_POOL) or row['cols'][g.V_IMPOUND]:
+            raise _err('share_not_parked')
     if raw is None:
         raise _err('share_no_record')
     mh = g._record_model(raw)
@@ -987,7 +1009,7 @@ def export(b, key, parking=False):
         raise _err('share_edition_car')               # the GTA+ Elegy's record (EDITION COPIES in garage)
     m = g.MODELS.get(mh)
     if m is None or m['item'] != row['item']:
-        raise _err('read_only', 'model')
+        raise _err('share_unsupported' if stored else 'read_only', 'model')
     if mh in g.HELD_BACK:
         raise _err('model_held_back')
     if g.edition_copy(mh, row):                         # a normal '90 Elegy shares (#425)
@@ -1040,16 +1062,22 @@ def export(b, key, parking=False):
     if any(x != '00000000' and int(x, 16) not in vn.BY_HASH for x in car['name']):
         car['name'] = ['00000000', '00000000']          # a name value the game's lists don't have: not shared
     car = check_car(car, 'share_unsupported')
-    code = encode(car)
-    plain = encode(car, use_base=False)
-    return {'car': car, 'code': code, 'key': _h(k), 'model': _h(mh), 'label': g.model_label(mh),
-            'plate': g.plate_text(plate[2]), 'appName': vn.text(cols[g.V_B3], cols[g.V_A5]), 'length': len(code),
-            'tablesLength': len(plain), 'plainLength': plain_length(car), 'base': _code_base(code), 'dropped': dropped,
-            'spot': g._spot_id(*spot)}
+    if stored:
+        catalogue_check(car)
+    return car, dropped, plate[2]
+
+
+def storage_refusal(v, row, raw):
+    """Use the same stored-build checks as export without encoding a code."""
+    try:
+        _share_parts(v, row, raw, True)
+    except fl.FeatureError as e:
+        return str(e)
+    return None
 
 
 def share(b, keys, edits=None):
-    """The parked cars with SaveKeys `keys` as shared cars (export each), as they are after the Garage edit `edits`
+    """The eligible cars with SaveKeys `keys` as shared cars (export each), as they are after the Garage edit `edits`
     (what the page's Save would send as "garage", garage.apply; nothing kept) when there is one: SHARE WHAT THE PAGE
     SHOWS in the module notes. -> {'cars': [export's dict, each with 'withEdits': True when the edit changes what the
     code holds, or 'editsLeftOut': why the car is shared as the save holds it]}, 'edits': None (no edit), 'applied', or
@@ -1067,7 +1095,7 @@ def share(b, keys, edits=None):
     cars = []
     for k in keys:
         try:
-            before = export(b, k)
+            before = export(b, k, storage=True)
         except fl.FeatureError as e:
             before, why = None, e
         if b2 is b:
@@ -1079,7 +1107,7 @@ def share(b, keys, edits=None):
             cars.append(x)
             continue
         try:
-            x = export(b2, k)
+            x = export(b2, k, storage=True)
         except fl.FeatureError as e:
             if before is None:
                 raise

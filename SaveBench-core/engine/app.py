@@ -65,7 +65,7 @@ elif os.name == 'nt':
     GT_DIR = Path(os.environ.get('APPDATA', '')) / 'garlic-transfer'
 else:
     GT_DIR = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home() / '.config') / 'garlic-transfer'
-VERSION = '1.66.0'
+VERSION = '1.67.0'
 SAVEBENCH_VERSION = '2.0.0'
 # the 3D models' grant (engine/assetgrant.py, 1.57.0): asked of savegarage.dev's relay when the page first wants them
 ASSET_GRANTS = assetgrant.Grants(version=VERSION)
@@ -142,6 +142,82 @@ STATIC_TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 MAP_ART_DIR = Path(os.environ['SAVEGARAGE_MAP_ART_DIR']).resolve() if os.environ.get('SAVEGARAGE_MAP_ART_DIR') else None
 MAP_ART_TYPES = {'.json': 'application/json', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.jpg': 'image/jpeg',
                  '.jpeg': 'image/jpeg', '.png': 'image/png', '.bin': 'application/octet-stream', '.gz': 'application/octet-stream'}
+
+
+def _vite_page_problems(dist):
+    """Check the static production shell's local JS and CSS bundle references before serving its entry page."""
+    dist = Path(dist).resolve()
+    entry = dist / 'index.html'
+    try:
+        page = entry.read_text('utf-8')
+    except FileNotFoundError:
+        return ['dist/index.html (missing)']
+    except OSError as e:
+        return ['dist/index.html (unreadable: %s)' % (getattr(e, 'strerror', None) or type(e).__name__)]
+    found, out = set(), []
+    for name in re.findall(r'''(?:src|href)="([^"?#]+\.(?:m?js|css))''', page):
+        parsed = urlsplit(name)
+        if parsed.scheme or parsed.netloc or not parsed.path.startswith('/app/'):
+            continue
+        rel = parsed.path[len('/app/'):]
+        if not rel or '..' in rel.split('/') or rel in found:
+            continue
+        found.add(rel)
+        asset = (dist / rel).resolve()
+        if dist not in asset.parents:
+            out.append('%s (invalid path)' % rel)
+            continue
+        try:
+            with asset.open('rb') as f:
+                if not f.read(1):
+                    out.append('%s (empty)' % rel)
+        except FileNotFoundError:
+            out.append('%s (missing)' % rel)
+        except OSError as e:
+            out.append('%s (unreadable: %s)' % (rel, getattr(e, 'strerror', None) or type(e).__name__))
+    if not found:
+        out.append('Vite JS/CSS bundles (missing from dist/index.html)')
+    return out
+
+
+_UI_EXTRA_CHECK = {'at': 0.0, 'root': None, 'problems': [], 'said': None}
+
+
+def _ui_extra_problems(ui_dir, fresh=False, say=None):
+    """Cache the shell's assets not covered by Save Garage's original ui/index.html pagecheck."""
+    ui_dir = Path(ui_dir)
+    now = time.monotonic()
+    if fresh or _UI_EXTRA_CHECK['root'] != str(ui_dir) or not _UI_EXTRA_CHECK['at'] \
+            or now - _UI_EXTRA_CHECK['at'] >= pagecheck.RECHECK:
+        out = []
+        if (ui_dir / 'legacy.html').is_file():
+            for name in ('legacy.html', 'shell-bridge.js', 'savebench-workspace.css'):
+                path = ui_dir / name
+                try:
+                    with path.open('rb') as f:
+                        if not f.read(1):
+                            out.append('%s (empty)' % name)
+                except FileNotFoundError:
+                    out.append('%s (missing)' % name)
+                except OSError as e:
+                    out.append('%s (unreadable: %s)' % (name, getattr(e, 'strerror', None) or type(e).__name__))
+        dist = ui_dir / 'dist'
+        if (dist / 'index.html').is_file():
+            out.extend(_vite_page_problems(dist))
+        _UI_EXTRA_CHECK.update(at=now, root=str(ui_dir), problems=out)
+        if say and out and out != _UI_EXTRA_CHECK['said']:
+            say('the SaveBench shell or compatibility page files are not all there: %s (folder %s)'
+                % (', '.join(out), ui_dir))
+        _UI_EXTRA_CHECK['said'] = list(out)
+    return list(_UI_EXTRA_CHECK['problems'])
+
+
+def _legacy_page_problems(ui_dir, say=None):
+    """Keep the original Save Garage asset check and add the new isolated document's bridge and shell theme files."""
+    ui_dir = Path(ui_dir)
+    out = pagecheck.problems(ui_dir, fresh=True, say=say)
+    out.extend(_ui_extra_problems(ui_dir, fresh=True, say=say))
+    return out
 
 GTA_TITLES = list(gtatitles.KNOWN)      # GTA VI title IDs (regions); PPSA29660: GarlicSaves treats it as GTA VI too
 # the World tab's edits: world.py (time, health, armour), player.py (each character and the relationship), levels.py
@@ -637,11 +713,13 @@ POOL_CRYPT = _pool_crypt_service()
 #   * OFF SWITCH: SAVEGARAGE_VELOCITY=off (velocity.failover_on) drops the member entirely, so the chain is exactly
 #     today's; nothing else turns Velocity on or off.
 #   * PRIORITY GUARD: a Garlic Priority account is never failed over to Velocity (it stays on GarlicSaves). The member
-#     gate velocity_allowed() says yes only for an account KNOWN to have no Priority (account_priority() is False); a
-#     Priority account (True), an unknown state (None: a possibly-Priority account whose check never answered) and any
-#     gate error (Member.ok() treats an exception as no) all keep the account off Velocity. This is the conservative
-#     reading asked for: never interrupt a possibly-Priority user. A signed-in free account reads False from its
-#     GarlicSaves sign-in answer, so the common non-priority user gets the failover by default.
+#     gate velocity_allowed() says yes for a known non-Priority account (account_priority() is False) AND for an unknown
+#     state (None: the account check never answered); only a confirmed Priority account (True), or a gate error
+#     (Member.ok() treats an exception as no), keeps the account off Velocity. 1.67.0 (queueclosed-167): this was
+#     widened from "known non-Priority only". The old conservative reading (None also blocked) stranded free users whose
+#     Priority GarlicSaves had not confirmed, which is most likely exactly when the free queue is closed under load, so
+#     they never moved onto the failover. A Priority account does not wait in the free queue anyway, so it rarely
+#     reaches this fallback; letting an unknown account reach Velocity when GarlicSaves is busy gets the save done.
 def velocity_failover_on():
     """Whether the Velocity crypt failover member is on (default on; SAVEGARAGE_VELOCITY=off turns it off)."""
     return velocity.failover_on()
@@ -873,9 +951,9 @@ def velocity_keys_allowed():
 
 
 def velocity_allowed():
-    """The Velocity save-crypt member gate.
-    Off by default in Automatic Mode (Astra XO architecture: GarlicSaves owns save encryption/decryption).
-    When the user opts into Velocity save crypt (or selects Velocity Only), Garlic Priority accounts stay protected."""
+    """The Velocity save-crypt fallback gate. Automatic Mode keeps GarlicSaves primary and lets Velocity take over
+    when GarlicSaves is busy or unavailable. Confirmed Priority accounts stay on GarlicSaves, while an unknown Priority
+    state may use Velocity when the free queue is closed, matching Save Garage 1.67.0."""
     try:
         if 'PROVIDERS' in globals() and PROVIDERS is not None:
             return PROVIDERS.allows_velocity_crypt(priority=account_priority())
@@ -946,7 +1024,7 @@ def _save_provider_config(settings):
         'mode': settings.get('mode'),
         'primary': settings.get('primary'),
         'velocityTransferKeys': bool(settings.get('velocityTransferKeys', True)),
-        'velocityCryptEnabled': bool(settings.get('velocityCryptEnabled', False)),
+        'velocityCryptEnabled': bool(settings.get('velocityCryptEnabled', True)),
         'queueWhenUnavailable': bool(settings.get('queueWhenUnavailable', True)),
         'respectPriorityGuard': bool(settings.get('respectPriorityGuard', True)),
         'velocityBeta': bool(settings.get('velocityBeta', True)),
@@ -1253,8 +1331,8 @@ def _key_fallback(local):
 
 def _crypt_fallback(fallback, backup, *, include_velocity=True):
     """GarlicSaves' save-crypto fallback (FailoverGarlic.fallback): `fallback` (the user's own console when it is the
-    fallback and not asked first, else the maintainer backup, exactly as #200 built it) with Velocity (when opted in
-    via PROVIDERS velocityCryptEnabled or velocity_only) and the pool folded in (poolrouting.CryptChain).
+    fallback and not asked first, else the maintainer backup, exactly as #200 built it) with Velocity (enabled in
+    Automatic Mode unless the user turns it off) and the pool folded in (poolrouting.CryptChain).
     Pass include_velocity=False when building a secondary chain behind a Velocity primary to prevent loops."""
     velo = VELOCITY_CRYPT if include_velocity else None
     if POOL_CRYPT is None and velo is None:
@@ -1264,7 +1342,7 @@ def _crypt_fallback(fallback, backup, *, include_velocity=True):
     if own_fb is not None:
         ms.append(poolrouting.Member(own_fb))           # the user's own console: always allowed
     if velo is not None:
-        ms.append(poolrouting.Member(velo, velocity_allowed))   # Velocity: gated by velocity_allowed() (off by default)
+        ms.append(poolrouting.Member(velo, velocity_allowed))   # Velocity: gated by provider mode and Priority
     if POOL_CRYPT is not None:
         ms.append(poolrouting.Member(POOL_CRYPT, pool_crypt_allowed))   # the pool: the separate crypt consent
     if backup is not None:
@@ -1305,8 +1383,9 @@ def build_backends():
     user's worker when it does the save crypto), 'backup', 'fallback' (GarlicSaves' fallback for the save crypto),
     'W'}. Follows Astra XO architecture by default:
       * Velocity handles PS5 transfer keys (pairing, download/refresh, upload) via OracleRelay.
-      * GarlicSaves stays responsible for save encryption/decryption/resign by default.
-      * Additional Velocity save-crypt functionality is optional (velocityCryptEnabled or velocity_only)."""
+      * GarlicSaves stays primary for save encryption/decryption/resign.
+      * Velocity is its default save-crypt fallback in Automatic Mode when GarlicSaves is busy or unavailable.
+      * Confirmed Priority accounts stay on GarlicSaves; the Providers settings can turn off or reorder Velocity."""
     own, use = _own_worker()
     first = own is not None and use == 'first'
     local = _failover_backend(own, use) if own is not None else _failover_backend()
@@ -1315,9 +1394,9 @@ def build_backends():
     fallback = crypto if crypto is not None and not first else backup
     prov_mode = PROVIDERS.effective_mode() if ('PROVIDERS' in globals() and PROVIDERS is not None) else 'auto'
     prov_primary = (PROVIDERS.get_settings().get('primary') if ('PROVIDERS' in globals() and PROVIDERS is not None) else 'garlic')
-    velo_crypt_on = bool(PROVIDERS.get_settings().get('velocityCryptEnabled', False)) if (
+    velo_crypt_on = bool(PROVIDERS.get_settings().get('velocityCryptEnabled', True)) if (
         'PROVIDERS' in globals() and PROVIDERS is not None
-    ) else False
+    ) else True
     if prov_mode == 'velocity_only' and VELOCITY_CRYPT is not None:
         vc = VELOCITY_CRYPT._inner if isinstance(VELOCITY_CRYPT, _VelocityChainMember) else VELOCITY_CRYPT
         return {'own': own, 'use': use, 'local': local, 'crypto': crypto, 'backup': None, 'fallback': None, 'W': vc}
@@ -5339,6 +5418,12 @@ def slot_items(slot):
         except Exception as e:                  # a save this can't read leaves the rest of the section working
             out['nails'] = None
             out['errors']['nails'] = repr(e)[:200]
+        try:                                    # 1.66.0 (eyecolour.py, experimental): each character's worn eye kit now and the colours on offer
+            import eyecolour
+            out['eyeColour'] = eyecolour.read(b)
+        except Exception as e:                  # a save this can't read leaves the rest of the section working
+            out['eyeColour'] = None
+            out['errors']['eyeColour'] = repr(e)[:200]
         try:                                    # Character looks: the looks on offer and what each character's looks hold (charlooks.py)
             import charlooks
             with charlooks.session_scope(charlooks_customs()):  # 1.65.0: recognise a this-session custom look as 'now'
@@ -8021,8 +8106,11 @@ def crypto_kw(key, op, check=None, progress=True, report=None):
     def tell(info):
         service = info.get('service') or 'garlic'
         fb = getattr(_garlic_side(), 'fallback', None)   # the save-crypto fallback (own console, backup, or the chain)
-        if OWN is not None and service in ('backup', 'both') and fb is OWN:
-            service = {'backup': 'worker', 'both': 'bothWorker'}[service]     # the user's own PS5 is GarlicSaves' fallback
+        # the user's own PS5 is GarlicSaves' fallback, bare or as the chain member that worked (the SERVICE names it):
+        # name it the worker, so Velocity folded into the chain doesn't stop the page saying the PS5 did it
+        own_fb = OWN is not None and (fb is OWN or getattr(fb, 'SERVICE', None) == getattr(OWN, 'SERVICE', None))
+        if own_fb and service in ('backup', 'both'):
+            service = {'backup': 'worker', 'both': 'bothWorker'}[service]
         # when a fallback worked (service 'backup' or 'both'), name which off-device one, so the page can say it was
         # a community console in the pool and not the maintainer backup (state.job.crypto[key].by). The chain's
         # SERVICE is the member that worked; the own console isn't off-device (it was remapped to 'worker' above).
@@ -10177,6 +10265,7 @@ def public_state(polling=False):
     s['keptSend'] = kept_send(wait=not polling) if want_kept else None
     parts.mark('keptSend (kept_send)')
     ui_missing = pagecheck.known(UI, say=say_log)       # blackpage-157: the page's own files not all there
+    ui_missing.extend(_ui_extra_problems(UI, say=say_log))
     if ui_missing:
         s['uiMissing'] = ui_missing                     # the update step's first start puts the old version back (bootstrap.trial)
     parts.mark('the page\'s files (pagecheck)')
@@ -11950,14 +12039,35 @@ class H(BaseHTTPRequestHandler):
             if MAP_ART_DIR not in f.parents or not f.is_file() or f.suffix.lower() not in MAP_ART_TYPES:
                 return self._send(404, {'error': 'not_found'})
             return self._send(200, raw=f.read_bytes(), ctype=MAP_ART_TYPES[f.suffix.lower()], headers={'X-Content-Type-Options': 'nosniff'})
-        base, rel = UI, path.lstrip('/')
+        # The production React shell is built into ui/dist and served by this same Python server. Keeping its
+        # public URL under /app/ lets Vite emit absolute, content-hashed asset names without introducing another
+        # server. The pre-existing Save Garage document stays at /legacy.html and every old UI asset remains at
+        # its original root path for that document and its modules.
+        app_dist = UI / 'dist'
+        app_index = app_dist / 'index.html'
+        use_shell = app_index.is_file() and path in ('/', '/index.html', '/app', '/app/')
+        if use_shell:
+            base, rel = app_dist, 'index.html'
+        elif path.startswith('/app/'):
+            base, rel = app_dist, path[len('/app/'):]
+        else:
+            base, rel = UI, path.lstrip('/')
         f = (base / (rel or 'index.html')).resolve()
         if base.resolve() not in f.parents or not f.is_file():
             return self._send(404, {'error': 'not_found'})
-        if f.name == 'index.html' and f.parent == base.resolve():
+        if f.parent == UI.resolve() and f.name in ('index.html', 'legacy.html'):
             # blackpage-157: index.html's own scripts and stylesheets missing or unreadable would leave a black window
             # with only "Skip to content": say what is missing and how to fix it instead (engine/pagecheck.py)
-            found = pagecheck.problems(UI, fresh=True, say=say_log)
+            found = (_legacy_page_problems(UI, say=say_log) if f.name == 'legacy.html'
+                     else pagecheck.problems(UI, fresh=True, say=say_log))
+            if found:
+                return self._send(200, raw=pagecheck.page(found, self.headers.get('Accept-Language') or '', UI).encode('utf-8'),
+                                  ctype='text/html; charset=utf-8', headers={
+                                      'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer',
+                                      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; "
+                                                                 "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"})
+        if use_shell:
+            found = _vite_page_problems(app_dist)
             if found:
                 return self._send(200, raw=pagecheck.page(found, self.headers.get('Accept-Language') or '', UI).encode('utf-8'),
                                   ctype='text/html; charset=utf-8', headers={
@@ -11972,12 +12082,17 @@ class H(BaseHTTPRequestHandler):
         # version the script and stylesheet URLs so an update is never served from a stale browser cache. This covers a
         # page that loads; a page left open across Restart now reloads itself when /api/state reports another version
         # (ui/app.js, onState, issue #84), and reads the version it is from out of app.js's own ?v=.
-        if f.name == 'index.html':
+        if f.name == 'index.html' and f.parent == UI.resolve():
             data = re.sub(rb'(src|href)="([^"?]+\.(?:js|css))"',
                           rb'\1="\2?v=' + VERSION.encode() + rb'"', data)
         headers = {'X-Content-Type-Options': 'nosniff'}
         if f.suffix == '.html':                          # engine/models3d.py: the page's one policy (Teleport map, View in 3D)
-            headers.update({'Content-Security-Policy': models3d.page_csp(data, CFG), 'Referrer-Policy': 'no-referrer'})
+            csp = models3d.page_csp(data, CFG)
+            # The outer React shell embeds the full existing Save Garage UI from this same server. Allow only that
+            # same-origin parent for the compatibility document; all other HTML keeps frame-ancestors 'none'.
+            if f.parent == UI.resolve() and f.name == 'legacy.html':
+                csp = csp.replace("frame-ancestors 'none'", "frame-ancestors 'self'")
+            headers.update({'Content-Security-Policy': csp, 'Referrer-Policy': 'no-referrer'})
         ctype = STATIC_TYPES.get(f.suffix.lower()) or mimetypes.guess_type(str(f))[0] or 'application/octet-stream'
         self._send(200, raw=data, ctype=ctype + ('; charset=utf-8' if f.suffix in ('.html', '.js', '.mjs', '.css') else ''), headers=headers)
 
@@ -12500,7 +12615,7 @@ class H(BaseHTTPRequestHandler):
                     raise Fail('bad_slot')
                 b = slot_bytes(slot)
                 try:
-                    if path == '/api/garage/share':        # parked cars of this save -> their codes (and a file for several)
+                    if path == '/api/garage/share':        # eligible cars of this save -> their codes (and a file for several)
                         keys = body.get('keys') if 'keys' in body else [body.get('key')]
                         if not isinstance(keys, list) or not 1 <= len(keys) <= vehicleshare.MAX_CARS:
                             raise _fl.FeatureError('bad_request')
@@ -12510,7 +12625,8 @@ class H(BaseHTTPRequestHandler):
                             raise _fl.FeatureError('bad_request')
                         got = vehicleshare.share(b, keys, edits or None)
                         cars = got['cars']
-                        out = {'cars': cars, 'edits': got['edits'], 'experimental': True, 'tested': vehicleshare.TESTED,
+                        out = {'cars': cars, 'edits': got['edits'], 'experimental': True,
+                               'tested': vehicleshare.TESTED and all(c['spot'] is not None for c in cars),
                                'file': vehicleshare.build_file([dict(c['car'], label=c['label']) for c in cars]),
                                'fileExt': vehicleshare.FILE_EXT}
                         return self._send(200, out)
@@ -13026,7 +13142,8 @@ def main():
     except Exception:
         pass
     print('SaveBench Local running: ' + url, flush=True)
-    pagecheck.problems(UI, fresh=True, say=say_log)     # the page's own files missing: said in the log at once
+    pagecheck.problems(UI, fresh=True, say=say_log)     # the original feature document's assets
+    _ui_extra_problems(UI, fresh=True, say=say_log)     # shell and iframe compatibility assets
     if DEV_KEY:
         print('Using the worker key in %s (development and tests only).' % garlic.DEV_KEY_ENV, flush=True)
     if os.environ.get('SAVEGARAGE_LIFELINE') == 'stdin':   # a desktop app owns this service: it ends with the app

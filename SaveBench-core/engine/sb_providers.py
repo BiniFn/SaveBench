@@ -79,8 +79,8 @@ CAPABILITIES = {
         'velocity': {
             'supported': True,
             'via': 'velocity_api',
-            'optional': True,
-            'notes': 'Optional (off by default to match Astra XO). Requires ZIP_STORED (method 0) workspace, 16-hex account_id, and PS5IMAGE/chives.json.',
+            'fallback': True,
+            'notes': 'Automatic mode uses Velocity after GarlicSaves is busy or unavailable. Requires ZIP_STORED (method 0) workspace, 16-hex account_id, and PS5IMAGE/chives.json.',
         },
     },
     'decrypt': {
@@ -94,8 +94,8 @@ CAPABILITIES = {
         'velocity': {
             'supported': True,
             'via': 'velocity_api',
-            'optional': True,
-            'notes': 'Optional (off by default to match Astra XO). Returns save file, sce_sys/, PS5IMAGE, chives.json, and chives.dat when present.',
+            'fallback': True,
+            'notes': 'Automatic mode uses Velocity after GarlicSaves is busy or unavailable. Returns save file, sce_sys/, PS5IMAGE, chives.json, and chives.dat when present.',
         },
     },
     'resign': {
@@ -109,8 +109,8 @@ CAPABILITIES = {
         'velocity': {
             'supported': True,
             'via': 'velocity_api',
-            'optional': True,
-            'notes': 'Optional (off by default to match Astra XO). Uses resign op with options.account_id and output_image=true.',
+            'fallback': True,
+            'notes': 'Automatic mode uses Velocity after GarlicSaves is busy or unavailable. Uses resign op with options.account_id and output_image=true.',
         },
     },
     'reregion': {
@@ -661,15 +661,13 @@ def _default_provider_state(name):
 
 def _default_settings():
     return {
-        'mode': 'garlic_only',
+        'mode': 'auto',
         'primary': 'garlic',
-        # Velocity is opt-in BETA, off by default: not fully functional.
-        # The user can switch to 'auto' or 'velocity_only' in Providers settings to enable it.
-        #   * Velocity handles PS5 transfer keys (pairing, download/refresh, upload) — no save files sent.
-        #   * GarlicSaves remains responsible for save encryption/decryption/resign by default.
-        #   * Additional Velocity save-crypt failover stays optional (opt-in).
+        # Automatic mode keeps GarlicSaves primary and uses Velocity for PS5 transfer keys and as the save-crypt
+        # fallback when GarlicSaves is busy or unavailable. Confirmed Priority accounts stay on GarlicSaves.
+        # The user can still choose GarlicSaves Only, Velocity Only, or turn off Velocity save crypt in Providers.
         'velocityTransferKeys': True,
-        'velocityCryptEnabled': False,
+        'velocityCryptEnabled': True,
         'queueWhenUnavailable': True,
         'respectPriorityGuard': True,
         'velocityBeta': True,
@@ -971,7 +969,7 @@ class ProviderManager:
                 return ['velocity', 'garlic']
             return ['garlic']
         if op in ('decrypt', 'encrypt', 'resign'):
-            if not self.settings.get('velocityCryptEnabled', False) or self.apply_env_override_view()['velocityEnvOff']:
+            if not self.settings.get('velocityCryptEnabled', True) or self.apply_env_override_view()['velocityEnvOff']:
                 return ['garlic']
         primary = self.settings.get('primary') or 'garlic'
         secondary = 'velocity' if primary == 'garlic' else 'garlic'
@@ -993,7 +991,8 @@ class ProviderManager:
 
     def allows_velocity_crypt(self, priority=None):
         """Gate for engine/app.py CryptChain / FailoverGarlic save encryption/decryption.
-        Off by default in Automatic Mode (matches Astra XO: GarlicSaves handles save crypto)."""
+        Automatic Mode allows Velocity after GarlicSaves fails, except for a confirmed Priority account. An unknown
+        Priority state is allowed through, matching Save Garage 1.67.0's closed-queue fallback."""
         mode = self.effective_mode()
         if mode == 'garlic_only':
             return False
@@ -1001,7 +1000,7 @@ class ProviderManager:
             return True
         if self.apply_env_override_view()['velocityEnvOff']:
             return False
-        if not self.settings.get('velocityCryptEnabled', False):
+        if not self.settings.get('velocityCryptEnabled', True):
             return False
         if self.settings.get('respectPriorityGuard', True):
             prio = priority
@@ -1010,7 +1009,7 @@ class ProviderManager:
                     prio = self._priority_fn()
                 except Exception:
                     return False
-            if prio is not False:
+            if prio is True:
                 return False
         return self.is_eligible('velocity')
 

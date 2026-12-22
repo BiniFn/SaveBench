@@ -2,6 +2,9 @@
 data/
 build_out/
 dist/
+# The Python server serves the checked-in Vite production shell from here.
+!ui/dist/
+!ui/dist/**
 __pycache__/
 *.pyc
 *.spec

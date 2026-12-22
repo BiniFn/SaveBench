@@ -110,9 +110,12 @@ class Wiring(unittest.TestCase):
         self.assertLess(INDEX.index('tested-status.js'), INDEX.index('app.js'))
 
     def test_the_top_level_section_headers_show_the_badge(self):
-        for head, key in (('Money', 'money'), ('Guns and ammo', 'guns'), ('Wardrobe and gear', 'wardrobe'),
-                          ('Garage', 'garage'), ('Completion', 'completion'), ('Lucia and Jason', 'world')):
+        # the sections still on the older inline header: the badge right after the <h2>
+        for head, key in (('Guns and ammo', 'guns'), ('Wardrobe and gear', 'wardrobe'), ('Completion', 'completion')):
             self.assertIn('<h2>%s</h2>${testedBadge(\'%s\')}' % (head, key), JS, head)
+        # the 1.67.0 redesign pages (mx-head): the badge sits in the eyebrow beside Edit, above the titled <h2>
+        for head, key in (('Money', 'money'), ('Garage', 'garage'), ('Lucia and Jason', 'world')):
+            self.assertIn('Edit${testedBadge(\'%s\')}</p><h2 class="mx-title">%s</h2>' % (key, head), JS, head)
 
 
 class Languages(unittest.TestCase):

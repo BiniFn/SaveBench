@@ -114,7 +114,8 @@ class Rendered(unittest.TestCase):
 
 class Masthead(unittest.TestCase):
     def test_the_vip_pill_is_beside_the_support_heart(self):
-        side = HTML[HTML.index('<div class="mast-side">'):HTML.index('<nav class="route"')]
+        start = HTML.index('<div class="nav-links">')
+        side = HTML[start:HTML.index('</div>', start)]
         sup, vip = side.index('id="support-pill"'), side.index('id="vip-pill"')
         self.assertLess(sup, vip)
         self.assertEqual(side[side.index('</button>', sup):vip].count('<button'), 0)        # nothing between them
@@ -162,7 +163,8 @@ class Source(unittest.TestCase):
         self.assertIn("const supportNudgeShow = () => { const v = S.state?.version, p = prefs(); return !!(v && p && "
                       "!firstRun() && !running() && p.nudged !== v && p.asked !== v); };", APP)
         self.assertIn('const SUPPORT_WAIT = 3800;', APP)
-        self.assertNotIn('vip', cut(APP, '  const supportNudge = () =>', "  // the dialog's content:").lower())
+        # only the support nudge itself must stay free of VIP; the separate vipNudge bar that follows it is the VIP one
+        self.assertNotIn('vip', cut(APP, '  const supportNudge = () =>', '  // a VIP bar under the support bar').lower())
 
     def test_styles(self):
         for sel in ('.vip-pick {', '.vip-pick > * {', '.vip-text {'):

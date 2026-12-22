@@ -253,7 +253,7 @@ test('stylesheets that did not load: a card over the whole window, styled inline
   const style = card.getAttribute('style');
   assert.match(style, /position:fixed/);
   assert.match(style, /top:0;right:0;bottom:0;left:0/);
-  assert.match(style, /background:#100f27/);
+  assert.match(style, /background:#0a0a0e/);
   assert.match(style, /font:16px/);
   for (const e of card.all()) {                       // every part styled inline (nothing from the missing styles.css)
     if (['H2', 'P', 'CODE', 'BUTTON', 'OL', 'LI'].includes(e.tagName)) assert.ok(e.getAttribute('style'), e.tagName);

@@ -100,6 +100,8 @@ const view = js.slice(js.indexOf('  // ---- Join Discord (1.62.0'), js.indexOf('
 function page(D) {
   const ctx = {esc: v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])),
     ic: (n, f) => `<svg class="icon${f ? ' icon--flip' : ''}" aria-hidden="true"><use href="#i-${n}"/></svg>`,
+    sideBack: () => '',   // the shared "Back to <step>" control (tested with the side views, not here)
+    S: {},                // the page's state object, read by sideBack's argument
     window: {SGDiscord: D}};
   vm.runInNewContext("const dcInvite = () => (window.SGDiscord ? window.SGDiscord.url() : 'https://discord.gg/savegarage');\n" + view + '\nthis.out = viewDiscord();', ctx);
   return ctx.out;
@@ -218,7 +220,8 @@ class Page(unittest.TestCase):
 
 class Masthead(unittest.TestCase):
     def side(self):
-        return HTML[HTML.index('<div class="mast-side">'):HTML.index('<nav class="route"')]
+        start = HTML.index('<div class="nav-links">')
+        return HTML[start:HTML.index('</div>', start)]
 
     def test_the_pill_is_beside_help(self):
         side = self.side()
@@ -286,7 +289,8 @@ class Words(unittest.TestCase):
                 self.assertTrue(I18N[c].get(t), (c, t))
 
     def side(self):
-        return HTML[HTML.index('<div class="mast-side">'):HTML.index('<nav class="route"')]
+        start = HTML.index('<div class="nav-links">')
+        return HTML[start:HTML.index('</div>', start)]
 
     def test_no_em_dash_in_the_new_code(self):
         view = cut(APP, '  // ---- Join Discord (1.62.0', '  // ---- end Join Discord')

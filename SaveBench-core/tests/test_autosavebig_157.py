@@ -288,6 +288,10 @@ class Page(unittest.TestCase):
 
         def cash(v):
             pg.wait_for_selector('input[data-edit="money"]')
+            more = pg.locator('details.mx-more:not([open]) > summary')   # the redesign folds cash under More places money is kept
+            if more.count():
+                more.first.click()
+                pg.wait_for_timeout(100)
             inp = pg.locator('input[data-edit="money"]').nth(1)
             inp.fill(str(v)); inp.dispatch_event('input'); inp.dispatch_event('change')
             pg.wait_for_timeout(300)

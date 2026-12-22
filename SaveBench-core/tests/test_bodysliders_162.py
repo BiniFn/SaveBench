@@ -56,7 +56,7 @@ const js = fs.readFileSync(process.argv[1], 'utf8');
 const cut = (a, b) => { const i = js.indexOf(a); return js.slice(i, js.indexOf(b, i)); };
 const src = cut('  const SECTIONS = [', '  // weapon and vehicle pictures') + cut('  function taskHub(s) {', '  // reading part of the save');
 const ctx = {S: {slot: 'f'}, esc: v => String(v ?? ''), ic: n => `<i:${n}>`, slotOf: () => ({file: 'f'}), slotTag: () => '', pendingDec: () => false,
-  label: () => '', missionName: () => 'Mission', noteTag: () => '', saved: () => '', overallOf: () => null, supportNudge: () => '',
+  label: () => '', missionName: () => 'Mission', noteTag: () => '', saved: () => '', overallOf: () => null, supportNudge: () => '', vipNudge: () => '',
   paCard: () => '<pa-card>', nf: {format: String}, nf2: {format: String}, T: s => s, JSON, Object, Array, String};
 vm.runInNewContext(src + '\nthis.api = {sectionNav, taskHub};', ctx);
 console.log(JSON.stringify({nav: ctx.api.sectionNav('body'), navOther: ctx.api.sectionNav('money'), hub: ctx.api.taskHub({file: 'f', items: []})}));
@@ -70,7 +70,7 @@ const R = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 const src = js.slice(js.indexOf("  // ---- EXPCODES' FORK: CHARACTER GLITCHES"), js.indexOf('  // ---- salon safety'));
 const store = {}, calls = [];
 const ctx = {
-  S: {items: {f: {charLooks: R}}, wd: {who: 'lucia', exp: false}, slot: 'f', tab: 'body'}, esc: v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])),
+  S: {items: {f: {charLooks: R}}, wd: {who: 'lucia', exp: false}, slot: 'f', tab: 'body', keep: {}}, esc: v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])),
   ic: n => `<i:${n}>`, T: s => s, nf: new Intl.NumberFormat('en-US'), riskTag: r => `<risk:${r}>`, isAuto: () => false, testedBadge: k => `<tested:${k}>`, expMark: () => '<exp>', sign: k => `<sign:${k}>`,
   wd3Fold: (k, s, b) => `<fold ${s}>${b}</fold>`, wd3Problem: x => `<problem ${x.title}>`, ERR: {}, D: {}, draftOf: f => ctx.D,
   mdFreeSlot: () => '9dc7a0b3', ofLeft: () => 3, slotOf: () => ({file: 'f', applied: null}), toast: m => { ctx.last = m; },
