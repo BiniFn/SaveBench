@@ -157,3 +157,11 @@
 .sb-music-spotify { margin-top: 16px; padding-top: 14px; border-top: 1px solid #252629; }
 .sb-music-spotify iframe { width: 100%; height: 300px; border-radius: 8px; background: #000; display: block; margin: 8px 0; }
 .sb-music-spotify-note { color: #898b8f; font-size: 9px; line-height: 1.4; margin-top: 8px; }
+
+.sb-music [hidden] { display: none !important; }
+.sb-music-youtube { margin-top: 13px; overflow: hidden; border-radius: 8px; background: #000; }
+.sb-music-youtube iframe { display: block; width: 100%; border: 0; }
+.sb-music-link { margin-top: 14px; display: grid; gap: 6px; color: #aaaeb3; font-size: 10px; }
+.sb-music-link > div { display: flex; gap: 6px; }
+.sb-music-link input { min-width: 0; flex: 1; padding: 7px; border: 1px solid #38393c; border-radius: 5px; background: #1b1c1e; color: #eee; font: inherit; }
+.sb-music-link button { padding: 6px 10px; border: 1px solid #38393c; border-radius: 5px; background: #232427; color: #eee; cursor: pointer; }

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <defs>
+    <radialGradient id="bg"><stop stop-color="#a14274"/><stop offset="1" stop-color="#231936"/></radialGradient>
+    <linearGradient id="petal" x2=".8" y2="1"><stop stop-color="#ffd1ac"/><stop offset=".55" stop-color="#f37c9e"/><stop offset="1" stop-color="#a63780"/></linearGradient>
+    <path id="p" d="M120 123 C87 93 90 49 120 26 C150 49 153 93 120 123Z"/>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h240v240H0z"/>
+  <g fill="none" stroke="#f7a2b9" opacity=".3"><circle cx="120" cy="120" r="103"/><circle cx="120" cy="120" r="111"/></g>
+  <g fill="url(#petal)" stroke="#f6a4ac" stroke-width="1">
+    <use href="#p"/><use href="#p" transform="rotate(45 120 120)"/><use href="#p" transform="rotate(90 120 120)"/><use href="#p" transform="rotate(135 120 120)"/><use href="#p" transform="rotate(180 120 120)"/><use href="#p" transform="rotate(225 120 120)"/><use href="#p" transform="rotate(270 120 120)"/><use href="#p" transform="rotate(315 120 120)"/>
+  </g>
+  <circle cx="120" cy="120" r="16" fill="#ffc66e"/><circle cx="120" cy="120" r="8" fill="#a84b53"/>
+</svg>
