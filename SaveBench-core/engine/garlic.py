@@ -3266,8 +3266,9 @@ class OracleRelay:
 
     def _keys(self, c, d, rec):
         """Transfer keys for one request. Respects `first` (own PS5 worker and/or Velocity transfer keys) and
-        `first_only` (Velocity Only mode never falls back to GarlicSaves). Permanent / no_failover errors from `first`
-        are never retried through GarlicSaves."""
+        `first_only` (Velocity Only mode never falls back to GarlicSaves). When `first` fails and `first_only` is off,
+        GarlicSaves is tried next even if `first` reported no_failover, because GarlicSaves is a different service
+        that may still serve the keys."""
         first_only = self._is_first_only()
         if self._first_ok():
             try:
@@ -3275,7 +3276,7 @@ class OracleRelay:
             except Exception as e:
                 raw_svc = getattr(self.first, 'SERVICE', None)
                 svc = 'Your PS5' if (not raw_svc or raw_svc == 'the local worker') else raw_svc
-                no_fb = first_only or getattr(e, 'no_failover', False)
+                no_fb = first_only
                 if no_fb or not still_waiting(c):
                     self.log('%s gave no keys (%s), so the request ends' % (svc, _first_why(e)))
                     raise
