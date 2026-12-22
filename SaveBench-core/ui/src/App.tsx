@@ -126,12 +126,13 @@ function Dashboard({ state, providers, info, onNavigate, onFind, onDisplay, onBa
     <section className="welcome-row">
       <div>
         <div className="eyebrow"><span className="eyebrow-mark" /> SAVE WORKSPACE <span className="eyebrow-divider">/</span> LOCAL SESSION</div>
-        <h1>Good to see you.</h1>
-        <p>Manage your PS5 saves, tools, and transfer services in one place.</p>
+        <h1>Good to see you, BiniFn.</h1>
+        <p>Manage your PS5 saves, tools, and transfer services in one place — SaveBench by BiniFn.</p>
       </div>
       <div className="welcome-actions">
         <Button variant="outline" onClick={onFind}><Search />Find a feature <kbd>⌘ K</kbd></Button>
         <Button variant="secondary" onClick={onDisplay}><Settings2 />Preferences</Button>
+        <Button variant="ghost" size="sm" onClick={() => onNavigate("credits")}><span>Credits by BiniFn</span><ArrowUpRight aria-hidden="true" className="size-3.5" /></Button>
       </div>
     </section>
 
@@ -198,7 +199,7 @@ function Dashboard({ state, providers, info, onNavigate, onFind, onDisplay, onBa
         <button className="quick-action" onClick={onBackups}><span className="quick-icon"><HardDrive /></span><span><strong>Local backups</strong><small>Browse saved copies</small></span><ArrowUpRight /></button>
       </div>
     </section>
-    <footer className="dashboard-footer"><span>{info?.brand || "SaveBench"} <span aria-hidden="true">·</span> {info?.savebenchVersion ? `v${info.savebenchVersion}` : "Local PS5 save workspace"}</span><span>Runs on this device <span aria-hidden="true">·</span> No telemetry</span></footer>
+    <footer className="dashboard-footer"><span>{info?.brand || "SaveBench"} by BiniFn <span aria-hidden="true">·</span> {info?.savebenchVersion ? `v${info.savebenchVersion}` : "Local PS5 save workspace"}</span><span>Runs on this device <span aria-hidden="true">·</span> No telemetry</span></footer>
   </div>;
 }
 
@@ -321,7 +322,7 @@ export default function App() {
     <SidebarHeader className="brand-block">
       <button className="brand-lockup" type="button" onClick={() => navigate("dashboard")} aria-label={t("SaveBench home")}>
         <img src="/savebench-mark.png" alt="" width="42" height="42" />
-        <span className="brand-text"><strong>SaveBench</strong><small>PS5 SAVE WORKSPACE</small></span>
+        <span className="brand-text"><strong>SaveBench</strong> by BiniFn<small>PS5 SAVE WORKSPACE</small></span>
       </button>
       <Button variant="ghost" size="icon" className="sidebar-collapse" aria-label={collapsed ? t("Expand sidebar") : t("Collapse sidebar")} onClick={() => setCollapsed((value) => !value)}>{collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}</Button>
     </SidebarHeader>
