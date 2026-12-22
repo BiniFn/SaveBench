@@ -76,6 +76,7 @@
 .sb-music-art-center { z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid #4a4c50; border-radius: 50%; background: #222326; color: #f1f1f2; }
 .sb-music-art-center svg { width: 18px; height: 18px; }
 .sb-music-art-index { position: absolute; right: 12px; bottom: 10px; color: #77797d; font-family: ui-monospace, monospace; font-size: 9px; letter-spacing: .08em; }
+.sb-music-art-img { width: 100px; height: 100px; border-radius: 6px; object-fit: cover; border: 1px solid #2e3032; background: #17181a; }
 .sb-music-track-head { margin: 14px 1px 2px; }
 .sb-music-track-head h2 { margin: 0; color: #f3f3f4; font-size: 15px; font-weight: 580; letter-spacing: -.025em; }
 .sb-music-track-head p { margin: 5px 0 0; color: #838589; font-size: 10px; }
@@ -114,6 +115,10 @@
 .sb-music-track-list strong { overflow: hidden; color: #dfe0e2; font-size: 10px; font-weight: 560; text-overflow: ellipsis; white-space: nowrap; }
 .sb-music-track-list small { overflow: hidden; color: #7f8185; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
 .sb-music-playing-label { flex: none; margin-left: auto; color: #aeb0b4; font-size: 8px; font-weight: 700; letter-spacing: .08em; }
+.sb-music-track-thumb { width: 34px; height: 34px; border-radius: 5px; object-fit: cover; border: 1px solid #2e3032; background: #17181a; flex: none; }
+.sb-music-youtube-badge { flex: none; margin-left: auto; width: 20px; height: 14px; border-radius: 3px; background: #ff0000; color: #fff; font-size: 8px; font-weight: 700; display: grid; place-items: center; }
+.sb-music-pill-thumb { width: 28px; height: 28px; border-radius: 6px; object-fit: cover; border: 1px solid #343639; background: #202123; flex: none; }
+.sb-music-dock-thumb { width: 30px; height: 30px; border-radius: 6px; object-fit: cover; border: 1px solid #343639; background: #202123; flex: none; }
 .sb-music-error { margin: 10px 2px 0; color: #e88e89; font-size: 10px; line-height: 1.5; }
 .sb-music-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
 .sb-music-dock,
