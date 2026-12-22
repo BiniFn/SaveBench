@@ -7006,6 +7006,8 @@ def job_download(reuse=False):
     lib.mkdir()
     keys = relay()
     line_reserve('download')                   # the Save Garage line (off by default): a transfer turn first
+    log('Download starting for console %s (%s)' % (c.get('name') or 'PS5', c['host']))
+    log('Console firmware: %s, hostId: %s' % (c.get('firmware', 'unknown'), c.get('hostId', 'unknown')))
     opts = {'oracleHost': '127.0.0.1', 'oraclePort': keys.port, 'clientHost': c['host'], 'output': str(lib), 'interface': '',
             'hostId': c['hostId'], 'systemVersion': c['firmware'], 'hardware': 0, 'approvalPrefixPath': str(prefix_path()),
             'waitForSelection': True, 'reuseDownloads': reuse, 'titles': GTA_TITLES}
@@ -7015,8 +7017,10 @@ def job_download(reuse=False):
         first = tries == 0
         tries += 1
         t0 = time.monotonic()
+        log('Download try %d for console %s' % (tries, c.get('name') or 'PS5'))
         r = download_try(opts)
         if not r['err']:
+            log('Download try %d succeeded: %d file(s)' % (tries, r['files']))
             break
         coded = tool_os_fail(r['err'])          # the worker's drive filled up, or the data folder refused it (1.57.0)
         if coded is not None:
@@ -7034,18 +7038,20 @@ def job_download(reuse=False):
                 refused, why, detail = d, w, d.summary()
                 break
         code = download_error(r['err'], r['stage'], late, why)
+        log('Download try %d failed: code=%s, detail=%s' % (tries, code, detail))
         # before the power prompt with nothing downloaded yet, one more try: 5 s later when the key service was too slow,
         # once the rate limit is over when GarlicSaves limited the requests. While waiting in GarlicSaves' queue (#253):
         # more tries, spaced out, until the queue-wait limit (queue_retry).
         early = r['stage'] == 'connecting' and not (r['files'] or r['entries'])
         again = first and early
-        if G.enabled and early and code == 'key_rate_limited':
+        if code == 'key_rate_limited':
+            # GarlicSaves rate limited this sign-in. Never fail immediately: wait for the limit to clear, then retry.
+            # If linked accounts are enabled, the router already rotated to another available account before this point;
+            # if all accounts are limited, wait for the earliest cooldown to end.
             wait = G.limit_left()
             if not G.limited():
                 wait = 0
-            if tries > 5 and wait <= 0:
-                raise Fail(code, detail)
-            log('All linked GarlicSaves accounts are rate limited; trying again when the earliest limit ends'
+            log('Download key request was rate limited by GarlicSaves; waiting for the limit to clear before retrying'
                 + (' in %d s' % math.ceil(wait) if wait > 0 else ' now'))
             stage('key_rate_wait')
         elif G.holds() and early and code in ('key_timeout', 'key_rate_limited'):
