@@ -11,6 +11,7 @@ import { Select } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/components/ui/toast";
 import { apiJson, friendlyError, type GarageState } from "@/lib/garage-api";
+import { formatJobLogEntry } from "@/lib/sg-art";
 
 type KeyCheck = { ready?: boolean; why?: string; seconds?: number; provider?: string };
 
@@ -279,29 +280,40 @@ export function SendWorkflow({
               ) : null}
             </div>
 
-            {/* Active transfer progress */}
+            {/* Active transfer animation & real timestamped log */}
             {state.job?.status === "running" && (state.job.kind === "send-prep" || state.job.kind === "upload") ? (
-              <div className="grid gap-2.5 rounded-lg border border-warn/35 bg-warn/10 p-4 text-xs">
-                <div className="flex items-center justify-between gap-2">
-                  <strong className="text-foreground">
-                    {state.job.kind === "upload" ? "PS5 transfer in progress" : "Preparing encrypted copies"}
-                    {state.job.stage ? ` · ${state.job.stage.replaceAll("_", " ")}` : ""}
-                  </strong>
-                  <Button size="sm" variant="ghost" onClick={() => void onRun("/api/cancel", {}, "Cancel requested.")}>
+              <div className="grid gap-3 rounded-xl border border-good/40 bg-card p-4 text-xs shadow-lg">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-3">
+                    <span className="sb-transfer-pulse grid size-9 place-items-center rounded-full border border-good/50 bg-good/15 text-good">
+                      <CloudUpload className="size-4" />
+                    </span>
+                    <div>
+                      <strong className="block text-sm text-foreground">
+                        {state.job.kind === "upload" ? "Sending save to your PS5…" : "Encrypting edited save…"}
+                      </strong>
+                      <small className="text-[11px] text-muted-foreground">
+                        {state.job.stage ? state.job.stage.replaceAll("_", " ") : "working"}
+                        {progressTotal > 0 ? ` · ${progressFiles} of ${progressTotal} files` : ""}
+                      </small>
+                    </div>
+                  </div>
+                  <Button size="sm" variant="outline" onClick={() => void onRun("/api/cancel", {}, "Cancel requested.")}>
                     Cancel
                   </Button>
                 </div>
+                <div className="sb-transfer-beam" aria-hidden="true" />
                 {state.job.needPower ? (
-                  <p className="font-medium text-warn">
-                    On your PS5, open Settings → System Software → Data Transfer and accept the transfer prompt now.
+                  <p className="rounded-lg border border-warn/40 bg-warn/10 px-3 py-2 font-medium text-warn">
+                    Do NOT press your PS5’s power button during send-back — SaveBench acts as the other console and handles that automatically. (Pressing power on your PS5 puts it in rest mode and stops the transfer.)
                   </p>
                 ) : null}
                 {progressTotal > 0 ? (
-                  <Progress value={progressFiles} max={progressTotal} tone="warn" label="Transfer progress" />
+                  <Progress value={progressFiles} max={progressTotal} tone="good" label="Transfer progress" />
                 ) : null}
                 {cryptoEntries.map(([name, info]) => (
-                  <div key={name} className="flex flex-wrap items-center justify-between gap-2 rounded bg-card/70 px-2.5 py-1.5">
-                    <span>{name}</span>
+                  <div key={name} className="flex flex-wrap items-center justify-between gap-2 rounded bg-surface-2 px-2.5 py-1.5">
+                    <span className="font-mono">{name}</span>
                     <span className="text-muted-foreground">
                       {info.op} · {info.service} · {info.status}
                       {info.position ? ` (#${info.position})` : ""}
@@ -310,8 +322,31 @@ export function SendWorkflow({
                   </div>
                 ))}
                 {state.job.log?.length ? (
-                  <pre className="max-h-32 overflow-auto rounded bg-card/80 p-2 text-[11px] text-muted-foreground">
-                    {state.job.log.slice(-8).join("\n")}
+                  <div className="grid gap-1">
+                    <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Live transfer log</span>
+                    <pre className="max-h-44 overflow-auto rounded-lg border border-border bg-background p-2.5 font-mono text-[11px] leading-relaxed text-foreground/90">
+                      {state.job.log.slice(-20).map(formatJobLogEntry).join("\n")}
+                    </pre>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+
+            {/* Completed upload animation banner & log */}
+            {state.job?.status === "done" && state.job.kind === "upload" ? (
+              <div className="grid gap-2.5 rounded-xl border border-good/50 bg-good/10 p-4 text-xs">
+                <div className="flex items-center gap-3">
+                  <span className="grid size-9 place-items-center rounded-full bg-good text-background">
+                    <Check className="size-5" />
+                  </span>
+                  <div>
+                    <strong className="block text-sm text-foreground">Sent to your PS5 successfully</strong>
+                    <small className="text-muted-foreground">You can now launch GTA VI on your PS5 and load the updated save.</small>
+                  </div>
+                </div>
+                {state.job.log?.length ? (
+                  <pre className="max-h-36 overflow-auto rounded-lg border border-border bg-background/80 p-2.5 font-mono text-[11px] leading-relaxed text-foreground/85">
+                    {state.job.log.slice(-12).map(formatJobLogEntry).join("\n")}
                   </pre>
                 ) : null}
               </div>

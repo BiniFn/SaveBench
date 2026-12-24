@@ -117,7 +117,7 @@ export type GarageJob = {
   hint?: string | null;
   stopWhy?: { why?: string; signedIn?: string | null; sendTo?: string } | null;
   wait?: number | null;
-  log?: string[];
+  log?: Array<string | { t?: number; m?: string }>;
   backup?: string[];
   backupBy?: string | null;
   worker?: string[];

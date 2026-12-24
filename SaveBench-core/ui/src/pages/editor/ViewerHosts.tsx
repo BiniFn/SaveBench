@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { LoaderCircle } from "lucide-react";
+import { Box, LoaderCircle, ShieldAlert } from "lucide-react";
 import { apiJson } from "@/lib/garage-api";
 
 function ensureStylesheet(href: string) {
@@ -23,10 +23,65 @@ const WARDROBE_CSS = [
 ];
 
 type DynamicModule = Record<string, unknown>;
+type Models3dResponse = {
+  available?: boolean;
+  assets?: { base?: string; gate?: { state?: string; reason?: string } };
+  reason?: string;
+  error?: string;
+};
 
 async function loadExternalModule(url: string): Promise<DynamicModule> {
-  // Runtime same-origin ES module import; Vite does not bundle these battle-tested viewers.
   return (await import(/* @vite-ignore */ url)) as DynamicModule;
+}
+
+async function resolveAssets3d(): Promise<{ ok: true; info: Models3dResponse; manifest: Record<string, unknown>; base: string } | { ok: false; reason: string }> {
+  const models = await apiJson<Models3dResponse>("/api/models3d").catch(() => null);
+  if (!models?.assets?.base) {
+    return { ok: false, reason: "The local 3D model service did not return an asset base URL." };
+  }
+  const base = models.assets.base.endsWith("/") ? models.assets.base : `${models.assets.base}/`;
+  const gateState = models.assets.gate?.state;
+  if (gateState === "no_token") {
+    return {
+      ok: false,
+      reason: "Remote 3D garment/NPC/vehicle meshes on savegarage.dev require a Save Garage install token (not available on this SaveBench install). Local 2D weapon photos, vehicle photos, and character portraits still work offline.",
+    };
+  }
+  try {
+    const res = await fetch(`${base}manifest.json`, { cache: "no-store" });
+    if (!res.ok) {
+      return {
+        ok: false,
+        reason: `3D asset server returned HTTP ${res.status} for manifest.json. Configure a local assets3d cache or use the 2D catalog & photos below.`,
+      };
+    }
+    const manifest = (await res.json()) as Record<string, unknown>;
+    return { ok: true, info: models, manifest, base };
+  } catch {
+    return {
+      ok: false,
+      reason: "Could not reach the 3D assets manifest. Local 2D weapon, vehicle, and character art remain available.",
+    };
+  }
+}
+
+function Unavailable3DCard({ title, reason }: { title: string; reason: string }) {
+  return (
+    <div className="flex items-start gap-3 rounded-xl border border-border bg-surface-2 px-4 py-3.5 text-xs">
+      <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-border bg-card text-muted-foreground">
+        <Box className="size-4" />
+      </span>
+      <div className="grid gap-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <strong className="text-foreground">{title}</strong>
+          <span className="inline-flex items-center gap-1 rounded-full border border-warn/35 bg-warn/10 px-2 py-0.5 text-[10px] text-warn">
+            <ShieldAlert className="size-3" /> Assets unavailable
+          </span>
+        </div>
+        <p className="leading-relaxed text-muted-foreground">{reason}</p>
+      </div>
+    </div>
+  );
 }
 
 export function TeleportMapHost({
@@ -39,9 +94,7 @@ export function TeleportMapHost({
   const [error, setError] = useState("");
   const pickRef = useRef(onPick);
 
-  useEffect(() => {
-    pickRef.current = onPick;
-  }, [onPick]);
+  useEffect(() => { pickRef.current = onPick; }, [onPick]);
 
   useEffect(() => {
     let cancelled = false;
@@ -65,10 +118,7 @@ export function TeleportMapHost({
             }
           },
         });
-        dispose = () => {
-          instance?.destroy?.();
-          instance?.dispose?.();
-        };
+        dispose = () => { instance?.destroy?.(); instance?.dispose?.(); };
         if (!cancelled) setStatus("ready");
       } catch (reason) {
         if (!cancelled) {
@@ -78,10 +128,7 @@ export function TeleportMapHost({
       }
     })();
 
-    return () => {
-      cancelled = true;
-      dispose?.();
-    };
+    return () => { cancelled = true; dispose?.(); };
   }, []);
 
   return (
@@ -101,13 +148,7 @@ export function TeleportMapHost({
   );
 }
 
-export function Wardrobe3DHost({
-  slot,
-  character,
-}: {
-  slot: string;
-  character: string;
-}) {
+export function Wardrobe3DHost({ slot, character }: { slot: string; character: string }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [error, setError] = useState("");
@@ -115,32 +156,60 @@ export function Wardrobe3DHost({
   useEffect(() => {
     let cancelled = false;
     let mod: DynamicModule | null = null;
-    WARDROBE_CSS.forEach(ensureStylesheet);
 
     (async () => {
       try {
-        const models = await apiJson<{ available?: boolean; reason?: string; error?: string }>("/api/models3d").catch(
-          (): { available?: boolean; reason?: string; error?: string } => ({
-            available: false,
-            reason: "3D model service did not respond.",
-          }),
-        );
-        if (!hostRef.current || cancelled) return;
-        if (models.available === false) {
-          setError(models.reason || models.error || "3D garment models are not configured or cached locally yet.");
+        const resolved = await resolveAssets3d();
+        if (cancelled || !hostRef.current) return;
+        if (!resolved.ok) {
+          setError(resolved.reason);
           setStatus("error");
           return;
         }
+        WARDROBE_CSS.forEach(ensureStylesheet);
+        const viewerMod = await loadExternalModule("/viewer3d.js");
         mod = await loadExternalModule("/wardrobe/index.js");
         const mount = mod.mount as ((root: HTMLElement, host: Record<string, unknown>) => Promise<void>) | undefined;
         if (!mount) throw new Error("Wardrobe viewer module did not expose mount().");
-        await mount(hostRef.current, {
-          slot,
-          character,
-          getSlot: () => slot,
-          getCharacter: () => character,
-          modelsInfo: models,
-        });
+
+        const m3dState = { assets: resolved.info.assets, manifest: resolved.manifest };
+        const hostBridge: Record<string, unknown> = {
+          contract: 1,
+          version: "2.0.0",
+          demo: false,
+          file: () => slot,
+          who: () => (character === "jason" ? "jason" : "lucia"),
+          api: (path: string, body?: unknown) => apiJson(path, body !== undefined ? { body } : undefined),
+          T: (s: string) => s,
+          esc: (s: string) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] || c)),
+          lang: () => document.documentElement.lang || "en",
+          experimental: () => true,
+          platform: () => "ps5",
+          models3d: () => m3dState,
+          loadModels3d: async () => m3dState,
+          viewerModule: async () => viewerMod,
+          quality: () => "web",
+          setQuality: () => {},
+          guard: async () => () => {},
+          toast: () => {},
+          lost: () => false,
+          outfitEditor: async () => apiJson(`/api/outfit-editor?file=${encodeURIComponent(slot)}`).catch(() => null),
+          editorDraft: () => ({ slots: {} }),
+          stageSlot: () => {},
+          lastCheck: () => null,
+          outfitSlots: () => [],
+          takeEdit: () => null,
+          charLooks: () => null,
+          useCharLook: () => false,
+          goTo: () => {},
+          npcLook: () => null,
+          pickModel: async () => {},
+          wearNow: () => false,
+          wornNow: () => null,
+          close: () => {},
+        };
+
+        await mount(hostRef.current, hostBridge);
         if (!cancelled) setStatus("ready");
       } catch (reason) {
         if (!cancelled) {
@@ -152,28 +221,19 @@ export function Wardrobe3DHost({
 
     return () => {
       cancelled = true;
-      try {
-        (mod?.unmount as (() => void) | undefined)?.();
-      } catch {
-        /* ignore cleanup errors */
-      }
+      try { (mod?.unmount as (() => void) | undefined)?.(); } catch { /* ignore */ }
     };
   }, [slot, character]);
 
+  if (status === "error") return <Unavailable3DCard title="3D Wardrobe viewer" reason={error} />;
   return (
-    <div className="relative min-h-[420px] overflow-hidden rounded-xl border border-border bg-surface-2">
+    <div className="relative min-h-[440px] overflow-hidden rounded-xl border border-border bg-surface-2">
       {status === "loading" ? (
         <div className="absolute inset-0 z-10 flex items-center justify-center gap-2 bg-surface-2/90 text-xs text-muted-foreground">
-          <LoaderCircle className="size-4 animate-spin" /> Initializing 3D Wardrobe viewer…
+          <LoaderCircle className="size-4 animate-spin" /> Checking 3D Wardrobe assets…
         </div>
       ) : null}
-      {status === "error" ? (
-        <div className="p-4 text-xs text-muted-foreground">
-          <strong className="text-foreground">3D preview unavailable right now</strong>
-          <p className="mt-1">{error}</p>
-        </div>
-      ) : null}
-      <div ref={hostRef} className="min-h-[420px] w-full" />
+      <div ref={hostRef} className="min-h-[440px] w-full" />
     </div>
   );
 }
@@ -189,15 +249,10 @@ export function Garage3DHost({ modelUrl }: { modelUrl?: string | null }) {
 
     (async () => {
       try {
-        const models = await apiJson<{ available?: boolean; reason?: string; error?: string }>("/api/models3d").catch(
-          (): { available?: boolean; reason?: string; error?: string } => ({
-            available: false,
-            reason: "3D vehicle model cache is not available.",
-          }),
-        );
+        const resolved = await resolveAssets3d();
         if (cancelled || !hostRef.current) return;
-        if (models.available === false) {
-          setError(models.reason || models.error || "3D vehicle models are not configured or cached locally yet.");
+        if (!resolved.ok) {
+          setError(resolved.reason);
           setStatus("error");
           return;
         }
@@ -218,23 +273,15 @@ export function Garage3DHost({ modelUrl }: { modelUrl?: string | null }) {
       }
     })();
 
-    return () => {
-      cancelled = true;
-      dispose?.();
-    };
+    return () => { cancelled = true; dispose?.(); };
   }, [modelUrl]);
 
+  if (status === "error") return <Unavailable3DCard title="3D Garage showroom" reason={error} />;
   return (
     <div className="relative min-h-[340px] overflow-hidden rounded-xl border border-border bg-surface-2">
       {status === "loading" ? (
         <div className="absolute inset-0 z-10 flex items-center justify-center gap-2 bg-surface-2/90 text-xs text-muted-foreground">
-          <LoaderCircle className="size-4 animate-spin" /> Initializing 3D Garage showroom…
-        </div>
-      ) : null}
-      {status === "error" ? (
-        <div className="p-4 text-xs text-muted-foreground">
-          <strong className="text-foreground">3D vehicle showroom unavailable</strong>
-          <p className="mt-1">{error}</p>
+          <LoaderCircle className="size-4 animate-spin" /> Checking 3D Showroom assets…
         </div>
       ) : null}
       <div ref={hostRef} className="h-[340px] w-full" />

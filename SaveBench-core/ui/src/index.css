@@ -78,6 +78,52 @@
 :root[data-palette="ocean"] { --background:#081420; --sidebar:#0a1826; --card:#0c1a29; --surface-2:#132437; --surface-3:#1b3045; --border:#254056; --ring:#7cb6d6; }
 :root[data-palette="sunset"] { --background:#1b1118; --sidebar:#21151f; --card:#21161f; --surface-2:#2a1b29; --surface-3:#352337; --border:#453044; --ring:#d6a0ae; }
 :root[data-palette="lavender"] { --background:#151221; --sidebar:#1a1629; --card:#1b1728; --surface-2:#252038; --surface-3:#302947; --border:#413956; --ring:#b5a5e6; }
+
+@keyframes sb-pulse-ring {
+  0% { transform: scale(0.85); opacity: 0.75; }
+  70% { transform: scale(1.65); opacity: 0; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+@keyframes sb-beam-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+@keyframes sb-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.sb-transfer-pulse {
+  position: relative;
+}
+.sb-transfer-pulse::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 2px solid var(--good);
+  animation: sb-pulse-ring 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.sb-transfer-beam {
+  position: relative;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--surface-3);
+}
+.sb-transfer-beam::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 35%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent, var(--good), transparent);
+  animation: sb-beam-slide 1.35s ease-in-out infinite;
+}
+.sb-progress-shimmer {
+  background-image: linear-gradient(90deg, rgba(121, 201, 154, 0.2), rgba(121, 201, 154, 0.55), rgba(121, 201, 154, 0.2));
+  background-size: 200% 100%;
+  animation: sb-shimmer 1.8s linear infinite;
+}
 :root[data-palette="midnight-tropical"] { --background:#090e0d; --sidebar:#0e1412; --card:#101715; --surface-2:#171e1b; --surface-3:#202a25; --border:#2c3932; }
 :root[data-palette="forest"] { --background:#0e1712; --sidebar:#121c16; --card:#131e17; --surface-2:#1a2920; --surface-3:#23362a; --border:#304b39; --ring:#8fc8a1; }
 :root[data-palette="ember"] { --background:#1b130e; --sidebar:#211811; --card:#221912; --surface-2:#2e2118; --surface-3:#3a2b20; --border:#4c3829; --ring:#ddb08a; }

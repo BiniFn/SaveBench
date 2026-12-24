@@ -12,19 +12,26 @@ import { Progress } from "@/components/ui/progress";
 import { Select } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 import { apiJson, formatBytes, formatDate, friendlyError, type GarageState } from "@/lib/garage-api";
+import { formatJobLogEntry } from "@/lib/sg-art";
+import { BodySlidersSection, NpcSwapSection, WardrobeSection } from "./AppearanceEditors";
+import { GarageSection } from "./GarageEditor";
 import {
-  CompletionSection,
   ConsumablesSection,
-  FixProblemSection,
-  GarageSection,
   GunsAndAmmoSection,
   MoneySection,
-  RawSaveDataSection,
-  RemoteDataSection,
   type StagedEdits,
+} from "./MoneyAndCombat";
+import {
+  AllStatsSection,
+  CompletionSection,
+  FixProblemSection,
+  MissionsSection,
+  RawSaveDataSection,
+  StatsSection,
   TeleportSection,
-  WardrobeSection,
-} from "./EditorSections";
+  TrophiesSection,
+  WorldSection,
+} from "./StatsAndWorldEditors";
 
 type EditorTab =
   | "overview" | "money" | "guns" | "consumables" | "wardrobe" | "npc"
@@ -69,6 +76,7 @@ export default function SaveEditor({
   const [loading, setLoading] = useState(false);
   const [edits, setEdits] = useState<StagedEdits>(EMPTY_EDITS);
   const [applying, setApplying] = useState(false);
+  const [refreshToken, setRefreshToken] = useState(0);
   const [confirmRestore, setConfirmRestore] = useState<"slot" | "all" | null>(null);
   const [noteOpen, setNoteOpen] = useState(false);
   const [error, setError] = useState("");
@@ -105,13 +113,28 @@ export default function SaveEditor({
     edits.money.length +
     edits.ammo.length +
     edits.stats.length +
-    (edits.guns ? 1 : 0) +
-    (edits.completion ? 1 : 0) +
+    (Array.isArray(edits.raw) ? edits.raw.length : 0) +
+    (edits.guns && Object.keys(edits.guns).length ? 1 : 0) +
+    (edits.consumables && Object.keys(edits.consumables).length ? 1 : 0) +
+    (edits.missingAmmo && Object.keys(edits.missingAmmo).length ? 1 : 0) +
+    (edits.completion && Object.keys(edits.completion).length ? 1 : 0) +
+    (edits.world && Object.keys(edits.world).length ? 1 : 0) +
+    (edits.items && Object.keys(edits.items).length ? 1 : 0) +
+    (edits.removeItems && Object.keys(edits.removeItems).length ? 1 : 0) +
+    (edits.outfits && Object.keys(edits.outfits).length ? 1 : 0) +
+    (edits.outfitEditor && Object.keys(edits.outfitEditor).length ? 1 : 0) +
+    (edits.barber && Object.keys(edits.barber).length ? 1 : 0) +
+    (edits.nails && Object.keys(edits.nails).length ? 1 : 0) +
+    (edits.tattoos && Object.keys(edits.tattoos).length ? 1 : 0) +
+    (edits.charLooks && Object.keys(edits.charLooks).length ? 1 : 0) +
+    (edits.lookPiercings ? 1 : 0) +
     (edits.eyeColour ? 1 : 0) +
     (edits.npcWear ? 1 : 0) +
     (edits.fursuit ? 1 : 0) +
     (edits.restoreSafehouse ? 1 : 0) +
-    (edits.garage ? 1 : 0);
+    (edits.garage && Object.keys(edits.garage).length ? 1 : 0) +
+    (edits.fixInventory ? 1 : 0) +
+    (edits.fixVariants ? 1 : 0);
 
   const applyEdits = async () => {
     if (!slotFile || stagedCount === 0) return;
@@ -125,9 +148,30 @@ export default function SaveEditor({
           ...edits,
         },
       });
+      // Poll until the background patch job actually completes so errors aren't swallowed
+      // and Body Sliders / Wardrobe / Garage immediately reload the newly written save.
+      let finishedState: GarageState | null = null;
+      for (let i = 0; i < 80; i += 1) {
+        await new Promise((r) => window.setTimeout(r, 250));
+        const polled = await apiJson<GarageState>("/api/state").catch(() => null);
+        if (polled?.job?.status && polled.job.status !== "running") {
+          finishedState = polled;
+          break;
+        }
+      }
+      if (finishedState?.job?.status === "error") {
+        const err = finishedState.job.error;
+        const msg = typeof err === "string" ? err : err?.detail || err?.code || "Save edit failed.";
+        setError(`Could not save edits: ${msg}`);
+        push(`Save edit failed: ${msg}`, "error");
+        await onRefresh();
+        return;
+      }
       setEdits(EMPTY_EDITS);
+      setRefreshToken((n) => n + 1);
       await onRefresh();
-      push("Started applying edits to your local working save.", "success");
+      await loadSlotDetail(slotFile);
+      push("Edits saved to your local working copy.", "success");
     } catch (reason) {
       const msg = friendlyError(reason).text;
       setError(msg);
@@ -214,6 +258,37 @@ export default function SaveEditor({
           </Button>
         </div>
       </div>
+
+      {/* Staged edits bar (pinned right below slot header so nothing ever overlaps Apply/Discard) */}
+      {stagedCount > 0 ? (
+        <div className="sticky top-2 z-30 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-good/50 bg-card/95 px-4 py-3 text-xs shadow-2xl backdrop-blur">
+          <div className="flex items-center gap-2.5 text-foreground">
+            {applying ? <span className="sb-transfer-pulse inline-block size-2.5 rounded-full bg-good" /> : null}
+            <span>
+              <strong>{stagedCount}</strong> staged {stagedCount === 1 ? "change" : "changes"} for <code>{slotFile}</code>
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="outline" disabled={applying} onClick={() => setEdits(EMPTY_EDITS)}>
+              Discard staged
+            </Button>
+            <Button size="sm" variant="default" disabled={applying} onClick={() => void applyEdits()}>
+              <Save className="size-3.5" /> {applying ? "Saving edits…" : "Apply edits to save"}
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
+      {state?.job?.kind === "patch" && state.job.log?.length ? (
+        <details className="rounded-lg border border-border bg-surface-2 px-3 py-2 text-xs">
+          <summary className="cursor-pointer font-medium text-foreground">
+            Last save-edit log ({state.job.status})
+          </summary>
+          <pre className="mt-2 max-h-40 overflow-auto rounded bg-background p-2.5 font-mono text-[11px] leading-relaxed text-muted-foreground">
+            {state.job.log.slice(-20).map(formatJobLogEntry).join("\n")}
+          </pre>
+        </details>
+      ) : null}
 
       {isDecryptPending ? (
         <section className="cw-panel text-xs">
@@ -317,43 +392,26 @@ export default function SaveEditor({
                 </div>
               ) : null}
 
-              {tab === "money" ? <MoneySection detail={detail} edits={edits} onStage={setEdits} /> : null}
+              {tab === "money" ? <MoneySection slot={activeSlotObj} detail={detail} edits={edits} onStage={setEdits} /> : null}
               {tab === "guns" ? <GunsAndAmmoSection detail={detail} edits={edits} onStage={setEdits} /> : null}
-              {tab === "consumables" ? <ConsumablesSection detail={detail} /> : null}
-              {tab === "wardrobe" ? <WardrobeSection slot={slotFile} edits={edits} onStage={setEdits} /> : null}
-              {tab === "npc" ? <WardrobeSection slot={slotFile} edits={edits} onStage={setEdits} /> : null}
-              {tab === "body" ? <RemoteDataSection endpoint="/api/slot" title="Body sliders & appearance" slot={slotFile} /> : null}
-              {tab === "garage" ? <GarageSection slot={slotFile} edits={edits} onStage={setEdits} /> : null}
-              {tab === "stats" ? <RemoteDataSection endpoint="/api/stats" title="Stats" slot={slotFile} /> : null}
-              {tab === "allstats" ? <RemoteDataSection endpoint="/api/stats" title="All stats" slot={slotFile} /> : null}
-              {tab === "completion" ? <CompletionSection slot={slotFile} edits={edits} onStage={setEdits} /> : null}
-              {tab === "missions" ? <RemoteDataSection endpoint="/api/missions" title="Missions" slot={slotFile} /> : null}
-              {tab === "world" ? <RemoteDataSection endpoint="/api/world" title="World state" slot={slotFile} /> : null}
-              {tab === "teleport" ? <TeleportSection slot={slotFile} /> : null}
-              {tab === "raw" ? <RawSaveDataSection slot={slotFile} /> : null}
-              {tab === "trophies" ? <RemoteDataSection endpoint="/api/trophies" title="Trophies" slot={slotFile} /> : null}
-              {tab === "fix" ? <FixProblemSection state={state} slot={slotFile} onNavigate={onNavigate} onRefresh={onRefresh} /> : null}
+              {tab === "consumables" ? <ConsumablesSection detail={detail} edits={edits} onStage={setEdits} /> : null}
+              {tab === "wardrobe" ? <WardrobeSection key={`w-${slotFile}-${refreshToken}`} slot={slotFile} edits={edits} onStage={setEdits} /> : null}
+              {tab === "npc" ? <NpcSwapSection key={`n-${slotFile}-${refreshToken}`} slot={slotFile} edits={edits} onStage={setEdits} /> : null}
+              {tab === "body" ? <BodySlidersSection key={`b-${slotFile}-${refreshToken}`} slot={slotFile} edits={edits} onStage={setEdits} /> : null}
+              {tab === "garage" ? <GarageSection key={`g-${slotFile}-${refreshToken}`} slot={slotFile} edits={edits} onStage={setEdits} /> : null}
+              {tab === "stats" ? <StatsSection detail={detail} edits={edits} onStage={setEdits} /> : null}
+              {tab === "allstats" ? <AllStatsSection key={`as-${slotFile}-${refreshToken}`} slot={slotFile} edits={edits} onStage={setEdits} /> : null}
+              {tab === "completion" ? <CompletionSection key={`c-${slotFile}-${refreshToken}`} slot={slotFile} edits={edits} onStage={setEdits} /> : null}
+              {tab === "missions" ? <MissionsSection key={`m-${slotFile}-${refreshToken}`} slot={slotFile} /> : null}
+              {tab === "world" ? <WorldSection key={`wo-${slotFile}-${refreshToken}`} slot={slotFile} edits={edits} onStage={setEdits} /> : null}
+              {tab === "teleport" ? <TeleportSection key={`tp-${slotFile}-${refreshToken}`} slot={slotFile} edits={edits} onStage={setEdits} /> : null}
+              {tab === "raw" ? <RawSaveDataSection key={`r-${slotFile}-${refreshToken}`} slot={slotFile} edits={edits} onStage={setEdits} /> : null}
+              {tab === "trophies" ? <TrophiesSection key={`t-${slotFile}-${refreshToken}`} slot={slotFile} /> : null}
+              {tab === "fix" ? <FixProblemSection state={state} slot={slotFile} edits={edits} onStage={setEdits} onNavigate={onNavigate} onRefresh={onRefresh} /> : null}
             </CardContent>
           </Card>
         </div>
       )}
-
-      {/* Staged edits bar */}
-      {stagedCount > 0 ? (
-        <div className="sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-good/40 bg-card/95 px-4 py-3 text-xs shadow-2xl backdrop-blur">
-          <span className="text-foreground">
-            <strong>{stagedCount}</strong> staged {stagedCount === 1 ? "change" : "changes"} for <code>{slotFile}</code>
-          </span>
-          <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="ghost" disabled={applying} onClick={() => setEdits(EMPTY_EDITS)}>
-              Discard staged
-            </Button>
-            <Button size="sm" variant="default" disabled={applying} onClick={() => void applyEdits()}>
-              <Save className="size-3.5" /> {applying ? "Applying…" : "Apply edits to save"}
-            </Button>
-          </div>
-        </div>
-      ) : null}
 
       <ConfirmDialog
         open={Boolean(confirmRestore)}

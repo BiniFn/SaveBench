@@ -332,6 +332,7 @@ export default function App() {
       <button className="sidebar-tool" type="button" onClick={() => navigate("help")}><CircleHelp aria-hidden="true" /><span>{t("Help & guidance")}</span></button>
       <button className="sidebar-tool" type="button" onClick={() => navigate("backups")}><HardDrive aria-hidden="true" /><span>{t("Local backups")}</span></button>
       <Separator className="sidebar-divider" />
+      {!collapsed ? <MusicPlayer /> : null}
       <button className="profile-button" type="button" onClick={() => navigate("providers")}>
         <span className="profile-avatar"><Monitor aria-hidden="true" /></span>
         <span className="profile-copy"><strong>{state?.console ? t("PS5 connected") : t("Local workspace")}</strong><small>{state?.garlic?.signedIn ? t("GarlicSaves connected") : t("This device")}</small></span>
@@ -370,6 +371,5 @@ export default function App() {
     </main>
     <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} onNavigate={navigate} />
     <PreferencesDialog open={preferencesOpen} onClose={() => setPreferencesOpen(false)} />
-    <MusicPlayer />
   </div>;
 }

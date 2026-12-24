@@ -7,6 +7,8 @@
 
 SaveBench runs locally at `127.0.0.1:7292`. Its dark desktop workspace uses a React, TypeScript, Tailwind CSS, and shadcn/ui interface with purpose-built pages for the overview, PS5 workflow, providers, queue, transfer hub, workbench, help, credits, and other top-level tabs. The existing Python server serves the built frontend and same-origin APIs. Detailed Save Garage edit controls remain available from the clearly marked full compatibility workspace at `/legacy.html` while those tools are migrated. The app keeps local-first transfer handoff, live free-queue countdown, and public service statistics.
 
+> **Work in progress:** Many features are still being updated and may not work yet. I'm actively updating them.
+
 ## Credits & links
 
 The Credits page (`#credits`) lists the upstream projects and my socials and channels:

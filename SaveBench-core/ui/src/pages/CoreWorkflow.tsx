@@ -18,6 +18,7 @@ import {
   type GarageState,
 } from "@/lib/garage-api";
 import { translate, useLocale } from "@/lib/locale";
+import { formatJobLogEntry } from "@/lib/sg-art";
 import SaveEditor from "./editor/SaveEditor";
 import { LocalFilesAndHistory } from "./workflow/LocalFilesAndHistory";
 import { SendWorkflow } from "./workflow/SendWorkflow";
@@ -45,6 +46,8 @@ const steps: Array<{ id: WorkflowRoute; name: string }> = [
 
 function jobName(job?: GarageJob) {
   if (!job) return "No active job";
+  if (job.needPower && job.kind !== "upload") return "Hold PS5 power button (1 sec · 1 beep)";
+  if (job.stage === "need_power") return "Hold PS5 power button (1 sec · 1 beep)";
   return [job.kind?.replaceAll("-", " "), job.stage?.replaceAll("_", " ")].filter(Boolean).join(" · ") || "SaveBench job";
 }
 
@@ -109,16 +112,37 @@ function JobStatus({ job, onCancel, busy }: { job?: GarageJob; onCancel: () => v
   const progress = job.progress?.total
     ? `${job.progress.files ?? 0} of ${job.progress.total} files`
     : "SaveBench is working on this task.";
+  const showDownloadPower = Boolean(job.needPower && job.kind !== "upload");
+  const recentLogs = (job.log || []).slice(-6).map(formatJobLogEntry);
   return (
-    <div className="cw-job" role="status" aria-live="polite">
-      <span className="cw-job-icon"><LoaderCircle aria-hidden="true" /></span>
-      <span className="cw-job-copy">
-        <strong>{translate(jobName(job))}</strong>
-        <small>{translate(progress)}</small>
-      </span>
-      <button type="button" className="cw-quiet-button" onClick={onCancel} disabled={busy}>
-        {translate("Cancel job")}
-      </button>
+    <div className="grid gap-2">
+      <div className="cw-job" role="status" aria-live="polite">
+        <span className="cw-job-icon"><LoaderCircle aria-hidden="true" /></span>
+        <span className="cw-job-copy">
+          <strong>{translate(jobName(job))}</strong>
+          <small>{translate(showDownloadPower ? "Hold the physical power button on your PS5 for about 1 second until you hear 1 beep, then let go." : progress)}</small>
+        </span>
+        <button type="button" className="cw-quiet-button" onClick={onCancel} disabled={busy}>
+          {translate("Cancel job")}
+        </button>
+      </div>
+      <div className="sb-transfer-beam" aria-hidden="true" />
+      {showDownloadPower ? (
+        <div className="flex items-start gap-3 rounded-xl border border-warn/50 bg-warn/15 px-4 py-3 text-sm text-foreground" role="alert">
+          <CircleAlert className="mt-0.5 size-5 shrink-0 text-warn" aria-hidden="true" />
+          <div className="grid gap-1">
+            <strong className="text-base text-warn">Hold the PS5 power button for 1 second until you hear 1 beep</strong>
+            <span className="text-xs text-foreground/90">
+              Use the physical power button on the PS5 console itself — not the PS button on the controller. Let go right after the 1st beep so the PS5 restarts into Data Transfer mode (holding it longer turns the PS5 off). You have about 5 minutes.
+            </span>
+          </div>
+        </div>
+      ) : null}
+      {recentLogs.length > 0 ? (
+        <pre className="max-h-28 overflow-auto rounded-lg border border-border bg-background/90 px-3 py-2 font-mono text-[11px] leading-relaxed text-muted-foreground">
+          {recentLogs.join("\n")}
+        </pre>
+      ) : null}
     </div>
   );
 }
@@ -128,13 +152,21 @@ function JobResult({ job }: { job?: GarageJob }) {
   const detail = typeof job.error === "string" ? job.error : job.error?.detail;
   const code = typeof job.error === "string" ? job.error : job.error?.code || "job_failed";
   const problem = friendlyError({ code, detail });
+  const recentLogs = (job.log || []).slice(-8).map(formatJobLogEntry);
   return (
-    <div className="cw-alert" role="alert">
-      <CircleAlert aria-hidden="true" />
-      <div>
-        <strong>{translate(problem.text)}</strong>
-        <small>{translate("Last job")}: {translate(jobName(job))} · {translate("Service code")}: {code}</small>
+    <div className="grid gap-2">
+      <div className="cw-alert" role="alert">
+        <CircleAlert aria-hidden="true" />
+        <div>
+          <strong>{translate(problem.text)}</strong>
+          <small>{translate("Last job")}: {translate(jobName(job))} · {translate("Service code")}: {code}</small>
+        </div>
       </div>
+      {recentLogs.length > 0 ? (
+        <pre className="max-h-32 overflow-auto rounded-lg border border-danger/30 bg-background/90 px-3 py-2 font-mono text-[11px] leading-relaxed text-muted-foreground">
+          {recentLogs.join("\n")}
+        </pre>
+      ) : null}
     </div>
   );
 }
@@ -616,7 +648,7 @@ function DownloadScreen({
           ) : (
             <div className="cw-download-intro">
               <span className="cw-download-icon"><ArrowDownToLine aria-hidden="true" /></span>
-              <div><strong>Before you begin</strong><p>Save to a manual slot in GTA VI, close the game, and leave the PS5 on its home screen.</p></div>
+              <div><strong>Before you begin</strong><p>Save to a manual slot in GTA VI, close the game, and leave the PS5 on its home screen. When SaveBench asks during download, hold the PS5’s physical power button for about 1 second until you hear 1 beep, then let go.</p></div>
             </div>
           )}
 
