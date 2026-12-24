@@ -102,16 +102,18 @@ def _c(key, item, most):
     return key, h, most
 
 
-# (key, item, the most a character carries: the highest the game wrote on a game-made row, see above)
+# (key, item, the most a character carries: the highest the game wrote on a game-made row, see above). 1.69.0 (GitHub
+# #617, StackTheFennec, PS5): with every count set to 99 the game wrote back 3 vapes, 3 joints, 10 of each manifestick
+# and 5 Coke Baggies; saves the game wrote hold 3, 3 and 5 of the first, second and last
 CONSUMABLES = (_c('adrenaline', 'consumable_pocket_bullshark_001', 3),
                _c('zombix', 'consumable_pocket_pills_001', 5),
                _c('cigarettes', 'consumable_pocket_cigarettes_001', 40),
                _c('cigar', 'consumable_pocket_cigars_001', 3),
-               _c('vape', 'consumable_pocket_vape_001', 2),
-               _c('joint', 'consumable_pocket_weed_420', 1),
-               _c('manifestick', 'consumable_pocket_manifestick_001', 5),
-               _c('manifestick_pure', 'consumable_pocket_manifestick_002', 5),
-               _c('coke', 0x86c4f67d, 1))                         # the Coke Baggie: its internal name isn't known
+               _c('vape', 'consumable_pocket_vape_001', 3),
+               _c('joint', 'consumable_pocket_weed_420', 3),
+               _c('manifestick', 'consumable_pocket_manifestick_001', 10),
+               _c('manifestick_pure', 'consumable_pocket_manifestick_002', 10),
+               _c('coke', 0x86c4f67d, 5))                         # the Coke Baggie: its internal name isn't known
 # (key, item, the most: the pocket slot's stack limit in the item database) never seen in a save, see EXPERIMENTAL above
 EXPERIMENTAL = (_c('trauma_kit', 'consumable_pocket_trauma_kit_001', 10),
                 _c('first_aid_kit', 'consumable_pocket_first_aid_kit_001', 10),

@@ -20,7 +20,7 @@ WHAT IT CHANGES (each value is replaced in place after its old token is checked;
     slot 14 was one of them; it is BodyWeight, the body fat the game works out from the body value (levels.py THE
     LOOK), so a skills edit no longer writes it: on 27 Nov the game set a raised 14 back from 99 to 40 while the
     other skill slots kept 99, and a 99 there fought the weight the World tab writes.
-  * Criminal profile: set to a value from -100 to +4, written as the game writes it (float32, six decimals). The page
+  * Criminal profile: set to a value from -100 to +10, written as the game writes it (float32, six decimals). The page
     offers six profile presets (PROFILES): Professional (+4, level 0) and Hardened (-25, level 0), both PS5-tested, plus
     four experimental presets for PS5/Xbox testing: Violent (-55, level 0), Psycho (-100, level 0), Psycho at a breaking
     point (-100, level 2) and Irredeemable (-100, level 3). The breaking-point level $0x5a5b3473 next to the score is
@@ -36,7 +36,8 @@ WHAT IT CHANGES (each value is replaced in place after its old token is checked;
     relationshipDisabled are false. relationshipLevel is left as it is.
   * Relationship override ('relationshipForce'): for a save where the story has locked or switched the relationship off
     (so the value above can't be set), clears relationshipLocked and relationshipDisabled, sets the value to the save's
-    own cap and relationshipLevel to REL_FORCE_LEVEL, the top level the game shows (4 of 4). Experimental and not tested
+    own cap and relationshipLevel to the level the game gives that score (REL_LEVELS; 3 at the top, which the game shows
+    as 4 of 4). At the cap already, it only puts a wrong level right and keeps the lock. Experimental and not tested
     on a PS5: the game may reset the relationship on load, so it's offered only as a last resort.
   * The vest is the shop's Body Armor in any of its colours (1.57.0, VESTS: Black, Earthy Green, Brown, Brown Camo, one
     model at the same slots); the Black one (VEST) is the one every save on hand holds.
@@ -151,9 +152,10 @@ VEST = {'lucia': fl.joaat('garment_s01_armortorsomilitary_fr1_000_001'),
 VEST_SLOT = fl.joaat('slotid_wardrobe_armor_torso')             # the vest's wardrobe row (a locker's vests are elsewhere)
 # 1.57.0 (VEST COLOURS): the shop's Body Armor vest in each colour the game's item database gives the character, the
 # same vest model at the same slots (_001 Black, _002 Earthy Green, _003 Brown, _004 Brown Camo): a vest bought in
-# another colour, or added in that colour in the Wardrobe (items.OWNER_ONLY), is the character's vest here too. The
+# another colour, or added in that colour in the Wardrobe (items.OWNER_ONLY), is the character's vest here too, and so
+# are _005 to _008, the same four colours again (1.69.0, GitHub #778, items.VEST_ROWS). The
 # vest written into an outfit worn is the one in the wardrobe row (VEST, Black, where nothing else says which).
-VESTS = {who: frozenset(fl.joaat('garment_s01_armortorsomilitary_%s_000_%03d' % (body, n)) for n in (1, 2, 3, 4))
+VESTS = {who: frozenset(fl.joaat('garment_s01_armortorsomilitary_%s_000_%03d' % (body, n)) for n in range(1, 9))
          for who, body in (('lucia', 'fr1'), ('jason', 'mr1'))}
 N_ATTRS = 37
 METER_SLOT, METER_FULL = 24, 100
@@ -166,12 +168,15 @@ CAPACITY_SLOTS, METER_SLOTS = (0, 1, 2, 3, 30, 31, 32, 33), (17, 23)
 # BodyWeight (14) and the muscle slot (29): levels.py writes them with the body value on the World tab (THE LOOK)
 BODY_SLOTS = (14, 29)
 NEVER = CAPACITY_SLOTS + METER_SLOTS + BODY_SLOTS
-PROFILE_MIN, PROFILE_MAX, PROFILE_NEW_GAME = -100.0, 4.0, -25.0
+# 10 is the most a save written by the game has held: a player's Xbox save and three saves checked here have exactly 10 for
+# both characters, others 4.5 and 9.3, and none more (1.69.0; until then the limit was 4, the Professional pick's score)
+PROFILE_MIN, PROFILE_MAX, PROFILE_NEW_GAME = -100.0, 10.0, -25.0
 K_PROFILE_LEVEL = '$0x5a5b3473'                                 # the criminal profile's breaking-point level, an int 0..3
 PROFILE_FORCE_LEVEL = 0            # a level without breaking points, as every save that was never irredeemable holds
 PROFILE_LEVEL_MIN, PROFILE_LEVEL_MAX = 0, 3       # 0 normal, 1 and 2 the two breaking-point warnings, 3 Irredeemable (permanent)
 # The six profile presets the page offers, each (key, name, score, level, PS5-seen score range or None, PS5-tested).
-# Professional (+4, level 0) and Hardened (-25, level 0; a PS5 also read -24.2 to -27) are the two confirmed on a PS5.
+# Professional (+4, level 0; the best profile, so a higher score is read as it too) and Hardened (-25, level 0; a PS5 also
+# read -24.2 to -27) are the two confirmed on a PS5.
 # Violent (-55), Psycho (-100) and Irredeemable (-100, level 3) come from the game's own profile names and its breaking-
 # point text ('Nearing Irredeemable', 'Almost Irredeemable', then the permanent 'now irredeemable'); their scores are
 # best-guess presets for PS5/Xbox testing, not yet confirmed, so they ship experimental. Real saves hold -100 at level 0
@@ -182,7 +187,11 @@ PROFILES = (('professional', 'Professional', 4.0, 0, (4.0, PROFILE_MAX), True),
             ('psycho', 'Psycho', -100.0, 0, None, False),
             ('psycho_breaking', 'Psycho (Breaking Point)', -100.0, 2, None, False),
             ('irredeemable', 'Irredeemable', -100.0, 3, None, False))
-REL_FORCE_LEVEL = 4            # the top relationship level the game shows (4 of 4); the override maxes the value to the cap
+# The top relationship level. The game shows 4 of 4 but the save counts from 0: every game-written save with a score of 90
+# or more has level 3, and 69 to 85 has 2 (over 160 saves). Until 1.69.0 the override wrote 4, a level the game never
+# writes, and players saw the relationship at its lowest after it (GitHub #640, #671).
+REL_FORCE_LEVEL = 3
+REL_LEVELS = ((90, REL_FORCE_LEVEL), (69, 2))
 N_PARTS, VEST_PART, VEST_ARMOUR = 6, 1, 150.0
 KEYS = ('lucia', 'jason', 'relationship', 'relationshipForce')  # the World tab's edits handled here
 CHAR_KEYS = ('meter', 'skills', 'profile', 'profileLevel', 'profileForce', 'vest', 'wearVest', 'removeVest')
@@ -207,6 +216,11 @@ def _spans(t, s):
     if len(d) != len(m):
         raise fl.FeatureError('layout_changed')
     return d
+
+
+def rel_level(value, level):
+    """The relationship level the game's own saves have with this score (REL_LEVELS); below those, the save's own level."""
+    return next((lv for low, lv in REL_LEVELS if value >= low), min(level, REL_FORCE_LEVEL))
 
 
 def _hash_of(t, span):
@@ -448,7 +462,7 @@ def _active_kits(t, who):
 # ---------------------------------------------------------------- removing body armour (issue #95)
 def _vest_garments():
     import items                                     # the vest garments and the row removal live with the inventory code
-    return items.VEST_GARMENTS
+    return items.VEST_ROWS
 
 
 def _active_outfit_kits(t, who):
@@ -678,7 +692,7 @@ def read(b):
                 problem, anything = str(e), state != 'no_vest'
         else:
             anything = state != 'no_vest'                       # a layout problem is shown only where there is a vest to remove
-        c['vest'].update({'vests': vr.get('vests'), 'locker': vr.get('locker'), 'worn': vr.get('worn'),
+        c['vest'].update({'newRows': vr.get('newRows', 0), 'vests': vr.get('vests'), 'locker': vr.get('locker'), 'worn': vr.get('worn'),
                           'canRemove': problem is None and bool(anything), 'removeProblem': problem if anything else None})
         chars.append(c)
     rel = {'problem': 'layout_changed'}
@@ -686,6 +700,7 @@ def read(b):
         try:
             rel, _ = _relationship(t, root)
             rel['problem'] = _rel_problem(rel)
+            rel['forceLevel'] = rel_level(max(rel['cap'], rel['value']), rel['level'])     # what relationshipForce sets
         except fl.FeatureError as e:
             rel = {'problem': str(e)}
     return {'feature': FEATURE, 'characters': chars, 'relationship': rel,
@@ -841,13 +856,16 @@ def apply(b, edit):
     if edit.get('relationshipForce'):
         root = _root(t)
         rel, _ = _relationship(t, root)
-        # already maxed (and not disabled): keep any story lock so the relationship does not decay (issue #640)
-        if not (not rel['disabled'] and rel['value'] >= rel['cap'] and rel['level'] >= REL_FORCE_LEVEL):
-            value = rel['cap']                               # the most the save's own cap allows (100 late in the story)
-            targets = ((K_REL_LOCKED, b'true' if rel['locked'] else b'false', b'false'),
+        value = max(rel['cap'], rel['value'])                # the most the save's own cap allows (100 late in the story)
+        level = rel_level(value, rel['level'])
+        # at the cap already (and not disabled): keep any story lock so the relationship does not decay (issue #640)
+        full = not rel['disabled'] and rel['value'] >= rel['cap']
+        if not (full and rel['level'] == level):
+            lock = b'true' if rel['locked'] else b'false'
+            targets = ((K_REL_LOCKED, lock, lock if full else b'false'),
                        (K_REL_OFF, b'true' if rel['disabled'] else b'false', b'false'),
                        (K_REL, b'%d' % rel['value'], b'%d' % value),
-                       (K_REL_LEVEL, b'%d' % rel['level'], b'%d' % REL_FORCE_LEVEL))
+                       (K_REL_LEVEL, b'%d' % rel['level'], b'%d' % level))
             spans = []
             for k, old, new in targets:
                 ks, ke = root[k]

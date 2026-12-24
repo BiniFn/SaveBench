@@ -38,7 +38,7 @@ def load_token(path=None):
         return env.strip()
     for p in ([Path(path)] if path else [Path(__file__).resolve().parent.parent / 'relay.token']):
         try:
-            t = p.read_text('ascii').strip()
+            t = p.read_text('utf-8').strip()
             if TOKEN_RE.match(t):
                 return t
         except (OSError, ValueError):
@@ -561,17 +561,17 @@ class RelayCrypto:
                     raise BackupBusy(least or None)
                 wait = max(backoff.next(), least)
                 if on_status:
-                    on_status("Save Garage's backup service is busy, checking again in %d s" % math.ceil(wait))
+                    on_status('%s is busy, checking again in %d s' % (self._said(), math.ceil(wait)))
                 self._pause(wait, stop)
                 continue
             if place == 'free':
                 backoff.reset()
             if on_status:
-                on_status("sent to Save Garage's backup service")
+                on_status('sent to ' + self.SERVICE)
             status, headers, body = self._post(op, src, ctype, name, account, digest, dest, stop)
             if status == 200:
                 if on_status:
-                    on_status("done by Save Garage's backup service")
+                    on_status('done by ' + self.SERVICE)
                 return
             try:
                 os.remove(dest)
@@ -584,7 +584,7 @@ class RelayCrypto:
                 if busy < tries and wait <= self.BUSY_WAIT:
                     wait = max(wait, backoff.next())
                     if on_status:
-                        on_status("Save Garage's backup service is busy, checking again in %d s" % math.ceil(wait))
+                        on_status('%s is busy, checking again in %d s' % (self._said(), math.ceil(wait)))
                     self._pause(wait, stop)
                     continue
                 e = self._error(status, code.decode('ascii'), headers.get('date'))
@@ -596,12 +596,16 @@ class RelayCrypto:
                     wait = front_waits[fronts]
                     fronts += 1
                     if on_status:
-                        on_status("Save Garage's backup service couldn't be reached (HTTP %d from the web server), "
-                                  'trying again in %d s' % (status, wait))
+                        on_status("%s couldn't be reached (HTTP %d from the web server), "
+                                  'trying again in %d s' % (self._said(), status, wait))
                     self._pause(wait, stop)
                     continue
                 raise BackupFrontError(status, time.monotonic() - front_since if fronts else None)
             raise self._error(status, code.decode('ascii'), headers.get('date'))
+
+    def _said(self):
+        """SERVICE as a sentence starts it (GitHub #503: the pool's jobs were logged as the backup service's)."""
+        return self.SERVICE[:1].upper() + self.SERVICE[1:]
 
     def _pause(self, wait, stop):
         """Wait `wait` seconds before the next try; stop, when set, ends the wait at once (garlic.Cancelled)."""

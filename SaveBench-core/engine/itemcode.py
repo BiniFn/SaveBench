@@ -74,6 +74,10 @@ import tryonpieces
 WHO = ('lucia', 'jason')
 HEX = re.compile(r'^(?:0[xX])?([0-9a-fA-F]{8})$')
 NAME = re.compile(r'^[a-z][a-z0-9_]{2,127}$')
+# 1.68.0: a pasted code often arrives with stray characters around the hash (quotes, a trailing comma, a space in the
+# middle, a leading #). These are the wrappers worth dropping before deciding a code is bad; an internal name's own
+# characters (letters, digits, underscores) are left alone, so a name never looks like a hash by mistake.
+HEX_WRAP = re.compile(r'[\s,;:"\'`#()\[\]{}<>._-]+')
 GEAR = ('weapon', 'weapon_kit', 'attachment', 'camo', 'finish')
 ROUTES = ('barber', 'wardrobe', 'weapons', 'outfit', 'saved_outfit', 'npc', 'none')
 
@@ -90,6 +94,16 @@ def parse(code):
     n = c.lower()
     if NAME.match(n):
         return fl.joaat(n), n
+    # 1.68.0: tolerate a pasted hash with stray characters. Drop the wrappers and an optional 0x; if what is left is
+    # only hex digits, it was meant to be a hash. Eight digits: take it. Any other length (a truncated or doubled
+    # paste): say the code looks incomplete, rather than the generic bad_code, so the page can tell the player why.
+    cleaned = HEX_WRAP.sub('', c)
+    cleaned = re.sub(r'^0[xX]', '', cleaned)
+    if cleaned and re.fullmatch(r'[0-9a-fA-F]+', cleaned):
+        if len(cleaned) == 8:
+            return int(cleaned, 16), None
+        raise fl.FeatureError('incomplete_code',
+                              'An item code is 8 hexadecimal digits, like 0x0DB60FAF. This one has %d.' % len(cleaned))
     raise fl.FeatureError('bad_code', 'Use 8 hexadecimal digits, like 0x0DB60FAF, or an internal name')
 
 

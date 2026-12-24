@@ -58,7 +58,7 @@ HEX8 = re.compile(r'[0-9a-f]{8}')
 
 # The curated NPC pieces this feature can wear, with the render-cache entry built offline (charlooks.NPC_WEAR_KITS).
 # who is fixed by the piece's body fit in npcpiecedata (mr1 Jason, fr1 Lucia). label is the English name the page shows.
-PIECES = {
+_CURATED = {
     'c3eec7e4': {'who': 'jason', 'label': 'Chrome Hearts pants'},
     '10591fb9': {'who': 'lucia', 'label': 'Roxy Gold chain'},
     'd59862c3': {'who': 'lucia', 'label': 'Bae-Luxe chain'},
@@ -74,7 +74,25 @@ PIECES = {
     '4d64dcd4': {'who': 'lucia', 'label': 'Police officer badge'},
 }
 
-assert set(PIECES) == set(L.NPC_WEAR_KITS), 'npcwear PIECES must match charlooks.NPC_WEAR_KITS'
+# 1.68.0 (wardrobeeverything): fold in the full generated set (engine/npcweardata.py, 4,074 player-body pieces). The
+# curated labels above win for the proven tier (spread last); charlooks.NPC_WEAR_CURATED names that proven tier for the
+# UI, everything else is Experimental and not console proven. The curated 11 keep their render-cache entry in charlooks'
+# shared ALL_CACHE (GEN_CACHE); the 4,074 expansion entries live in the SEPARATE engine/npcwearcache.py (NW_CACHE) that
+# ONLY this module reads, so charlooks presets and the playaswrite round-trip are untouched.
+import npcweardata as _nwd
+import npcwearcache as _nwc
+NW_CACHE = {k: v.encode() for k, v in _nwc.cache().items()}   # bytes, like charlooks GEN_CACHE, so _place_cache can read them
+PIECES = {**{h: {'who': d['who'], 'label': d['label']} for h, d in _nwd.WEAR_PIECES.items()}, **_CURATED}
+
+
+def _entry(k):
+    """The render-cache entry text for an offered piece: the curated set from charlooks' shared cache, the expansion from
+    npcwearcache. None when the piece has no built entry."""
+    return L.ALL_CACHE.get(k) or NW_CACHE.get(k)
+
+
+# every offered piece must have a buildable render-cache entry (curated ones in charlooks' cache, the rest in NW_CACHE)
+assert all(_entry(k) for k in PIECES), 'every npcwear PIECE must have a render-cache entry'
 
 
 def _slotkey(h):
@@ -96,23 +114,35 @@ def _active(st):
             and len(st['ptr']) == 2 and all(v == '%08x' % WORN for _, v in st['ptr'].values()))
 
 
+def _free_slots(st):
+    """How many EMPTY second-zone render-cache slots the active record still has (the per-character budget a merge can
+    fill). None when the record can't be read; the placement only ever fills these holes (_place_cache)."""
+    try:
+        cache = st['cache'][1]
+    except (TypeError, KeyError, IndexError):
+        return None
+    hi = min(L.CACHE_A + L.CACHE_B, len(cache))
+    return sum(1 for i in range(L.CACHE_A, hi) if cache[i] == L.EMPTY_ENTRY)
+
+
 def read(b):
-    """{who: {'on': bool (the active outfit is worn, so a piece can go on), 'worn': [kit], 'offer': [{hash, label}]}}."""
+    """{who: {'on': bool (the active outfit is worn, so a piece can go on), 'worn': [kit], 'offer': [{hash, label}],
+    'free': int (empty render-cache slots left for merged NPC pieces), 'cap': int (CACHE_B, the per-character budget)}}."""
     out = {}
     try:
         t = fl.Save(b).text(L.LOOKS)
     except Exception:
         t = None
     for who in WHO:
-        on, worn = False, []
+        on, worn, free = False, [], None
         if t is not None:
             try:
                 st = L.worn_state(t, who)
             except fl.FeatureError:
                 st = None
             if st and _active(st):
-                on, worn = True, [k for k, _ in st['kits'][1]]
-        out[who] = {'on': on, 'worn': worn,
+                on, worn, free = True, [k for k, _ in st['kits'][1]], _free_slots(st)
+        out[who] = {'on': on, 'worn': worn, 'free': free, 'cap': L.CACHE_B,
                     'offer': [{'hash': h, 'label': d['label']} for h, d in PIECES.items() if d['who'] == who]}
     return out
 
@@ -185,9 +215,9 @@ def plan(t, who, want):
         d = PIECES.get(k)
         if not d:
             raise fl.FeatureError('not_allowed', k)
-        if d['who'] != who or k not in L.NPC_WEAR_KITS:
+        if d['who'] != who:
             raise fl.FeatureError('not_compatible', k)
-        if k not in L.ALL_CACHE:
+        if _entry(k) is None:
             raise fl.FeatureError('looks_layout', 'cache')
         h = int(k, 16)
         if h in equip.HIDES.get(who, {}):
@@ -202,7 +232,7 @@ def plan(t, who, want):
         seen.add(sk)
         put.append((k, s))
     new_kits = old_kits + [(k, s) for k, s in put if k not in now]
-    new_cache = _place_cache(old_cache, [L.ALL_CACHE[k] for k, _ in put])
+    new_cache = _place_cache(old_cache, [_entry(k) for k, _ in put])
     return st['kits'][0], old_kits, new_kits, st['cache'][0], old_cache, new_cache, put
 
 

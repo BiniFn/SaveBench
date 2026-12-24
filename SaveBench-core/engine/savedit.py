@@ -420,6 +420,32 @@ def _step(part, fn, *args, **kw):
         raise _bad(part, e) from e
 
 
+# 1.68.0 (GitHub #681, extended to the other experimental look edits): a look edit the save's own records cannot take
+# (verify_failed, looks_layout, no_cache_room and the eye-kit/state/outfit siblings, all common after an NPC swap) must
+# NOT sink the OTHER edits bundled in the same save. Before this, a charLooks swap or an npcWear piece that failed the
+# round-trip verify aborted the whole patch (save_verify_failed), so a body-slider, outfit or money edit in the same
+# pass was lost too, and a user who had deleted the console save to send back was stranded (dari.anis, 1.67.0). Each
+# experimental look step is now deferred: kept out, the rest saved, the skip noted; if it was the only edit, its reason
+# is surfaced. A request-shape or wrong-pick error (experimental_off, bad_request, not_allowed, not_compatible,
+# slot_clash, hash_no_face, no_look, ...) still raises, so the user is told their pick was invalid.
+_LOOK_DEFERRABLE = frozenset({'verify_failed', 'looks_layout', 'no_cache_room', 'no_eye_kit', 'bad_state', 'no_active_outfit'})
+_LOOK_NOTE = {'charLooks': ('charlooks', 'The character look'), 'npcDress': ('npcdress', 'The clothes worn over the NPC look'),
+              'npcWear': ('npcwear', 'The NPC garment'), 'eyeColour': ('eyecolour', 'Eye colour')}
+
+
+def _look_defer(part, fn, b, edit, deferred):
+    """Run an experimental look step; a _LOOK_DEFERRABLE SaveError is recorded in `deferred` and the save left exactly as
+    it was (each look module refuses by raising before it writes, so nothing is half-applied), so the other edits in the
+    same patch still save. Any other error still raises."""
+    try:
+        return _step(part, fn, b, edit)
+    except money.SaveError as e:
+        if str(e) in _LOOK_DEFERRABLE:
+            deferred.append((part, e))
+            return b, []
+        raise
+
+
 # ---------------------------------------------------------------- whole-file
 def apply(b, edits):
     """edits: {'money': [...], 'ammo': [...], 'stats': [...], 'guns': {...}, 'items': {...}, 'consumables': {...},
@@ -438,9 +464,11 @@ def apply(b, edits):
     looks, experimental); 'npcDress' is npcdress.py's ({'experimental': True, 'lucia': {'kits': [[garment, state]]}},
     the Wardrobe's clothes worn now over an NPC look, 1.60.0); 'npcWear' is npcwear.py's ({'experimental': True, 'lucia':
     {'kits': [[garment, state]]}}, a curated NPC garment worn now on the outfit the character has on, with its render-
-    cache entry so the game can draw it, 1.66.0, experimental); 'restoreSafehouse' is safehouse.py's ({'experimental':
-    True}, GitHub #499: restore Jason's Key Lento house as an owned safehouse after Chapter 1 - own property 0x85e736e9
-    through the give machinery and switch the estate entry 0x4fdf20e8 on, experimental, idempotent); 'lookPiercings' is lookrepair.apply_piercings's
+    cache entry so the game can draw it, 1.66.0, experimental); 'fursuit' is fursuit.py's ({'experimental': True, 'jason':
+    {'parts': {part: {'rows': [tints]}}, 'slot': hex}}, Jason's fursuit in any colours, experimental); 'restoreSafehouse' is safehouse.py's ({'experimental':
+    True}, GitHub #499 and #673: restore Jason's Key Lento house once the story is finished - own property 0x85e736e9
+    through the give machinery, switch the estate entry 0x4fdf20e8 on and have the game draw the house standing,
+    experimental, idempotent); 'lookPiercings' is lookrepair.apply_piercings's
     ({'experimental': True, 'lucia': True}, NPC swap's and Character looks' "Take the piercings out of every look record",
     1.62.0); 'mmChar' is mmchar.py's ({'experimental': True, 'lucia': {'add':
     [hex], 'drop': [hex]}, 'jason': {...}, 'model': hex}, the Wardrobe's Character glitches, expcodes' fork); 'fixInventory'
@@ -467,10 +495,6 @@ def _apply(b, edits, items0):
     if edits.get('fixInventory'):                    # first: a character's inventory repaired (invrepair.py, experimental), so the
         import invrepair                             # parts below that refuse a damaged inventory can work on the repaired one
         b, fix_log = _step('fixInventory', invrepair.apply, b, edits['fixInventory'])
-    if edits.get('gunGear'):                         # items taken out from under a gun, or a gun reset to its standard kit
-        import gungear                               # (gungear.py, GitHub #199): before the held weapons are read, so the
-        b, glog = _step('gunGear', gungear.apply, b, edits['gunGear'])   # rest of the edit must keep what is left
-        fix_log += glog
     import guns                                      # every weapon, kit and part the characters hold (after a repair), so the
     held = guns.held_weapons(b)                      # edit can be refused if any of them would be gone afterwards
     import npcdress                                  # 1.60.0 (npcdress): an NPC look the save has on, its pieces in the worn
@@ -488,6 +512,13 @@ def _apply(b, edits, items0):
         except Exception as e:                       # a path that no longer exists, for example
             raise SaveError('stale_item') from e
         log += rlog
+    if edits.get('gunGear'):                         # items taken out from under a gun, or a gun reset to its standard kit
+        import gungear                               # (gungear.py, GitHub #199). 1.69.0 (GitHub #666): after the ammo and
+        if not edits.get('raw'):                     # money edits, whose rows moved when these went first (save_stale_item);
+            guns.check_kept(held, guns.held_weapons(b), strict=False)    # so the weapons are checked up to here,
+        b, glog = _step('gunGear', gungear.apply, b, edits['gunGear'])   # and the rest of the edit must keep what is left
+        held = guns.held_weapons(b)
+        log += glog
     # 1.57.1: the parts that only take rows out go before every part that adds some (the Garage, guns, Wardrobe items,
     # consumables, ammo, outfits), so the room they make counts there (sviviid: removals and a car in one edit were
     # refused, the Garage checking the count from before the removals). They come after the ammo, money and Save data
@@ -508,10 +539,10 @@ def _apply(b, edits, items0):
         import garage                                # {'give': [...]}, 'remove': [...], 'replace': [...], 'experimental': bool}); before Completion
         b, glog = _step('garage', garage.apply, b, edits['garage'])
         log += glog
-    if edits.get('restoreSafehouse'):                # restore Jason's Key Lento house as an owned safehouse after Chapter 1
+    if edits.get('restoreSafehouse'):                # restore Jason's Key Lento house once the story is finished
         import safehouse                             # (safehouse.py, GitHub #499, experimental): own property 0x85e736e9 through
         b, hlog = _step('restoreSafehouse', safehouse.apply, b, edits['restoreSafehouse'])   # the give machinery and switch
-        log += hlog                                  # the estate entry 0x4fdf20e8 on; after the garage, idempotent
+        log += hlog                                  # the estate entry 0x4fdf20e8 on, and the house standing again (story finished only)
     if edits.get('guns'):                            # before the Completion parts: its compendium entries count there too
         import guns
         b, glog = _step('guns', guns.apply, b, edits['guns'])
@@ -578,25 +609,30 @@ def _apply(b, edits, items0):
         import tattoos                               # the kit in the look records together, after the hair
         b, tlog = _step('tattoos', tattoos.apply, b, edits['tattoos'])
         log += tlog
+    deferred = []                                    # 1.68.0 (#681 extended): experimental look edits this save cannot take
     if edits.get('charLooks'):                       # Character looks (charlooks.py, 1.57.0, experimental): another character's
         import charlooks                             # face, hair and body in the look records, or the character's own put
-        b, clog = _step('charLooks', charlooks.apply, b, edits['charLooks'])   # back; last of the look parts, so it
-        log += clog                                  # is what the records hold
+        b, clog = _look_defer('charLooks', charlooks.apply, b, edits['charLooks'], deferred)   # back; last of the look
+        log += clog                                  # parts, so it is what the records hold; a save that cannot take it is skipped, not fatal
     if edits.get('lookPiercings'):                   # 1.62.0 (piercebuy, GitHub #400, experimental): every piercing out of the
         import lookrepair                            # look records and the shop's face piercings out of every record, after
         b, plog = _step('lookPiercings', lookrepair.apply_piercings, b, edits['lookPiercings'])   # the look, so none is
         log += plog                                  # left whatever look was written in the same edit
     if edits.get('npcDress'):                        # 1.60.0 (npcdress.py, experimental): clothes worn now over an NPC look,
-        b, dlog = _step('npcDress', npcdress.apply, b, edits['npcDress'])   # after the look (one picked in this edit too),
-        log += dlog                                  # its pieces kept in the outfit the character has on
+        b, dlog = _look_defer('npcDress', npcdress.apply, b, edits['npcDress'], deferred)   # after the look (one picked
+        log += dlog                                  # in this edit too), its pieces kept in the outfit the character has on
     if edits.get('npcWear'):                         # 1.66.0 (npcwear.py, npcrender, experimental): a curated NPC garment
         import npcwear                               # worn now on the outfit the character has on, WITH its render-cache
-        b, wlog = _step('npcWear', npcwear.apply, b, edits['npcWear'])   # entry so the game has its drawing data; after
-        log += wlog                                  # npcDress, so it is the last word on the worn record
+        b, wlog = _look_defer('npcWear', npcwear.apply, b, edits['npcWear'], deferred)   # entry so the game has its
+        log += wlog                                  # drawing data; after npcDress, so it is the last word on the worn record
+    if edits.get('fursuit'):                         # fursuit.py (experimental): Jason's Mascot suit worn now in the player's
+        import fursuit                               # colours, written into its render-cache entries; after every other part
+        b, flog = _step('fursuit', fursuit.apply, b, edits['fursuit'])   # that writes the outfit he has on
+        log += flog
     if edits.get('eyeColour'):                       # 1.66.0 (eyecolour.py, experimental): swap the worn eye kit in the
         import eyecolour                             # head-set look records to a chosen colour, with its render-cache
-        b, elog = _step('eyeColour', eyecolour.apply, b, edits['eyeColour'])   # entry; holes-only, cannot corrupt a save
-        log += elog
+        b, elog = _look_defer('eyeColour', eyecolour.apply, b, edits['eyeColour'], deferred)   # entry; holes-only,
+        log += elog                                  # cannot corrupt a save
     if edits.get('mmChar'):                          # Character glitches (mmchar.py, expcodes' fork, experimental):
         import mmchar                                # any look kit in the look records, the player model; after the
     if edits.get('mmChar'):                          # Character glitches (mmchar.py, expcodes' fork, experimental):
@@ -666,6 +702,16 @@ def _apply(b, edits, items0):
         guns.check_kept(held, guns.held_weapons(b), strict=False)
     if log:
         log += item_note(items0, money.item_counts(b))
+    if deferred:                                     # 1.68.0 (GitHub #681 extended): look edits this save could not take
+        if log:                                      # other edits changed the save: keep them, skip these, say so
+            for part, exc in deferred:
+                feat, noun = _LOOK_NOTE[part]
+                log.append({'what': part, 'feature': feat, 'step': feat, 'skipped': True, 'skippedPicks': [noun.lower()],
+                            'label': '%s was not applied to this save (%s), so your other edits were saved without it. '
+                                     'It is experimental and does not fit every save (often after an NPC swap).'
+                                     % (noun, str(exc))})
+        else:                                        # one of these look edits was the only edit: surface why it could not apply
+            raise deferred[0][1]
     return b, log
 
 

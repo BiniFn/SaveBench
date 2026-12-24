@@ -71,6 +71,17 @@ class _Chain:
     def available(self):
         return any(m.service is not None for m in self.members)
 
+    @property
+    def SERVICES(self):
+        """The ordered names of the members that may be used now (their gate is open), for wording that says which
+        services a job cycles through (GarlicSaves busy -> Velocity -> the Save Garage backup -> back to Velocity). An
+        empty list when nothing is open. Read only; it makes no routing decision."""
+        out = []
+        for m in self.members:
+            if m.ok():
+                out.append(getattr(m.service, 'SERVICE', self._default))
+        return out
+
     def reachable(self):
         for m in self.members:
             if not m.ok():
@@ -171,12 +182,17 @@ class CryptChain(_Chain):
             out.pop('busy_tries')
         return out
 
-    def _run(self, op, args, kw):
+    def _run(self, op, args, kw, on_member=None):
         last = None
         for m in self.members:
             if not m.ok():
                 continue
-            self._active = getattr(m.service, 'SERVICE', self._default)
+            self._active = name = getattr(m.service, 'SERVICE', self._default)
+            if on_member is not None:
+                try:                            # tell the caller which service is being tried now (for the page/log)
+                    on_member(name)
+                except Exception:               # a note must never change the job's outcome
+                    pass
             try:
                 return getattr(m.service, op)(*args, **self._member_kw(m.service, kw))
             except self.PASS_ON as e:
@@ -186,13 +202,16 @@ class CryptChain(_Chain):
             raise last
         raise garlic.NotSignedIn()
 
-    def decrypt(self, image_path, out_dir, on_status=None, *, busy_tries=None, stop=None):
-        return self._run('decrypt', (image_path, out_dir), {'on_status': on_status, 'busy_tries': busy_tries, 'stop': stop})
+    def decrypt(self, image_path, out_dir, on_status=None, *, busy_tries=None, stop=None, on_member=None):
+        return self._run('decrypt', (image_path, out_dir), {'on_status': on_status, 'busy_tries': busy_tries,
+                                                            'stop': stop}, on_member)
 
-    def encrypt(self, workspace_zip, account_id_hex, out_path, on_status=None, *, busy_tries=None, stop=None):
+    def encrypt(self, workspace_zip, account_id_hex, out_path, on_status=None, *, busy_tries=None, stop=None,
+                on_member=None):
         return self._run('encrypt', (workspace_zip, account_id_hex, out_path),
-                         {'on_status': on_status, 'busy_tries': busy_tries, 'stop': stop})
+                         {'on_status': on_status, 'busy_tries': busy_tries, 'stop': stop}, on_member)
 
-    def resign(self, image_path, account_id_hex, out_path, on_status=None, *, busy_tries=None, stop=None):
+    def resign(self, image_path, account_id_hex, out_path, on_status=None, *, busy_tries=None, stop=None,
+               on_member=None):
         return self._run('resign', (image_path, account_id_hex, out_path),
-                         {'on_status': on_status, 'busy_tries': busy_tries, 'stop': stop})
+                         {'on_status': on_status, 'busy_tries': busy_tries, 'stop': stop}, on_member)

@@ -270,7 +270,9 @@ def chapter(save):
     done = [n for h, n in CHAPTER_DONE_TAGS.items() if h in tags]
     if not cur and not done:
         return None
-    return (max(cur) if cur else None, max(done) if done else 0)
+    if not cur and max(done) == max(CHAPTER_TAGS.values()) - 1:
+        cur = [max(CHAPTER_TAGS.values())]      # chapter 4 complete and no chapter tag: Jason's house was brought back
+    return (max(cur) if cur else None, max(done) if done else 0)   # (safehouse.py takes the chapter 5 tag out)
 
 
 def _articles(save):

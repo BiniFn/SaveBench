@@ -484,7 +484,7 @@ class FrontDown(Unavailable):
 
 
 # the backup's on_status words while it tries again after its web server's own error (relayworker.RelayCrypto._call)
-FRONT_SAID = re.compile(r"backup service couldn't be reached \(HTTP (\d{3}) from the web server\)")
+FRONT_SAID = re.compile(r"(?:backup service|Save Garage pool) couldn't be reached \(HTTP (\d{3}) from the web server\)")
 
 
 # 1.59.5: GarlicSaves' own verdict in its public stats (/api/v1/stats "health", added by GarlicSaves for apps to read).
@@ -1757,6 +1757,7 @@ class Garlic:
     RESULT_FLOOR = 1024         # bytes a second: slower than this ...
     RESULT_STALL_TIME = 60      # ... for this many seconds, and the download has stalled
     DOWN_WAITS = (3, 6, 9)      # seconds between the tries after a 5xx or no answer (DOWN_TRIES tries in all)
+    NO_ANSWER_LIMIT = 1800      # seconds a Priority account's job is sent again while nothing answers (_try_again)
 
     def check_every(self, waited, running=False):
         """Seconds until the next status check of a job that has waited `waited` seconds (CHECK_EVERY), or RUNNING_EVERY
@@ -1954,7 +1955,32 @@ class Garlic:
     # never starting with '.' (so never '.' or '..', which curl would fold into the path)
     UPLOAD_ID = re.compile(r'[A-Za-z0-9_-][A-Za-z0-9_.-]{0,127}')
 
-    def _upload_step(self, args, t0, stop=None, on_trouble=None, on_progress=None, data=None, cwd=None, part=None, limit=None):
+    def _try_again(self, attempt, last, t0, stop=None, on_trouble=None, on_status=None, limit=None):
+        """A job's request, or a part of its upload, failed for the attempt-th time in a row with `last`: wait, then return
+        for the next try, or raise `last` after DOWN_TRIES. on_status hears each wait, so Show details has the tries.
+        GitHub #705 (1.69.0): an account with Priority never uses the backup (FailoverGarlic), so while it waits in the
+        queue (holds()), no answer at all is asked again for as long as the wait the player allows, NO_ANSWER_LIMIT at
+        most: one dropped connection ended the job although Show details promised the wait. A 5xx still ends it as before."""
+        more = attempt >= DOWN_TRIES
+        wait = self.DOWN_WAITS[min(attempt - 1, len(self.DOWN_WAITS) - 1)]
+        if more:
+            allowed = min(self.hold_limit() if limit is None else limit, self.NO_ANSWER_LIMIT)
+            wait *= min(attempt - DOWN_TRIES + 1, 4)
+            if not (isinstance(last, NetworkError) and self.holds() and self._has_priority() and
+                    time.monotonic() - t0 + wait <= allowed):
+                raise last
+        trouble = isinstance(last, (Unavailable, NetworkError))
+        if on_trouble and trouble:
+            on_trouble(last)
+        if on_status and trouble:
+            on_status('%s, sending again in %d s (try %d)' % (
+                'GarlicSaves answered HTTP %d' % last.status if isinstance(last, Unavailable) else
+                'no answer from GarlicSaves' + (' (curl %d)' % last.exit if getattr(last, 'exit', None) else ''),
+                math.ceil(wait), attempt + 1))
+        self._pause(wait, stop)
+
+    def _upload_step(self, args, t0, stop=None, on_trouble=None, on_progress=None, data=None, cwd=None, part=None, limit=None,
+                     on_status=None):
         """One request of a chunked upload (_upload_chunks), tried as _submit tries the job's request: a 5xx, Cloudflare's
         browser check, an answer that isn't a 2xx and no answer at all are tried again, DOWN_TRIES tries in all with
         DOWN_WAITS between (on_trouble hears a 5xx or no answer, so FailoverGarlic's backup may step in); a 429 while
@@ -2015,13 +2041,9 @@ class Garlic:
             except GarlicError as e:
                 last = e
             attempt += 1
-            if attempt == DOWN_TRIES:
-                raise last
-            if on_trouble and isinstance(last, (Unavailable, NetworkError)):
-                on_trouble(last)
-            self._pause(self.DOWN_WAITS[min(attempt - 1, len(self.DOWN_WAITS) - 1)], stop)
+            self._try_again(attempt, last, t0, stop, on_trouble, on_status, limit)
 
-    def _upload_chunks(self, file_path, filename, size, t0, stop=None, on_trouble=None, on_progress=None, limit=None):
+    def _upload_chunks(self, file_path, filename, size, t0, stop=None, on_trouble=None, on_progress=None, limit=None, on_status=None):
         """Send the save at file_path (size bytes) to GarlicSaves in CHUNK_SIZE parts; returns the upload's ID for the
         job's upload_ids. Each request is tried as _upload_step says; t0 is _submit's, so a rate limit's wait counts
         towards the same wait the user allows. Each part is written to a folder of its own in the temporary folder and
@@ -2034,7 +2056,8 @@ class Garlic:
             ['-X', 'POST', self.server + '/api/upload/init',
              '-H', 'Content-Type: application/json', '-H', 'Accept: application/json'],
             t0, stop, on_trouble, on_progress,
-            data=json.dumps({'filename': filename, 'total_size': size, 'chunk_size': self.CHUNK_SIZE}), limit=limit)
+            data=json.dumps({'filename': filename, 'total_size': size, 'chunk_size': self.CHUNK_SIZE}), limit=limit,
+            on_status=on_status)
         upload_id = init.get('upload_id')
         if not isinstance(upload_id, str) or not self.UPLOAD_ID.fullmatch(upload_id):
             raise UploadFailed(200, 'no upload ID')
@@ -2056,7 +2079,7 @@ class Garlic:
                     given = given if cwd else Path(part).as_posix()
                     self._upload_step(['-X', 'POST', '%s/chunk/%d' % (base, index),
                                        '-H', 'Content-Type: application/octet-stream', '--data-binary', '@' + given],
-                                      t0, stop, on_trouble, on_progress, cwd=cwd, part=part, limit=limit)
+                                      t0, stop, on_trouble, on_progress, cwd=cwd, part=part, limit=limit, on_status=on_status)
                     sent += len(chunk)
                     index += 1
                     if on_progress:
@@ -2064,10 +2087,10 @@ class Garlic:
                                      'position': None, 'eta': None, 'sent': sent, 'size': size})
         finally:
             shutil.rmtree(folder, ignore_errors=True)
-        self._upload_step(['-X', 'POST', base + '/complete'], t0, stop, on_trouble, on_progress, limit=limit)
+        self._upload_step(['-X', 'POST', base + '/complete'], t0, stop, on_trouble, on_progress, limit=limit, on_status=on_status)
         return upload_id
 
-    def _submit(self, fields, file_path, filename, stop=None, on_trouble=None, on_progress=None, limit=None):
+    def _submit(self, fields, file_path, filename, stop=None, on_trouble=None, on_progress=None, limit=None, on_status=None):
         t0 = time.monotonic()
         while self.limited():                   # a rate limit GarlicSaves announced is still on: nothing goes out (issue #49)
             self._wait_limit(t0, stop, on_trouble, on_progress, limit)
@@ -2077,7 +2100,8 @@ class Garlic:
             size = None
         fields = dict(fields)
         if size is not None and size > self.CHUNK_SIZE:
-            fields['upload_ids'] = json.dumps([self._upload_chunks(file_path, filename, size, t0, stop, on_trouble, on_progress, limit)])
+            fields['upload_ids'] = json.dumps([self._upload_chunks(file_path, filename, size, t0, stop, on_trouble, on_progress, limit,
+                                                                    on_status=on_status)])
             given = cwd = None
         else:
             given, cwd = curl_file(file_path)
@@ -2116,12 +2140,7 @@ class Garlic:
             except GarlicError as e:
                 last = e
             attempt += 1
-            if attempt == DOWN_TRIES:
-                break
-            if on_trouble and isinstance(last, (Unavailable, NetworkError)):
-                on_trouble(last)
-            self._pause(self.DOWN_WAITS[min(attempt - 1, len(self.DOWN_WAITS) - 1)], stop)
-        raise last
+            self._try_again(attempt, last, t0, stop, on_trouble, on_status, limit)
 
     _upload_go = _upload_chunks
 
@@ -2347,7 +2366,8 @@ class Garlic:
                 return jid
         if on_progress:
             on_progress({'job': None, 'status': 'sending', 'waited': 0.0, 'running': None, 'position': None, 'eta': None})
-        jid = self._submit(fields, src, filename, stop=stop, on_trouble=on_trouble, on_progress=on_progress, limit=timeout)
+        jid = self._submit(fields, src, filename, stop=stop, on_trouble=on_trouble, on_progress=on_progress, limit=timeout,
+                           on_status=on_status)
         self._keep_job(key, jid, 'sent')
         if on_status:
             on_status('sent to GarlicSaves as job %s' % job_text(jid))
@@ -3264,13 +3284,17 @@ class OracleRelay:
             self._local_busy_until = 0.0
         self._keep_pause(0.0)
 
+    FIRST_HEDGE_AFTER = 6            # seconds Velocity/primary gets alone before GarlicSaves joins in parallel
     def _keys(self, c, d, rec):
         """Transfer keys for one request. Respects `first` (own PS5 worker and/or Velocity transfer keys) and
-        `first_only` (Velocity Only mode never falls back to GarlicSaves). When `first` fails and `first_only` is off,
-        GarlicSaves is tried next even if `first` reported no_failover, because GarlicSaves is a different service
-        that may still serve the keys."""
+        `first_only` (Velocity Only mode never falls back to GarlicSaves). When `first` is enabled alongside
+        GarlicSaves (`first_only` is off and `self.local is not self.first`), `first` gets FIRST_HEDGE_AFTER seconds
+        alone; if it is slow or fails, GarlicSaves joins in parallel so the PS5 receives whichever keys arrive first
+        without waiting out a long Velocity queue."""
         first_only = self._is_first_only()
         if self._first_ok():
+            if not first_only and self.local is not self.first and getattr(self.g, 'key', None):
+                return self._race_first_and_garlic(c, d, rec)
             try:
                 return self._derive_first(c, d, rec)
             except Exception as e:
@@ -3305,6 +3329,74 @@ class OracleRelay:
             if not self._hold(c, rec, limit_only=True):
                 raise GarlicError('held while GarlicSaves was busy')
         return self._race(c, d, rec)
+
+    def _race_first_and_garlic(self, c, d, rec):
+        """Ask `self.first` (e.g. Velocity transfer keys) first, then also ask GarlicSaves in parallel if `first`
+        fails or takes longer than FIRST_HEDGE_AFTER seconds. The first valid 40-byte key blob wins."""
+        start = time.monotonic()
+        lock = threading.Lock()
+        box = {}
+        raw_svc = getattr(self.first, 'SERVICE', None)
+        svc = 'Your PS5' if (not raw_svc or raw_svc == 'the local worker') else raw_svc
+
+        def wanted():
+            with lock:
+                return 'key' not in box and still_waiting(c)
+
+        def run_first():
+            try:
+                k = self.first.derive(d[:16].hex(), d[16:].hex(), wanted=wanted)
+                with lock:
+                    if 'key' not in box:
+                        box['key'], box['by'] = k, 'first'
+            except BaseException as e:          # noqa: B036
+                with lock:
+                    box['ferr'] = e
+            finally:
+                with lock:
+                    box['fdone'] = True
+
+        def run_garlic():
+            try:
+                k = self.g.derive(d[:16].hex(), d[16:].hex(), on_request=rec.sent, on_status=rec.saw,
+                                  wanted=wanted, **self._queue_kw(rec))
+                with lock:
+                    if 'key' not in box:
+                        box['key'], box['by'] = k, 'garlic'
+            except BaseException as e:          # noqa: B036
+                with lock:
+                    box['gerr'] = e
+            finally:
+                with lock:
+                    box['gdone'] = True
+
+        threading.Thread(target=run_first, daemon=True).start()
+        garlic_started = False
+        while True:
+            with lock:
+                got = 'key' in box
+                fdone, gdone = box.get('fdone'), box.get('gdone')
+                ferr = box.get('ferr')
+            if got or (fdone and gdone) or (not still_waiting(c)):
+                break
+            if not garlic_started and (fdone or time.monotonic() - start >= self.FIRST_HEDGE_AFTER):
+                garlic_started = True
+                if fdone:
+                    self.log('%s gave no keys (%s), so GarlicSaves is asked' % (svc, _first_why(ferr)))
+                else:
+                    self.log('Key service: no keys from %s after %d s, so GarlicSaves is asked too'
+                             % (svc, self.FIRST_HEDGE_AFTER))
+                threading.Thread(target=run_garlic, daemon=True).start()
+            time.sleep(self.TICK)
+        with lock:
+            key, by, ferr, gerr = box.get('key'), box.get('by'), box.get('ferr'), box.get('gerr')
+        if key is not None:
+            if by == 'first':
+                rec.saw(0, 'first', getattr(self.first, 'SERVICE', None))
+                with self._lock:
+                    self.first_keys += 1
+            return key
+        raise gerr or ferr or GarlicError('derive: no keys before the asker gave up')
 
     def _local_failed(self, error):
         """The fallback gave no keys. Respects Retry-After when present instead of always holding LOCAL_BUSY_FOR.
@@ -3737,6 +3829,30 @@ class FailoverGarlic:
         except Exception:
             return False
 
+    def _fallback_names(self):
+        """The ordered names of the fallback save services a job cycles through now: a poolrouting.CryptChain exposes
+        SERVICES (e.g. the Velocity service, then Save Garage's backup service, each only while its gate is open), so a
+        free account's free wait can say it is moving through them rather than idling on a closed GarlicSaves queue. A
+        bare fallback (one backup) gives a single-item list, so the wording stays exactly as it was. Never raises."""
+        try:
+            names = getattr(self.fallback, 'SERVICES', None)
+            if names is not None:
+                return [n for n in names if n]
+        except Exception:
+            pass
+        one = getattr(self.fallback, 'SERVICE', None)
+        return [one] if one else []
+
+    @staticmethod
+    def _name_list(names):
+        """The service names as a short phrase: "the Velocity service, then Save Garage's backup service"."""
+        names = [n for n in names if n]
+        if not names:
+            return "Save Garage's backup service"
+        if len(names) == 1:
+            return names[0]
+        return ', then '.join(names)
+
     def _holds(self):
         """Whether GarlicSaves' requests wait in its queue (Garlic.holds(), the queue-wait setting on). Never raises."""
         try:
@@ -4107,7 +4223,7 @@ class FailoverGarlic:
         lock, changed = threading.Lock(), threading.Event()
         race = {'closed': False, 'winner': None, 'progress': {}, 'trouble': None, 'order': [], 'tries': 0, 'all': [],
                 'backs': 0, 'primary_end': None, 'backup_busy': False, 'back_why': None, 'wait': None, 'front': None,
-                'prio_said': False,
+                'prio_said': False, 'fallback_now': None,
                 'backoff': Backoff(self.BACKUP_EVERY, self.BACKUP_EVERY * self.BACKUP_CAP, self.BACKUP_JITTER)}
         runners = {}
         user_stop = getattr(self.primary, 'stop', None)
@@ -4147,6 +4263,14 @@ class FailoverGarlic:
 
         backup_kw['on_status'] = backup_status
         stoppable = getattr(self.fallback, 'STOPPABLE', False)
+        is_chain = hasattr(self.fallback, 'SERVICES')   # an ordered poolrouting.CryptChain, not a single bare backup
+
+        def on_member(name):
+            """The chain tells which service it is trying now (Velocity, then the backup); surfaced so the page's rail
+            and the free-wait words name it and so a change refreshes the progress at once."""
+            with lock:
+                race['fallback_now'] = name
+            changed.set()
 
         def finish(r, outcome):
             with lock:
@@ -4210,6 +4334,8 @@ class FailoverGarlic:
                 bkw['busy_tries'] = 1
             if stoppable:
                 bkw['stop'] = r.stop
+            if is_chain:                        # an ordered chain (Velocity, then the backup): hear which it is trying
+                bkw['on_member'] = on_member
 
             def call():
                 try:
@@ -4388,10 +4514,21 @@ class FailoverGarlic:
                     return self._tell(op, 'wait', FreeWait(
                         "%s and Save Garage's backup service is busy, so this %s keeps waiting for the backup service "
                         "%s, %s" % (first, op, until, every)))
-                self._tell(op, 'wait', FreeWait(
-                    "%s and Save Garage's backup service is busy too, so this %s keeps waiting and Save Garage tries both "
-                    "%s: GarlicSaves again once its limit is over and its free queue is open, the backup service %s; "
-                    "the first good result is used" % (wait_words(why, fq), op, until, every)))
+                names = self._fallback_names()
+                if len(names) > 1:
+                    # 1.68.0 (velofreewait-168): the fallback is an ordered chain (Velocity, then the Save Garage
+                    # backup), so a free account's free wait says it moves through them in turn and cycles back, rather
+                    # than only ever naming the backup service
+                    self._tell(op, 'wait', FreeWait(
+                        "%s and Save Garage's other save services are busy too, so this %s keeps waiting and Save "
+                        "Garage keeps trying them in turn (%s) and cycling back to the first %s: %s, and GarlicSaves "
+                        "is asked again once its limit is over and its free queue is open; the first good result is "
+                        "used" % (wait_words(why, fq), op, self._name_list(names), until, every)))
+                else:
+                    self._tell(op, 'wait', FreeWait(
+                        "%s and Save Garage's backup service is busy too, so this %s keeps waiting and Save Garage tries both "
+                        "%s: GarlicSaves again once its limit is over and its free queue is open, the backup service %s; "
+                        "the first good result is used" % (wait_words(why, fq), op, until, every)))
             else:
                 race['wait'].update(why=why, backup_next=now + gap)
 
@@ -4651,6 +4788,14 @@ class FailoverGarlic:
                              and now < deadline else None)
                     w = {'why': w['why'], 'waiting': w.get('waiting')} if w is not None and not (
                         p_on and info.get('status') in ('queued', 'pending', 'running')) else None
+                    if w is not None:
+                        # 1.68.0: name the ordered fallback services the job cycles through (Velocity, then the backup)
+                        # and which one is being tried right now, so the page's rail and words follow the hand-off. A
+                        # single bare backup adds nothing, so the dict stays {'why', 'waiting'} exactly as before.
+                        names = self._fallback_names()
+                        if len(names) > 1:
+                            w['services'] = tuple(names)
+                            w['now'] = race['fallback_now'] if b_on else None
                     again = again if w is not None else None
                     key = (service, info.get('status'), info.get('position'), info.get('eta'), w and tuple(sorted(w.items())),
                            again)

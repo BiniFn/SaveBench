@@ -14,6 +14,8 @@ export type LinkedAccountItem = {
   active: boolean;
   limited: boolean;
   retryIn: number | null;
+  refused?: boolean;
+  priority?: boolean | null;
 };
 
 export type LinkedAccountState = {
@@ -28,6 +30,7 @@ export type LinkedAccountState = {
     link: string | null;
     expiresIn: number | null;
     waitLeft: number | null;
+    retryIn?: number | null;
     error: string | null;
     detail: string | null;
   };
@@ -83,7 +86,7 @@ export type SaveSlot = {
     waited?: number;
     waiting?: number;
   };
-  items?: Array<{ kind?: string; value?: number; max?: number; maxStacks?: number; tier?: string; spendable?: number; stuck?: number; extraRows?: number; empty?: boolean; experimental?: boolean; boxes?: number; chunkSize?: number; maxEntries?: number; entries?: number; inv?: number; idx?: number }>;
+  items?: Array<{ kind?: string; value?: number; max?: number; maxStacks?: number; tier?: string; tiers?: Array<{ tier: string; max: number }>; spendable?: number; stuck?: number; extraRows?: number; empty?: boolean; experimental?: boolean; boxes?: number; chunkSize?: number; maxEntries?: number; entries?: number; inv?: number; idx?: number }>;
   ammo?: Array<{ inv?: number; idx?: number; type?: string; label?: string; value?: number; full?: number | null; max?: number }>;
   changes?: Array<{ kind?: string; from?: unknown; to?: unknown }>;
   applied?: Record<string, unknown> | null;
@@ -112,6 +115,7 @@ export type GarageJob = {
   progress?: { files?: number; total?: number } | null;
   error?: { code?: string; detail?: string; pid?: number } | string | null;
   hint?: string | null;
+  stopWhy?: { why?: string; signedIn?: string | null; sendTo?: string } | null;
   wait?: number | null;
   log?: string[];
   backup?: string[];
@@ -138,6 +142,8 @@ export type GarageState = {
   snapshot?: { date?: string; sent?: boolean; older?: boolean } | null;
   keptSend?: { id?: string; date?: string; edited?: boolean; sent?: boolean } | null;
   backupReady?: boolean | null;
+  backupWhy?: string | null;
+  freshRevision?: { on?: boolean; forced?: boolean };
   slots?: SaveSlot[];
   skipped?: Array<{ file?: string; subtitle?: string; why?: string; savedAt?: string | null }>;
   removed?: Array<{ file?: string; subtitle?: string; savedAt?: string | null }>;

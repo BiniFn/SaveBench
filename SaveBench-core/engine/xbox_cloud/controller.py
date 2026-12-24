@@ -396,7 +396,7 @@ class Controller:
                 if slot['modified']:
                     raw = X.encode((Path(context['session']) / 'edited' / slot['inner']).read_bytes(),
                                    safe_file(self.batch, save['original']).read_bytes(), keys, version=X.XBOX)
-                elif written.is_file() and base.is_file() and sha(data.read_bytes()) == written.read_text('ascii').strip():
+                elif written.is_file() and base.is_file() and sha(data.read_bytes()) == written.read_text('utf-8').strip():
                     raw = base.read_bytes()             # the edits were undone: the save it opened with
                 else:
                     continue
@@ -405,7 +405,7 @@ class Controller:
                     safe_file(self.batch, save['headerPath']).write_bytes(X.save_game_header(raw))
                 if base.parent.is_dir():
                     if slot['modified']:
-                        written.write_text(sha(raw), 'ascii')
+                        written.write_text(sha(raw), 'utf-8')
                     else:
                         written.unlink(missing_ok=True)
         # The operations page also allows prepared ASAVs in the editable directory. Validate every changed
@@ -734,7 +734,7 @@ class Controller:
                     raw = safe_file(self.batch, s['dataPath']).read_bytes()
                     written = Path(context['session']) / BASE_DIR / (edited[s['container']] + '.written') if s['container'] in edited else None
                     if raw != safe_file(self.batch, s['original']).read_bytes() or \
-                            (written and not (written.is_file() and written.read_text('ascii').strip() == sha(raw))):
+                            (written and not (written.is_file() and written.read_text('utf-8').strip() == sha(raw))):
                         out.append(s['container'])
                 self._pending = (key, out)
             return list(self._pending[1])

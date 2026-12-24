@@ -3,8 +3,8 @@
 Character looks (charlooks.py), in the NPC swap UI behind Experimental options. The community built this; it is
 replicated here in our own code. A player pastes ONE ped-appearance JSON dump (the format a PS5 mod menu / SixNG
 character dump saves, the same shape as the Vice Outfit JSON files) and it appears in the Character looks list as a
-look they can apply this editing session, like any other look. Nothing is written to the generated catalogue or to
-disk; the added look lives in the app session only (engine/app.py, cleared when a new save is opened).
+look they can apply like any other look. Nothing is written to the generated catalogue. 1.69.0: the added looks are
+kept in the data folder (Kept, added-looks.json) until the player removes them; before, they went with the session.
 
 THE PASTED TEXT (two formats; both reduce to a model and a list of (kit, state) pairs)
   FORMAT A, the Kerosene "Saved NPCs" line (the primary one, what the panel shows), one look per line:
@@ -59,12 +59,15 @@ REFUSED (FeatureError): bad_request (bad who, unparseable text, no usable look),
   face/hair/body), too_many (the session store is full)."""
 import hashlib
 import json
+import os
 import re
+from pathlib import Path
 
 import charlooks as L
 import featurelib as fl
 
-MAX = 16                                                   # custom looks kept in one session
+MAX = 64                                                   # added looks kept (1.69.0; 16 for one session before)
+KEPT = 'added-looks.json'                                  # in the data folder (Kept)
 MAX_ITEMS = 200                                            # items read from one look
 MAX_LINES = 32                                             # npc.N lines read from one paste
 MAX_TEXT = 4 * 1024 * 1024                                 # the pasted text, bytes
@@ -236,13 +239,15 @@ def group_of(who, kit):
 
 
 def classify(who, items):
-    """({group: [[kit, state]]} for face/hair/body, unknown kits, outfit (clothing) kits, skin kits) for a list of
-    [[kit, state]]. Clothing (outfit) and skin overlay/decal kits are counted but never written; unknown-group kits are
-    dropped and reported."""
+    """({group: [[kit, state]]} for face/hair/body, unknown kits, outfit (clothing) kits, skin kits, tattoos) for a list
+    of [[kit, state]]. Clothing (outfit) and skin overlay/decal kits are counted but never written; unknown-group kits
+    are dropped and reported. So is a kit only the catalogue places (1.69.0: a tattoo the parlour sells; m7girlie and
+    no.name120, Discord): charlooks.group_of has no group for it, so the write put it in again beside itself when it
+    read the save back, and the whole character was refused (verify_failed)."""
     if who not in L.WHO:
         raise fl.FeatureError('bad_request')
     groups = {g: [] for g in L.GROUPS}
-    unknown, outfit, skin = [], [], []
+    unknown, outfit, skin, tattoo = [], [], [], []
     for kit, state in items:
         if _role(who, kit) in SKIN_NOT_WRITTEN:
             skin.append([kit, state])
@@ -250,11 +255,13 @@ def classify(who, items):
         g = group_of(who, kit)
         if g == 'outfit':
             outfit.append([kit, state])
-        elif g:
+        elif g and L.group_of(who, kit):
             groups[g].append([kit, state])
+        elif g and _role(who, kit) == 'tattoo':
+            tattoo.append([kit, state])
         else:
             unknown.append(kit)
-    return groups, unknown, outfit, skin
+    return groups, unknown, outfit, skin, tattoo
 
 
 def _default_name(entry):
@@ -268,23 +275,28 @@ def _default_name(entry):
 
 def build_entry(who, entry, name=None):
     """(preset, dropped) for one parsed entry ({'model', 'look', 'items', 'name'}): a charlooks look dict ready for the
-    'preset' path, and the kits left out ([{'kit', 'reason'}]: 'unknown' role, 'outfit' clothing, or 'skin' make-up).
+    'preset' path, and the kits left out ([{'kit', 'reason'}]: 'unknown' role, 'outfit' clothing, 'skin' make-up, or 'tattoo' one the parlour sells).
     Refused: bad_request (who), no_kits (nothing landed in face/hair/body)."""
     if who not in L.WHO:
         raise fl.FeatureError('bad_request')
-    groups, unknown, outfit, skin = classify(who, entry['items'])
+    groups, unknown, outfit, skin, tattoo = classify(who, entry['items'])
     if not any(groups[g] for g in L.GROUPS):
         raise fl.FeatureError('no_kits')
     dropped = ([{'kit': k, 'reason': 'unknown'} for k in unknown]
                + [{'kit': k, 'reason': 'outfit'} for k, _ in outfit]
-               + [{'kit': k, 'reason': 'skin'} for k, _ in skin])
+               + [{'kit': k, 'reason': 'skin'} for k, _ in skin]
+               + [{'kit': k, 'reason': 'tattoo'} for k, _ in tattoo])
     disp = _clean_name(name, '') if isinstance(name, str) and name.strip() else (entry.get('name') or _default_name(entry))
-    canon = '%s|%s|%s' % (who, entry.get('model'), ','.join('%s:%s' % (k, s) for g in L.GROUPS for k, s in groups[g]))
+    canon = '%s|%s|%s' % (who, entry.get('model') or '', ','.join('%s:%s' % (k, s) for g in L.GROUPS for k, s in groups[g]))
     pid = 'import_' + hashlib.sha1(canon.encode()).hexdigest()[:10]
     p = {'id': pid, 'who': who, 'name': disp, 'model': entry.get('model') or '', 'about': '',
          'src': 'import', 'imported': True, 'gen': True, 'outfits': 0,
          'kind': 'cast' if groups['body'] else 'people',
          'face': groups['face'], 'hair': groups['hair'], 'body': groups['body'], 'outfit': []}
+    # 1.69.0 (npcoutfits; horizon.7): its clothes, in the paste's order, for NPC swap's outfit list. Never 'outfit', so no
+    # look write changes; what isn't a garment, or has no drawing data, npcoutfits.pieces() leaves out
+    cloth = {k for k, _ in outfit} | set(unknown)
+    p['npcOutfit'] = [[k, s] for k, s in entry['items'] if k in cloth]
     # the way charlooks._presets finishes a generated look: the drawn pieces with a render-cache entry go into the
     # worn record (worn_of filters worn_candidates to those the repo has a cache entry for), and faceOnly says a swap
     # with no body of its own changes the head, face and hair only.
@@ -422,3 +434,61 @@ def resolve_model(hash64):
     """The model name for a 64-bit model key, or None when the repo doesn't know it. Display only."""
     h = _hex64(hash64)
     return _model_table().get(h) if h is not None else None
+
+
+def source(p):
+    """What an added look was built from, to keep it (Kept): who, model, name and every item, clothes included."""
+    return {'who': p['who'], 'model': p['model'], 'name': p['name'],
+            'items': [list(x) for g in L.GROUPS for x in p[g]] + [list(x) for x in p.get('npcOutfit') or []]}
+
+
+class Kept:
+    """The added looks in the data folder (1.69.0; before, a restart or an update lost them, so players edited Save
+    Garage's own files instead, which every update puts back). Only the pasted items are kept: each look is built again
+    from them with the checks of a paste, and an entry that no longer passes is left out."""
+
+    def __init__(self, folder):
+        self.path = Path(folder) / KEPT
+
+    def load(self):
+        try:
+            if self.path.stat().st_size > MAX_TEXT:
+                return {}
+            doc = json.loads(self.path.read_text('utf-8'))
+        except (OSError, ValueError, RecursionError):
+            return {}
+        out = {}
+        for e in (doc.get('looks') if isinstance(doc, dict) and isinstance(doc.get('looks'), list) else [])[:MAX]:
+            try:
+                items = [[k, _hex8(st) or L.BASE] for k, st in ((_kit(x[0]), x[1]) for x in e['items'][:MAX_ITEMS]) if k]
+                p, _ = build_entry(e['who'], {'model': _model(e.get('model')) or '', 'items': items}, _clean_name(e.get('name')))
+            except (fl.FeatureError, KeyError, TypeError, IndexError, AttributeError):
+                continue
+            out[store_key(p['who'], p['id'])] = p
+        return out
+
+    def save(self, store):
+        """Write the store; False when the folder can't be written (the looks then last until Save Garage closes)."""
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = self.path.with_name(self.path.name + '.tmp')
+            tmp.write_text(json.dumps({'format': 'save-garage-added-looks', 'version': 1,
+                                       'looks': [source(p) for p in store.values()]}, ensure_ascii=False), 'utf-8')
+            os.replace(tmp, self.path)
+            return True
+        except OSError:
+            return False
+
+
+def library():
+    """{(who, id): look} of npclibrary.LOOKS (1.69.0), each built as a pasted line is: 'library' marks it."""
+    import npclibrary
+    out = {}
+    for pid, name, aka, model, text in npclibrary.LOOKS:
+        items = [[k, st or L.BASE] for k, _, st in (x.partition('.') for x in text.split())]
+        p, _ = build_entry('lucia', {'model': model, 'items': items}, name)
+        # not 'faceOnly' where the hands and feet are Lucia's own kits (28 of them): the build and body shape are the
+        # person's, and the game draws that person with those same hands and feet
+        out[('lucia', pid)] = {**p, 'id': pid, 'src': 'library', 'imported': False, 'library': True, 'aka': aka,
+                               'faceOnly': False}
+    return out

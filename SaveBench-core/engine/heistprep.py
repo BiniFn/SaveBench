@@ -1,7 +1,7 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Heist prep (Save Garage feature module, shown in the Completion tab's Experiments): a read-only readout of the bank
-and airport heist boards, and two experimental writes: the number of cell towers rigged in Hidden Charges (issue #123),
-and a Story fix, Monty's intel from The Missing Link (issue #13).
+and airport heist boards, and three experimental writes: the number of cell towers rigged in Hidden Charges (issue #123),
+a Story fix, Monty's intel from The Missing Link (issue #13), and Company Property's crates (issue #123).
 
 WHERE IT LIVES (ScriptSaveBlock 24d043f2 / ScriptHeist e9bcf3c7 / 45a134ec)
   HeistUnlockEntrySaveData 13d56f77: [{HeistId 6af8802a, UnlockId 7f8ac802}], both as {"$data":"0x%08x"}. An empty list
@@ -34,9 +34,22 @@ THE CELL TOWERS (#123)
 WHEN THE TOWER WRITE IS OFFERED ('towers': 'canRaise')
   The bank heist is the active heist (a68c48d1 holds cab3254f), its 'complete' unlock isn't there, and one or two
   towers are recorded (Hidden Charges is played: it needs at least one). Any other state is refused (towers_not_now,
-  with the reason as detail). The Company Property charge unlocks (8cafa4ca, a36b473f, e16f897c) are not changed: the
+  with the reason as detail). The Company Property charge unlocks (8cafa4ca, a36b473f, e16f897c) are not changed by it: the
   saves show them as flags written in the same mission as 7835c38e, in combinations ({8cafa4ca}, {8cafa4ca, a36b473f},
   {e16f897c}) that don't pin a count, and the charges are spent once Hidden Charges is over.
+
+THE COMPANY PROPERTY CRATES (1.69.0, #123: Joori's finding; 'crates')
+  A player who lost crates in Company Property gets 8cafa4ca without a36b473f. Joori's vault stayed at 29 to 39 s with no
+  chime over 40 clean hooks, with Monty's intel and three towers recorded; the one bank unlock a save with every crate
+  had and his lacked was a36b473f. With it added the chime played and the vault gave 55 s (VODKA, on his second try from
+  the checkpoint; one player). Revelowy has the same short vault on a PS5 Pro (38 s, intel recorded, a crate lost).
+  172 decrypted save files here that are past the mission, 23 Dec 2026 (many are copies of the same playthroughs):
+  165 hold {a36b473f, 8cafa4ca}, 4 hold 8cafa4ca alone, 3 hold e16f897c alone (another outcome, left alone). a36b473f
+  is always the record right after 7835c38e and never under HeistId 0, with one, two and three towers. The write puts one
+  {cab3254f, a36b473f} record there.
+  Offered while the bank heist is the active one, before its finale, with 7835c38e and 8cafa4ca recorded and neither
+  a36b473f nor e16f897c. Otherwise crates_not_now with the reason (has_crates, heist_done, not_active, no_company,
+  other_outcome, out_of_step). NOT TESTED on a PS5 or an Xbox.
 
 WHAT IT WRITES: the ScriptHeist section only. The read-back checks that the list is the old one with exactly the new
 pairs inserted, that every byte outside the list is unchanged, and that every other section is unchanged.
@@ -56,7 +69,7 @@ MONTY'S INTEL (#13, patriktokos' finding, checked 8 Dec 2026)
     finale requirement names it, so nothing on the board waits for it: The Cartel Heist's script reads it.
   * The Cartel Heist's lines branch on Monty: "Rookie, lock boxes. Diamonds and bearer bonds." with his intel, and "Okay,
     it's hit and hope on these boxes since we didn't get shit from Monterossa." / "...someone fed our source to a gator."
-    without it. Whether it also changes the vault time (patriktokos' 34 to 38 s with no chime) isn't in the data.
+    without it. The vault time isn't in the data; on a PS5 it did change (see RISK).
   * Order: the game reads these lists by membership (the same unlocks appear in different orders across playthroughs,
     e.g. 82a7d7b1 before or after The Missing Link's four, the towers in any order), so the place doesn't decide it. The
     fix still writes it where the game does, right after d27a069b, as one {cab3254f, fa0ce8b8} record (never under
@@ -69,9 +82,11 @@ WHEN MONTY'S INTEL IS OFFERED ('intel': 'canAdd')
 
 RISK: experimental. PS5 round-trip confirmed (patriktokos, GitHub #13, PS5 system software 14.40, game 1.003.001):
 a save with the fa0ce8b8 record added loaded and the mission completed, so the single story-record edit survives the
-send-back and loads in game on 14.40. Still unconfirmed: whether the finale's timer reads a tower added this way, and
-whether adding Monty's intel changes the vault time (patriktokos saw 34 to 38 s with no chime, not in the data). Kept
-experimental for those finale effects, not for the round-trip itself.
+send-back and loads in game on 14.40. The same run gave the chime and 55 s in the vault, against 34 to 38 s and no
+chime before the record was added (one player; the game was also updated to 1.003.001 between the two runs). Still
+experimental: neither edit has a result from an Xbox. Three towers added this way: the timer after the blast started
+at 10:48 on a PS5 Pro against about 10 minutes before (Revelowy, #123, 23 Dec 2026), as on VODKA (Joori: 10:48, "3
+towers down", against 9:59 with two).
 """
 import json
 
@@ -87,7 +102,8 @@ K_ID = '$0xe30a73b2'
 BANK, AIRPORT = 0xcab3254f, 0xcd6c768e
 COMPLETE = 0x4367d27f
 TOWERS = (0x57837023, 0x69d514c6, 0x7bac3874)       # the board's level order; any one counts as one tower
-CHARGES = (0x8cafa4ca, 0xa36b473f, 0xe16f897c)      # read only (see above)
+CHARGES = (0x8cafa4ca, 0xa36b473f, 0xe16f897c)      # Company Property's outcome (see above)
+PLAN1, SOME_CRATES, ALL_CRATES, OTHER_CRATES = 0x7835c38e, 0x8cafa4ca, 0xa36b473f, 0xe16f897c    # THE COMPANY PROPERTY CRATES
 MISSING_LINK, INTEL = 0xd27a069b, 0xfa0ce8b8         # The Missing Link's unlock, and Monty's intel right after it
 
 # (key, unlock, required) in board order; 'towers' is the three-level item
@@ -180,11 +196,29 @@ def _intel_state(recs, active):
     return True, None
 
 
+def _crates_state(recs, active):
+    """(can add, reason) for Company Property's a36b473f (see THE COMPANY PROPERTY CRATES)."""
+    have = {(h, u) for h, u, _, _ in recs}
+    if (0, ALL_CRATES) in have:
+        return False, 'out_of_step'
+    if (BANK, ALL_CRATES) in have:
+        return False, 'has_crates'
+    if (BANK, COMPLETE) in have:
+        return False, 'heist_done'
+    if BANK not in active:
+        return False, 'not_active'
+    if (BANK, OTHER_CRATES) in have:
+        return False, 'other_outcome'
+    if (BANK, PLAN1) not in have or (BANK, SOME_CRATES) not in have:
+        return False, 'no_company'
+    return True, None
+
+
 def read(b):
     """The heist boards of this save (GET /api/completion's 'heistPrep'). For each heist: 'state' (not_started, started,
     active, done), each board step with 'required' and 'done', 'finaleReady', and for the bank the towers. 'towers'
     says whether the tower write is offered ('canRaise', else 'why'); 'intel' whether Monty's intel is recorded ('have')
-    and whether the Story fix is offered ('canAdd', else 'why')."""
+    and whether the Story fix is offered ('canAdd', else 'why'); 'crates' the same for Company Property's a36b473f."""
     try:
         t = fl.Save(b).text(SEC)
         _, recs, active = _records(t)
@@ -213,9 +247,11 @@ def read(b):
                     'unknownUnlocks': [fl.hexid(u) for u in dict.fromkeys(mine) if u not in known]})
     can, why = _tower_state(recs, active)
     ican, iwhy = _intel_state(recs, active)
+    ccan, cwhy = _crates_state(recs, active)
     return {'feature': FEATURE, 'heists': out, 'risk': 'experimental',
             'towers': {'count': len(towers), 'of': len(TOWERS), 'ids': [fl.hexid(x) for x in towers], 'canRaise': can, 'why': why},
             'intel': {'have': (BANK, INTEL) in have, 'canAdd': ican, 'why': iwhy},
+            'crates': {'have': (BANK, ALL_CRATES) in have, 'canAdd': ccan, 'why': cwhy},
             'charges': [fl.hexid(x) for x in CHARGES if (BANK, x) in have]}
 
 
@@ -225,18 +261,22 @@ def _rec(keys, heist, unlock):
 
 
 def apply(b, choice):
-    """choice: {'towers': 2 | 3, 'intel': true}, either or both. -> (new bytes, log). 'towers' adds tower pairs until
-    that many towers are recorded; 'intel' adds Monty's intel (the Story fix). A save that already has what is asked
-    for is left as it is (no change, no log), so a second run changes nothing. Refusals: bad_request, towers_not_now /
-    intel_not_now (detail: why), layout_changed, verify_failed."""
-    if not isinstance(choice, dict) or set(choice) - {'towers', 'intel'}:
+    """choice: {'towers': 2 | 3, 'intel': true, 'crates': true}, any of them. -> (new bytes, log). 'towers' adds tower
+    pairs until that many towers are recorded; 'intel' adds Monty's intel (the Story fix); 'crates' adds Company
+    Property's a36b473f. A save that already has what is asked for is left as it is (no change, no log), so a second run
+    changes nothing. Refusals: bad_request, towers_not_now / intel_not_now / crates_not_now (detail: why),
+    layout_changed, verify_failed."""
+    if not isinstance(choice, dict) or set(choice) - {'towers', 'intel', 'crates'}:
         raise fl.FeatureError('bad_request')
-    intel = choice.get('intel')
-    if intel is not None and not isinstance(intel, bool):
+    intel, crates = choice.get('intel'), choice.get('crates')
+    if any(x is not None and not isinstance(x, bool) for x in (intel, crates)):
         raise fl.FeatureError('bad_request')
     log = []
     if intel:
         b, log = _add_intel(b)
+    if crates:
+        b, clog = _add_crates(b)
+        log = log + clog
     b, tlog = _raise_towers(b, choice.get('towers'))
     return b, log + tlog
 
@@ -287,33 +327,45 @@ def _raise_towers(b, want):
 
 
 def _add_intel(b):
-    """Monty's intel: one {cab3254f, fa0ce8b8} record right after The Missing Link's {cab3254f, d27a069b}, the save's own
-    key order kept. Read back like the tower write."""
+    """Monty's intel: one {cab3254f, fa0ce8b8} record right after The Missing Link's {cab3254f, d27a069b}."""
+    return _add_after(b, MISSING_LINK, INTEL, _intel_state, 'has_intel', 'intel_not_now', 'heist_intel',
+                      "Monty's intel (The Cartel Heist)")
+
+
+def _add_crates(b):
+    """Company Property's crates: one {cab3254f, a36b473f} record right after {cab3254f, 7835c38e}."""
+    return _add_after(b, PLAN1, ALL_CRATES, _crates_state, 'has_crates', 'crates_not_now', 'heist_crates',
+                      'Company Property crates (The Cartel Heist)')
+
+
+def _add_after(b, prev, unlock, state, has, refuse, what, label):
+    """One {bank, unlock} record right after {bank, prev}, the save's own key order kept, when state() allows it. Read
+    back like the tower write."""
     s = fl.Save(b)
     before = s.text(SEC)
     lst, recs, active = _records(before)
-    can, why = _intel_state(recs, active)
-    if why == 'has_intel':
+    can, why = state(recs, active)
+    if why == has:
         return b, []
     if not can:
-        raise fl.FeatureError('intel_not_now', detail=why)
+        raise fl.FeatureError(refuse, detail=why)
     orders = {tuple(r[3]) for r in recs}
     if len(orders) != 1:
         raise fl.FeatureError('layout_changed')
     keys = list(orders.pop())
-    after = [i for i, r in enumerate(recs) if (r[0], r[1]) == (BANK, MISSING_LINK)]
+    after = [i for i, r in enumerate(recs) if (r[0], r[1]) == (BANK, prev)]
     if len(after) != 1:
         raise fl.FeatureError('layout_changed')
     i = after[0]
-    new = b',' + _rec(keys, BANK, INTEL)
+    new = b',' + _rec(keys, BANK, unlock)
     at = recs[i][2][1]
     t = before[:at] + new + before[at:]
     # read back
     lst2, recs2, active2 = _records(t)
-    want_recs = [(h, u) for h, u, _, _ in recs[:i + 1]] + [(BANK, INTEL)] + [(h, u) for h, u, _, _ in recs[i + 1:]]
+    want_recs = [(h, u) for h, u, _, _ in recs[:i + 1]] + [(BANK, unlock)] + [(h, u) for h, u, _, _ in recs[i + 1:]]
     if [(h, u) for h, u, _, _ in recs2] != want_recs or active2 != active or lst2 != lst:
         raise fl.FeatureError('verify_failed')
-    if any(tuple(r[3]) != tuple(keys) for r in recs2) or _intel_state(recs2, active2) != (False, 'has_intel'):
+    if any(tuple(r[3]) != tuple(keys) for r in recs2) or state(recs2, active2) != (False, has):
         raise fl.FeatureError('verify_failed')
     if before[:at] != t[:at] or before[at:] != t[at + len(new):]:
         raise fl.FeatureError('verify_failed')
@@ -324,8 +376,7 @@ def _add_intel(b):
     s.set_text(SEC, t)
     out = s.build()
     _others_unchanged(b, out, SEC, t)
-    return out, [{'what': 'heist_intel', 'label': "Monty's intel (The Cartel Heist)", 'from': 'missing', 'to': 'recorded',
-                  'added': [fl.hexid(INTEL)]}]
+    return out, [{'what': what, 'label': label, 'from': 'missing', 'to': 'recorded', 'added': [fl.hexid(unlock)]}]
 
 
 def _others_unchanged(b, out, sec, t):

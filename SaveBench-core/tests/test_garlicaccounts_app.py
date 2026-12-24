@@ -165,6 +165,43 @@ class LinkedAccountApp(unittest.TestCase):
         self.assertFalse(saved[app.LINKED_SETTING]['enabled'])
         self.assertEqual(saved[app.LINKED_SETTING]['activeId'], account_id)
 
+    def test_relinking_same_username_updates_in_place_and_clears_limit(self):
+        account_id = 'c' * 32
+        old_record = {'key': 'a' * 40, 'installation': 'install-1111', 'username': 'PlayerOne', 'kept': None}
+        old_member = app.garlic.Garlic(key=old_record['key'], install_id=old_record['installation'])
+        self.store.values[account_id] = app.account_secret(old_record)
+        app.LINKED_RECORDS[account_id] = old_record
+        app.LINKED_MEMBERS[account_id] = old_member
+        app.G.members[account_id] = old_member
+        app.G.active_id = account_id
+        app.G.enabled = True
+        app.G._limited_until[account_id] = app.G.clock() + 120
+
+        new_id = app.linked_add({'worker_key': 'b' * 40, 'installation_id': 'install-2222', 'username': 'playerone'})
+
+        self.assertEqual(new_id, account_id)
+        self.assertEqual(len(app.LINKED_RECORDS), 1)
+        self.assertEqual(app.LINKED_RECORDS[account_id]['key'], 'b' * 40)
+        self.assertEqual(app.G.account_limit_left(account_id), 0)
+
+    def test_linked_accounts_state_reports_cooldown_refused_and_retry_in(self):
+        account_id = 'd' * 32
+        record = {'key': 'k' * 40, 'installation': 'install-1234', 'username': 'DualTest', 'kept': {'supporter': True, 'until': None, 'at': 10**12, 'username': 'DualTest'}}
+        member = app.garlic.Garlic(key=record['key'], install_id=record['installation'])
+        app.LINKED_RECORDS[account_id] = record
+        app.LINKED_MEMBERS[account_id] = member
+        app.G.members[account_id] = member
+        app.G.active_id = account_id
+        app.G.enabled = True
+        app.G._limited_until[account_id] = app.G.clock() + 25
+        state = app.linked_accounts_state()
+        self.assertEqual(len(state['items']), 1)
+        item = state['items'][0]
+        self.assertTrue(item['limited'])
+        self.assertGreaterEqual(item['retryIn'], 1)
+        self.assertFalse(item['refused'])
+        self.assertIn('retryIn', state['link'])
+
 
 if __name__ == '__main__':
     unittest.main()

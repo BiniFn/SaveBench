@@ -175,7 +175,7 @@ def remember_pair(cache, image, folder, account):
     dest = cache / encrypted
     with tempfile.TemporaryDirectory(dir=cache) as temp:
         valid = (dest / 'proof').is_file() and (dest / 'image').is_file() and (
-            (dest / 'proof').read_text('ascii') == plain and (dest / 'dec').is_dir() and tree_hash(dest / 'dec') == plain
+            (dest / 'proof').read_text('utf-8') == plain and (dest / 'dec').is_dir() and tree_hash(dest / 'dec') == plain
             and digest(dest / 'image') == encrypted)
         if not valid:
             work = Path(temp) / 'pair'
@@ -185,12 +185,12 @@ def remember_pair(cache, image, folder, account):
                 for directory, _, _ in os.walk(work):
                     os.chmod(directory, 0o700)
             shutil.copyfile(image, work / 'image')
-            (work / 'proof').write_text(plain, 'ascii')
+            (work / 'proof').write_text(plain, 'utf-8')
             if dest.exists():
                 dest.rename(Path(temp) / 'stale')
             work.rename(dest)
         link = Path(temp) / 'index'
-        link.write_text(encrypted, 'ascii')
+        link.write_text(encrypted, 'utf-8')
         os.replace(link, cache / index_key(account, plain))
     if cache.parent.parent.parent.name == 'v2':
         prune_cache(cache.parent.parent.parent)
@@ -202,7 +202,7 @@ def cached_dec(cache, image, dest):
     folder = cache / key / 'dec'
     if not (folder / 'chives.dat').is_file() or not (folder.parent / 'proof').is_file() or dest.exists():
         return False
-    if tree_hash(folder) != (folder.parent / 'proof').read_text('ascii'):
+    if tree_hash(folder) != (folder.parent / 'proof').read_text('utf-8'):
         return False
     dest.parent.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
@@ -227,10 +227,10 @@ def cached_image(cache, folder, account):
         except OSError:
             continue
     if index is not None:
-        key = index.read_text('ascii')
+        key = index.read_text('utf-8')
         if re.fullmatch('[0-9a-f]{64}', key):
             image = cache / key / 'image'
             proof = image.parent / 'proof'
-            if image.is_file() and proof.is_file() and proof.read_text('ascii') == plain and digest(image) == key:
+            if image.is_file() and proof.is_file() and proof.read_text('utf-8') == plain and digest(image) == key:
                 return winpath.usual(image)     # in its usual form when that fits: it goes to a PS5 tool
     return None

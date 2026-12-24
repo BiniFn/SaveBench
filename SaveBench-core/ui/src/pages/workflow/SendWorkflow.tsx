@@ -199,6 +199,22 @@ export function SendWorkflow({
               </Badge>
             </div>
 
+            {state.backupReady === false && state.backupWhy ? (
+              <div className="cw-hint cw-hint-warn">
+                Backup check incomplete: {state.backupWhy}
+              </div>
+            ) : null}
+
+            {state.job?.stopWhy ? (
+              <div className="cw-hint cw-hint-warn">
+                {state.job.stopWhy.why === "region"
+                  ? "This PS5 asked for a Japan-region account detail (0x8c0) missing from your download. Sign in to PSN on that user, start a download once (even if no save is found), then send back again."
+                  : state.job.stopWhy.why === "account"
+                    ? `Data Transfer ran as ${state.job.stopWhy.signedIn || "another PS5 user"} instead of ${state.job.stopWhy.sendTo || "the target user"}. Switch users on the PS5 and start Data Transfer again.`
+                    : "The PS5 stopped the transfer before finishing."}
+              </div>
+            ) : null}
+
             {state.localEdit ? (
               <div className="cw-hint cw-hint-warn">
                 You are editing a standalone local file. Reopen it from its parent PS5 download (or export it in Save Editor) to send directly back to a PS5.

@@ -1,6 +1,7 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Experimental "Story fixes": repair a known story softlock in the save's story flow (Save Garage feature module, shown
-in the Completion tab next to Missed events). Story mode only. One fix so far.
+in the Completion tab next to Missed events). Story mode only. Besides this fix: Moses' car list (moseslist.py) and Wyman's
+cars back in his scrapyard (wymancars.py).
 
 RAUL WON'T CALL LUCIA (Chapter 4, 'raulCall')
   After Heavy Lifting (and Photo/Shoot, with Abe's $75,000 fee paid) the story list says "Raul will call Lucia" under
@@ -60,6 +61,8 @@ r/RockstarSupport.
 import json
 
 import featurelib as fl
+import moseslist
+import wymancars
 import socialposts
 
 FEATURE = 'storyFixes'
@@ -190,6 +193,7 @@ def read(b):
                       'heavyLifting': None if records is None else f['after'] in records,
                       'photoShoot': None if records is None else PHOTO_SHOOT in records,
                       'makingGainz': None if records is None else f['until'] in records})
+    fixes += [f for f in (moseslist.read_fix(s), wymancars.read_fix(s)) if f]
     return {'feature': FEATURE, 'fixes': fixes, 'risk': 'experimental', 'chapter': list(ch) if ch else None}
 
 
@@ -233,17 +237,21 @@ def apply(b, choice):
     choice = choice or {}
     if not isinstance(choice, dict):
         raise fl.FeatureError('bad_request')
-    wanted = []
+    wanted, first = [], []
     for key, val in choice.items():
         if not val:
             continue
         if val is not True:
             raise fl.FeatureError('bad_request')
+        if key in (moseslist.KEY, wymancars.KEY):
+            b, done = (moseslist if key == moseslist.KEY else wymancars).apply(b)
+            first += done
+            continue
         if key not in BY_KEY:
             raise fl.FeatureError('unknown_fix')
         wanted.append(BY_KEY[key])
     if not wanted:
-        return b, []
+        return b, first
     s = fl.Save(b)
     before = s.text(SEC)
     ch = socialposts.chapter(s)
@@ -291,7 +299,7 @@ def apply(b, choice):
                     'flowId': fl.hexid(fix['flow']), 'from': 'FlowNode', 'to': 'FlowCommand',
                     'activationCount': fix['activationCount'], 'triggeredResults': fix['triggeredResults']})
     if not log:
-        return b, []
+        return b, first
     # every byte of the section outside the two lists is unchanged, and the parsed section equals the original with
     # only the two lists differing
     c0, n0, _ = _spans(before)
@@ -320,4 +328,4 @@ def apply(b, choice):
                 raise fl.FeatureError('verify_failed')
         elif x != y:
             raise fl.FeatureError('verify_failed')
-    return out, log
+    return out, first + log

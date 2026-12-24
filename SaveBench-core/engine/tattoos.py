@@ -99,6 +99,10 @@ import items
 import money
 import player as P
 import tattoodata as TD
+try:                                                 # a community name for the 85 parlour tattoos the game leaves blank
+    from tattoonames_extra import EXTRA as _TNX      # (tattoonames_extra.py, generated); used only when the game names none
+except ImportError:
+    _TNX = {}
 
 FEATURE = 'tattoos'
 SLOT = 0x1e13e02c                                     # slotid_tattoo
@@ -126,7 +130,7 @@ SEEN = frozenset(int(x, 16) for x in (
     'dbbbc476 dc6cd1fc dfab263d e6cd04cd e77a393f eba8fa2b f07a91be f1ab0542 f2fb1fc8 f3187c1c f559ff05 f76b5ecd '
     'f776a66c f9297892 fb7850e1 0274b368').split())
 # id -> what the page shows and the rules use; 'way': 'game' (seen in a game-written save) or 'experimental'
-OFFER = {int(i, 16): {'id': i, 'who': w, 'name': n, 'style': None if s is None else TD.STYLES[s], 'group': g,
+OFFER = {int(i, 16): {'id': i, 'who': w, 'name': n or _TNX.get(i), 'style': None if s is None else TD.STYLES[s], 'group': g,
                       'shelf': sh, 'retired': int(i, 16) in RETIRED, 'seen': int(i, 16) in SEEN,
                       'way': 'game' if int(i, 16) in SEEN else 'experimental'}
          for i, (w, n, s, g, sh) in TD.TATTOOS.items()}

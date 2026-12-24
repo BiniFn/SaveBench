@@ -744,8 +744,14 @@ def check_allocation_result(path, report):
 # image's size, block counts, sce_sys files and the rest of PARAMS are the game's own. A PS Plus cloud copy made after
 # a send-back fails to download back (CE-107174-0) and a re-save in the game (a new revision) fixes it for two players,
 # so a cloud service that knows a save by its revision is the likeliest reason, but not proven. fresh_revision gives
-# an edited save what a game write gives it; it is off unless SAVEGARAGE_FRESH_REVISION=1 (Experimental, for the PS5
-# test in the research notes), and anything not laid out as above is left as it is.
+# an edited save what a game write gives it, and anything not laid out as above is left as it is.
+# 1.69.0 (SKFU: saves edited with Save Garage "have trouble with metadata after"): a switch on the page, Experimental and
+# off until the player turns it on (app.fresh_revision_state); SAVEGARAGE_FRESH_REVISION=1 or 0 decides instead of it.
+# FaissK (#319) sent a save back with it on 1.61.0: it loaded, and PS
+# Plus took and gave back its cloud copy, which it had refused before. Since 1.52.0 an edited save's container is dated
+# now (newer_chives) while its param.sfo kept the old time, which no game-written save has: in all 35 manual saves the
+# game wrote that we have the two times are within REVISION_SLACK, and an Autosave's param.sfo is always the later one;
+# all 34 with a container newer than param.sfo are edited ones. stale_revision finds those.
 FRESH_REVISION_ENV = 'SAVEGARAGE_FRESH_REVISION'
 PARAMS_COMMITS = 0x4C                            # u32, one more at every write of the save
 PARAMS_MTIME = 0x68                              # u64 Unix seconds, the time the PS5 lists (savetimes.PARAMS_MTIME)
@@ -754,8 +760,19 @@ REVISION_LAG = 1000000                           # 0.1 s: the revision's time is
 REVISION_SLACK = 5                               # seconds a revision's time may be from PARAMS' and still be read
 
 
+def fresh_revision_env():
+    """What SAVEGARAGE_FRESH_REVISION says: True (1), False (0), or None (not set: the player's switch decides)."""
+    return {'1': True, '0': False}.get(os.environ.get(FRESH_REVISION_ENV, '').strip())
+
+
+def fresh_revision_setting():
+    """The player's switch (app.py puts its own here); without the app, off."""
+    return False
+
+
 def fresh_revision_on():
-    return os.environ.get(FRESH_REVISION_ENV) == '1'
+    forced = fresh_revision_env()
+    return forced if forced is not None else bool(fresh_revision_setting())
 
 
 def _sfo_value(sfo, name, length):
@@ -783,6 +800,28 @@ def revision_of(sfo):
         return None
     return {'revision': raw.hex(), 'time': when, 'mtime': mtime,
             'commits': struct.unpack_from('<I', sfo, par_at + PARAMS_COMMITS)[0]}
+
+
+def container_time(top):
+    """The time in the header of the save container in the folder top's chives.dat, or None."""
+    try:
+        with open(os.path.join(top, 'chives.dat'), 'rb') as f:
+            chives = f.read()
+        start, size = _slayer_asav(chives)
+        return xboxsave.parse_header(chives[start:start + size]).time
+    except (OSError, TypeError, struct.error, xboxsave.XboxSaveError):
+        return None
+
+
+def stale_revision(sfo, saved):
+    """Whether a save's container (its header's time saved) is newer than param.sfo's PARAMS time and revision: an edit
+    dated the save without renewing them (1.52.0 to 1.68.0, or another tool). A game write never leaves that. False for
+    a param.sfo revision_of can't read."""
+    try:
+        r = revision_of(sfo)
+    except EncSaveError:
+        return False
+    return bool(r) and saved > r['mtime'] + REVISION_SLACK
 
 
 def uuid_le(raw):
@@ -820,7 +859,7 @@ def fresh_revision(sfo, now=None, rand=os.urandom):
 
 def refresh_revision(top, now=None):
     """fresh_revision on the folder top's sce_sys/param.sfo (a copy about to be encrypted, never a source kept for Undo),
-    written whole, when SAVEGARAGE_FRESH_REVISION=1. Returns fresh_revision's info, or None when it is off, the folder
+    written whole, when fresh_revision_on. Returns fresh_revision's info, or None when it is off, the folder
     has no param.sfo or its revision isn't laid out as the PS5 writes it (left as it is)."""
     if not fresh_revision_on():
         return None
@@ -837,10 +876,9 @@ def refresh_revision(top, now=None):
 
 
 def revision_line(name, info):
-    """The job log's line for refresh_revision: times and counts only, never the revision (its node is the console's ID)."""
+    """The job log's line for refresh_revision (Experimental): times and counts only, never the revision (its node is the console's ID)."""
     if not info:
-        return 'Save revision of %s: kept as it was (%s=1 is off, or param.sfo has no revision the PS5 wrote).' % (
-            name, FRESH_REVISION_ENV)
+        return 'Save revision of %s: kept as it was (param.sfo has no revision the PS5 wrote).' % name
     return 'Save revision of %s: a new one, as a game save makes (Experimental): saved %s -> %s, commit %d -> %d.' % (
         name, _utc(info['old']['mtime']), _utc(info['new']['mtime']), info['old']['commits'], info['new']['commits'])
 
@@ -854,7 +892,7 @@ def build_workspace(source, image, jsav, account, work, now=None):
     keystone and icon0.png, chives.json, chives.dat), copied into work/ws/<image>, with the save file replaced by jsav,
     chives.dat's header made the newest (newer_chives) and its file given room for jsav packed (roomy_chives), its
     param.sfo made to declare the image's own size (normalize_allocation), and, when account isn't the one param.sfo
-    names, param.sfo's ACCOUNT_ID set to it; with SAVEGARAGE_FRESH_REVISION=1 (Experimental) a new revision dated as the
+    names, param.sfo's ACCOUNT_ID set to it; with fresh_revision_on (Experimental) a new revision dated as the
     header (refresh_revision). Zipped as app.encrypt_and_import zips a send-back: entries under "<image>/".
     Returns (zip path, {'time': the new header time, 'account', 'accountChanged', 'allocation': normalize_allocation's
     report, for check_allocation_result, and 'revision', refresh_revision's info, when it gave one})."""

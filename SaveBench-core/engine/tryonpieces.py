@@ -24,15 +24,20 @@ WHERE THE FACTS COME FROM
   from a car trunk (Discord, 6 Dec 2026): the mascot heads get no trunk tip ('trunk' False); the other masks get the
   tip any mask gets (outfits.trunk_piece).
 
-NOT SHOWN ON XBOX (1.57.0, GitHub #297, xlukesmashx-dot on an Xbox, the Costume look "Orange mascot" worn as it was)
+NOT SHOWN (1.57.0, GitHub #297, xlukesmashx-dot on an Xbox, the Costume look "Orange mascot" worn as it was)
   The orange animal suit 408405aa never showed on Jason, with the orange head on or off; with the head on, the colour 7
   tail 7fe398da showed black; with the head off the paws (31e1a092) and the tail were gone too. The orange head
-  c69879c5 showed. The suit and the tail stay in PIECES and the picker ('noshow': 'xbox', NO_SHOW), so a save that
+  c69879c5 showed. The suit and the tail stay in PIECES and the picker ('noshow': 'all', NO_SHOW), so a save that
   holds them reads with their names, but the Outfit editor refuses them in every outfit ('not_shown', even with
   allowUnwritten) and the pickers say "Won't show in the game" with NO_SHOW_NOTE. The paws are mixed (they showed
   with the head on), so they stay offered. The pink suit 6515cecd is the same model in another colour and isn't
   tested; it stays as it was. The Costume look now wears the orange head on the Mascot outfit's own suit, paws, shoes
   and tail (moddedlooks 'j-co-mascot-orange').
+  1.69.0: on every platform again. 1.64.0 had left them to the experimental switch on a PS5; StackTheFennec then wrote
+  them there (PS5, 1.65.0, three outfits in empty slots): the suit and the tail never showed, and the game took them out
+  of the saved outfits. The colour 7 paws 31e1a092 went the same way there, with the head on too, while they showed on
+  the Xbox with the head on: refused on a PS5 only ('ps5'). Outfits written without drawing data; whether a custom hash,
+  which brings it, shows the suit isn't known, and Custom hash still takes it.
 
 BAGS (after 1.54.0; the waist bags were removed after the owner's PS5 test, 8 Dec 2026; docs/outfit-notes.md "Bags" has
 the whole survey)
@@ -470,7 +475,7 @@ PIECES = [
     _p('408405aa', 'jason', 'full', 'Animal suit (Mascot costume, orange)', 'costumeanimal_mr1_004',
        'costumeanimal_mr1_004_regular_ws00_full', 'The Mascot outfit’s one-piece animal suit, in orange',
        _FURRY + ['animal suit', 'onesie', 'full body', 'orange'], internal='garment_costumeanimal_mr1_004_003_007',
-       colour='orange', noshow='xbox'),                 # NOT SHOWN ON XBOX (GitHub #297): never on Jason, head or not
+       colour='orange', noshow='all'),                  # NOT SHOWN (GitHub #297): never on Jason, head or not
     _p('6515cecd', 'jason', 'full', 'Animal suit (Mascot costume, pink)', 'costumeanimal_mr1_004',
        'costumeanimal_mr1_004_regular_ws00_full', 'The Mascot outfit’s one-piece animal suit, in pink',
        _FURRY + ['animal suit', 'onesie', 'full body', 'pink'], internal='garment_costumeanimal_mr1_004_003_005',
@@ -481,7 +486,8 @@ PIECES = [
        colour='orange', rgb='#bc4a00'),
     _p('31e1a092', 'jason', 'other', 'Novelty gloves (Mascot costume, colour 7)', 'glovesnovelty_mr1_000',
        'glovesnovelty_mr1_000_large_short_full', 'The mascot costume’s gloves, colour 7 (the orange suit’s number)',
-       _FURRY + ['gloves', 'paws', 'mascot gloves'], internal='garment_glovesnovelty_mr1_000_003_007'),
+       _FURRY + ['gloves', 'paws', 'mascot gloves'], internal='garment_glovesnovelty_mr1_000_003_007',
+       noshow='ps5'),                                   # NOT SHOWN (GitHub #297): not on a PS5, head or not
     _p('23a0040f', 'jason', 'other', 'Novelty gloves (Mascot costume, colour 6)', 'glovesnovelty_mr1_000',
        'glovesnovelty_mr1_000_large_short_full', 'The mascot costume’s gloves, colour 6 (the white suit’s number)',
        _FURRY + ['gloves', 'paws', 'mascot gloves'], internal='garment_glovesnovelty_mr1_000_003_006'),
@@ -501,7 +507,7 @@ PIECES = [
        'beltattachmentnovelty_mr1_000_large_ws00_full',
        'A fluffy tail worn at the belt, the model of the Mascot outfit’s belt piece, colour 7 (the orange suit’s number)',
        _FURRY + ['tail', 'fluffy tail', 'fox tail', 'belt'], internal='garment_beltattachmentnovelty_mr1_000_003_007',
-       noshow='xbox'),                                  # NOT SHOWN ON XBOX (GitHub #297): black, or gone
+       noshow='all'),                                   # NOT SHOWN (GitHub #297): black, or gone
     _p('5424b945', 'jason', 'other', 'Tail (costume, tan)', 'beltattachmentnovelty_mr1_001',
        'beltattachmentnovelty_mr1_001_large_ws00_full', 'A tan tail worn at the belt',
        _ANIMAL + ['tail', 'dog tail', 'cat tail', 'belt', 'tan'], internal='garment_beltattachmentnovelty_mr1_001_002_001',
@@ -1032,16 +1038,19 @@ _WHO = {'jason': 'Jason', 'lucia': 'Lucia'}
 # 1.64.0 (GitHub #297, noshow-164): an 'xbox'-only reason is platform-gated. A PS5 keeps pieces an Xbox strips, so on a
 # PS5 or a save of unknown/PS5-default platform the piece is let through the outfit's own experimental switch
 # (allowUnwritten) like any other try-on piece the game hasn't given, written through the same verify/round-trip guards;
-# it stays refused on Xbox, and a reason other than 'xbox' (none today) stays refused on every platform. NO_SHOW_XBOX_INT
-# is the ids whose reason is exactly 'xbox' (the ones a non-Xbox target may relax). The pickers still flag them "Won't
-# show in the game" with NO_SHOW_NOTE's reason (outfiteditor read() 'noShow'); on a non-Xbox save the picker treats them
-# as an unverified try-on piece the experimental switch can allow.
+# it stays refused on Xbox. 1.69.0: a PS5 player saw the same ('all': refused everywhere; no piece is 'xbox' now), and
+# 'ps5' is the other way round (the paws: refused but on an Xbox). NO_SHOW_XBOX_INT and NO_SHOW_PS5_INT are the ids whose
+# reason is exactly that. The pickers flag them "Won't show in the game" (outfiteditor read() 'noShow', 'noShowPs5').
 NO_SHOW = {p['id']: p['noshow'] for p in PIECES if p['noshow']}
-NO_SHOW_IDS = {w: sorted(p['id'] for p in PIECES if p['noshow'] and p['who'] == w) for w in ('jason', 'lucia')}
-NO_SHOW_INT = frozenset(int(g, 16) for g in NO_SHOW)
+NO_SHOW_IDS = {w: sorted(p['id'] for p in PIECES if p['noshow'] not in (None, 'ps5') and p['who'] == w) for w in ('jason', 'lucia')}
+NO_SHOW_PS5_IDS = {w: sorted(p['id'] for p in PIECES if p['noshow'] == 'ps5' and p['who'] == w) for w in ('jason', 'lucia')}
+NO_SHOW_INT = frozenset(int(g, 16) for g, v in NO_SHOW.items() if v != 'ps5')
+NO_SHOW_PS5_INT = frozenset(int(g, 16) for g, v in NO_SHOW.items() if v == 'ps5')
 NO_SHOW_XBOX_INT = frozenset(int(g, 16) for g, v in NO_SHOW.items() if v == 'xbox')
-NO_SHOW_NOTE = ('Doesn’t show on Xbox (player test): on an Xbox (GitHub #297) the game never showed it on Jason, so the '
-                'Outfit editor refuses it. Wear the Mascot outfit’s own piece instead.')
+NO_SHOW_NOTE = ('Doesn’t show in the game (player test): on an Xbox and a PS5 (GitHub #297) the game never showed it on '
+                'Jason, so the Outfit editor refuses it. Wear the Mascot outfit’s own piece instead.')
+NO_SHOW_PS5_NOTE = ('Doesn’t show on a PS5 (player test, GitHub #297), so the Outfit editor refuses it there. On an Xbox it '
+                    'showed with the orange head on.')
 
 # ---------------------------------------------------------------- NO MASCOT COSTUME FOR LUCIA (1.57.0)
 # Discord (thread 1580400308134351018): "can we get the furry suit for lucia too, I don't want it for just jason". The
@@ -1107,7 +1116,7 @@ def note(p):
     if not p['offered']:
         out.append(NOT_SHOWN_NOTE)                      # Vicki's dancer boots (NOT_SHOWN)
     elif p['noshow']:
-        out.append(NO_SHOW_NOTE)                        # the orange Mascot suit and tail (NO_SHOW, GitHub #297)
+        out.append(NO_SHOW_PS5_NOTE if p['noshow'] == 'ps5' else NO_SHOW_NOTE)                        # the orange Mascot suit and tail (NO_SHOW, GitHub #297)
     elif p['dropped']:
         out.append('Item id found by its internal name, a colour no shop sells; a PS5 dropped it from %s’s wardrobe after '
                    'loading a save that gave it, so it may not stay on. Not tested in an outfit on a PS5.' % who)

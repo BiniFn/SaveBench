@@ -44,17 +44,19 @@ def _num(raw):
 def read(b):
     ents, secs, gaps, head, tail = money._load(b)
     sec = lambda h: secs[money._sec(ents, h)]
-    clock = {k: _num(je.get(sec(SIMPLE), _code(SIMPLE) + [v])) for k, v in K.items()}
+    simple = je.get(sec(SIMPLE), _code(SIMPLE))
+    clock = {k: _num(je.get(simple, [v])) for k, v in K.items()}
     clock['month'] += 1                                    # the save counts months from 0
     ped = sec(PED)
     health = _num(je.get(ped, _code(PED) + [HEALTH]))
     looks = sec(LOOKS)
     parts = []
-    for c, _ in je.members(looks, _code(LOOKS) + [OUTFITS]):
-        for p, _ in je.members(looks, _code(LOOKS) + [OUTFITS, c, ARMOUR_PARTS]):
-            base = _code(LOOKS) + [OUTFITS, c, ARMOUR_PARTS, p]
-            parts.append({'character': c, 'part': p, 'armour': _num(je.get(looks, base + [ARMOUR])),
-                          'max': _num(je.get(looks, base + [MAX_ARMOUR]))})
+    # 1.69.0: each value is read inside its own part. Walking the whole looks section from its start for every value took
+    # seconds on a big save, and the World and Teleport tabs gave up after 30 on a slow computer
+    for c, entry in je.members(looks, _code(LOOKS) + [OUTFITS]):
+        for p, raw in je.members(entry, [ARMOUR_PARTS]):
+            parts.append({'character': c, 'part': p, 'armour': _num(je.get(raw, [ARMOUR])),
+                          'max': _num(je.get(raw, [MAX_ARMOUR]))})
     return {'clock': clock, 'health': health, 'healthMax': HEALTH_MAX,
             'armour': sum(x['armour'] for x in parts), 'armourMax': sum(x['max'] for x in parts)}
 

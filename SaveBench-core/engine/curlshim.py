@@ -243,7 +243,7 @@ def tls_context():
                     continue
                 for n in names:
                     try:
-                        with open(os.path.join(folder, n), 'r', encoding='ascii', errors='ignore') as f:
+                        with open(os.path.join(folder, n), 'r', encoding='utf-8', errors='ignore') as f:
                             text = f.read()
                     except OSError:
                         continue

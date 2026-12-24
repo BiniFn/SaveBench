@@ -33,22 +33,26 @@ export function SigninAndAccounts({
   const { push } = useToast();
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const [removeAccountId, setRemoveAccountId] = useState<string | null>(null);
-  const [workerHost, setWorkerHost] = useState(state?.ownPs5?.host || "");
-  const [workerKeyPort, setWorkerKeyPort] = useState(String(state?.ownPs5?.keyPort || 9022));
-  const [workerJobPort, setWorkerJobPort] = useState(String(state?.ownPs5?.jobPort || 9023));
-  const [workerUse, setWorkerUse] = useState<"first" | "busy">(
-    state?.ownPs5?.use === "first" ? "first" : "busy",
-  );
+  const [workerHostDraft, setWorkerHostDraft] = useState<string | null>(null);
+  const [workerKeyPortDraft, setWorkerKeyPortDraft] = useState<string | null>(null);
+  const [workerJobPortDraft, setWorkerJobPortDraft] = useState<string | null>(null);
+  const [workerUseDraft, setWorkerUseDraft] = useState<"first" | "busy" | null>(null);
   const [workerBusy, setWorkerBusy] = useState(false);
   const [workerTest, setWorkerTest] = useState<{
     ok?: boolean; jobs?: boolean; keys?: boolean; jobsWhy?: string | null; keysWhy?: string | null;
   } | null>(null);
-  const [queueMinutes, setQueueMinutes] = useState(
-    state?.queueWait?.minutes === null || state?.queueWait?.minutes === undefined
-      ? ""
-      : String(state.queueWait.minutes),
-  );
+  const [queueMinutesDraft, setQueueMinutesDraft] = useState<string | null>(null);
   const [localError, setLocalError] = useState("");
+
+  const workerHost = workerHostDraft ?? (state?.ownPs5?.host || "");
+  const workerKeyPort = workerKeyPortDraft ?? String(state?.ownPs5?.keyPort || 9022);
+  const workerJobPort = workerJobPortDraft ?? String(state?.ownPs5?.jobPort || 9023);
+  const workerUse: "first" | "busy" = workerUseDraft ?? (state?.ownPs5?.use === "first" ? "first" : "busy");
+  const queueMinutes =
+    queueMinutesDraft ??
+    (state?.queueWait?.minutes === null || state?.queueWait?.minutes === undefined
+      ? ""
+      : String(state.queueWait.minutes));
 
   const account = state?.garlic;
   const signin = account?.signin;
@@ -92,8 +96,8 @@ export function SigninAndAccounts({
     }
   };
 
-  const saveWorker = (on: boolean) =>
-    callLocal(
+  const saveWorker = async (on: boolean) => {
+    await callLocal(
       () =>
         apiJson(
           "/api/worker/settings",
@@ -111,6 +115,11 @@ export function SigninAndAccounts({
         ),
       on ? "Own PS5 helper settings saved." : "Own PS5 helper turned off.",
     );
+    setWorkerHostDraft(null);
+    setWorkerKeyPortDraft(null);
+    setWorkerJobPortDraft(null);
+    setWorkerUseDraft(null);
+  };
 
   const testWorker = async () => {
     setWorkerBusy(true);
@@ -134,8 +143,8 @@ export function SigninAndAccounts({
     }
   };
 
-  const saveQueueWait = (minutes: number | null) =>
-    callLocal(
+  const saveQueueWait = async (minutes: number | null) => {
+    await callLocal(
       () => apiJson("/api/queue/settings", { body: { minutes } }),
       minutes === 0
         ? "Queue waiting turned off."
@@ -143,6 +152,8 @@ export function SigninAndAccounts({
           ? "Queue waiting set to no limit."
           : `Queue waiting limit set to ${minutes} min.`,
     );
+    setQueueMinutesDraft(null);
+  };
 
   return (
     <div className="grid gap-5">
@@ -398,6 +409,30 @@ export function SigninAndAccounts({
                 </div>
               ) : null}
 
+              {state?.freshRevision !== undefined ? (
+                <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-2 px-3 py-2.5">
+                  <div>
+                    <strong className="block text-foreground">Renew PS5 save details (experimental)</strong>
+                    <span className="text-muted-foreground">
+                      Gives edited saves a new revision and commit count for PS Plus cloud compatibility.
+                      {state.freshRevision.forced ? " Forced by environment variable." : ""}
+                    </span>
+                  </div>
+                  <Switch
+                    aria-label="Renew PS5 save details"
+                    disabled={busy || Boolean(state.freshRevision.forced)}
+                    checked={Boolean(state.freshRevision.on)}
+                    onCheckedChange={(checked) =>
+                      void onRun(
+                        "/api/freshrevision/settings",
+                        { on: checked },
+                        `Renew PS5 save details ${checked ? "enabled" : "turned off"}.`,
+                      )
+                    }
+                  />
+                </div>
+              ) : null}
+
               <div className="grid gap-2 rounded-lg border border-border bg-surface-2 p-3">
                 <strong className="text-foreground">Queue wait limit (minutes)</strong>
                 <div className="flex gap-2">
@@ -407,7 +442,7 @@ export function SigninAndAccounts({
                     max={1440}
                     placeholder="No limit"
                     value={queueMinutes}
-                    onChange={(event) => setQueueMinutes(event.target.value)}
+                    onChange={(event) => setQueueMinutesDraft(event.target.value)}
                     className="h-8 text-xs"
                   />
                   <Button
@@ -422,7 +457,7 @@ export function SigninAndAccounts({
                   >
                     Save
                   </Button>
-                  <Button size="sm" variant="ghost" disabled={workerBusy} onClick={() => { setQueueMinutes(""); void saveQueueWait(null); }}>
+                  <Button size="sm" variant="ghost" disabled={workerBusy} onClick={() => { setQueueMinutesDraft(""); void saveQueueWait(null); }}>
                     No limit
                   </Button>
                 </div>
@@ -443,7 +478,7 @@ export function SigninAndAccounts({
             <div>
               <h2>Multiple GarlicSaves accounts</h2>
               <p>
-                Link several GarlicSaves accounts in OS secure storage so SaveBench automatically rotates when one hits a 429 rate limit.
+                Link several GarlicSaves accounts in OS secure storage so SaveBench rotates automatically across pairing keys, downloads, decrypts, encrypts, and resigns when one account is rate limited or refused. Relinking the same username updates it in place.
               </p>
             </div>
           </div>
@@ -499,11 +534,13 @@ export function SigninAndAccounts({
                         }`}
                       />
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <strong className="truncate text-sm text-foreground">
                             {item.username || `Account ${item.id.slice(0, 6)}`}
                           </strong>
                           {item.active ? <Badge variant="good">Active</Badge> : null}
+                          {item.priority === true ? <Badge variant="good">Priority</Badge> : null}
+                          {item.refused ? <Badge variant="bad">Refused</Badge> : null}
                           {item.limited ? (
                             <Badge variant="warn">
                               Rate limited{item.retryIn ? ` · ${item.retryIn}s` : ""}
@@ -566,10 +603,17 @@ export function SigninAndAccounts({
                 ) : null}
               </div>
             ) : null}
+            {linked.link?.status === "cooling" ? (
+              <div className="cw-hint">
+                GarlicSaves asked to wait before requesting another link code
+                {linked.link.waitLeft ? ` · ${Math.max(1, Math.ceil(linked.link.waitLeft))}s left` : ""}.
+              </div>
+            ) : null}
             {linked.link?.error ? (
               <div className="cw-hint cw-hint-warn">
                 Account linking error: {linked.link.error.replaceAll("_", " ")}
                 {linked.link.detail ? ` · ${linked.link.detail}` : ""}
+                {linked.link.retryIn ? ` · retry in ${linked.link.retryIn}s` : ""}
               </div>
             ) : null}
 
@@ -577,7 +621,7 @@ export function SigninAndAccounts({
               <Button
                 variant="default"
                 size="sm"
-                disabled={busy || !linked.enabled || !linked.available || isLinking}
+                disabled={busy || !linked.enabled || !linked.available || isLinking || Boolean(linked.link?.retryIn)}
                 onClick={() =>
                   void onRun("/api/garlic/accounts/link/start", {}, "Started linking another GarlicSaves account.")
                 }
@@ -623,7 +667,7 @@ export function SigninAndAccounts({
             <Input
               placeholder="192.168.1.50"
               value={workerHost}
-              onChange={(event) => setWorkerHost(event.target.value)}
+              onChange={(event) => setWorkerHostDraft(event.target.value)}
             />
           </label>
           <label className="grid gap-1 text-xs">
@@ -633,7 +677,7 @@ export function SigninAndAccounts({
               min={1}
               max={65535}
               value={workerKeyPort}
-              onChange={(event) => setWorkerKeyPort(event.target.value)}
+              onChange={(event) => setWorkerKeyPortDraft(event.target.value)}
             />
           </label>
           <label className="grid gap-1 text-xs">
@@ -643,7 +687,7 @@ export function SigninAndAccounts({
               min={1}
               max={65535}
               value={workerJobPort}
-              onChange={(event) => setWorkerJobPort(event.target.value)}
+              onChange={(event) => setWorkerJobPortDraft(event.target.value)}
             />
           </label>
         </div>
@@ -653,7 +697,7 @@ export function SigninAndAccounts({
             <span className="text-muted-foreground">Priority order</span>
             <Select
               value={workerUse}
-              onChange={(event) => setWorkerUse(event.target.value === "first" ? "first" : "busy")}
+              onChange={(event) => setWorkerUseDraft(event.target.value === "first" ? "first" : "busy")}
               className="h-8 text-xs"
             >
               <option value="busy">When GarlicSaves is busy</option>

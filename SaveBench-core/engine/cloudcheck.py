@@ -15,6 +15,9 @@ WHAT A SEND-BACK BEFORE 1.49.0 OR 1.50.0 COULD LEAVE BEHIND, SLOT BY SLOT
   * oversized: an image bigger than the game's own for its kind (a manual save 8 MiB, the Autosave 20 MiB). Save
     Garage never changes an image's size; an oversized one came from somewhere else (another editor, or GarlicSaves
     before the size check), and only its param.sfo can be made to match it.
+  * stale_revision (1.69.0, only looked for while encsave.fresh_revision_on, Experimental): the save inside is newer than its param.sfo says. An edit
+    dated the save and left param.sfo's time, commit count and revision as the game wrote them before, which a game
+    write never does. The likeliest cause of CE-107174-0; a re-pack renews them.
   A whole cloud copy is about the sum of its images: the Autosave (20 MiB) and up to 15 manual saves (8 MiB each), so
   about 140 MiB with all 15, plus the small Player and settings saves. A total within that isn't too big as a whole:
   what can go wrong is inside a slot, which the PS5 checks against what its param.sfo declares when it downloads.
@@ -66,7 +69,15 @@ def _container(top, inner):
     if packed and inner != 'memory.dat':
         want = h.end + max(encsave.SLOT_SLACK, h.end // encsave.SLOT_MARGIN)
         want += -want % 16
-    return {'file': size, 'end': h.end, 'stored': h.clear, 'decoded': h.decoded, 'packed': packed, 'want': want}
+    return {'time': h.time, 'file': size, 'end': h.end, 'stored': h.clear, 'decoded': h.decoded, 'packed': packed, 'want': want}
+
+
+def _stale(top, saved):
+    try:
+        with open(os.path.join(top, 'sce_sys', 'param.sfo'), 'rb') as f:
+            return encsave.stale_revision(f.read(), saved)
+    except OSError:
+        return False
 
 
 def _image_bytes(top, image_path):
@@ -82,7 +93,7 @@ def _image_bytes(top, image_path):
 def check_slot(image, top, image_path=None):
     """One slot's findings: {'file', 'kind', 'imageBytes', 'normalBytes', 'declaredBytes', 'allocation', 'container',
     'problems': [{'code', 'fixable'}], 'flagged', 'fixable'}. Problem codes: unpacked, room, allocation_repair (the
-    known pattern 1.50.0 repairs), allocation_mismatch (one it doesn't), oversized (bigger than the game's own image
+    known pattern 1.50.0 repairs), stale_revision, allocation_mismatch (one it doesn't), oversized (bigger than the game's own image
     for its kind). A slot is fixable by a re-pack when every one of its problems is."""
     kind = kind_of(image)
     inner = encsave.inner_name(image)
@@ -104,6 +115,8 @@ def check_slot(image, top, image_path=None):
             problems.append({'code': 'unpacked', 'fixable': True})
         elif c['want'] is not None and c['file'] > ROOM_FACTOR * c['want']:
             problems.append({'code': 'room', 'fixable': True})
+        if encsave.fresh_revision_on() and _stale(top, c['time']):
+            problems.append({'code': 'stale_revision', 'fixable': True})
     if alloc['status'] == 'repair':
         problems.append({'code': 'allocation_repair', 'fixable': True})
     elif alloc['status'] == 'mismatch':

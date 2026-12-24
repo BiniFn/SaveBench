@@ -4,7 +4,14 @@
 Each member is a Garlic-compatible client keyed by a stable account ID. This
 router deliberately does not own or persist credentials; its caller supplies
 members from the platform credential store and decides how long the router
-lives. With the beta disabled, derive() is a transparent one-call delegate.
+lives. With the beta disabled, every operation is a transparent single-call
+delegate to the active member.
+
+With the beta enabled, key derivations (`derive`) AND save crypto (`decrypt`,
+`encrypt`, `resign`) rotate across linked accounts when the active account
+returns a per-account HTTP 429 (`garlic.RateLimited`) or refuses the key
+(`garlic.KeyDisabled`, when another account is available). Cooldown tracking
+merges both router deadlines and each member's own `limit_left()`.
 """
 import math
 import threading
@@ -14,7 +21,7 @@ import garlic
 
 
 class GarlicAccountRouter(garlic.Garlic):
-    """Route key derivations across account clients after a per-account 429.
+    """Route key derivations and save crypto across linked GarlicSaves clients.
 
     `members` is an insertion-ordered mapping from account ID to a Garlic-like
     client. `active_id` names the account to try first. If `on_active` is
@@ -145,9 +152,6 @@ class GarlicAccountRouter(garlic.Garlic):
             return object.__getattribute__(self, name)
         if name in object.__getattribute__(self, '__dict__'):
             return object.__getattribute__(self, name)
-        # Methods and descriptors declared by the router belong to the stable
-        # facade. Garlic's full client API is delegated to the active member so
-        # upstream isinstance(Garlic) checks keep working too.
         for base in type(self).__mro__:
             if base is garlic.Garlic:
                 break
@@ -169,7 +173,6 @@ class GarlicAccountRouter(garlic.Garlic):
         return True
 
     def __getattr__(self, name):
-        # Proxy the Garlic surface (key, install_id, SERVICE, status helpers, etc.).
         try:
             member = self._member()
         except garlic.NotSignedIn:
@@ -231,15 +234,69 @@ class GarlicAccountRouter(garlic.Garlic):
             return cls.FALLBACK_RETRY_AFTER
         return seconds
 
+    @staticmethod
+    def _member_left(member):
+        """Remaining cooldown seconds reported directly by a member client (e.g. from decrypt/encrypt 429)."""
+        if member is None:
+            return 0.0
+        fn = getattr(member, 'limit_left', None)
+        if not callable(fn):
+            return 0.0
+        try:
+            left = fn()
+        except Exception:
+            return 0.0
+        if isinstance(left, bool) or not isinstance(left, (int, float)):
+            return 0.0
+        return float(left) if math.isfinite(left) and left > 0 else 0.0
+
     def _remaining_locked(self, account_id, now):
-        return max(0.0, self._limited_until.get(account_id, 0.0) - now)
+        router_left = max(0.0, self._limited_until.get(account_id, 0.0) - now)
+        member_left = self._member_left(self.members.get(account_id))
+        return max(router_left, member_left)
+
+    def account_limit_left(self, account_id):
+        """Whole seconds remaining on cooldown for one linked account (combining router + member)."""
+        with self._lock:
+            if account_id not in self.members:
+                return 0
+            left = self._remaining_locked(account_id, self.clock())
+            return max(1, math.ceil(left)) if left > 0 else 0
+
+    def clear_limit(self, account_id=None):
+        """Clear router-tracked cooldown(s), e.g. after an account is relinked."""
+        with self._lock:
+            if account_id is None:
+                self._limited_until.clear()
+                object.__setattr__(self, '_resume_id', None)
+            else:
+                self._limited_until.pop(account_id, None)
+                if self._resume_id == account_id:
+                    object.__setattr__(self, '_resume_id', None)
+
+    def _account_refused_locked(self, account_id):
+        member = self.members.get(account_id)
+        fn = getattr(member, 'refused', None)
+        if not callable(fn):
+            return False
+        try:
+            return bool(fn())
+        except Exception:
+            return False
 
     def _raise_all_limited_locked(self, now):
-        # Include a zero/expired deadline: every member may have answered 429
-        # during this derive call, but Retry-After: 0 means retry next call.
-        # That is still a rate-limit result, never a missing-sign-in result.
-        deadlines = [(until, account_id) for account_id, until in self._limited_until.items()
-                     if account_id in self.members]
+        # Collect effective deadlines across both router-recorded 429s and member-level 429s.
+        # Include zero/expired deadlines recorded on this call so Retry-After: 0 stays a
+        # RateLimited result instead of turning into NotSignedIn.
+        deadlines = []
+        for account_id in self.members:
+            if account_id in self._limited_until:
+                until = max(self._limited_until[account_id], now + self._member_left(self.members[account_id]))
+                deadlines.append((until, account_id))
+            else:
+                mleft = self._member_left(self.members[account_id])
+                if mleft > 0:
+                    deadlines.append((now + mleft, account_id))
         if not deadlines:
             raise garlic.NotSignedIn()
         earliest, account_id = min(deadlines)
@@ -247,7 +304,7 @@ class GarlicAccountRouter(garlic.Garlic):
         seconds = max(0, math.ceil(earliest - now))
         raise garlic.RateLimited(429, seconds)
 
-    def _next_available_locked(self, start_id, include_start, attempted, now):
+    def _next_available_locked(self, start_id, include_start, attempted, now, skip_refused=False):
         ids = list(self.members)
         if not ids:
             return None
@@ -260,17 +317,14 @@ class GarlicAccountRouter(garlic.Garlic):
             account_id = ids[(start + offset) % len(ids)]
             if account_id in attempted:
                 continue
+            if skip_refused and self._account_refused_locked(account_id):
+                continue
             if self._remaining_locked(account_id, now) <= 0:
                 return account_id
         return None
 
-    def derive(self, *args, **kwargs):
-        """Derive keys, rotating only after a member raises RateLimited.
-
-        With `enabled` false this is intentionally a single direct call, with
-        no cooldown bookkeeping, account switching, or callback invocation.
-        The routing lock protects state only; it is never held across derive().
-        """
+    def _call_with_rotation(self, method_name, *args, rotate_on_refused=False, **kwargs):
+        """Invoke `method_name` on linked accounts, rotating on RateLimited (and optionally KeyDisabled)."""
         with self._lock:
             if not self._enabled:
                 disabled_member = self._member_locked()
@@ -279,35 +333,55 @@ class GarlicAccountRouter(garlic.Garlic):
                 start_id = self._resume_id if self._resume_id in self.members else self._active_id
                 object.__setattr__(self, '_resume_id', None)
         if disabled_member is not None:
-            return disabled_member.derive(*args, **kwargs)
+            return getattr(disabled_member, method_name)(*args, **kwargs)
         if not self.members:
             raise garlic.NotSignedIn()
 
         attempted = set()
         include_start = True
+        last_refused = None
+        last_limited = None
         while True:
             with self._lock:
                 now = self.clock()
-                account_id = self._next_available_locked(start_id, include_start, attempted, now)
+                account_id = self._next_available_locked(
+                    start_id, include_start, attempted, now, skip_refused=rotate_on_refused,
+                )
+                if account_id is None and rotate_on_refused:
+                    # Try un-attempted refused members only if we haven't tried anything else.
+                    account_id = self._next_available_locked(
+                        start_id, include_start, attempted, now, skip_refused=False,
+                    )
                 if account_id is None:
-                    self._raise_all_limited_locked(now)
+                    if last_limited is not None or any(
+                        self._remaining_locked(aid, now) > 0 or aid in self._limited_until
+                        for aid in self.members
+                    ):
+                        self._raise_all_limited_locked(now)
+                    if last_refused is not None:
+                        raise last_refused
+                    raise garlic.NotSignedIn()
                 attempted.add(account_id)
                 changed = self._set_active_locked(account_id)
                 member = self.members[account_id]
             if changed and self.on_active is not None:
                 self.on_active(account_id)
             try:
-                result = member.derive(*args, **kwargs)       # network I/O is outside the routing lock
+                result = getattr(member, method_name)(*args, **kwargs)
             except Exception as error:
-                if not isinstance(error, garlic.RateLimited):
-                    raise
-                with self._lock:
-                    self._limited_until[account_id] = self.clock() + self._retry_seconds(error)
-                start_id, include_start = account_id, False
+                if isinstance(error, garlic.RateLimited):
+                    last_limited = error
+                    with self._lock:
+                        self._limited_until[account_id] = self.clock() + self._retry_seconds(error)
+                    start_id, include_start = account_id, False
+                    continue
+                if rotate_on_refused and isinstance(error, garlic.KeyDisabled):
+                    last_refused = error
+                    start_id, include_start = account_id, False
+                    continue
+                raise
             else:
                 with self._lock:
-                    # Another request may have learned that this account is
-                    # limited while this one was in flight.
                     if self._remaining_locked(account_id, self.clock()) <= 0:
                         self._limited_until.pop(account_id, None)
                         changed = self._set_active_locked(account_id)
@@ -317,8 +391,24 @@ class GarlicAccountRouter(garlic.Garlic):
                     self.on_active(account_id)
                 return result
 
+    def derive(self, *args, **kwargs):
+        """Derive transfer keys, rotating on RateLimited or KeyDisabled when another linked account exists."""
+        return self._call_with_rotation('derive', *args, rotate_on_refused=True, **kwargs)
+
+    def decrypt(self, *args, **kwargs):
+        """Decrypt a save image, rotating across linked accounts on RateLimited or KeyDisabled."""
+        return self._call_with_rotation('decrypt', *args, rotate_on_refused=True, **kwargs)
+
+    def encrypt(self, *args, **kwargs):
+        """Encrypt a save workspace, rotating across linked accounts on RateLimited or KeyDisabled."""
+        return self._call_with_rotation('encrypt', *args, rotate_on_refused=True, **kwargs)
+
+    def resign(self, *args, **kwargs):
+        """Re-sign a save image, rotating across linked accounts on RateLimited or KeyDisabled."""
+        return self._call_with_rotation('resign', *args, rotate_on_refused=True, **kwargs)
+
     def limited(self):
-        """Whether no linked account can currently accept a key request."""
+        """Whether no linked account can currently accept a request."""
         with self._lock:
             if not self._enabled:
                 member = self._member_locked()

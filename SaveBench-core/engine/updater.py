@@ -124,7 +124,9 @@ def notes_url(version):
 
 # ---------------------------------------------------------------- where things are
 def data_dir(root, desktop, platform=None):
-    """Save Garage's data folder, as engine/app.py works it out."""
+    """Save Garage's data folder, as engine/app.py works it out (SAVEGARAGE_DATA names it before anything else)."""
+    if os.environ.get('SAVEGARAGE_DATA'):
+        return Path(os.environ['SAVEGARAGE_DATA'])
     platform = platform or PLATFORM
     if not desktop:
         return Path(root) / 'data'

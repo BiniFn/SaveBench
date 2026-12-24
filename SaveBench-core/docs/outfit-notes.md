@@ -251,6 +251,11 @@ or for pieces outside them, the one it was tested with. The gloves `d63d6549` ar
   pickers say "Won't show in the game". The paws stay offered (they showed with the head on). The look is now "Mascot
   with the orange head": Jason's own Mascot outfit (suit `6df7e091`, paws `ecd49679`, shoes `37d14207`, tail
   `918a3c27`) with the orange head. That mix is not tested on a console yet.
+- **Tested on a PS5 (1.65.0, GitHub #297, StackTheFennec):** the same pieces, written by the Outfit editor into empty
+  slots (1.64.0 to 1.68.0 let a PS5 save have them): only the orange head showed, and the game took the suit, the paws
+  and the tail out of the saved outfits. 1.69.0 refuses the suit and the tail everywhere again, and the paws on a PS5
+  (`noShowPs5`); on an Xbox the paws stay offered. These outfits had no drawing data in the save; whether the suit shows
+  with it (Custom hash writes it) is not known.
 
 ## Bags (after 1.54.0, experimental)
 

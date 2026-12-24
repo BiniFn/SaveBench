@@ -174,6 +174,7 @@ import garmentdata
 import guns
 import items
 import money
+import player
 import outfitdata as D
 import tryonpieces
 
@@ -358,6 +359,8 @@ def vest_piece(g):
     """Whether this garment (int or hex) is the Body Armor model (VEST TIP): the shop's vest in any colour or a costume
     colour of it, by its internal name's kind or its garment family's model kind."""
     g = int(g, 16) if isinstance(g, str) else g
+    if any(g in vs for vs in player.VESTS.values()):
+        return True                                     # 1.69.0: Lucia's _006 to _008 have no name or family here
     kind, _ = _kind(g)
     return kind == 'armortorsomilitary'
 

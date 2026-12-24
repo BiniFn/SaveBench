@@ -106,7 +106,12 @@ export default function SaveEditor({
     edits.ammo.length +
     edits.stats.length +
     (edits.guns ? 1 : 0) +
-    (edits.completion ? 1 : 0);
+    (edits.completion ? 1 : 0) +
+    (edits.eyeColour ? 1 : 0) +
+    (edits.npcWear ? 1 : 0) +
+    (edits.fursuit ? 1 : 0) +
+    (edits.restoreSafehouse ? 1 : 0) +
+    (edits.garage ? 1 : 0);
 
   const applyEdits = async () => {
     if (!slotFile || stagedCount === 0) return;
@@ -315,10 +320,10 @@ export default function SaveEditor({
               {tab === "money" ? <MoneySection detail={detail} edits={edits} onStage={setEdits} /> : null}
               {tab === "guns" ? <GunsAndAmmoSection detail={detail} edits={edits} onStage={setEdits} /> : null}
               {tab === "consumables" ? <ConsumablesSection detail={detail} /> : null}
-              {tab === "wardrobe" ? <WardrobeSection slot={slotFile} /> : null}
-              {tab === "npc" ? <WardrobeSection slot={slotFile} /> : null}
+              {tab === "wardrobe" ? <WardrobeSection slot={slotFile} edits={edits} onStage={setEdits} /> : null}
+              {tab === "npc" ? <WardrobeSection slot={slotFile} edits={edits} onStage={setEdits} /> : null}
               {tab === "body" ? <RemoteDataSection endpoint="/api/slot" title="Body sliders & appearance" slot={slotFile} /> : null}
-              {tab === "garage" ? <GarageSection slot={slotFile} /> : null}
+              {tab === "garage" ? <GarageSection slot={slotFile} edits={edits} onStage={setEdits} /> : null}
               {tab === "stats" ? <RemoteDataSection endpoint="/api/stats" title="Stats" slot={slotFile} /> : null}
               {tab === "allstats" ? <RemoteDataSection endpoint="/api/stats" title="All stats" slot={slotFile} /> : null}
               {tab === "completion" ? <CompletionSection slot={slotFile} edits={edits} onStage={setEdits} /> : null}

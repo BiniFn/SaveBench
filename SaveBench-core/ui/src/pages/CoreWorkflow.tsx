@@ -387,7 +387,14 @@ function PairScreen({
             <div className="cw-hint cw-hint-warn">This console has an older pairing. Pair it again for the current system software.</div>
           ) : null}
           {state?.job?.kind === "pair" && state.job.stage === "pair_key_retry" ? (
-            <div className="cw-hint cw-hint-warn">The PS5 gave up waiting for its transfer keys. Keep the PS5 awake on its home screen and retry pairing below.</div>
+            <div className="cw-hint cw-hint-warn">
+              The PS5 gave up waiting for its transfer keys, but SaveBench is still listening. Pick “SaveBench Pairing” on your PS5 again — or restart the listener below.
+            </div>
+          ) : null}
+          {state?.job?.kind === "pair" && state.job.stage === "key_rate_wait" ? (
+            <div className="cw-hint cw-hint-warn">
+              Transfer-key service asked SaveBench to wait briefly before retrying. Leave this page open; SaveBench retries automatically.
+            </div>
           ) : null}
           <ol className="cw-pair-steps">
             <li><span>1</span><div><strong>Start pairing here.</strong><p>SaveBench opens the multi-adapter pairing listener for your console.</p></div></li>
@@ -407,12 +414,29 @@ function PairScreen({
             {state?.job?.kind === "pair" && state.job.status === "running" ? (
               <>
                 {state.job.stage === "pair_key_retry" ? (
-                  <Button variant="secondary" onClick={() => void onRun("/api/pair", {}, "Pairing retry started.")}>
-                    <RefreshCw className="size-4 cw-spin" /> Retry pairing
+                  <Button
+                    variant="secondary"
+                    disabled={busy}
+                    onClick={async () => {
+                      await onRun("/api/cancel", {}, "Restarting pairing listener…");
+                      for (let i = 0; i < 16; i += 1) {
+                        await new Promise((r) => window.setTimeout(r, 250));
+                        try {
+                          const s = await apiJson<GarageState>("/api/state");
+                          if (s?.job?.status !== "running") break;
+                        } catch {
+                          break;
+                        }
+                      }
+                      await onRun("/api/pair", {}, "Pairing listener restarted.");
+                    }}
+                  >
+                    <RefreshCw className="size-4" /> Restart listener
                   </Button>
-                ) : (
-                  <Button variant="ghost" onClick={() => void onRun("/api/cancel", {}, "Pairing cancelled.")}>Cancel pairing</Button>
-                )}
+                ) : null}
+                <Button variant="ghost" disabled={busy} onClick={() => void onRun("/api/cancel", {}, "Pairing cancelled.")}>
+                  Cancel pairing
+                </Button>
               </>
             ) : null}
             {state?.paired ? (
@@ -574,6 +598,12 @@ function DownloadScreen({
             </div>
           ) : null}
 
+          {state?.backupReady === false && state.backupWhy ? (
+            <div className="cw-hint cw-hint-warn">
+              Local backup check incomplete: {state.backupWhy}
+            </div>
+          ) : null}
+
           {state?.hasSession ? (
             <div className="cw-session-card">
               <span className="cw-session-icon"><PackageCheck aria-hidden="true" /></span>
@@ -600,7 +630,13 @@ function DownloadScreen({
               <CloudDownload className="size-4" />
               {busy ? "Starting download…" : state?.hasSession ? "Download again" : "Download save"}
             </Button>
-            {state?.hasSession ? (
+            {state?.backupReady === false && state.backupWhy ? (
+            <div className="cw-hint cw-hint-warn">
+              Local backup check incomplete: {state.backupWhy}
+            </div>
+          ) : null}
+
+          {state?.hasSession ? (
               <Button variant="secondary" onClick={() => onNavigate("edit")}>
                 <Wrench className="size-4" /> Open save editor
               </Button>

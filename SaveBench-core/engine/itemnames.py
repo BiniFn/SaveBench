@@ -692,6 +692,10 @@ ITEM_LABELS = {
     0x2144350e: 'Frag Grenade',
     0x218cbd7d: 'Girardi Verro',
     0x241c85a2: 'Wortham W-10',
+    # Added by hand (1.68.0): a garage/location the save holds with no name in the game's item database or any text
+    # table, so the Garage tab and the Save data tab showed only the raw hash. Community reports (GitHub #743) call it
+    # the Diablo Roofing garage. Display only (garage.property_label and the hashnames lookup read it).
+    0x242f09fb: 'Diablo Roofing',
     0x2457d75e: 'Vom Feuer VF5: handguard (regular 01)',
     0x24e8ffc5: 'Blitz Berry Smoothie',
     0x25eae03c: 'Sticky Bomb',
@@ -796,6 +800,10 @@ ITEM_LABELS = {
     0x817f229b: 'Zhang Wu Type 9',
     0x818f19bc: 'Caminos Signature K17',
     0x83675bce: 'Hairy Chest',
+    # Added by hand (1.68.0): community-reported names (Discord) for items the save holds with no entry in the game's
+    # item database or any text table, so the Save data tab showed only the raw hash. Display only; none is a known
+    # garment (no slot or drawable in the item database), so none is offered as a wearable.
+    0x83b80f3c: 'MX Helmet (Yellow)',
     0x84e508ba: 'Swimwear',
     0x8642d967: 'Dye Pack Jammer',
     0x87a27c3b: 'Chavos XS',
@@ -808,6 +816,7 @@ ITEM_LABELS = {
     0x967e0dd5: 'Saved Outfit 9',
     0x96a68870: 'RPG Ammo',
     0x9a004546: 'Barracho Beer',
+    0x9a02f875: 'S4S Chain',                 # community-reported (1.68.0); display only, a necklace other characters wear
     0x9b083a9c: '"11"" Standard"',
     0x9b13bceb: 'Restore Wheels',
     0x9b4bd939: '"6"" Standard"',
@@ -829,6 +838,7 @@ ITEM_LABELS = {
     0xaaed2f06: '"16"" Standard"',
     0xb0942fb7: 'Hawk & Little .38',
     0xb1a3c751: 'Slim Jim',
+    0xb1b4c74d: 'Black Surgical Mask',       # community-reported (1.68.0); display only, not offered as a wearable
     0xb20ac4ee: 'Saved Outfit 7',
     0xb34b51f9: 'Sandwich',
     0xb371b958: 'Vom Feuer VF-G1',
@@ -887,6 +897,7 @@ ITEM_LABELS = {
     0xf84b15c2: 'Sticky Bomb',
     0xf856efdb: "'90 Elegy",
     0xf976a238: 'Restore Engine',
+    0xfb2eb321: 'Scuba Mask',                # community-reported (1.68.0); display only, not offered as a wearable
     0xfb46c2fd: 'Throb Protein Bar',
     0xfbc312fd: 'Vapid Dominator Buggy',
     0xfd7f40e7: 'Shrewsbury Drifter: handguard (regular 01)',

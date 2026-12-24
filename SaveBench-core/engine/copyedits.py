@@ -5,7 +5,8 @@ An edit names a place in its own save: a money row, an ammo row, a stat's row an
 somewhere else in another save, so each edit is matched by what it is, not where it was:
 
   * money: the same account or wallet (bank, BuckMe pending, Family Savings, bed stash, a character's cash), set to the same amount, at
-    most what that save allows. The bank's extra stacks and the BuckMe limit fix go along only where that save has them.
+    most what that save allows. The bank's extra stacks and the BuckMe limit fix go along only where that save has them,
+    a higher BuckMe limit ('tier') only where that save doesn't have it yet.
   * ammo: the same ammo type for the same character, at most its full load in that save. A type the character doesn't
     carry there is left out.
   * missingAmmo (the Ammo tab): ordinary ammo types that save's characters don't carry yet; types already carried there
@@ -25,7 +26,8 @@ somewhere else in another save, so each edit is matched by what it is, not where
     edition car that save has, and a car whose model it has, are dropped, as garage.py would skip them. Experimental
     stays on only for a property that needs it (a safehouse's parking spot isn't copied). Plate changes (plates) name
     one save's own cars by their record ids, so they aren't copied; a car added with a plate of its own keeps it.
-  * Save data browser edits (raw) are not copied: they name one save's own structure.
+  * Save data browser edits (raw) are not copied: they name one save's own structure. Nor is any other edit (looks,
+    barber, tattoos, story homes, removals ...): each is reported as left out (why: one_save).
 
 Before returning, each save's edits are applied to a copy of it (savedit.apply, nothing written), and for the Autosave
 the result must stay within savedit.AUTOSAVE_MAX (autosave_too_big). If that fails, every part is tried on its own and the
@@ -73,9 +75,12 @@ def _money(src, dst, changes, skipped):
         if ch.get('repair') and dt.get('foreignBoxes'):
             nc['repair'] = True
         lim = dt.get('maxStacks') if nc.get('stacks') else dt.get('max')
+        more = next((x for x in dt.get('tiers') or [] if x['tier'] == ch.get('tier')), None)
+        if more:                                                # a higher BuckMe limit this save doesn't have yet
+            nc['tier'], lim = more['tier'], max(lim or 0, more['max'])
         if lim is not None:
             nc['newValue'] = min(nc['newValue'], lim)
-        if nc['newValue'] == dt['value'] and not nc.get('repair') and not dt.get('stuck'):
+        if nc['newValue'] == dt['value'] and not nc.get('repair') and not nc.get('tier') and not dt.get('stuck'):
             continue                                            # that save already has this amount
         out.append(nc)
     return out
@@ -427,6 +432,7 @@ def translate(src, dst, edits, limit=None):
         out['garage'] = ga
     for c in edits.get('raw') or []:
         skipped.append({'part': 'raw', 'label': _label(c, 'Save data'), 'why': 'raw'})
+    skipped += [{'part': k, 'label': k, 'why': 'one_save'} for k, v in edits.items() if v and k not in PARTS and k != 'raw']
     if _try(dst, out, limit) is None:
         return out, skipped
     # something doesn't fit that save: try each part on its own and leave out the ones it refuses
@@ -490,5 +496,5 @@ def count(edits):
     n += len(ga.get('add') or []) + len((ga.get('properties') or {}).get('give') or []) + len(ga.get('plates') or []) + (ga.get('tracker') is True)
     n += sum(len(u.get('add') or []) for u in (ga.get('upgrades') or []) if isinstance(u, dict))
     n += sum(len(m.get('set') or {}) for m in (ga.get('mods') or []) if isinstance(m, dict))
-    n += len(ga.get('sirens') or []) + len(ga.get('owners') or []) + len(ga.get('moves') or []) + len(ga.get('specs') or [])
+    n += len(ga.get('sirens') or []) + len(ga.get('owners') or []) + len(ga.get('moves') or []) + len(ga.get('specs') or []) + len(ga.get('drives') or [])
     return n

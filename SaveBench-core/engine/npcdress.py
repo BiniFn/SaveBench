@@ -231,7 +231,8 @@ def rekeep(b, held):
             if ids is not None:
                 lost_entries = [k for k in h['entries'] if k not in ids]
                 if lost_entries and len(st['cache'][1]) >= L.CACHE_N:
-                    got = L.cache_for(st['cache'][1], [x for x in new if x[0] in L.ALL_CACHE and is_piece(who, x[0])], who)
+                    worn = [x for x in new if x[0] in L.ALL_CACHE and is_piece(who, x[0])]
+                    got = L.cache_for(st['cache'][1], worn + L.unworn(t, who, st, worn), who)
                     if got != st['cache'][1]:
                         cs = st['cache'][0]
                         cuts.append((cs[0], cs[1], b'[' + b','.join(got) + b']'))
@@ -346,6 +347,8 @@ def plan(t, inv, who, want, force=False, wear=False, xbox=False):
             continue
         if h in garmentdrops.DROPPED and k not in now:
             raise fl.FeatureError('garment_dropped', k)
+        if k in tryonpieces.NO_SHOW_PS5_IDS.get(who, ()) and k not in now and not xbox:       # 1.69.0 (GitHub #297)
+            raise fl.FeatureError('not_shown', k)
         if k in tryonpieces.NO_SHOW_IDS.get(who, ()) and k not in now and (
                 xbox or int(k, 16) not in tryonpieces.NO_SHOW_XBOX_INT):
             # 1.64.0 (noshow-164, GitHub #297): a noshow='xbox' piece stays refused on Xbox and any reason other than

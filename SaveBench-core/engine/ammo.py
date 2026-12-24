@@ -59,8 +59,9 @@ ITEM_LIMIT, ITEM_MAX, ITEM_HEADROOM = money.ITEM_LIMIT, money.ITEM_MAX, money.IT
 
 # The ten ordinary ammo types with known full loads, in savedit.AMMO_TYPES order.
 STANDARD = tuple(t for t in savedit.AMMO_TYPES if t in savedit.AMMO_FULL)
-# 1.55.0: special types and the rounds each is added with (WHAT IS OFFERED); their full loads aren't known
-SPECIAL = {'launched_grenade': 12, 'special_flare': 5, 'special_stun': 12, 'launched_rpg': 5, 'speargun': 10}
+# 1.55.0: special types and the rounds each is added with (WHAT IS OFFERED); 1.69.0 (GitHub #617): the most the
+# game keeps of each, read back after it lowered 9,999 on a PS5 (the flare gun's is 6, not 5)
+SPECIAL = {'launched_grenade': 12, 'special_flare': 6, 'special_stun': 12, 'launched_rpg': 5, 'speargun': 10}
 # 1.57.0: non-lethal ammo at its full load (WHAT IS OFFERED); never part of 'all'
 NONLETHAL = dict(savedit.AMMO_NONLETHAL)
 AMOUNT = dict({t: savedit.AMMO_FULL[t] for t in STANDARD}, **SPECIAL, **NONLETHAL)

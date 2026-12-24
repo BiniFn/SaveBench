@@ -142,7 +142,7 @@ class Store:
 def read_key_file(folder):
     """The download save's key a file opened from it keeps (KEY_FILE), or None."""
     try:
-        key = (Path(folder) / KEY_FILE).read_text('ascii').strip()
+        key = (Path(folder) / KEY_FILE).read_text('utf-8').strip()
     except (OSError, UnicodeError):
         return None
     return key if KEY.fullmatch(key) else None
@@ -151,6 +151,6 @@ def read_key_file(folder):
 def write_key_file(folder, key):
     if isinstance(key, str) and KEY.fullmatch(key):
         try:
-            (Path(folder) / KEY_FILE).write_text(key, 'ascii')
+            (Path(folder) / KEY_FILE).write_text(key, 'utf-8')
         except OSError:                          # the note stays with the download; the file goes without it
             pass

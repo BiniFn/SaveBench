@@ -19,6 +19,8 @@ export const SS_PIXELS = 8.4e6;            // render at twice the size (then hal
 export const PASSES = {hq: 24, normal: 8};
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+// a text as HTML text: the page's words come from a translation file, so they are never written as markup
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 // the largest rectangle of this shape (width / height) that fits W x H with the margin, centred
 export function frameRect(W, H, ratio, margin = FRAME_MARGIN) {
   const mw = Math.max(1, W * margin), mh = Math.max(1, H * margin), r = ratio > 0 ? ratio : 1;
@@ -72,7 +74,7 @@ export function panelHtml(P, {ASPECTS, PHOTO_SIZES, transparent = false, T = nul
   const icon = n => `<svg class="icon" aria-hidden="true"><use href="#i-${n}"/></svg>`;
   const aspects = ASPECTS.map(([k, a, b, name]) => `<label class="wdx-lt-aspect"><input type="radio" name="wdx-lt-aspect" value="${k}"${k === P.aspect ? ' checked' : ''}>`
     + `<span class="wdx-lt-shape" style="aspect-ratio: ${a} / ${b}" aria-hidden="true"></span><span class="wdx-lt-aspect-t">${name}</span><span class="wdx-lt-ratio" data-no-i18n>${k}</span></label>`).join('');
-  const sizes = PHOTO_SIZES.map(([n, name]) => `<option value="${n}"${n === Number(P.long) ? ' selected' : ''}>${tr(`${name}, {0} px`, n)}</option>`).join('');
+  const sizes = PHOTO_SIZES.map(([n, name]) => `<option value="${n}"${n === Number(P.long) ? ' selected' : ''}>${esc(tr(`${name}, {0} px`, n))}</option>`).join('');
   const check = (attr, on, text) => `<label class="wdx-lt-check"><input type="checkbox" ${attr}${on ? ' checked' : ''}><span>${text}</span></label>`;
   return `<div class="wdx-lt-ph-head"><h2 class="wdx-lt-ph-title" id="wdx-lt-photo-h">${icon('image')}<span>Photo</span></h2>
       <button type="button" class="wdx-lt-x" data-wdx-lt-close aria-label="Close Photo mode" title="Close Photo mode">${icon('x')}</button></div>

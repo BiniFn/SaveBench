@@ -36,6 +36,7 @@ MADE = ('index.json', 'search.json')      # written here from the car files: nev
 RIM_CAT = 1606258253                # the rims' category: an option's model is rim_<word>.glb
 TABLE = 'gta6-table.json'
 MAX_MEMBER = 1 << 30                # one file of a zip: far above the largest car body, a stop for a zip made to fill the disk
+HEX6 = re.compile(r'[0-9a-fA-F]{6}')    # a colour as the studio takes one: 'rrggbb' and nothing else
 SUBDIRS = ('', 'cars', os.path.join('data', 'cars'), 'mm-hq')
 HANDLING = {'Swap the handling ID': 'h_profile', 'Increases or Decreases max steering angle': 'h_steer', 'Engine': 'h_engine',
             'Torque + Weight Reduction': 'h_torque', 'Intakes': 'h_intake',
@@ -228,6 +229,15 @@ def ls(path):
             'found': dict(_kinds(got['files']), layout=got['layout'], files=len(got['files']), cars=len(got['cars']), table=bool(got['table'] or got['index']))}
 
 
+def _inside(path, data):
+    """Whether path is the folder data or lies in it, with links followed on both sides."""
+    try:
+        path, data = (os.path.normcase(os.path.realpath(p)) for p in (path, data))
+        return os.path.commonpath([path, data]) == data
+    except (OSError, ValueError):               # on another drive, or a name that can't be a path
+        return False
+
+
 def _put(src, out):
     """src at out: nothing when it is that file already, a hard link when the drive allows, else a copy."""
     if os.path.exists(out):
@@ -250,6 +260,20 @@ def _put(src, out):
 def _load(path):
     with open(path, encoding='utf-8') as fh:
         return json.load(fh)
+
+
+def _hex(x):
+    """x when it is a colour, six hex digits, else ''."""
+    return x if isinstance(x, str) and HEX6.fullmatch(x) else ''
+
+
+def _clean(paint, colours):
+    """A pack's paint and named colours with only real colours left. The files are someone else's, and the studio writes
+    these values into the page, so one that isn't six hex digits never reaches index.json: a named colour with such a
+    value is dropped and a paint layer with one is left empty. The rest of the pack is kept."""
+    paint = {a: {k: _hex(v) for k, v in d.items()} for a, d in paint.items() if isinstance(d, dict)} if isinstance(paint, dict) else {}
+    colours = [c for c in colours if isinstance(c, dict) and _hex(c.get('srgb'))] if isinstance(colours, list) else []
+    return {a: d for a, d in paint.items() if any(d.values())}, colours
 
 
 def build_index(dst, table=None, seed=None, tick=None):
@@ -277,10 +301,11 @@ def build_index(dst, table=None, seed=None, tick=None):
             colours = [{'id': c['id'], 'name': c['name'], 'srgb': c['srgb']} for c in T.get('colours', [])]
         except (KeyError, IndexError, TypeError, AttributeError):
             paint, colours = {}, []
+    paint, colours = _clean(paint, colours)
     if not paint and not colours and isinstance(seed, dict):         # no table: the index that came with the files
-        paint, colours = seed.get('paint') or {}, seed.get('colours') or []
+        paint, colours = _clean(seed.get('paint'), seed.get('colours'))
     if not paint and not colours and isinstance(old, dict):          # neither this time: an earlier import's stay
-        paint, colours = old.get('paint') or {}, old.get('colours') or []
+        paint, colours = _clean(old.get('paint'), old.get('colours'))
     # the rims' paint zones: each wheel_<id>_parts file names its rim meshes (zone per vertex), by mesh name
     rimZones = {}
     for f in files:
@@ -512,12 +537,17 @@ def _json_of(z, where):
         return None
 
 
-def _run(folder, ui):
+def _run(folder, ui, data=None):
     z = None
     try:
         got = find(folder)
         if not got['files']:                    # a zip in parts: one without a whole car still adds its files
             raise ImportError_('no_cars')
+        # a folder above the data folder, or a link into it: no file taken may be one of Save Garage's own. Looked at by
+        # folder, and file by file only where the file is a link, so a pack of many thousand files isn't slowed down
+        srcs = [] if got['zip'] or not data else list(got['files'].values())
+        if any(_inside(p, data) for p in {os.path.dirname(s) for s in srcs} | {s for s in srcs if os.path.islink(s)}):
+            raise ImportError_('cant_read')
         dst = os.path.join(str(ui), 'mm-hq')
         os.makedirs(dst, exist_ok=True)
         z = zipfile.ZipFile(got['zip']) if got['zip'] else None
@@ -558,11 +588,16 @@ def _run(folder, ui):
             z.close()
 
 
-def start(folder, ui):
-    """Start importing a folder or a zip into <ui>/mm-hq on a thread; status() follows it."""
+def start(folder, ui, data=None):
+    """Start importing a folder or a zip into <ui>/mm-hq on a thread; status() follows it. data: Save Garage's data
+    folder (config.json with the sign-in, the saves, the pairings). Nothing in it is ever imported: every file here ends
+    up in the web folder, where the page can read it, so a folder or zip that is the data folder or lies in it is
+    refused as one that can't be read, and so is one whose files turn out to lie in it (_run)."""
     folder = os.path.abspath(os.path.expanduser(str(folder or '').strip().strip('"')))
     if not os.path.isdir(folder) and not is_zip(folder):
         raise ImportError_('no_folder')
+    if data and _inside(folder, data):
+        raise ImportError_('cant_read')
     if not os.path.isfile(os.path.join(str(ui), 'app.js')):
         raise ImportError_('no_ui')
     with LOCK:
@@ -570,7 +605,7 @@ def start(folder, ui):
             raise ImportError_('busy')
         JOB.update(state='running', stage='scan', done=0, total=0, error='', source=folder, result=None, started=time.time())
         JOB.pop('detail', None)
-    threading.Thread(target=_run, args=(folder, ui), name='mmhq-import', daemon=True).start()
+    threading.Thread(target=_run, args=(folder, ui, data), name='mmhq-import', daemon=True).start()
     return status(ui)
 
 

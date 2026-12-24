@@ -577,7 +577,13 @@ RACE_CHALLENGES = ((0x5f1c728d, None), (0x751cc590, None), (0x83bc934e, None), (
 # reads (tested on a PS5 for this challenge).
 RACE_MEDAL_INT = {0x5f1c728d: 0xe833ba3a, 0x9caae678: 0xe12a0d32, 'gellhornracewayambienttimetrial': 0x7cb93563,
                   'gellhornracewaydragstrip': 0xc346c9d9, 'mudclubairtime': 0xc36ba446, 'mudclubhillclimb': 0xb0084465,
-                  'mudclubswamprun': 0x1374efb3, 'mudclubdragstrip': 0x6b2c8da5}
+                  'mudclubswamprun': 0x1374efb3, 'mudclubdragstrip': 0x6b2c8da5,
+                  # 1.69.0 (GitHub #750, Ischke): two of the five the comment above calls unknown, BMX and Motocross,
+                  # written and seen in the game on an Xbox. The other three keys are known too ('mountkalagadownhillmtb'
+                  # 0x2f4e0ec7, Boone 0x751cc590: 0x289f2ec7, Ambrosia 0x83bc934e: 0xead62c4b: in saves here that the
+                  # game wrote, the best time or score equals the stats' and the medal is one below highestmedal), but
+                  # nobody has written one and looked in the game yet, so they are left as they are.
+                  'hamletbackyardbmx': 0x882791b3, 0x5d16f293: 0x472b6791}
 MEDAL_INT_GOLD = 3
 
 RANGE_TIERS = ('beginner', 'intermediate', 'advanced', 'master')
@@ -624,6 +630,12 @@ UNLOCKS = tuple([('unlock_arcade_%s_unlocked' % x, 'videogames') for x in ARCADE
                 + [('unlock_race_challenge_%s' % x, 'racechallenges') for x in RACE_CHALLENGE_UNLOCKS]
                 + [('unlock_story000_drone_racing_payment_%s_paid' % x, 'drones') for x in DRONE_FEES])
 UNLOCK_NAME = {fl.h(n): n for n, _ in UNLOCKS}
+# GitHub #278 (1.69.0, Ischke): the race challenges' reward, the red LED headlights, is an entry of the same lists whose
+# name isn't known. Every save here has it locked, golds or not, so the gold edit alone never gave it. state | 2 unlocked
+# them on an Xbox and the game kept the bit through its own saves. Raised only with the race challenges' 'full' write
+# (all at gold), never by the extra 'unlocks'.
+RED_HEADLIGHTS = 0xcbb3299d
+REWARD_NAME = {RED_HEADLIGHTS: 'red_led_headlights'}
 
 # EXTRAS: key, label, line pulled in at 'full', confidence (only 'unlocks' is written; see EXTRAS in the docstring)
 EXTRAS = (
@@ -1449,10 +1461,11 @@ def _raise_unlocks(b, ids):
     found2, _ = weaponunlocks._lists(fl.Save(out))
     if any(found2[u][2] != old | UNLOCKED for u, (_, _, old) in todo.items()):
         raise fl.FeatureError('verify_failed')
+    names = {**UNLOCK_NAME, **REWARD_NAME}
     return out, [{'what': 'unlocks', 'label': 'Activity menus unlocked', 'from': '', 'to': len(todo),
-                  'ids': {fl.hexid(u): UNLOCK_NAME[u] for u in todo},
+                  'ids': {fl.hexid(u): names[u] for u in todo},
                   'states': {fl.hexid(u): [old, old | UNLOCKED] for u, (_, _, old) in todo.items()},
-                  'unlisted': [UNLOCK_NAME[u] for u in ids if u not in found]}]
+                  'unlisted': [names[u] for u in ids if u not in found]}]
 
 
 # ---------------------------------------------------------------------------------------------- mirrors
@@ -1620,6 +1633,8 @@ def apply(b, choice=None):
     if records:
         _verify_records(out, expect, pools)
     ids = [fl.h(n) for n, line in UNLOCKS if 'unlocks' in extras or (line in keys and levels.get(line) == 'full')]
+    if 'racechallenges' in keys and levels.get('racechallenges') == 'full':
+        ids.append(RED_HEADLIGHTS)
     if ids:
         try:
             out, ulog = _raise_unlocks(out, ids)

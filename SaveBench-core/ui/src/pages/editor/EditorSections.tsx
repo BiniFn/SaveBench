@@ -44,14 +44,17 @@ export function MoneySection({
   const items = Array.isArray(detail?.items) ? (detail.items as Array<Record<string, unknown>>) : [];
   const [experimentalStacks, setExperimentalStacks] = useState(false);
 
-  const stageMoney = (item: Record<string, unknown>, value: number) => {
+  const stageMoney = (item: Record<string, unknown>, value: number, tierOverride?: string | null) => {
     const key = `${item.inv}:${item.idx}:${item.kind}`;
     const rest = edits.money.filter((m) => `${m.inv}:${m.idx}:${m.kind}` !== key);
+    const prev = edits.money.find((m) => `${m.inv}:${m.idx}:${m.kind}` === key);
+    const tier = tierOverride === undefined ? (prev?.tier as string | undefined) : (tierOverride || undefined);
     const entry: Record<string, unknown> = {
       inv: item.inv,
       idx: item.idx,
       kind: item.kind,
       value: Math.max(0, Math.round(value)),
+      ...(tier ? { tier } : {}),
       ...(experimentalStacks && (item.kind === "bank" || item.kind === "pending") ? { stacks: true } : {}),
     };
     onStage({ ...edits, money: [...rest, entry] });
@@ -74,22 +77,46 @@ export function MoneySection({
         {items.map((item, index) => {
           const id = `${item.inv}:${item.idx}:${item.kind}`;
           const staged = edits.money.find((m) => `${m.inv}:${m.idx}:${m.kind}` === id);
+          const tiers = Array.isArray(item.tiers) ? (item.tiers as Array<{ tier: string; max: number }>) : [];
+          const chosenTier = typeof staged?.tier === "string" ? staged.tier : "";
+          const tierMax = chosenTier ? tiers.find((t) => t.tier === chosenTier)?.max : undefined;
           const currentVal = typeof staged?.value === "number" ? staged.value : Number(item.value ?? 0);
-          const max = experimentalStacks && typeof item.maxStacks === "number"
+          const baseMax = tierMax ?? (typeof item.max === "number" ? item.max : 999999999);
+          const max = experimentalStacks && typeof item.maxStacks === "number" && item.maxStacks > baseMax
             ? item.maxStacks
-            : typeof item.max === "number"
-              ? item.max
-              : 999999999;
+            : baseMax;
           return (
             <div key={`${id}-${index}`} className="grid gap-2 rounded-lg border border-border bg-surface-2 p-3.5 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <strong className="capitalize text-foreground">{String(item.kind || "Balance").replaceAll("_", " ")}</strong>
                 <div className="flex items-center gap-1.5">
                   {item.tier ? <Badge variant="outline">{String(item.tier)}</Badge> : null}
+                  {chosenTier ? <Badge variant="good">→ {chosenTier}</Badge> : null}
                   {item.experimental ? <Badge variant="warn">Experimental</Badge> : null}
                   {staged ? <Badge variant="good">Staged</Badge> : null}
                 </div>
               </div>
+              {item.kind === "bank" && tiers.length > 0 ? (
+                <label className="grid gap-1">
+                  <span className="text-[11px] text-muted-foreground">Upgrade BuckMe tier (adds missing bank boxes)</span>
+                  <Select
+                    value={chosenTier}
+                    onChange={(e) => {
+                      const nextTier = e.target.value;
+                      const nextObj = tiers.find((t) => t.tier === nextTier);
+                      stageMoney(item, nextObj ? currentVal : Math.min(currentVal, Number(item.max ?? currentVal)), nextTier || null);
+                    }}
+                    className="h-8 text-xs"
+                  >
+                    <option value="">Keep current ({String(item.tier || "standard")})</option>
+                    {tiers.map((t) => (
+                      <option key={t.tier} value={t.tier}>
+                        {t.tier} — cap {Number(t.max).toLocaleString()}
+                      </option>
+                    ))}
+                  </Select>
+                </label>
+              ) : null}
               <div className="flex items-center gap-2">
                 <Input
                   type="number"
@@ -416,12 +443,153 @@ export function TeleportSection({ slot }: { slot: string }) {
   );
 }
 
-export function WardrobeSection({ slot }: { slot: string }) {
+const FURSUIT_HEADS = [
+  { kit: "b6f2da7a", label: "Mascot head (painted, 1 tint)" },
+  { kit: "c69879c5", label: "Chase head (painted, 1 tint)" },
+  { kit: "86d1eaad", label: "Zoned head (3 tints, untested)" },
+];
+const FURSUIT_HEAD_STATES = [
+  "44e21c90", "6d70155c", "773228e0", "c7ed4a55", "d9e5ee46",
+  "56b0e7de", "4020babe", "910fdc9b", "04400361",
+];
+const BASE_WEAR_STATE = "44e21c90";
+
+type NpcOfferItem = { hash: string; label: string };
+type EyeOffer = { on?: boolean; current?: string | null; currentLabel?: string | null; offer?: NpcOfferItem[] };
+type NpcWearChar = { on?: boolean; worn?: string[]; free?: number | null; cap?: number; offer?: NpcOfferItem[] };
+type FursuitState = { on?: boolean; problem?: string | null; parts?: Record<string, { kit?: string; state?: string; rows?: number[] | null }> };
+type ItemsPayload = {
+  eyeColour?: Record<string, EyeOffer>;
+  npcWear?: Record<string, NpcWearChar>;
+  fursuit?: FursuitState | null;
+};
+
+export function WardrobeSection({
+  slot,
+  edits,
+  onStage,
+}: {
+  slot: string;
+  edits: StagedEdits;
+  onStage: (next: StagedEdits) => void;
+}) {
   const { push } = useToast();
-  const [character, setCharacter] = useState("lucia");
+  const [character, setCharacter] = useState<"lucia" | "jason">("lucia");
   const [show3d, setShow3d] = useState(false);
   const [customJson, setCustomJson] = useState("");
   const [checkOut, setCheckOut] = useState<unknown>(null);
+  const [itemsData, setItemsData] = useState<ItemsPayload | null>(null);
+  const [itemsError, setItemsError] = useState("");
+  const [wearSearch, setWearSearch] = useState("");
+  const [presets, setPresets] = useState<Array<Record<string, unknown>> | null>(null);
+  const [presetSearch, setPresetSearch] = useState("");
+  const [fursuitHead, setFursuitHead] = useState("b6f2da7a");
+  const [fursuitState, setFursuitState] = useState("44e21c90");
+  const [fursuitBodyRows, setFursuitBodyRows] = useState("0,0,0");
+  const [fursuitHeadRows, setFursuitHeadRows] = useState("0");
+
+  useEffect(() => {
+    let alive = true;
+    apiJson<ItemsPayload>(`/api/items?file=${encodeURIComponent(slot)}`)
+      .then((res) => { if (alive) { setItemsData(res); setItemsError(""); } })
+      .catch((r) => { if (alive) setItemsError(friendlyError(r).text); });
+    return () => { alive = false; };
+  }, [slot]);
+
+  const eyeInfo = itemsData?.eyeColour?.[character];
+  const stagedEye = (edits.eyeColour as Record<string, { kit?: string }> | undefined)?.[character]?.kit;
+
+  const wearInfo = itemsData?.npcWear?.[character];
+  const stagedWearKits = ((edits.npcWear as Record<string, { kits?: Array<[string, string]> }> | undefined)?.[character]?.kits) || [];
+  const wearOffers = wearInfo?.offer || [];
+  const wearQuery = wearSearch.trim().toLocaleLowerCase();
+  const filteredWear = wearQuery
+    ? wearOffers.filter((p) => p.label.toLocaleLowerCase().includes(wearQuery) || p.hash.includes(wearQuery)).slice(0, 60)
+    : wearOffers.slice(0, 40);
+
+  const stageEye = (kit: string) => {
+    const prev = (edits.eyeColour as Record<string, unknown> | undefined) || {};
+    onStage({
+      ...edits,
+      eyeColour: { ...prev, experimental: true, [character]: { kit } },
+    });
+  };
+
+  const toggleNpcWear = (hash: string) => {
+    const prev = (edits.npcWear as Record<string, unknown> | undefined) || {};
+    const exists = stagedWearKits.some(([k]) => k === hash);
+    const nextKits = exists
+      ? stagedWearKits.filter(([k]) => k !== hash)
+      : [...stagedWearKits, [hash, BASE_WEAR_STATE] as [string, string]];
+    const nextEdit: Record<string, unknown> = { ...prev, experimental: true };
+    if (nextKits.length) nextEdit[character] = { kits: nextKits };
+    else delete nextEdit[character];
+    const hasChars = Boolean(nextEdit.lucia || nextEdit.jason);
+    const out = { ...edits };
+    if (hasChars) out.npcWear = nextEdit;
+    else delete out.npcWear;
+    onStage(out);
+  };
+
+  const loadPresets = async () => {
+    try {
+      const res = await apiJson<Record<string, unknown>>("/api/charlooks/presets");
+      const list = Array.isArray(res.presets)
+        ? (res.presets as Array<Record<string, unknown>>)
+        : Object.values(res).flatMap((v) => (Array.isArray(v) ? (v as Array<Record<string, unknown>>) : []));
+      setPresets(list);
+      push(`Loaded ${list.length} character look presets.`, "success");
+    } catch (reason) {
+      push(friendlyError(reason).text, "error");
+    }
+  };
+
+  const parseRows = (text: string, expected: number): number[] | null => {
+    const trimmed = text.trim();
+    if (!trimmed) return null;
+    const nums = trimmed.split(",").map((s) => Number(s.trim()));
+    if (nums.length !== expected || nums.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return null;
+    return nums;
+  };
+
+  const stageFursuit = () => {
+    const bodyRows = parseRows(fursuitBodyRows, 3);
+    const headCount = fursuitHead === "86d1eaad" ? 3 : 1;
+    const headRows = parseRows(fursuitHeadRows, headCount);
+    if (fursuitBodyRows.trim() && !bodyRows) {
+      push("Body tint rows must be 3 whole numbers from 0 to 255 (e.g. 12,40,95).", "warn");
+      return;
+    }
+    if (fursuitHeadRows.trim() && !headRows) {
+      push(`Head tint rows must be ${headCount} whole number(s) from 0 to 255.`, "warn");
+      return;
+    }
+    onStage({
+      ...edits,
+      fursuit: {
+        experimental: true,
+        jason: {
+          parts: {
+            body: { rows: bodyRows },
+            head: { kit: fursuitHead, state: fursuitState, rows: headRows },
+            hands: { rows: null },
+            feet: { rows: null },
+            tail: { rows: null },
+          },
+        },
+      },
+    });
+    push("Staged Jason's fursuit edit. Review & click Apply edits to save.", "success");
+  };
+
+  const fursuit = itemsData?.fursuit;
+  const filteredPresets = presets
+    ? presets.filter((p) => {
+        const q = presetSearch.trim().toLocaleLowerCase();
+        if (!q) return true;
+        return JSON.stringify(p).toLocaleLowerCase().includes(q);
+      }).slice(0, 40)
+    : [];
 
   return (
     <div className="grid gap-4 text-xs">
@@ -445,18 +613,171 @@ export function WardrobeSection({ slot }: { slot: string }) {
           >
             Check own look restore
           </Button>
+          <Button size="sm" variant="outline" onClick={() => void loadPresets()}>
+            Load look & outfit library
+          </Button>
           <Button size="sm" variant="secondary" onClick={() => setShow3d((v) => !v)}>
             <Sparkles className="size-3.5" /> {show3d ? "Hide 3D Wardrobe" : "Open 3D Wardrobe"}
           </Button>
         </div>
       </div>
 
+      {itemsError ? <p className="rounded-lg border border-warn/35 bg-warn/10 px-3 py-2 text-warn">{itemsError}</p> : null}
       {show3d ? <Wardrobe3DHost slot={slot} character={character} /> : null}
       {checkOut ? <JsonPanel data={checkOut} maxHeight="220px" /> : null}
 
+      {/* Eye colour (v1.66/v1.68 fix) */}
+      <div className="grid gap-2 rounded-lg border border-border bg-surface-2 p-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <strong className="text-foreground">Eye colour (experimental)</strong>
+            <p className="text-[11px] text-muted-foreground">
+              {eyeInfo?.on
+                ? `Current: ${eyeInfo.currentLabel || eyeInfo.current || "unknown"}`
+                : "No editable eye kit reported for this character in this save."}
+            </p>
+          </div>
+          {stagedEye ? <Badge variant="good">Staged: {stagedEye}</Badge> : null}
+        </div>
+        {eyeInfo?.on && eyeInfo.offer?.length ? (
+          <div className="flex flex-wrap gap-2">
+            {eyeInfo.offer.map((opt) => (
+              <Button
+                key={opt.hash}
+                size="sm"
+                variant={stagedEye === opt.hash || (!stagedEye && eyeInfo.current === opt.hash) ? "default" : "outline"}
+                onClick={() => stageEye(opt.hash)}
+              >
+                {opt.label}
+              </Button>
+            ))}
+          </div>
+        ) : null}
+      </div>
+
+      {/* Searchable NPC clothes gallery (v1.68) */}
+      <div className="grid gap-2.5 rounded-lg border border-border bg-surface-2 p-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <strong className="text-foreground">NPC wear gallery (experimental)</strong>
+            <p className="text-[11px] text-muted-foreground">
+              {wearInfo?.on
+                ? `${wearOffers.length.toLocaleString()} pieces for ${character} · free render-cache slots: ${wearInfo.free ?? "?"} / ${wearInfo.cap ?? "?"}`
+                : `Wear an active outfit on ${character} (not a saved outfit slot) to merge NPC pieces with render-cache entries.`}
+            </p>
+          </div>
+          {stagedWearKits.length > 0 ? <Badge variant="good">{stagedWearKits.length} staged</Badge> : null}
+        </div>
+        <div className="relative">
+          <Search className="pointer-events-none absolute top-2 left-2.5 size-4 text-muted-foreground" />
+          <Input
+            placeholder="Search NPC clothes, chains, pants, or 8-hex hash…"
+            value={wearSearch}
+            onChange={(e) => setWearSearch(e.target.value)}
+            className="h-8 pl-8 text-xs"
+          />
+        </div>
+        <div className="grid max-h-60 gap-1.5 overflow-auto md:grid-cols-2">
+          {filteredWear.map((piece) => {
+            const active = stagedWearKits.some(([k]) => k === piece.hash);
+            return (
+              <label
+                key={piece.hash}
+                className={`flex cursor-pointer items-center justify-between gap-2 rounded border px-2.5 py-1.5 ${
+                  active ? "border-good/50 bg-good/10" : "border-border bg-card/60"
+                }`}
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <input
+                    type="checkbox"
+                    disabled={!wearInfo?.on}
+                    checked={active}
+                    onChange={() => toggleNpcWear(piece.hash)}
+                  />
+                  <span className="truncate text-foreground">{piece.label}</span>
+                </span>
+                <code className="shrink-0 text-[10px] text-muted-foreground">{piece.hash}</code>
+              </label>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Jason's fursuit custom colours (v1.68) */}
+      {character === "jason" ? (
+        <div className="grid gap-2.5 rounded-lg border border-border bg-surface-2 p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <strong className="text-foreground">Jason’s fursuit colours (experimental)</strong>
+              <p className="text-[11px] text-muted-foreground">
+                {fursuit?.on
+                  ? "Choose palette row indices (0–255) from ped_tint_garment_vibrant. Blank keeps game colours."
+                  : `Unavailable here: ${fursuit?.problem || "not readable"}.`}
+              </p>
+            </div>
+            {edits.fursuit ? <Badge variant="good">Staged</Badge> : null}
+          </div>
+          <div className="grid gap-2 md:grid-cols-2">
+            <label className="grid gap-1">
+              <span className="text-[11px] text-muted-foreground">Head piece</span>
+              <Select
+                value={fursuitHead}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setFursuitHead(next);
+                  setFursuitHeadRows(next === "86d1eaad" ? "0,0,0" : "0");
+                }}
+                className="h-8 text-xs"
+              >
+                {FURSUIT_HEADS.map((h) => (
+                  <option key={h.kit} value={h.kit}>{h.label}</option>
+                ))}
+              </Select>
+            </label>
+            <label className="grid gap-1">
+              <span className="text-[11px] text-muted-foreground">Head expression state</span>
+              <Select value={fursuitState} onChange={(e) => setFursuitState(e.target.value)} className="h-8 text-xs">
+                {FURSUIT_HEAD_STATES.map((st, idx) => (
+                  <option key={st} value={st}>State {idx + 1} ({st})</option>
+                ))}
+              </Select>
+            </label>
+            <label className="grid gap-1">
+              <span className="text-[11px] text-muted-foreground">Body tint rows (3 values: main, limbs, belly)</span>
+              <Input value={fursuitBodyRows} onChange={(e) => setFursuitBodyRows(e.target.value)} placeholder="0,0,0" className="h-8 font-mono text-xs" />
+            </label>
+            <label className="grid gap-1">
+              <span className="text-[11px] text-muted-foreground">
+                Head tint row{fursuitHead === "86d1eaad" ? "s (3 values)" : " (1 value)"}
+              </span>
+              <Input value={fursuitHeadRows} onChange={(e) => setFursuitHeadRows(e.target.value)} placeholder={fursuitHead === "86d1eaad" ? "0,0,0" : "0"} className="h-8 font-mono text-xs" />
+            </label>
+          </div>
+          <Button size="sm" variant="secondary" className="w-fit" disabled={!fursuit?.on} onClick={stageFursuit}>
+            Stage fursuit colours
+          </Button>
+        </div>
+      ) : null}
+
+      {/* Character look & outfit library (v1.69 npclibrary / npcoutfits) */}
+      {presets ? (
+        <div className="grid gap-2 rounded-lg border border-border bg-surface-2 p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <strong className="text-foreground">Clothes made for a character &amp; NPC look library ({presets.length})</strong>
+            <Input
+              placeholder="Filter looks or outfits…"
+              value={presetSearch}
+              onChange={(e) => setPresetSearch(e.target.value)}
+              className="h-7 w-56 text-xs"
+            />
+          </div>
+          <JsonPanel data={filteredPresets} maxHeight="220px" />
+        </div>
+      ) : null}
+
       <div className="grid gap-2 rounded-lg border border-border bg-surface-2 p-3">
-        <strong className="text-foreground">Add custom character look (Kerosene)</strong>
-        <Textarea placeholder='Paste Kerosene custom character INI or JSON…' value={customJson} onChange={(e) => setCustomJson(e.target.value)} />
+        <strong className="text-foreground">Add custom character look (Kerosene — saved across restarts)</strong>
+        <Textarea placeholder="Paste Kerosene custom character INI or JSON…" value={customJson} onChange={(e) => setCustomJson(e.target.value)} />
         <Button
           size="sm"
           className="w-fit"
@@ -465,24 +786,108 @@ export function WardrobeSection({ slot }: { slot: string }) {
             try {
               const res = await apiJson<unknown>("/api/charlooks/custom", { body: { text: customJson } });
               setCheckOut(res);
-              push("Parsed custom look.", "success");
+              push("Parsed and saved custom look.", "success");
             } catch (reason) {
               push(friendlyError(reason).text, "error");
             }
           }}
         >
-          Validate custom look
+          Validate &amp; save custom look
         </Button>
       </div>
     </div>
   );
 }
 
-export function GarageSection({ slot }: { slot: string }) {
+type GarageDriveSet = { label: string; model: string; share: number; mass: number; torque: number; top: number; brakes: number };
+type GarageVehicle = {
+  key?: string;
+  label?: string;
+  model?: string;
+  modelName?: string;
+  spotLabel?: string;
+  driveSet?: string | null;
+  driveEdit?: boolean;
+  driveWhy?: string | null;
+};
+type GarageHouseState = {
+  owned?: boolean;
+  estateOn?: boolean;
+  house?: string;
+  restorable?: boolean;
+  alreadyRestored?: boolean;
+  homes?: Record<string, string>;
+};
+type GaragePayload = {
+  vehicles?: GarageVehicle[];
+  drives?: { sets?: Record<string, GarageDriveSet>; offers?: Record<string, string[]> };
+  house?: GarageHouseState;
+};
+
+const STORY_HOMES = [
+  { id: "motel", label: "Starlet Motel (Port Gellhorn)" },
+  { id: "bayside", label: "Bayside Apartment" },
+  { id: "yhotel", label: "Y Hotel (valet missing)" },
+];
+
+export function GarageSection({
+  slot,
+  edits,
+  onStage,
+}: {
+  slot: string;
+  edits: StagedEdits;
+  onStage: (next: StagedEdits) => void;
+}) {
   const { push } = useToast();
   const [show3d, setShow3d] = useState(false);
   const [shareCode, setShareCode] = useState("");
   const [out, setOut] = useState<unknown>(null);
+  const [garageData, setGarageData] = useState<GaragePayload | null>(null);
+  const [garageError, setGarageError] = useState("");
+  const [extraHomes, setExtraHomes] = useState<string[]>([]);
+  const [buildModel, setBuildModel] = useState("");
+  const [buildPolice, setBuildPolice] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    apiJson<GaragePayload>(`/api/garage?file=${encodeURIComponent(slot)}`)
+      .then((res) => { if (alive) { setGarageData(res); setGarageError(""); } })
+      .catch((r) => { if (alive) setGarageError(friendlyError(r).text); });
+    return () => { alive = false; };
+  }, [slot]);
+
+  const stagedGarage = (edits.garage as { experimental?: boolean; drives?: Array<{ key: string; set: string | null }> } | undefined) || {};
+  const stagedDrives = stagedGarage.drives || [];
+
+  const stageDrive = (key: string, setHash: string | null) => {
+    const rest = stagedDrives.filter((d) => d.key !== key);
+    const nextDrives = [...rest, { key, set: setHash }];
+    onStage({
+      ...edits,
+      garage: { ...stagedGarage, experimental: true, drives: nextDrives },
+    });
+  };
+
+  const toggleHome = (id: string) => {
+    setExtraHomes((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+
+  const stageSafehouse = () => {
+    onStage({
+      ...edits,
+      restoreSafehouse: {
+        experimental: true,
+        ...(extraHomes.length ? { homes: extraHomes } : {}),
+      },
+    });
+    push("Staged Key Lento house restore. Review & click Apply edits to save.", "success");
+  };
+
+  const house = garageData?.house;
+  const driveEditable = (garageData?.vehicles || []).filter((v) => v.key && v.driveEdit && v.model);
+  const driveSets = garageData?.drives?.sets || {};
+  const driveOffers = garageData?.drives?.offers || {};
 
   return (
     <div className="grid gap-4 text-xs">
@@ -518,7 +923,131 @@ export function GarageSection({ slot }: { slot: string }) {
           Export car share codes
         </Button>
       </div>
+      {garageError ? <p className="rounded-lg border border-warn/35 bg-warn/10 px-3 py-2 text-warn">{garageError}</p> : null}
       {show3d ? <Garage3DHost /> : null}
+
+      {/* Restore Jason's Key Lento house & story homes (v1.69 safehouse.py) */}
+      {house ? (
+        <div className="grid gap-2.5 rounded-lg border border-border bg-surface-2 p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <strong className="text-foreground">Restore Jason’s Key Lento house (experimental)</strong>
+              <p className="text-[11px] text-muted-foreground">
+                State: {house.house || "unknown"} · owned: {house.owned ? "yes" : "no"} · estate flag: {house.estateOn ? "on" : "off"}
+                {house.alreadyRestored ? " · already restored" : ""}
+              </p>
+            </div>
+            {edits.restoreSafehouse ? <Badge variant="good">Staged</Badge> : null}
+          </div>
+          <p className="text-[11px] text-muted-foreground">
+            For finished Chapter 5 saves. Restores property ownership, estate flag, and pre-fire content tags. Known caveats: roof holes from above, missing Dolores enclosure, and Lucia cannot sleep in the bed.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            {STORY_HOMES.map((home) => {
+              const status = house.homes?.[home.id];
+              return (
+                <label key={home.id} className="flex cursor-pointer items-center gap-1.5 text-[11px]">
+                  <input
+                    type="checkbox"
+                    disabled={status === "unknown"}
+                    checked={extraHomes.includes(home.id)}
+                    onChange={() => toggleHome(home.id)}
+                  />
+                  <span>{home.label}</span>
+                  {status ? <Badge variant={status === "open" ? "good" : "outline"}>{status}</Badge> : null}
+                </label>
+              );
+            })}
+          </div>
+          <Button
+            size="sm"
+            variant="secondary"
+            className="w-fit"
+            disabled={!house.restorable && extraHomes.length === 0}
+            onClick={stageSafehouse}
+          >
+            Stage house restore
+          </Button>
+        </div>
+      ) : null}
+
+      {/* Drive sets (v1.69 garagedrive.py) */}
+      {driveEditable.length > 0 ? (
+        <div className="grid gap-2.5 rounded-lg border border-border bg-surface-2 p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <strong className="text-foreground">Drive sets — parked car handling (experimental)</strong>
+              <p className="text-[11px] text-muted-foreground">Switch which wheels a parked car drives using compatible GTA VI handling sets.</p>
+            </div>
+            {stagedDrives.length > 0 ? <Badge variant="good">{stagedDrives.length} staged</Badge> : null}
+          </div>
+          <div className="grid gap-2 md:grid-cols-2">
+            {driveEditable.slice(0, 24).map((car) => {
+              const key = String(car.key);
+              const offers = driveOffers[String(car.model)] || [];
+              const staged = stagedDrives.find((d) => d.key === key);
+              const current = staged ? (staged.set ?? "") : (car.driveSet || "");
+              return (
+                <div key={key} className="grid gap-1.5 rounded border border-border bg-card/70 p-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <strong className="truncate text-foreground">{car.label || car.modelName || key}</strong>
+                    {staged ? <Badge variant="good">Staged</Badge> : null}
+                  </div>
+                  <Select
+                    value={current}
+                    onChange={(e) => stageDrive(key, e.target.value || null)}
+                    className="h-8 text-xs"
+                  >
+                    <option value="">Car’s own handling</option>
+                    {offers.map((setHash) => {
+                      const info = driveSets[setHash];
+                      const driveType = !info ? "" : info.share === 0 ? "RWD" : info.share === 1000 ? "FWD" : `AWD ${Math.round(info.share / 10)}% front`;
+                      return (
+                        <option key={setHash} value={setHash}>
+                          {info ? `${info.label} (${driveType} · ${info.torque} Nm · ${info.top} km/h)` : setHash}
+                        </option>
+                      );
+                    })}
+                  </Select>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
+
+      {/* Added car part lookup (v1.68 /api/garage/build) */}
+      <div className="flex flex-wrap items-center gap-2">
+        <Input
+          placeholder="8-hex model hash (e.g. from Vehicles list)…"
+          value={buildModel}
+          onChange={(e) => setBuildModel(e.target.value)}
+          className="h-8 max-w-xs text-xs"
+        />
+        <label className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+          <input type="checkbox" checked={buildPolice} onChange={(e) => setBuildPolice(e.target.checked)} />
+          Police
+        </label>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!buildModel.trim()}
+          onClick={async () => {
+            try {
+              setOut(
+                await apiJson<unknown>(
+                  `/api/garage/build?model=${encodeURIComponent(buildModel.trim())}&police=${buildPolice ? "1" : "0"}`,
+                ),
+              );
+            } catch (reason) {
+              push(friendlyError(reason).text, "error");
+            }
+          }}
+        >
+          Inspect build parts
+        </Button>
+      </div>
+
       <div className="flex gap-2">
         <Input placeholder="Paste vehicle share code to preview import…" value={shareCode} onChange={(e) => setShareCode(e.target.value)} />
         <Button
